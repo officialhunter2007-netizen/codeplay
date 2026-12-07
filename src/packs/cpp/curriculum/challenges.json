@@ -1,0 +1,12 @@
+[
+  { "id": "first-word", "number": 1, "title": "أول كلمة تقولها للكمبيوتر", "shortTitle": "أول كلمة", "learn": "اكتب وشغّل أول برنامج C++، وتعرّف إلى cout.", "duration": "١٠–١٥ دقيقة", "icon": "message" },
+  { "id": "variables", "number": 2, "title": "الصناديق الصغيرة", "shortTitle": "المتغيرات", "learn": "خزّن الأسماء والأرقام داخل برنامجك.", "duration": "١٥ دقيقة", "icon": "box" },
+  { "id": "input", "number": 3, "title": "حوار مع الكمبيوتر", "shortTitle": "الإدخال", "learn": "اجعل برنامجك يسألك ويرد عليك.", "duration": "٢٠ دقيقة", "icon": "messages" },
+  { "id": "math", "number": 4, "title": "الحاسبة الصغيرة", "shortTitle": "العمليات", "learn": "استعمل العمليات الحسابية لصنع حاسبة.", "duration": "٢٠ دقيقة", "icon": "calculator" },
+  { "id": "conditions", "number": 5, "title": "اتخاذ القرار", "shortTitle": "if وelse", "learn": "علّم برنامجك الاختيار بين طريقين.", "duration": "٢٥ دقيقة", "icon": "split" },
+  { "id": "loops", "number": 6, "title": "لعبة التخمين", "shortTitle": "التكرار", "learn": "كرّر الأوامر بذكاء مع for وwhile.", "duration": "٢٥ دقيقة", "icon": "repeat" },
+  { "id": "functions", "number": 7, "title": "أدواتك الخاصة", "shortTitle": "الدوال", "learn": "ابنِ أدوات قابلة لإعادة الاستخدام.", "duration": "٣٠ دقيقة", "icon": "wand" },
+  { "id": "arrays", "number": 8, "title": "قوائم الأسرار", "shortTitle": "المصفوفات", "learn": "نظّم مجموعة قيم داخل برنامجك.", "duration": "٣٠ دقيقة", "icon": "list" },
+  { "id": "pointers", "number": 9, "title": "خريطة الذاكرة", "shortTitle": "المؤشرات", "learn": "شاهد كيف ترتبط القيم بالذاكرة.", "duration": "٣٥ دقيقة", "icon": "map" },
+  { "id": "objects", "number": 10, "title": "مشروعك الكبير", "shortTitle": "الكائنات", "learn": "اجمع كل ما تعلمته في مشروع ممتع.", "duration": "٤٥ دقيقة", "icon": "trophy" }
+]

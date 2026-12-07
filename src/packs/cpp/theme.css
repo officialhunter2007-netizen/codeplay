@@ -1,0 +1,9 @@
+:root,
+[data-world='cpp'] {
+  --world-primary: #5b5bd6;
+  --world-primary-strong: #4848b8;
+  --world-secondary: #22b8cf;
+  --world-glow: #f5c96b;
+  --world-soft: #ededff;
+  --world-gradient: linear-gradient(135deg, #6666df 0%, #5151c4 55%, #397fac 100%);
+}

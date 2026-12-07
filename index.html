@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#5b5bd6" />
+    <meta name="description" content="CodePlay — تعلّم البرمجة باللعب مع معلمك الذكي" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <title>CodePlay — تعلّم البرمجة باللعب</title>
+    <style>
+      .boot-splash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 12px; background: #f8f9fd; color: #20263b; font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; text-align: center; padding: 25px; }
+      .boot-splash .boot-logo { color: #5b5bd6; font-size: 35px; font-weight: 700; letter-spacing: -1.5px; direction: ltr; }
+      .boot-splash p { margin: 0; color: #6f768b; font-size: 13px; }
+      .boot-splash button { min-height: 42px; margin-top: 8px; padding: 0 18px; border: 0; border-radius: 11px; color: #fff; background: #5b5bd6; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+      .boot-splash small { color: #959bad; font-size: 10px; }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-splash" role="status">
+        <span class="boot-logo">CodePlay.</span>
+        <p>نجهّز مساحة البرمجة ورفيق رحلتك...</p>
+      </div>
+    </div>
+    <noscript><div class="boot-splash"><p>يحتاج CodePlay إلى تفعيل JavaScript في المتصفح.</p></div></noscript>
+    <script src="/boot.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

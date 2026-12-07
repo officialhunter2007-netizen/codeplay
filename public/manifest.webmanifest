@@ -1,0 +1,14 @@
+{
+  "name": "CodePlay — تعلّم البرمجة باللعب",
+  "short_name": "CodePlay",
+  "description": "تحديات برمجة تفاعلية مع معلمك رامز",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#5b5bd6",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
