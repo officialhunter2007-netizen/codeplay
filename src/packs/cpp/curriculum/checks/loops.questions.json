@@ -1,0 +1,40 @@
+[
+  {
+    "id": "l-count", "concept": "off_by_one_count", "type": "output",
+    "prompt": "كم لفة تدور الحلقة؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i < 4; i++) cout << i << endl;\n    return 0;\n}\n",
+    "expectedOutput": "1\n2\n3\n",
+    "options": [
+      { "id": "three", "label": "3 لفات", "correct": true, "actualOutput": "1\n2\n3\n" },
+      { "id": "four", "label": "4 لفات", "correct": false, "misconception_id": "off_by_one_count", "explanation": "الشرط < 4 يتوقف قبل 4؛ اللفات عند 1 و2 و3 فقط." },
+      { "id": "one", "label": "لفة واحدة", "correct": false, "misconception_id": "while_runs_once", "explanation": "for تعود للفحص بعد كل لفة، وi++ يجعلها تدور ثلاث مرات." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "l-step", "concept": "forget_step", "type": "boolean",
+    "prompt": "صح أم خطأ: العدّاد i يزيد وحده دون أن نكتب خطوة.",
+    "options": [
+      { "id": "false", "label": "خطأ؛ نكتب i++ أو خطوة أخرى", "correct": true },
+      { "id": "true", "label": "صح؛ الحلقة تزيده تلقائياً", "correct": false, "misconception_id": "forget_step", "explanation": "الخطوة جزء من for. من دونها قد يبقى الشرط صحيحاً ولا يتوقف الدوّار." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "l-while", "concept": "while_runs_once", "type": "boolean",
+    "prompt": "صح أم خطأ: while مثل if وتنفذ جسمها مرة واحدة فقط.",
+    "options": [
+      { "id": "false", "label": "خطأ؛ while تكرر ما دام الشرط صحيحاً", "correct": true },
+      { "id": "true", "label": "صح؛ كلتاهما مرة واحدة", "correct": false, "misconception_id": "while_runs_once", "explanation": "while تعود إلى الشرط بعد كل لفة، أما if فتختار مساراً مرة واحدة." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "l-nested", "concept": "nested-loops", "type": "output",
+    "prompt": "كم مرة تنفذ cout << \"*\"؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int r = 1; r <= 3; r++) {\n        for (int c = 1; c <= 5; c++) cout << \"*\";\n        cout << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "*****\n*****\n*****\n",
+    "options": [
+      { "id": "fifteen", "label": "15 مرة", "correct": true, "actualOutput": "*****\n*****\n*****\n" },
+      { "id": "five", "label": "5 مرات", "correct": false, "misconception_id": "nested_swap", "explanation": "الداخلية تدور خمس مرات كاملة مع كل لفة من ثلاث لفات خارجية: 3×5=15." },
+      { "id": "eight", "label": "8 مرات", "correct": false, "misconception_id": "inner_limit_constant", "explanation": "الحلقات تتضاعف لفاتها ولا تجمعها: 3 صفوف في كل واحد 5 نجوم." }
+    ], "checkpoint": true
+  }
+]

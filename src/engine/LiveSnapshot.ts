@@ -1,4 +1,4 @@
-import type { CodeRange, ExecutionResult } from '../types/scene';
+import type { CodeRange, ExecutionResult, ProgrammingLanguage } from '../types/scene';
 import { inspectCode, parseCompilerErrors, type StructuredError, type StaticFinding } from './ErrorCoach';
 
 export interface EditorSelection {
@@ -36,6 +36,7 @@ export interface LiveSnapshot {
 
 export interface SnapshotInput {
   challengeId: string;
+  language?: ProgrammingLanguage;
   sceneId: string;
   goal: string;
   code: string;
@@ -110,8 +111,8 @@ export function createLiveSnapshot(input: SnapshotInput): LiveSnapshot {
     selection: { from: input.cursor.from, to: input.cursor.to, text: input.cursor.selectedText },
     code_diff: diffCode(input.previousCode, input.code),
     last_run: input.result,
-    structured_errors: input.result ? parseCompilerErrors(input.result) : [],
-    static_findings: inspectCode(input.code),
+    structured_errors: input.language === 'python' ? [] : input.result ? parseCompilerErrors(input.result, input.code) : [],
+    static_findings: input.language === 'python' ? [] : inspectCode(input.code),
     expected_output: input.expectedOutput,
     idle_sec: Math.max(0, Math.round(input.idleSec)),
     attempts: input.attempts,
@@ -128,7 +129,7 @@ export function verifySnapshotAnchor(
   if (snapshot.code !== currentCode) return { valid: false, reason: 'stale_snapshot' };
   const lines = currentCode.split('\n');
   const candidates = preferredLine && preferredLine > 0
-    ? [preferredLine - 1, ...lines.map((_, index) => index).filter((index) => index !== preferredLine - 1)]
+    ? [preferredLine - 1]
     : lines.map((_, index) => index);
   for (const index of candidates) {
     const column = lines[index]?.indexOf(anchor) ?? -1;

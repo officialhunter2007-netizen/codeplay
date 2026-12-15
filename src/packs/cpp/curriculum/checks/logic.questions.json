@@ -1,0 +1,69 @@
+[
+  {
+    "id": "lg-and-before-code", "concept": "and_needs_both", "type": "multiple",
+    "prompt": "العمر مناسب والطول غير مناسب. ماذا تقول بوابة &&؟",
+    "options": [
+      { "id": "sorry", "label": "عذراً", "correct": true },
+      { "id": "welcome", "label": "تفضل لأن العمر مناسب", "correct": false, "misconception_id": "and_needs_one", "explanation": "&& تطلب نعم من السؤالين؛ نعم واحدة لا تكفي." },
+      { "id": "ignore", "label": "تتجاهل سؤال الطول", "correct": false, "misconception_id": "and_ignores_second", "explanation": "كلا السؤالين جزء من قرار البوابة." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "lg-truth-table", "concept": "truth_table_and", "type": "multiple",
+    "prompt": "أي صف صحيح في جدول حقيقة &&؟",
+    "options": [
+      { "id": "yes-yes", "label": "نعم && نعم = نعم", "correct": true },
+      { "id": "yes-no", "label": "نعم && لا = نعم", "correct": false, "misconception_id": "and_truth_table", "explanation": "وجود «لا» يجعل نتيجة && تساوي «لا»." },
+      { "id": "no-no", "label": "لا && لا = نعم", "correct": false, "misconception_id": "and_truth_table", "explanation": "لا يتحقق أي شرط، لذلك النتيجة «لا»." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "lg-and-boundary", "concept": "and_boundary", "type": "output",
+    "prompt": "ماذا يطبع البرنامج عند age=10 وheight=120؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int age = 10;\n    int height = 120;\n    if (age >= 10 && height >= 120) cout << \"تفضل\" << endl;\n    else cout << \"عذراً\" << endl;\n    return 0;\n}\n",
+    "expectedOutput": "تفضل\n",
+    "options": [
+      { "id": "welcome", "label": "تفضل", "correct": true, "actualOutput": "تفضل\n" },
+      { "id": "sorry-age", "label": "عذراً لأن 10 على الحد", "correct": false, "misconception_id": "inclusive_boundary", "explanation": ">= تقبل الحد؛ العمر 10 محقق والطول 120 محقق." },
+      { "id": "sorry-height", "label": "عذراً لأن && تستبعد الحدود", "correct": false, "misconception_id": "and_boundary", "explanation": "العلامتان >= تدخلان المساواة، و&& وجدت الشرطين محققين." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "lg-or-boundary", "concept": "or_boundary", "type": "multiple",
+    "prompt": "متى يكون الدخول مجانياً في age < 5 || age >= 60؟",
+    "options": [
+      { "id": "sixty", "label": "عند age=60", "correct": true },
+      { "id": "five", "label": "عند age=5 فقط", "correct": false, "misconception_id": "strict_less_than", "explanation": "age < 5 لا تدخل 5، و5 لا تصل إلى 60." },
+      { "id": "both", "label": "فقط إذا تحقق age<5 وage>=60 معاً", "correct": false, "misconception_id": "or_needs_both", "explanation": "|| تكفي فيها نعم واحدة؛ لا يمكن للعمر أن يحقق هذين الشرطين معاً." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "lg-range", "concept": "inclusive_range", "type": "multiple",
+    "prompt": "أي مجموعة كلها داخل المدى 0..100 بما فيهما؟",
+    "options": [
+      { "id": "edges", "label": "0 و50 و100", "correct": true },
+      { "id": "low", "label": "-1 و0 و50", "correct": false, "misconception_id": "range_lower_bound", "explanation": "-1 أصغر من صفر، فهي خارج المدى." },
+      { "id": "high", "label": "50 و100 و101", "correct": false, "misconception_id": "range_upper_bound", "explanation": "101 أكبر من مئة، فهي خارج المدى." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "lg-parens", "concept": "logic_parentheses", "type": "multiple",
+    "prompt": "من يحصل على قسيمة في age >= 60 || (coupon == 1 && age >= 18)؟",
+    "options": [
+      { "id": "adult-coupon", "label": "عمره 18 ومعه coupon=1", "correct": true },
+      { "id": "young-coupon", "label": "عمره 17 ومعه coupon=1", "correct": false, "misconception_id": "coupon_age_group", "explanation": "مجموعة القسيمة تطلب coupon==1 وage>=18 معاً." },
+      { "id": "senior-denied", "label": "لا أحد عمره 60 بلا قسيمة", "correct": false, "misconception_id": "or_left_path", "explanation": "الطريق الأول age>=60 يكفي وحده بسبب ||." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "lg-case", "concept": "switch_case", "type": "output",
+    "prompt": "ماذا تختار switch عندما day=5؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int day = 5;\n    switch (day) {\n        case 5:\n        case 6:\n            cout << \"عطلة\" << endl;\n            break;\n        default:\n            cout << \"يوم عادي\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "عطلة\n",
+    "options": [
+      { "id": "weekend", "label": "عطلة", "correct": true, "actualOutput": "عطلة\n" },
+      { "id": "weekday", "label": "يوم عادي", "correct": false, "misconception_id": "switch_default", "explanation": "القيمة 5 تطابق case 5، لذلك لا نذهب إلى default." },
+      { "id": "both", "label": "عطلة ثم يوم عادي", "correct": false, "misconception_id": "switch_break", "explanation": "break تنهي switch بعد طباعة العطلة." }
+    ], "checkpoint": true
+  }
+]

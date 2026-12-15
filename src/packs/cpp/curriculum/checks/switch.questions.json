@@ -1,0 +1,81 @@
+[
+  {
+    "id": "sw-case",
+    "concept": "switch-case-syntax",
+    "type": "multiple",
+    "prompt": "أي سطر يبدأ الحالة التي تطابق choice == 1 داخل switch؟",
+    "code": "switch (choice) {\n    // الحالة الأولى هنا\n}",
+    "options": [
+      { "id": "case-colon", "label": "case 1:", "correct": true },
+      { "id": "case-semicolon", "label": "case 1;", "correct": false, "misconception_id": "case_semicolon", "explanation": "تنتهي تسمية case بنقطتين :، أما الفاصلة المنقوطة فتأتي بعد أوامر مثل cout وbreak." },
+      { "id": "case-equals", "label": "case = 1:", "correct": false, "misconception_id": "case_assignment", "explanation": "لا نسند قيمة في case. نكتب الرقم مباشرة بعد الكلمة: case 1:." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sw-default",
+    "concept": "switch-default",
+    "type": "output",
+    "prompt": "ما الناتج عندما يكون choice = 9؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int choice = 9;\n    switch (choice) {\n        case 1: cout << \"واحد\" << endl; break;\n        case 2: cout << \"اثنان\" << endl; break;\n        default: cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "غير معروف\n",
+    "options": [
+      { "id": "default-output", "label": "غير معروف", "correct": true, "actualOutput": "غير معروف\n" },
+      { "id": "no-output", "label": "لا شيء", "correct": false, "misconception_id": "unmatched_case_no_output", "explanation": "الرقم 9 لا يطابق case، لذلك ينتقل التنفيذ إلى default ويطبع رسالتها." },
+      { "id": "all-output", "label": "واحد ثم اثنان ثم غير معروف", "correct": false, "misconception_id": "all_cases_always_run", "explanation": "لا تبدأ كل الحالات عند عدم التطابق؛ default هي التي تستقبل الرقم 9 وحده." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sw-break",
+    "concept": "switch-fallthrough",
+    "type": "output",
+    "prompt": "ما الناتج؟ انتبه: لا توجد break بعد الحالة الأولى.",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int choice = 1;\n    switch (choice) {\n        case 1: cout << \"أحمر\" << endl;\n        case 2: cout << \"أزرق\" << endl;\n        default: cout << \"انتهى\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "أحمر\nأزرق\nانتهى\n",
+    "options": [
+      { "id": "fallthrough", "label": "أحمر ثم أزرق ثم انتهى", "correct": true, "actualOutput": "أحمر\nأزرق\nانتهى\n" },
+      { "id": "first-only", "label": "أحمر فقط", "correct": false, "misconception_id": "implicit_case_break", "explanation": "case لا توقف التنفيذ تلقائياً. من دون break يسقط البرنامج إلى الحالة التالية ثم default." },
+      { "id": "first-and-default", "label": "أحمر ثم انتهى", "correct": false, "misconception_id": "fallthrough_skips_case", "explanation": "السقوط يتابع الأسطر بالترتيب، فيمر على cout الخاص بـcase 2 قبل default." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sw-while",
+    "concept": "switch-while-menu",
+    "type": "multiple",
+    "prompt": "نريد قائمة تعود للسؤال حتى يدخل المستخدم 3. أي شرط وموضع قراءة يحققان ذلك؟",
+    "options": [
+      { "id": "while-read-inside", "label": "while (choice != 3) مع cin >> choice داخلها", "correct": true },
+      { "id": "while-read-before", "label": "while (choice != 3) مع قراءة choice مرة واحدة قبلها", "correct": false, "misconception_id": "menu_input_outside_loop", "explanation": "إذا لم تتغير choice داخل الحلقة فلن يصل اختيار الخروج الجديد إليها؛ القراءة يجب أن تتكرر داخلها." },
+      { "id": "if-menu", "label": "if (choice != 3) مع القراءة داخلها", "correct": false, "misconception_id": "if_repeats_menu", "explanation": "if تنفذ القرار مرة واحدة، بينما while تعود إلى الشرط وتعيد عرض القائمة." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sw-return",
+    "concept": "switch-return-function",
+    "type": "multiple",
+    "prompt": "داخل string levelName(int level)، أي عبارة تعيد اسم المستوى الأول وتنهي الدالة؟",
+    "code": "string levelName(int level) {\n    switch (level) {\n        case 1:\n            // ماذا نكتب؟\n    }\n}",
+    "options": [
+      { "id": "return-value", "label": "return \"سهل\";", "correct": true },
+      { "id": "break-value", "label": "break \"سهل\";", "correct": false, "misconception_id": "break_returns_value", "explanation": "break تخرج من switch ولا تحمل قيمة إرجاع. الدالة تحتاج return مع النص." },
+      { "id": "cout-only", "label": "cout << \"سهل\";", "correct": false, "misconception_id": "cout_replaces_return", "explanation": "cout تطبع ولا تعيد جواباً إلى من نادى الدالة. المطلوب return \"سهل\";." },
+      { "id": "return-then-break", "label": "return \"سهل\" ثم نفذ break التالية", "correct": false, "misconception_id": "code_after_return_runs", "explanation": "return تنهي الدالة فوراً، لذلك لا تصل إلى break تالية ولا نحتاج واحدة بعدها." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sw-if-switch",
+    "concept": "if-vs-switch",
+    "type": "multiple",
+    "prompt": "أي قرار يناسب if أكثر من switch؟",
+    "options": [
+      { "id": "age-range", "label": "قبول كل عمر age >= 18", "correct": true },
+      { "id": "three-menu-items", "label": "اختيار واحد من الأزرار 1 و2 و3", "correct": false, "misconception_id": "switch_for_ranges_only", "explanation": "الأزرار المحددة مثال مناسب لـswitch. أما المدى age >= 18 فيحتاج مقارنة منطقية تناسب if." },
+      { "id": "switch-range", "label": "كتابة case >= 18: داخل switch", "correct": false, "misconception_id": "case_accepts_boolean_range", "explanation": "case تأخذ قيمة ثابتة محددة، ولا تكتب case >= 18. المدى يعبّر عنه بوضوح بـif (age >= 18)." }
+    ],
+    "checkpoint": true
+  }
+]

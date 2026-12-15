@@ -1,0 +1,100 @@
+[
+  {
+    "id": "sh-repeat",
+    "concept": "repeat_count",
+    "type": "output",
+    "prompt": "ما ناتج تنفيذ ختم repeat على \"-\" أربع مرات؟",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(char s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nint main() {\n    cout << repeat('-', 4) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "----\n",
+    "options": [
+      { "id": "four", "label": "----", "correct": true, "actualOutput": "----\n" },
+      { "id": "one", "label": "-", "correct": false, "misconception_id": "repeat_runs_once", "explanation": "الحلقة تضيف النص إلى result أربع مرات، لأن i تأخذ 0 و1 و2 و3؛ لا تتوقف بعد أول إضافة." },
+      { "id": "five", "label": "-----", "correct": false, "misconception_id": "repeat_off_by_one", "explanation": "الشرط i < 4 يسمح بأربع لفات فقط، لا خمساً؛ لذلك الناتج أربع علامات." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sh-cout",
+    "concept": "cout_prints_returned_value",
+    "type": "output",
+    "prompt": "ما الناتج، وأي أمر يطبع القيمة المعادة من makeStamp؟",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nstring makeStamp() {\n    return \"***\";\n}\nint main() {\n    cout << makeStamp() << endl;\n    return 0;\n}\n",
+    "expectedOutput": "***\n",
+    "options": [
+      { "id": "cout-main", "label": "***؛ أمر cout في main هو الذي يطبع", "correct": true, "actualOutput": "***\n" },
+      { "id": "return-print", "label": "***؛ أمر return داخل makeStamp هو الذي يطبع", "correct": false, "misconception_id": "return_prints", "explanation": "return تعيد النص إلى مكان النداء ولا تطبعه. cout في main تستقبل القيمة وتظهرها." },
+      { "id": "nothing", "label": "لا شيء؛ لأن makeStamp لا تحتوي cout", "correct": false, "misconception_id": "callee_must_print", "explanation": "لا تحتاج الدالة إلى cout هنا؛ main تطبع القيمة التي أعادتها makeStamp باستخدام cout." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sh-return",
+    "concept": "return_outside_loop",
+    "type": "output",
+    "prompt": "لماذا يظهر ### كاملاً بدلاً من # واحدة؟",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nint main() {\n    cout << repeat(\"#\", 3) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "###\n",
+    "options": [
+      { "id": "after-loop", "label": "لأن return تأتي بعد الحلقة، فيكتمل تراكم ###", "correct": true, "actualOutput": "###\n" },
+      { "id": "inside-loop", "label": "لأن return داخل الحلقة وتتكرر ثلاث مرات", "correct": false, "misconception_id": "return_repeats_loop", "explanation": "return مكتوبة بعد قوس الحلقة، وتنفيذها يخرج من الدالة فوراً؛ هي لا تكرر الحلقة." },
+      { "id": "cout-builds", "label": "لأن cout تدخل حلقة الدالة وتجمع النص", "correct": false, "misconception_id": "cout_controls_loop", "explanation": "cout تطبع الناتج بعد اكتمال الدالة فقط. تراكم result يحدث في حلقة repeat قبل return." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sh-rows",
+    "concept": "height_controls_rows",
+    "type": "output",
+    "prompt": "كم صفاً يطبع هذا المستطيل عندما تكون h = 4، وما الناتج؟",
+    "code": "#include <iostream>\nusing namespace std;\nvoid printRectangle(int w, int h) {\n    for (int i = 1; i <= h; i++) {\n        for (int j = 1; j <= w; j++) {\n            cout << \"*\";\n        }\n        cout << endl;\n    }\n}\nint main() {\n    printRectangle(3, 4);\n    return 0;\n}\n",
+    "expectedOutput": "***\n***\n***\n***\n",
+    "options": [
+      { "id": "four-rows", "label": "4 صفوف، في كل صف 3 نجوم", "correct": true, "actualOutput": "***\n***\n***\n***\n" },
+      { "id": "three-rows", "label": "3 صفوف، لأن w = 3", "correct": false, "misconception_id": "height_width_swapped", "explanation": "الحلقة الخارجية مربوطة بـh، وكل لفة فيها تصنع صفاً. لذلك h = 4 تعني أربعة صفوف، بينما w تحدد عرض الصف." },
+      { "id": "five-rows", "label": "5 صفوف، لأن الشرط يحتوي <=", "correct": false, "misconception_id": "height_off_by_one", "explanation": "i تبدأ من 1 وتنتهي عند 4، فالقيم هي 1 و2 و3 و4: أربع لفات لا خمس." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sh-row-stars",
+    "concept": "triangle_row_stars",
+    "type": "output",
+    "prompt": "ما شكل المثلث، وكم نجمة تظهر في الصف الذي قيمة i فيه 3؟",
+    "code": "#include <iostream>\nusing namespace std;\nvoid printTriangle(int n) {\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= i; j++) {\n            cout << \"*\";\n        }\n        cout << endl;\n    }\n}\nint main() {\n    printTriangle(4);\n    return 0;\n}\n",
+    "expectedOutput": "*\n**\n***\n****\n",
+    "options": [
+      { "id": "growing", "label": "الأعداد 1 ثم 2 ثم 3 ثم 4؛ والصف الثالث فيه 3 نجوم", "correct": true, "actualOutput": "*\n**\n***\n****\n" },
+      { "id": "constant", "label": "كل صف فيه 4 نجوم", "correct": false, "misconception_id": "inner_limit_constant", "explanation": "حد الحلقة الداخلية هو i وليس n؛ لذلك يتغير عدد النجوم من صف إلى آخر." },
+      { "id": "one-extra", "label": "الصف الثالث فيه 4 نجوم لأننا نضيف نجمة إلى i", "correct": false, "misconception_id": "triangle_row_off_by_one", "explanation": "j تبدأ من 1 وتتوقف بعد i، فعدد اللفات يساوي i تماماً. عند i = 3 تطبع ثلاث نجوم." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sh-pyramid-spaces",
+    "concept": "pyramid_spaces",
+    "type": "output",
+    "prompt": "عند n = 4 وi = 2، كم مسافة تسبق نجوم الصف الثاني، وما الناتج الكامل؟",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int k = 0; k < times; k++) {\n        result = result + s;\n    }\n    return result;\n}\nvoid printPyramid(int n) {\n    for (int i = 1; i <= n; i++) {\n        cout << repeat(\" \", n - i);\n        cout << repeat(\"*\", 2 * i - 1) << endl;\n    }\n}\nint main() {\n    printPyramid(4);\n    return 0;\n}\n",
+    "expectedOutput": "   *\n  ***\n *****\n*******\n",
+    "options": [
+      { "id": "two-spaces", "label": "مسافتان؛ لأن n - i = 4 - 2", "correct": true, "actualOutput": "   *\n  ***\n *****\n*******\n" },
+      { "id": "i-spaces", "label": "مسافتان في الصف الأول ثم تزداد المسافات مع i", "correct": false, "misconception_id": "pyramid_spaces_increase", "explanation": "عدد المسافات n - i يقل كلما زادت i. الصف الأول فيه 3 مسافات، والثاني فيه مسافتان، والأخير بلا مسافات." },
+      { "id": "constant-spaces", "label": "ثلاث مسافات قبل كل صف لأن n - 1 = 3", "correct": false, "misconception_id": "pyramid_spaces_constant", "explanation": "المسافات تعتمد على i أيضاً، وليست n - 1 ثابتة. قيمها هنا 3 و2 و1 و0." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "sh-pyramid-stars",
+    "concept": "pyramid_odd_stars",
+    "type": "output",
+    "prompt": "ما أعداد النجوم التي تصنعها الصيغة 2 * i - 1، وما ناتج الهرم؟",
+    "code": "#include <iostream>\nusing namespace std;\nvoid printPyramid(int n) {\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n - i; j++) {\n            cout << \" \";\n        }\n        for (int j = 1; j <= 2 * i - 1; j++) {\n            cout << \"*\";\n        }\n        cout << endl;\n    }\n}\nint main() {\n    printPyramid(3);\n    return 0;\n}\n",
+    "expectedOutput": "  *\n ***\n*****\n",
+    "options": [
+      { "id": "odd", "label": "1 ثم 3 ثم 5 نجوم", "correct": true, "actualOutput": "  *\n ***\n*****\n" },
+      { "id": "even", "label": "2 ثم 4 ثم 6 نجوم", "correct": false, "misconception_id": "pyramid_missing_minus_one", "explanation": "الطرح 1 جزء من الصيغة. عند i = 1 يكون العدد 2 × 1 - 1 = 1، لا 2." },
+      { "id": "same-as-row", "label": "1 ثم 2 ثم 3 نجوم", "correct": false, "misconception_id": "pyramid_stars_equal_i", "explanation": "صيغة المثلث i تعطي 1 و2 و3، أما صيغة الهرم 2 * i - 1 فتعطي الأعداد الفردية 1 و3 و5." }
+    ],
+    "checkpoint": true
+  }
+]

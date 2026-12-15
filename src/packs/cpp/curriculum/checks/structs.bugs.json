@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ST1", "concept": "struct_missing_semicolon", "level": "easy", "failure": "compile", "title": "فاصلة بعد القالب",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n}\nint main() {\n    Player p = {\"Sara\", 7};\n    cout << p.name << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n};\nint main() {\n    Player p = {\"Sara\", 7};\n    cout << p.name << endl;\n    return 0;\n}\n",
+    "expectedOutput": "Sara\n", "bugRange": { "line": 7, "from": 1, "to": 2 },
+    "hints": ["المترجم يتوقع شيئاً بعد قوس struct الأخير.", "القوس في السطر 7 يغلق تعريف نوع لا دالة.", "تعريف struct ينتهي بقوس وفاصلة منقوطة.", "غيّر } إلى }; في ختام Player."],
+    "explanation": "تعريف struct يحتاج ; بعد القوس الأخير. الصيغة }; تخبر المترجم أن تعريف النوع انتهى."
+  },
+  {
+    "id": "ST2", "concept": "struct_member_dot", "level": "easy", "failure": "compile", "title": "الاسم خارج سجله",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Pet {\n    string name;\n    int age;\n};\nint main() {\n    Pet p = {\"Tom\", 3};\n    cout << name << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Pet {\n    string name;\n    int age;\n};\nint main() {\n    Pet p = {\"Tom\", 3};\n    cout << p.name << endl;\n    return 0;\n}\n",
+    "expectedOutput": "Tom\n", "bugRange": { "line": 10, "from": 13, "to": 17 },
+    "hints": ["لا يوجد متغير مستقل اسمه name داخل main.", "name حقل داخل السجل p.", "نصل إلى الحقل بنقطة بعد اسم السجل.", "اكتب p.name داخل cout."],
+    "explanation": "الحقل name تابع للسجل p. لذلك نطبع p.name، وليس name وحده."
+  },
+  {
+    "id": "ST3", "concept": "struct_array_member_order", "level": "normal", "failure": "compile", "title": "النقطة قبل الفهرس",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n};\nint main() {\n    Player team[2] = {{\"Omar\", 4}, {\"Dan\", 8}};\n    cout << team.name[0] << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n};\nint main() {\n    Player team[2] = {{\"Omar\", 4}, {\"Dan\", 8}};\n    cout << team[0].name << endl;\n    return 0;\n}\n",
+    "expectedOutput": "Omar\n", "bugRange": { "line": 10, "from": 13, "to": 25 },
+    "hints": ["team مصفوفة، وليست بطاقة واحدة.", "اختر بطاقة team[0] قبل طلب الحقل.", "النقطة تأتي بعد الفهرس لا قبله.", "اكتب team[0].name."],
+    "explanation": "نفهرس المصفوفة أولاً لنحصل على Player، ثم نستعمل النقطة لاختيار name: team[0].name."
+  },
+  {
+    "id": "ST4", "concept": "struct_function_parameter", "level": "normal", "failure": "compile", "title": "حقل بلا سجل داخل الدالة",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n    double score;\n};\ndouble price(Player p) {\n    return p.level * 10 + score;\n}\nint main() {\n    Player p = {\"Sara\", 7, 98.5};\n    cout << price(p) << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n    double score;\n};\ndouble price(Player p) {\n    return p.level * 10 + p.score;\n}\nint main() {\n    Player p = {\"Sara\", 7, 98.5};\n    cout << price(p) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "168.5\n", "bugRange": { "line": 10, "from": 27, "to": 32 },
+    "hints": ["الدالة تعرف معاملها p، ولا تعرف score مستقلاً.", "p.level صحيحة؛ طبق الفكرة نفسها على score.", "score حقل داخل Player الذي وصل إلى الدالة.", "اكتب return p.level * 10 + p.score;."],
+    "explanation": "داخل price يكون score جزءاً من المعامل p. الوصول الصحيح هو p.score."
+  },
+  {
+    "id": "ST5", "concept": "struct_best_tie", "level": "hard", "failure": "wrong_output", "title": "المتأخر يسلب التعادل",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    double score;\n};\nint main() {\n    Player team[3] = {{\"A\", 5}, {\"B\", 9}, {\"C\", 9}};\n    int best = 0;\n    for (int i = 1; i < 3; i++) {\n        if (team[i].score >= team[best].score) best = i;\n    }\n    cout << team[best].name << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    double score;\n};\nint main() {\n    Player team[3] = {{\"A\", 5}, {\"B\", 9}, {\"C\", 9}};\n    int best = 0;\n    for (int i = 1; i < 3; i++) {\n        if (team[i].score > team[best].score) best = i;\n    }\n    cout << team[best].name << endl;\n    return 0;\n}\n",
+    "expectedOutput": "B\n", "bugRange": { "line": 12, "from": 27, "to": 29 },
+    "hints": ["ظهر C بينما B هو أول صاحب النقاط 9.", "B وC متعادلان في النقاط، والمطلوب إبقاء الأول.", "علامة >= تحدّث best حتى عند تساوي النقاط.", "استعمل > بدلاً من >= في if."],
+    "explanation": "التحديث عند التساوي يجعل C يحل محل B. الشرط > يحدّث الفائز عند نقاط أكبر فقط، فيبقى أول صاحب أعلى نقاط."
+  },
+  {
+    "id": "ST6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "البطاقة سليمة", "trick": true,
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Book {\n    string title;\n    int pages;\n};\nint main() {\n    Book b = {\"Moon\", 120};\n    cout << b.title << \" \" << b.pages << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Book {\n    string title;\n    int pages;\n};\nint main() {\n    Book b = {\"Moon\", 120};\n    cout << b.title << \" \" << b.pages << endl;\n    return 0;\n}\n",
+    "expectedOutput": "Moon 120\n", "bugRange": { "line": 10, "from": 13, "to": 20 },
+    "hints": ["شغّل البرنامج قبل اختيار سطر مشتبه به.", "القالب مغلق بـ}; والوصول إلى الحقلين بالنقطة.", "الناتج Moon 120 يطابق القيم والترتيب المطلوبين.", "لا يوجد خطأ يحتاج إصلاحاً هذه المرة."],
+    "explanation": "التعريف والإنشاء والوصول إلى title وpages والناتج كلها سليمة. هذه جولة trick بلا مشتبه به."
+  }
+]

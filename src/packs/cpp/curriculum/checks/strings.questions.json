@@ -1,0 +1,40 @@
+[
+  {
+    "id": "st-index", "concept": "index_starts_at_one", "type": "output",
+    "prompt": "ماذا يطبع word[0] عندما تكون الكلمة moon؟",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    cout << word[0] << endl;\n    return 0;\n}\n",
+    "expectedOutput": "m\n",
+    "options": [
+      { "id": "m", "label": "m", "correct": true, "actualOutput": "m\n" },
+      { "id": "o", "label": "o", "correct": false, "misconception_id": "index_starts_at_one", "explanation": "word[1] هو o؛ أول حرف رقمه 0 ولذلك يطبع m." },
+      { "id": "moon", "label": "moon", "correct": false, "misconception_id": "array_name_prints_all", "explanation": "الفهرس [0] يختار حرفاً واحداً من الكلمة، وهو m." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "st-last", "concept": "last_index_is_length", "type": "multiple",
+    "prompt": "في sun ذات 3 حروف، ما رقم آخر حرف؟",
+    "options": [
+      { "id": "two", "label": "2", "correct": true },
+      { "id": "three", "label": "3", "correct": false, "misconception_id": "last_index_is_length", "explanation": "الأرقام 0 و1 و2. الطول 3 لكن آخر رقم 2، لذلك نطرح 1." },
+      { "id": "one", "label": "1", "correct": false, "misconception_id": "index_starts_at_one", "explanation": "الفهرس 1 للحرف الأوسط u؛ آخر حرف n رقمه 2." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "st-loop", "concept": "loop_goes_too_far", "type": "multiple",
+    "prompt": "أي حد يمر على حروف word دون تجاوز آخر عربة؟",
+    "options": [
+      { "id": "less", "label": "i < word.length()", "correct": true },
+      { "id": "less-equal", "label": "i <= word.length()", "correct": false, "misconception_id": "loop_goes_too_far", "explanation": "<= تدخل رقم الطول، وهو بعد آخر حرف. نتوقف قبله بـ<." },
+      { "id": "one", "label": "i < 1", "correct": false, "misconception_id": "loop_goes_too_far", "explanation": "هذا يمر على أول حرف فقط؛ الحد يتبع طول الكلمة." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "st-quotes", "concept": "char_vs_string_quotes", "type": "multiple",
+    "prompt": "أي مقارنة صحيحة بحرف o داخل word[i]؟",
+    "options": [
+      { "id": "single", "label": "word[i] == 'o'", "correct": true },
+      { "id": "double", "label": "word[i] == \"o\"", "correct": false, "misconception_id": "char_vs_string_quotes", "explanation": "الحرف الواحد بين علامتين مفردتين 'o'؛ المزدوجتان للكلمة النصية." },
+      { "id": "assign", "label": "word[i] = 'o'", "correct": false, "misconception_id": "single_equals", "explanation": "= تغيّر الحرف، و== تسأل إن كان يساوي o." }
+    ], "checkpoint": true
+  }
+]

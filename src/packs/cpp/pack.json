@@ -3,8 +3,8 @@
   "language": "C++",
   "worldName": "عالم C++",
   "worldTitle": "أساسيات صناعة الأوامر",
-  "teacherName": "المعلم رامز",
-  "teacherShortName": "رامز",
+  "teacherName": "المعلم عمرو",
+  "teacherShortName": "عمرو",
   "expressions": ["welcome", "happy", "thinking", "surprised", "proud", "encouraging", "empathetic", "playful", "waiting"],
   "colors": {
     "primary": "#5b5bd6",

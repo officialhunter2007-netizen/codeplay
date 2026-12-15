@@ -1,0 +1,50 @@
+[
+  {
+    "id": "RF1", "concept": "reference_call_without_ampersand", "level": "easy", "failure": "compile", "title": "عناوين بدل المتغيرين",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nvoid swapNums(int& a, int& b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\nint main() {\n    int x = 3;\n    int y = 8;\n    swapNums(&x, &y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid swapNums(int& a, int& b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\nint main() {\n    int x = 3;\n    int y = 8;\n    swapNums(x, y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "expectedOutput": "8 3\n", "stdin": "", "bugRange": { "line": 11, "from": 14, "to": 20 },
+    "hints": ["المترجم يرفض القيمتين المرسلتين إلى المعاملين المرجعيين.", "التعريف int& a وint& b صحيح؛ راجع سطر النداء.", "عند النداء نمرر المتغيرين نفسيهما، ولا نرسل عنوانيهما بعلامة &.", "اكتب swapNums(x, y); بدلاً من swapNums(&x, &y);."],
+    "explanation": "علامة & في تعريف int& a تجعل المعامل مرجعاً، أما &x في النداء فتحسب عنوان x ولا تمرر المتغير بالصورة المطلوبة. النداء الصحيح هو swapNums(x, y)."
+  },
+  {
+    "id": "RF2", "concept": "pass_by_value_copy", "level": "easy", "failure": "wrong_output", "title": "تبديل داخل نسختين",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nvoid swapNums(int a, int b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\nint main() {\n    int x = 3;\n    int y = 8;\n    swapNums(x, y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid swapNums(int& a, int& b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\nint main() {\n    int x = 3;\n    int y = 8;\n    swapNums(x, y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "expectedOutput": "8 3\n", "stdin": "", "bugRange": { "line": 3, "from": 15, "to": 27 },
+    "hints": ["الناتج بقي 3 8 رغم أن خطوات التبديل صحيحة.", "المعاملان a وb يحملان نسختين من x وy.", "التبديل يجب أن يحدث في الأصلين لا في نسختين تختفيان.", "غيّر التعريف إلى void swapNums(int& a, int& b)."],
+    "explanation": "التمرير بالقيمة ينشئ نسختين، لذلك يبدّل temp وa وb داخل الدالة فقط ويبقى x=3 وy=8. إضافة & إلى النوعين تجعل المعاملين مفتاحين للأصلين فينتج 8 3."
+  },
+  {
+    "id": "RF3", "concept": "swap_needs_temporary", "level": "normal", "failure": "wrong_output", "title": "ضاعت القيمة الأولى",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nvoid swapNums(int& a, int& b) {\n    a = b;\n    b = a;\n}\nint main() {\n    int x = 3;\n    int y = 8;\n    swapNums(x, y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid swapNums(int& a, int& b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\nint main() {\n    int x = 3;\n    int y = 8;\n    swapNums(x, y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "expectedOutput": "8 3\n", "stdin": "", "bugRange": { "line": 5, "from": 5, "to": 10 },
+    "hints": ["الناتج 8 8؛ إحدى القيمتين فقدت قبل إكمال التبديل.", "بعد a = b لم يعد في a القيمة القديمة 3.", "احفظ قيمة a الأولى في صندوق مؤقت قبل الكتابة فوقها.", "أضف int temp = a; قبل a = b; ثم اجعل السطر الأخير b = temp;."],
+    "explanation": "الإسناد a = b يجعل القيمتين 8، ثم ينسخ b = a القيمة 8 مرة أخرى. المتغير temp يحفظ 3 قبل أول إسناد، لذلك يصبح x=8 وy=3 بعد الإصلاح."
+  },
+  {
+    "id": "RF4", "concept": "input_needs_references", "level": "normal", "failure": "wrong_output", "title": "قراءة تصل إلى أصل واحد",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nvoid readTwo(int a, int& b) {\n    cin >> a >> b;\n}\nint main() {\n    int x = 0;\n    int y = 0;\n    readTwo(x, y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid readTwo(int& a, int& b) {\n    cin >> a >> b;\n}\nint main() {\n    int x = 0;\n    int y = 0;\n    readTwo(x, y);\n    cout << x << \" \" << y << endl;\n    return 0;\n}\n",
+    "expectedOutput": "17 29\n", "stdin": "17\n29\n", "bugRange": { "line": 3, "from": 14, "to": 19 },
+    "hints": ["مع المدخلين 17 و29 يظهر 0 29، وقيمة x الابتدائية لم تتغير.", "المعامل b مرجع، لكن المعامل a نسخة من x.", "cin تكتب 17 في النسخة a التي تختفي، بينما تكتب 29 في y عبر المرجع b.", "غيّر أول المعاملين إلى int& a لتصبح الدالة void readTwo(int& a, int& b)."],
+    "explanation": "x وy مهيأان بالصفر ليكون الناتج محدداً. القراءة في a النسخة لا تغير x فيبقى 0، أما b المرجع فيحدّث y إلى 29. جعل a مرجعاً أيضاً ينقل 17 إلى x."
+  },
+  {
+    "id": "RF5", "concept": "struct_reference_parameter", "level": "hard", "failure": "wrong_output", "title": "ترقية سجل مقلد",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nstruct Player {\n    int level;\n};\nvoid levelUp(Player p) {\n    p.level++;\n}\nint main() {\n    Player hero = {4};\n    levelUp(hero);\n    cout << hero.level << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nstruct Player {\n    int level;\n};\nvoid levelUp(Player& p) {\n    p.level++;\n}\nint main() {\n    Player hero = {4};\n    levelUp(hero);\n    cout << hero.level << endl;\n    return 0;\n}\n",
+    "expectedOutput": "5\n", "stdin": "", "bugRange": { "line": 6, "from": 14, "to": 22 },
+    "hints": ["بقي hero.level يساوي 4 رغم تنفيذ p.level++.", "المعامل Player p سجل جديد منسوخ عن hero.", "الزيادة حدثت في النسخة، والمطلوب مفتاح للسجل الأصلي.", "اكتب void levelUp(Player& p) مع بقاء النداء levelUp(hero);."],
+    "explanation": "تمرير Player بالقيمة ينسخ الحقول، لذلك تزيد levelUp نسخة p فقط ويبقى الأصل 4. المعامل Player& p يربط الاسم p بالسجل hero نفسه فيصبح مستواه 5."
+  },
+  {
+    "id": "RF6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "المفتاح سليم", "trick": true,
+    "buggyCode": "#include <iostream>\nusing namespace std;\nvoid doubleIt(int& n) {\n    n = n * 2;\n}\nint main() {\n    int number = 6;\n    doubleIt(number);\n    cout << number << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid doubleIt(int& n) {\n    n = n * 2;\n}\nint main() {\n    int number = 6;\n    doubleIt(number);\n    cout << number << endl;\n    return 0;\n}\n",
+    "expectedOutput": "12\n", "stdin": "", "bugRange": { "line": 3, "from": 15, "to": 21 },
+    "hints": ["شغّل الكود قبل اتهام علامة &.", "المعامل int& n مرجع صحيح والنداء يمرر number بلا علامة عنوان.", "تعديل n يعدل number نفسه، فيصبح الناتج 12 كما هو متوقع.", "لا يوجد خطأ يحتاج إصلاحاً في هذه الجولة."],
+    "explanation": "التعريف int& n والنداء doubleIt(number) والتعديل داخل الدالة كلها متوافقة. الناتج 12 صحيح؛ هذه جولة trick بلا خطأ."
+  }
+]

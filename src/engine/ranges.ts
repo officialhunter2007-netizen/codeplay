@@ -27,34 +27,40 @@ export function findAnchorOffsets(
   code: string,
   anchor: string,
   preferredLine?: number,
+  occurrence = 1,
 ): TextRange | null {
-  if (!anchor) return null;
+  if (!anchor || !Number.isInteger(occurrence) || occurrence < 1) return null;
+  const findColumn = (text: string): number => {
+    let column = -1;
+    for (let current = 0; current < occurrence; current += 1) {
+      column = text.indexOf(anchor, column + 1);
+      if (column === -1) return -1;
+    }
+    return column;
+  };
   const lines = code.split('\n');
-  const candidates: TextRange[] = [];
-  let lineStart = 0;
+  if (preferredLine !== undefined) {
+    if (!Number.isInteger(preferredLine) || preferredLine < 1 || preferredLine > lines.length) return null;
+    const column = findColumn(lines[preferredLine - 1]);
+    if (column === -1) return null;
+    const lineStart = lineColumnToOffset(code, preferredLine, 1);
+    if (lineStart === null) return null;
+    return { from: lineStart + column, to: lineStart + column + anchor.length };
+  }
 
-  lines.forEach((text, index) => {
-    let column = text.indexOf(anchor);
-    while (column !== -1) {
-      candidates.push({ from: lineStart + column, to: lineStart + column + anchor.length });
-      column = text.indexOf(anchor, column + Math.max(anchor.length, 1));
+  let lineStart = 0;
+  let remaining = occurrence;
+  for (const text of lines) {
+    let column = -1;
+    while (remaining > 0) {
+      column = text.indexOf(anchor, column + 1);
+      if (column === -1) break;
+      remaining -= 1;
+      if (remaining === 0) return { from: lineStart + column, to: lineStart + column + anchor.length };
     }
     lineStart += text.length + 1;
-    if (preferredLine === index + 1 && candidates.length > 0) {
-      // Preferred-line candidates are sorted first below.
-    }
-  });
-
-  if (candidates.length === 0) return null;
-  if (preferredLine) {
-    const start = lineColumnToOffset(code, preferredLine, 1);
-    const lineText = lines[preferredLine - 1];
-    if (start !== null && lineText !== undefined) {
-      const match = candidates.find((range) => range.from >= start && range.to <= start + lineText.length);
-      if (match) return match;
-    }
   }
-  return candidates[0];
+  return null;
 }
 
 export function getEditorTemplate(code: string, values: Record<string, string>): string {

@@ -1,0 +1,96 @@
+[
+  {
+    "id": "tc-no-crash",
+    "concept": "matching_catch_prevents_termination",
+    "type": "multiple",
+    "prompt": "رمى البرنامج throw \"عمر سالب\"; داخل try، وكانت بعده catch (const char* message). لماذا لم ينهَر البرنامج؟",
+    "explanation": "انتقل الخطأ من try إلى catch التي تقبل const char*، فالتقطت الرسالة وأكمل البرنامج بدلاً من إنهائه بسبب خطأ غير ملتقط.",
+    "options": [
+      { "id": "caught", "label": "لأن catch المطابقة التقطت الرسالة وأكمل البرنامج", "correct": true },
+      { "id": "ignored", "label": "لأن throw تحذف الخطأ ولا تفعل شيئاً", "correct": false, "misconception_id": "throw_has_no_effect", "explanation": "throw تنقل الخطأ إلى أقرب catch مطابقة؛ وإذا لم تجدها ينتهي البرنامج." },
+      { "id": "never-crashes", "label": "لأن برامج C++ لا تنهار عند الأخطاء", "correct": false, "misconception_id": "cpp_never_terminates_on_exception", "explanation": "قد ينتهي برنامج C++ عند وجود exception بلا catch مناسبة؛ الذي منع الانهيار هنا هو الشبكة المطابقة." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "tc-after-throw",
+    "concept": "throw_skips_following_try_code",
+    "type": "multiple",
+    "prompt": "داخل try جاء throw \"توقف\"; وبعده cout << \"بعد\";. ماذا يحدث لسطر cout؟",
+    "explanation": "عند تنفيذ throw لا تكمل try سطورها التالية، بل ينتقل التنفيذ مباشرة إلى أقرب catch تستطيع التقاط القيمة.",
+    "options": [
+      { "id": "skipped", "label": "لا يُنفّذ؛ ينتقل التنفيذ إلى catch المطابقة", "correct": true },
+      { "id": "runs-first", "label": "يُنفّذ أولاً ثم تبدأ catch", "correct": false, "misconception_id": "code_after_throw_runs", "explanation": "throw تخرج من المسار العادي فوراً، لذلك لا يصل التنفيذ إلى cout الذي بعدها." },
+      { "id": "runs-twice", "label": "يُنفّذ مرة داخل try ومرة داخل catch", "correct": false, "misconception_id": "catch_repeats_try", "explanation": "catch لا تعيد تشغيل try؛ هي تستقبل الخطأ وتنفذ جسمها فقط." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "tc-catch-needs-try",
+    "concept": "catch_requires_try",
+    "type": "multiple",
+    "prompt": "ماذا ينتج عن كتابة catch (const char* message) { } بلا كتلة try قبلها؟",
+    "explanation": "صياغة C++ تربط catch بكتلة try تسبقها مباشرة، ولذلك تكون catch المنفردة خطأ ترجمة.",
+    "options": [
+      { "id": "compile", "label": "خطأ ترجمة؛ يجب أن تتبع catch كتلة try", "correct": true },
+      { "id": "runtime", "label": "يعمل البرنامج ثم ينهار عند أول إدخال", "correct": false, "misconception_id": "catch_without_try_is_runtime", "explanation": "المشكلة في بنية الكود نفسها، فيرفضها المترجم قبل تشغيل البرنامج." },
+      { "id": "valid", "label": "كود سليم يلتقط كل الأخطاء في البرنامج", "correct": false, "misconception_id": "catch_is_global", "explanation": "catch ليست شبكة عامة مستقلة؛ لا بد من try تحدد المنطقة التي قد يأتي الخطأ منها." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "tc-negative-age",
+    "concept": "programmer_defines_exception_condition",
+    "type": "multiple",
+    "prompt": "عند إدخال العمر -3 ظهرت رسالة «العمر لا يمكن أن يكون سالباً». من قرر أن العمر السالب خطأ؟",
+    "explanation": "المبرمج كتب شرطاً مثل if (age < 0) throw \"العمر لا يمكن أن يكون سالباً\"; فاللغة لا تعرف قواعد العمر من تلقاء نفسها.",
+    "options": [
+      { "id": "programmer", "label": "المبرمج، بشرط يفحص age < 0 ثم ينفذ throw", "correct": true },
+      { "id": "compiler", "label": "مترجم C++ يعرف وحده أن العمر السالب ممنوع", "correct": false, "misconception_id": "cpp_knows_age_rules", "explanation": "C++ ترى عدداً صحيحاً فقط؛ قاعدة منع العمر السالب يكتبها المبرمج." },
+      { "id": "cin", "label": "cin ترفع throw تلقائياً لأي عدد سالب", "correct": false, "misconception_id": "cin_throws_negative_numbers", "explanation": "cin تقرأ العدد السالب كقيمة عادية؛ يلزم if لاتخاذ قرار throw." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "tc-divide-catch",
+    "concept": "catch_at_call_site",
+    "type": "multiple",
+    "prompt": "الدالة divide قد تنفذ throw \"صفر\";. أين نضع شبكة catch التي تلتقط الخطأ عند استدعائها في main؟",
+    "explanation": "نحيط استدعاء divide بكتلة try داخل main ونضع بعدها catch (const char* message)، فتستقبل الشبكة الخطأ الخارج من الدالة.",
+    "options": [
+      { "id": "call-site", "label": "بعد try التي تحيط باستدعاء divide في main", "correct": true },
+      { "id": "after-return", "label": "داخل divide بعد return مباشرة وبلا try", "correct": false, "misconception_id": "catch_after_return_without_try", "explanation": "السطر بعد return لا يكمل المسار العادي، وcatch تحتاج try أصلاً؛ الشبكة الصحيحة هنا عند الاستدعاء." },
+      { "id": "outside-main", "label": "خارج كل الدوال وبلا try حتى تكون عامة", "correct": false, "misconception_id": "global_catch_without_try", "explanation": "لا تُكتب catch منفردة خارج الدوال؛ نربطها بكتلة try تحيط بالعملية التي قد ترمي الخطأ." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "tc-done-flag",
+    "concept": "success_flag_after_risky_call",
+    "type": "multiple",
+    "prompt": "كتبنا done = 1; بعد divide(a, b) داخل try. متى يصبح done مساوياً 1؟",
+    "explanation": "لأن السطر بعد الاستدعاء، لا يصل إليه التنفيذ إذا رمت divide خطأ؛ لذلك يدل done=1 على أن القسمة تمت بلا throw.",
+    "options": [
+      { "id": "no-throw", "label": "فقط إذا عادت divide بلا throw", "correct": true },
+      { "id": "always", "label": "دائماً حتى إذا رمت divide خطأً", "correct": false, "misconception_id": "statements_after_throw_still_run", "explanation": "إذا رمت divide فلن يصل التنفيذ إلى done = 1؛ ينتقل إلى catch بدلاً منه." },
+      { "id": "catch", "label": "فقط عندما تدخل catch", "correct": false, "misconception_id": "catch_sets_success_flag", "explanation": "done = 1 موجود داخل try لا داخل catch، ويدل وصوله على النجاح لا على الالتقاط." }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "tc-output",
+    "concept": "try_catch_real_output",
+    "type": "output",
+    "prompt": "ماذا يطبع هذا البرنامج عندما يكون المدخل 15 ثم 0؟",
+    "code": "#include <iostream>\nusing namespace std;\nint divide(int a, int b) {\n    if (b == 0) throw \"لا قسمة على صفر\";\n    return a / b;\n}\nint main() {\n    int a, b;\n    cin >> a >> b;\n    try {\n        cout << divide(a, b) << endl;\n        cout << \"done=1\" << endl;\n    } catch (const char* message) {\n        cout << message << endl;\n        cout << \"done=0\" << endl;\n    }\n    cout << \"end\" << endl;\n    return 0;\n}\n",
+    "stdin": "15\n0\n",
+    "expectedOutput": "لا قسمة على صفر\ndone=0\nend\n",
+    "explanation": "المقام صفر، لذلك ترمي divide رسالة ولا يُطبع ناتج القسمة ولا done=1. تطبع catch الرسالة وdone=0، ثم يكمل البرنامج ويطبع end.",
+    "options": [
+      { "id": "caught-output", "label": "لا قسمة على صفر ثم done=0 ثم end", "correct": true, "actualOutput": "لا قسمة على صفر\ndone=0\nend\n" },
+      { "id": "success-output", "label": "0 ثم done=1 ثم end", "correct": false, "misconception_id": "division_by_zero_returns_zero", "explanation": "لا تعود divide بصفر؛ شرط b == 0 ينفذ throw قبل return، ولهذا لا يظهر done=1." },
+      { "id": "message-only", "label": "لا قسمة على صفر فقط ثم ينهار البرنامج", "correct": false, "misconception_id": "caught_exception_still_crashes", "explanation": "catch المطابقة تلتقط الرسالة، ويطبع البرنامج done=0 ثم يكمل إلى cout << \"end\" دون انهيار." }
+    ],
+    "checkpoint": true
+  }
+]

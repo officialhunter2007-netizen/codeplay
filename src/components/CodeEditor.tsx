@@ -40,29 +40,34 @@ import {
   completionKeymap,
 } from '@codemirror/autocomplete';
 import { cpp } from '@codemirror/lang-cpp';
+import { python } from '@codemirror/lang-python';
 import {
   bracketMatching,
-  foldGutter,
   HighlightStyle,
   indentOnInput,
   syntaxHighlighting,
 } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
-import type { CodeRange } from '../types/scene';
+import type { CodeRange, HighlightAnchor, ProgrammingLanguage } from '../types/scene';
 import type { EditorSelection } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets, findAnchorOffsets, lineColumnToOffset } from '../engine/ranges';
+import { logEvent } from '../engine/telemetry';
 
 export interface CodeEditorHandle {
   getCode: () => string;
   getSelection: () => EditorSelection;
   setCode: (code: string, mode?: 'instant' | 'typewriter') => Promise<void>;
-  editRange: (range: CodeRange, text: string) => void;
+  editRange: (range: CodeRange, text: string, mode?: 'instant' | 'typewriter') => Promise<void>;
+  prepareEdit: (range: CodeRange) => void;
+  cancelPreparation: () => void;
   insertAt: (line: number, text: string) => void;
   deleteRange: (range: CodeRange) => void;
   clear: () => void;
   setEditable: (editable: boolean) => void;
   highlightRange: (range: CodeRange) => void;
+  highlightRanges: (ranges: CodeRange[], style?: CodeRange['style']) => void;
+  highlightTexts: (anchors: HighlightAnchor[]) => void;
   highlightText: (anchor: string, line?: number, style?: CodeRange['style']) => void;
   clearHighlights: () => void;
   blur: (range?: CodeRange) => void;
@@ -76,16 +81,15 @@ export interface CodeEditorHandle {
   scrollSelectionIntoView: (visibleBottom?: number) => void;
   showGhost: (range: CodeRange, text: string) => void;
   clearGhost: () => void;
-  setLineSelectEnabled: (enabled: boolean) => void;
 }
 
 interface CodeEditorProps {
   initialCode: string;
-  onChange: (code: string) => void;
+  language?: ProgrammingLanguage;
+  onChange: (code: string, source: 'student' | 'teacher') => void;
   onStudentEdit: (change?: { inserted: number; deleted: number }) => void;
   onRun: () => void;
   onSelectionChange?: (selection: EditorSelection) => void;
-  onLineSelect?: (line: number) => void;
   onGhostDecision?: (accepted: boolean) => void;
   readOnly?: boolean;
 }
@@ -103,18 +107,49 @@ const annotationEffect = StateEffect.define<{ from: number; to: number; label: s
 const lockEffect = StateEffect.define<Array<{ from: number; to: number }>>();
 const ghostEffect = StateEffect.define<{ from: number; text: string; onDecision: (accepted: boolean) => void } | null>();
 
+class TeacherInsertionWidget extends WidgetType {
+  constructor(readonly style: CodeRange['style'] = 'glow') {
+    super();
+  }
+
+  eq(other: TeacherInsertionWidget) {
+    return other.style === this.style;
+  }
+
+  toDOM() {
+    const element = document.createElement('span');
+    element.className = `cm-teacher-highlight cm-teacher-insertion-point cm-teacher-${this.style ?? 'glow'}`;
+    element.setAttribute('data-teacher-anchor', 'true');
+    element.setAttribute('data-teacher-insertion', 'true');
+    element.setAttribute('aria-label', 'موضع الإدراج الذي يشير إليه عمرو');
+    element.setAttribute('role', 'img');
+    element.dir = 'ltr';
+    element.textContent = '\u200b';
+    return element;
+  }
+}
+
 const highlightField = StateField.define<DecorationSet>({
   create: () => Decoration.none,
   update(decorations, transaction) {
     decorations = decorations.map(transaction.changes);
     for (const effect of transaction.effects) {
       if (effect.is(highlightEffect)) {
-        decorations = Decoration.set(effect.value.map((range) =>
-          Decoration.mark({
+        decorations = Decoration.set(effect.value.map((range) => {
+          if (range.from === range.to) {
+            return Decoration.widget({
+              widget: new TeacherInsertionWidget(range.style),
+              side: 1,
+            }).range(range.from);
+          }
+          return Decoration.mark({
             class: `cm-teacher-highlight cm-teacher-${range.style ?? 'glow'}`,
-            attributes: { 'aria-label': 'الجزء الذي يشير إليه رامز' },
-          }).range(range.from, Math.max(range.from, range.to)),
-        ));
+            attributes: {
+              'aria-label': 'الجزء الذي يشير إليه عمرو',
+              'data-teacher-anchor': 'true',
+            },
+          }).range(range.from, Math.max(range.from, range.to));
+        }), true);
       }
     }
     return decorations;
@@ -148,8 +183,9 @@ class TeacherLabelWidget extends WidgetType {
   }
 
   toDOM() {
-    const element = document.createElement('span');
-    element.className = 'cm-teacher-label';
+    const element = document.createElement('div');
+    element.className = 'cm-teacher-label cm-teacher-label-block';
+    element.setAttribute('data-teacher-label', 'true');
     element.textContent = this.label;
     element.dir = 'rtl';
     return element;
@@ -163,14 +199,18 @@ const annotationField = StateField.define<DecorationSet>({
     for (const effect of transaction.effects) {
       if (effect.is(annotationEffect)) {
         const value = effect.value;
-        decorations = value
-          ? Decoration.set([
-              Decoration.widget({
-                widget: new TeacherLabelWidget(value.label),
-                side: 1,
-              }).range(value.to),
-            ])
-          : Decoration.none;
+        if (value) {
+          const lineEnd = transaction.state.doc.lineAt(value.to).to;
+          decorations = Decoration.set([
+            Decoration.widget({
+              widget: new TeacherLabelWidget(value.label),
+              block: true,
+              side: 1,
+            }).range(lineEnd),
+          ]);
+        } else {
+          decorations = Decoration.none;
+        }
       }
     }
     return decorations;
@@ -223,7 +263,7 @@ class GhostCodeWidget extends WidgetType {
   toDOM() {
     const wrapper = document.createElement('span');
     wrapper.className = 'cm-ghost-code';
-    wrapper.setAttribute('aria-label', 'اقتراح رامز الشبحي');
+    wrapper.setAttribute('aria-label', 'اقتراح عمرو الشبحي');
     const code = document.createElement('code');
     code.textContent = this.text;
     code.dir = 'ltr';
@@ -267,6 +307,7 @@ const ghostField = StateField.define<DecorationSet>({
 
 const editableCompartment = new Compartment();
 const readOnlyCompartment = new Compartment();
+const wholeBlurCompartment = new Compartment();
 
 const codeHighlightStyle = HighlightStyle.define([
   { tag: tags.keyword, color: 'var(--code-keyword)' },
@@ -278,6 +319,21 @@ const codeHighlightStyle = HighlightStyle.define([
   { tag: [tags.typeName, tags.className], color: 'var(--code-keyword)' },
   { tag: tags.definition(tags.variableName), color: 'var(--editor-text)' },
 ]);
+
+function insertIndentedNewline(view: EditorView): boolean {
+  const { state } = view;
+  const range = state.selection.main;
+  const line = state.doc.lineAt(range.from);
+  const before = state.sliceDoc(line.from, range.from);
+  const indent = before.match(/^[ \t]*/)?.[0] ?? '';
+  const insert = `\n${indent}`;
+  view.dispatch({
+    changes: { from: range.from, to: range.to, insert },
+    selection: { anchor: range.from + insert.length },
+    scrollIntoView: true,
+  });
+  return true;
+}
 
 const editorTheme = EditorView.theme({
   '&': {
@@ -294,19 +350,34 @@ const editorTheme = EditorView.theme({
     lineHeight: 'var(--leading-code)',
   },
   '.cm-line': { padding: '0 20px 0 12px' },
+  '.cm-teacher-highlight': { color: 'var(--editor-text)' },
   '.cm-gutters': {
     backgroundColor: 'var(--editor-gutter)',
     color: 'var(--code-comment)',
     border: 'none',
-    paddingLeft: '8px',
+    paddingLeft: '0',
+    minWidth: '2.5rem',
   },
   '.cm-activeLine': { backgroundColor: 'var(--editor-active-line)' },
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--text-muted)' },
+  '.cm-teacher-label-block': {
+    display: 'block',
+    margin: '0',
+    padding: '2px 20px 6px 12px',
+    transform: 'none',
+    whiteSpace: 'normal',
+  },
   '.cm-cursor': { borderLeftColor: 'var(--info)', borderLeftWidth: '2px' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
-    backgroundColor: 'var(--editor-selection) !important',
+    backgroundColor: 'var(--editor-selection)',
   },
-  '.cm-gutterElement': { padding: '0 8px 0 12px' },
+  '.cm-gutterElement': {
+    minWidth: '2.5rem',
+    padding: '0 6px',
+    textAlign: 'right',
+    fontFamily: 'var(--font-code)',
+    lineHeight: 'var(--leading-code)',
+  },
   '.cm-foldPlaceholder': { backgroundColor: 'var(--surface-2)', border: 'none', color: 'var(--text-muted)' },
   '.cm-tooltip': { backgroundColor: 'var(--surface-raised)', border: '1px solid var(--border)' },
   '.cm-panels': { backgroundColor: 'var(--surface)', color: 'var(--editor-text)' },
@@ -325,15 +396,20 @@ function readSelection(view: EditorView): EditorSelection {
 }
 
 const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEditor(
-  { initialCode, onChange, onStudentEdit, onRun, onSelectionChange, onLineSelect, onGhostDecision, readOnly = false },
+  { initialCode, language = 'cpp', onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, readOnly = false },
   forwardedRef,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView>();
   const typingGeneration = useRef(0);
-  const lineSelectEnabledRef = useRef(false);
-  const callbacksRef = useRef({ onChange, onStudentEdit, onRun, onSelectionChange, onLineSelect, onGhostDecision });
-  callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onLineSelect, onGhostDecision };
+  const callbacksRef = useRef({ onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision });
+  callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision };
+  const setTeacherStage = (stage?: 'preparing' | 'editing') => {
+    const host = containerRef.current;
+    if (!host) return;
+    if (stage) host.setAttribute('data-teacher-stage', stage);
+    else host.removeAttribute('data-teacher-stage');
+  };
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -347,7 +423,6 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
 
     const extensions: Extension[] = [
       lineNumbers(),
-      foldGutter({ openText: '⌄', closedText: '›' }),
       highlightActiveLineGutter(),
       highlightActiveLine(),
       history(),
@@ -358,17 +433,19 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       closeBrackets(),
       autocompletion(),
       highlightSelectionMatches(),
-      cpp(),
+      language === 'python' ? python() : cpp(),
       syntaxHighlighting(codeHighlightStyle, { fallback: true }),
       editableCompartment.of(EditorView.editable.of(!readOnly)),
       readOnlyCompartment.of(EditorState.readOnly.of(readOnly)),
+      wholeBlurCompartment.of(EditorView.editorAttributes.of({})),
       keymap.of([
         runKeymap,
         ...closeBracketsKeymap,
-        ...defaultKeymap,
         ...searchKeymap,
         ...historyKeymap,
         ...completionKeymap,
+        { key: 'Enter', run: insertIndentedNewline },
+        ...defaultKeymap,
         indentWithTab,
       ]),
       highlightField,
@@ -379,22 +456,49 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       lockedRangeFilter,
       editorTheme,
       EditorView.lineWrapping,
-      EditorView.contentAttributes.of({ 'aria-label': 'محرر كود C++', dir: 'ltr' }),
+      EditorView.contentAttributes.of({
+        'aria-label': language === 'python' ? 'محرر كود Python' : 'محرر كود C++',
+        dir: 'ltr',
+        autocapitalize: 'off',
+        autocorrect: 'off',
+        spellcheck: 'false',
+        translate: 'no',
+      }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged) {
-          callbacksRef.current.onChange(update.state.doc.toString());
           const isTeacherEdit = update.transactions.some((transaction) => transaction.annotation(teacherEdit));
+          const source = isTeacherEdit ? 'teacher' : 'student';
           if (!isTeacherEdit) {
-            let insertedCount = 0;
-            let deletedCount = 0;
-            update.changes.iterChanges((_fromA, toA, _fromB, _toB, inserted) => {
-              insertedCount += inserted.toString().length;
-              deletedCount += toA - _fromA;
-            });
-            callbacksRef.current.onStudentEdit({ inserted: insertedCount, deleted: deletedCount });
+            typingGeneration.current += 1;
+            setTeacherStage();
+          }
+          const changes: Array<{ from: number; to: number; inserted: string }> = [];
+          let insertedCount = 0;
+          let deletedCount = 0;
+          update.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
+            const text = inserted.toString();
+            insertedCount += text.length;
+            deletedCount += toA - fromA;
+            changes.push({ from: fromA, to: toA, inserted: text.slice(0, 4_000) });
+          });
+          const code = update.state.doc.toString();
+          logEvent('editor.change', {
+            source,
+            code: code.slice(0, 50_000),
+            length: code.length,
+            changes,
+          });
+          callbacksRef.current.onChange(code, source);
+          if (!isTeacherEdit) {
+            const change = { inserted: insertedCount, deleted: deletedCount };
+            queueMicrotask(() => callbacksRef.current.onStudentEdit(change));
           }
         }
-        if (update.selectionSet || update.docChanged) callbacksRef.current.onSelectionChange?.(readSelection(update.view));
+        if (update.selectionSet || update.docChanged) {
+          const selection = readSelection(update.view);
+          logEvent('editor.selection', selection);
+          callbacksRef.current.onSelectionChange?.(selection);
+        }
       }),
     ];
 
@@ -403,20 +507,21 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       parent: containerRef.current,
     });
     viewRef.current = view;
-    const handleLineClick = (event: MouseEvent) => {
-      if (!lineSelectEnabledRef.current) return;
-      const target = event.target as HTMLElement;
-      const gutter = target.closest('.cm-lineNumbers .cm-gutterElement');
-      if (!gutter) return;
-      const lineNumber = Number(gutter.textContent?.trim());
-      if (!Number.isInteger(lineNumber) || lineNumber <= 0) return;
-      event.preventDefault();
-      callbacksRef.current.onLineSelect?.(lineNumber);
+    let disposed = false;
+    const remeasure = () => {
+      if (!disposed) view.requestMeasure();
     };
-    view.dom.addEventListener('mousedown', handleLineClick);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(remeasure) : null;
+    resizeObserver?.observe(view.dom);
+    if (typeof document !== 'undefined' && document.fonts?.ready) void document.fonts.ready.then(remeasure);
+    window.addEventListener('load', remeasure);
+    window.setTimeout(remeasure, 0);
     return () => {
-      view.dom.removeEventListener('mousedown', handleLineClick);
+      disposed = true;
+      resizeObserver?.disconnect();
+      window.removeEventListener('load', remeasure);
       typingGeneration.current += 1;
+      setTeacherStage();
       view.destroy();
       viewRef.current = undefined;
     };
@@ -431,6 +536,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       const view = viewRef.current;
       if (!view) return;
       const generation = ++typingGeneration.current;
+      setTeacherStage();
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (mode === 'instant' || reduceMotion) {
         const selection = view.state.selection.main;
@@ -458,16 +564,80 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
           annotations: [teacherEdit.of(true), Transaction.addToHistory.of(false)],
           scrollIntoView: true,
         });
-        const pause = /[.;{}\n]/.test(code[index]) ? 36 : 20;
+        const pause = /[.;{}\n]/.test(code[index]) ? 52 : 30;
         await new Promise((resolve) => setTimeout(resolve, pause));
       }
     },
-    editRange: (range, text) => {
+    prepareEdit: (range) => {
       const view = viewRef.current;
       if (!view) return;
       const offsets = codeRangeToOffsets(view.state.doc.toString(), range);
       if (!offsets) return;
-      view.dispatch({ changes: { ...offsets, insert: text }, annotations: teacherEdit.of(true) });
+      typingGeneration.current += 1;
+      setTeacherStage('preparing');
+      view.dispatch({ effects: [
+        highlightEffect.of([{ ...offsets, style: 'glow' }]),
+        annotationEffect.of(null),
+      ] });
+      view.dispatch({ effects: EditorView.scrollIntoView(offsets.from, { y: 'center' }) });
+    },
+    cancelPreparation: () => {
+      typingGeneration.current += 1;
+      setTeacherStage();
+    },
+    editRange: async (range, text, mode = 'instant') => {
+      const view = viewRef.current;
+      if (!view) return;
+      const offsets = codeRangeToOffsets(view.state.doc.toString(), range);
+      if (!offsets) {
+        setTeacherStage();
+        return;
+      }
+      const generation = ++typingGeneration.current;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTeacherStage(mode === 'instant' || reduceMotion ? undefined : 'editing');
+      if (mode === 'instant' || reduceMotion) {
+        view.dispatch({ changes: { ...offsets, insert: text }, annotations: teacherEdit.of(true) });
+        return;
+      }
+
+      const isCurrent = () => generation === typingGeneration.current && viewRef.current === view;
+      const pause = (milliseconds: number) => new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
+      view.dispatch({ effects: [
+        highlightEffect.of([{ ...offsets, style: 'glow' }]),
+        annotationEffect.of(null),
+      ] });
+      view.dispatch({ effects: EditorView.scrollIntoView(offsets.from, { y: 'center' }) });
+      await pause(480);
+
+      for (let position = offsets.to; position > offsets.from; position -= 1) {
+        if (!isCurrent()) return;
+        view.dispatch({
+          changes: { from: position - 1, to: position, insert: '' },
+          selection: { anchor: position - 1 },
+          annotations: teacherEdit.of(true),
+          scrollIntoView: true,
+        });
+        await pause(105);
+      }
+      for (let index = 0; index < text.length; index += 1) {
+        if (!isCurrent()) return;
+        const position = offsets.from + index;
+        view.dispatch({
+          changes: { from: position, insert: text[index] },
+          selection: { anchor: position + 1 },
+          annotations: teacherEdit.of(true),
+          scrollIntoView: true,
+        });
+        await pause(/[.;{}\n]/.test(text[index]) ? 165 : 110);
+      }
+      if (!isCurrent()) return;
+      setTeacherStage();
+      view.dispatch({ effects: [highlightEffect.of([{
+        from: offsets.from,
+        to: offsets.from + text.length,
+        style: 'soft',
+      }])] });
     },
     insertAt: (line, text) => {
       const view = viewRef.current;
@@ -513,11 +683,37 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       ] });
       view.dispatch({ effects: EditorView.scrollIntoView(offsets.from, { y: 'center' }) });
     },
+    highlightRanges: (ranges, style) => {
+      const view = viewRef.current;
+      if (!view) return;
+      const code = view.state.doc.toString();
+      const highlights: HighlightSpec[] = ranges.flatMap((range) => {
+        const offsets = codeRangeToOffsets(code, range);
+        return offsets ? [{ ...offsets, style: style ?? range.style }] : [];
+      });
+      if (highlights.length === 0) return;
+      view.dispatch({ effects: [highlightEffect.of(highlights), annotationEffect.of(null)] });
+      view.dispatch({ effects: EditorView.scrollIntoView(highlights[0].from, { y: 'center' }) });
+    },
+    highlightTexts: (anchors) => {
+      const view = viewRef.current;
+      if (!view) return;
+      const code = view.state.doc.toString();
+      const highlights = anchors.flatMap((item) => {
+        const offsets = findAnchorOffsets(code, item.anchor, item.line, item.occurrence);
+        return offsets ? [{ ...offsets, style: item.style }] : [];
+      });
+      view.dispatch({ effects: [highlightEffect.of(highlights), annotationEffect.of(null)] });
+      if (highlights.length) view.dispatch({ effects: EditorView.scrollIntoView(highlights[0].from, { y: 'center' }) });
+    },
     highlightText: (anchor, line, style = 'glow') => {
       const view = viewRef.current;
       if (!view) return;
       const offsets = findAnchorOffsets(view.state.doc.toString(), anchor, line);
-      if (!offsets) return;
+      if (!offsets) {
+        view.dispatch({ effects: [highlightEffect.of([]), annotationEffect.of(null)] });
+        return;
+      }
       view.dispatch({ effects: [
         highlightEffect.of([{ ...offsets, style }]),
         annotationEffect.of(null),
@@ -531,7 +727,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       const view = viewRef.current;
       if (!view) return;
       if (!range) {
-        view.dom.classList.add('cm-whole-editor-blurred');
+        view.dispatch({ effects: wholeBlurCompartment.reconfigure(EditorView.editorAttributes.of({ class: 'cm-whole-editor-blurred' })) });
         return;
       }
       const offsets = codeRangeToOffsets(view.state.doc.toString(), range);
@@ -540,8 +736,10 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
     unblur: () => {
       const view = viewRef.current;
       if (!view) return;
-      view.dom.classList.remove('cm-whole-editor-blurred');
-      view.dispatch({ effects: blurEffect.of([]) });
+      view.dispatch({ effects: [
+        wholeBlurCompartment.reconfigure(EditorView.editorAttributes.of({})),
+        blurEffect.of([]),
+      ] });
     },
     annotate: (range, label) => {
       const view = viewRef.current;
@@ -581,10 +779,6 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       view.dispatch({ effects: ghostEffect.of({ from: offsets.from, text, onDecision: (accepted) => callbacksRef.current.onGhostDecision?.(accepted) }) });
     },
     clearGhost: () => viewRef.current?.dispatch({ effects: ghostEffect.of(null) }),
-    setLineSelectEnabled: (enabled) => {
-      lineSelectEnabledRef.current = enabled;
-      viewRef.current?.dom.classList.toggle('cm-line-select-enabled', enabled);
-    },
     scrollSelectionIntoView: (visibleBottom) => {
       const view = viewRef.current;
       if (!view) return;

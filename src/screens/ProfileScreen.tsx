@@ -12,6 +12,244 @@ const conceptDetails: Record<string, { title: string; example: string; descripti
   'first-program': { title: 'أول برنامج مكتمل', example: 'int main() { /* إبداعك */ }', description: 'كتبت وشغّلت وعدّلت برنامجاً حقيقياً من البداية للنهاية.' },
 };
 
+const journeyConceptTitles: Record<string, string> = {
+  for: 'حلقة for', 'for-counter': 'طباعة عدّاد الحلقة', 'for-table': 'جدول الضرب بحلقة',
+  'loop-direction': 'العدّ التنازلي', 'loop-step': 'الخطوة والاتجاه', while: 'حلقة while',
+  'while-input': 'الإدخال داخل while', 'while-division': 'عدّ الخانات', accumulator: 'المجموع المتراكم',
+  'nested-loops': 'الحلقات المتداخلة', 'loops-project': 'لوحة الأرقام السحرية',
+  'function-define': 'تعريف دالة', 'function-call': 'استدعاء الدوال', 'function-parameters': 'مدخلات الدالة',
+  'function-return': 'إرجاع قيمة بـreturn', 'function-reuse': 'إعادة استعمال الوصفة', 'functions-project': 'بطاقة المستطيل',
+  'array-index': 'فهرسة المصفوفة من صفر', 'array-assign': 'تعديل عربة', 'array-loop': 'المرور على المصفوفة',
+  'array-reverse': 'قراءة المصفوفة بالعكس', 'array-average': 'المجموع والمتوسط', 'array-max': 'إيجاد أعلى قيمة',
+  'array-min': 'إيجاد أقل قيمة', 'array-function': 'تمرير مصفوفة لدالة', 'arrays-project': 'بطاقة الدرجات',
+  'string-length': 'طول الكلمة', 'string-index': 'فهرسة الحروف', 'string-loop': 'المرور على الحروف',
+  'string-reverse': 'عكس الكلمة', 'string-count': 'عدّ حرف معين', 'string-combine': 'دمج الكلمات',
+  'string-compare': 'مقارنة الكلمات', 'string-getline': 'قراءة الجملة كاملة', 'strings-project': 'ورشة الكلمات',
+  'char-next': 'الحرف التالي', 'char-arithmetic': 'الحساب على الحروف', 'char-position': 'موضع الحرف',
+  'char-shift': 'إزاحة الحروف', 'char-wrap': 'الدوران حول الأبجدية', 'char-decode': 'فك الشيفرة',
+  'char-compare': 'مقارنة الحروف', 'chars-project': 'آلة الشيفرة السرية',
+  'rand-modulo': 'تحويل العشوائية إلى مدى', 'rand-sequence': 'رميات متتابعة وصناديقها',
+  'random-choice': 'قرار بقيمة عشوائية', 'random-range-n': 'رقم من 1 إلى n',
+  'random-range-lo-hi': 'مدى من lo إلى hi', 'random-loop': 'تكرار الرميات',
+  'random-shuffle': 'خلط القيم بصندوق مؤقت', 'random-guess-game': 'لعبة التخمين بالتلميحات',
+  'random-array-count': 'عدّ الأوجه في مصفوفة', 'random-project': 'لعبة خمّن كاملة',
+  'logic-and': 'الشرطان معاً بـ&&', 'logic-range-and': 'المدى والتسجيل معاً',
+  'logic-or': 'اختيار أحد الشرطين بـ||', 'logic-or-equality': 'المقارنة بـ||',
+  'logic-range': 'داخل المدى وخارجه', 'logic-estimate': 'المدى الشامل للحدود',
+  'logic-parentheses': 'تجميع الشروط بالأقواس', 'logic-project': 'نظام تذاكر الملاهي',
+  'switch-case': 'حالات switch', 'switch-default': 'الحالة الاحتياطية default',
+  'switch-break': 'إيقاف الشلال بـbreak', 'switch-cases': 'أبواب case المتعددة',
+  'switch-while': 'قائمة تتكرر بـwhile', 'switch-menu': 'قراءة الاختيار كل مرة',
+  'switch-state': 'حالة القائمة والعداد', 'switch-return': 'إرجاع الاختيار من دالة',
+  'switch-project': 'حاسبة الجيب', 'struct-dot': 'الوصول إلى حقول struct بالنقطة',
+  'struct-fields': 'تعريف حقول بأنواع مختلفة', 'struct-compare': 'مقارنة حقول السجلات',
+  'struct-array': 'خزانة سجلات struct', 'struct-average': 'المتوسط من حقول struct',
+  'struct-function': 'تمرير struct إلى دالة', 'struct-return': 'إرجاع قيمة من حقول struct',
+  'struct-best': 'البحث عن أفضل سجل', 'structs-project': 'دفتر اللاعبين',
+  'file-write': 'الكتابة في ملف', 'file-write-values': 'حفظ قيم متعددة',
+  'file-read-loop': 'القراءة حتى نهاية الملف', 'file-append': 'الإضافة دون محو القديم',
+  'file-persistence': 'بقاء القيم بين التشغيلات', 'file-struct': 'حفظ سجل كامل',
+  'files-project': 'دفتر النتائج الدائم',
+  'reference-parameter': 'تعديل الأصل بمعامل مرجعي', 'reference-reset': 'تصفير الأصل عبر مرجع',
+  'reference-state': 'حفظ الحالة بين النداءات', 'reference-swap': 'تبديل متغيرين بالمراجع',
+  'reference-sort-two': 'ترتيب صندوقين بالمراجع', 'reference-sort-three': 'دالة تستعمل دالة ترتيب',
+  'reference-input': 'القراءة داخل متغيرين أصليين', 'reference-struct-input': 'قراءة سجل عبر مرجع',
+  'reference-room': 'تحديث حقول سجل Room', 'reference-output-parameters': 'إخراج نتيجتين بمعاملين مرجعيين',
+  'reference-player': 'تحديث نقاط Player بالمرجع', 'reference-choice': 'الاختيار بين النسخة والمرجع',
+  'references-project': 'مشروع صندوق البريد', 'reference-rotate': 'تدوير ثلاث قيم بالمراجع',
+  'reference-min-max': 'الأصغر والأكبر عبر مرجعين',
+  'shape-repeat': 'دالة ختم النص', 'shape-banner': 'دالة تجمع دوال',
+  'shape-dashed': 'خط متقطع بدالة', 'shape-rectangle': 'رسم مستطيل بدالة',
+  'shape-square': 'إعادة استخدام دالة المستطيل', 'shape-strip': 'شريط صفوف مختومة',
+  'shape-triangle': 'مثلث متنامٍ', 'shape-full-triangle': 'بناء المثلث بالختم',
+  'shape-inverted-triangle': 'مثلث مقلوب', 'shape-pyramid-guided': 'مسافات الهرم ونجومه',
+  'shape-pyramid': 'دالة الهرم الكاملة', 'shape-tree': 'دالة تستدعي دالة الهرم',
+  'shape-frame': 'إطار مجوف', 'shape-functions-project': 'مشروع مصنع الأشكال',
+  'shape-diamond': 'ماسة من هرمتين',
+  'pointer-declaration': 'تعريف مؤشر يحفظ عنواناً', 'pointer-two-declarations': 'مؤشران لصندوقين',
+  'pointer-double': 'مؤشر إلى double', 'pointer-dereference-write': 'الكتابة عبر المؤشر',
+  'pointer-read-write': 'القراءة والتحديث عبر المؤشر', 'pointer-swap': 'تبديل قيم بمؤشرين',
+  'pointer-retarget': 'إعادة توجيه المؤشر', 'pointer-choice': 'توجيه المؤشر إلى الأكبر',
+  'pointer-selected-write': 'تحديث القيمة المختارة', 'pointer-small-zero': 'تصفير الصندوق الأصغر',
+  'pointer-array-element': 'مؤشر إلى عنصر مصفوفة', 'pointer-double-array': 'تحديث عنصر double',
+  'nullptr-guard': 'فحص المؤشر الفارغ', 'pointers-project': 'مشروع دليل البيوت',
+  'variables-declaration': 'تعريف المتغيرات', 'variables-assignment': 'إسناد قيمة جديدة',
+  'variables-types': 'أنواع القيم', 'variables-debugging': 'تتبع قيم المتغيرات',
+  'variables-player-card': 'بطاقة اللاعب بالمتغيرات', 'variables-output': 'طباعة المتغيرات',
+  'variables-swap': 'تبديل الصناديق', 'variables-cin': 'قراءة قيمة في متغير', variables: 'مشروع المتغيرات',
+  'cin-input': 'قراءة المستخدم بـcin', 'input-project': 'مشروع الإدخال التفاعلي',
+  'math-operators': 'العمليات الحسابية', 'cafe-invoice': 'فاتورة المقهى',
+  'if-conditions': 'الشروط بـif وelse', 'smart-cashier': 'الكاشير الذكي',
+  'logic-not': 'النفي بـ!', 'try-catch': 'شبكة try/catch', 'throw-message': 'إعلان الخطأ بـthrow',
+  'safe-function': 'دالة آمنة', 'safe-loop': 'إعادة السؤال بشبكة', 'try-catch-project': 'مشروع حاسبة الأمان',
+};
+
+const journeyConceptExamples: Record<string, string> = {
+  'rand-modulo': 'rand() % n + 1',
+  'rand-sequence': 'int second = rand() % 6 + 1;',
+  'random-choice': 'if (coin == 0) { /* ... */ }',
+  'random-range-n': 'rand() % n + 1',
+  'random-range-lo-hi': 'rand() % (hi - lo + 1) + lo',
+  'random-loop': 'for (int i = 0; i < 5; i++) { /* ... */ }',
+  'random-shuffle': 'temporary = numbers[i];',
+  'random-guess-game': 'while (guess != secret) { /* ... */ }',
+  'random-array-count': 'counts[d - 1] = counts[d - 1] + 1;',
+  'random-project': 'srand(time(0));',
+  'logic-and': 'age >= 10 && height >= 120',
+  'logic-range-and': 'age >= 6 && age <= 12 && registered == 1',
+  'logic-or': 'age < 5 || age >= 60',
+  'logic-or-equality': 'day == 5 || day == 6',
+  'logic-range': 'score >= 0 && score <= 100',
+  'logic-estimate': 'hour >= 8 && hour <= 21',
+  'logic-parentheses': 'age >= 60 || (coupon == 1 && age >= 18)',
+  'logic-project': 'if (age < 4) { /* مجانية */ }',
+  'switch-case': 'switch (choice) { case 1: /* ... */ }',
+  'switch-default': 'default: cout << "اختيار غير موجود";',
+  'switch-break': 'break;',
+  'switch-cases': 'case 1: /* ... */ break; case 2: /* ... */ break;',
+  'switch-while': 'while (choice != 3) { switch (choice) { /* ... */ } }',
+  'switch-menu': 'cin >> choice;',
+  'switch-state': 'count = count + 1;',
+  'switch-return': 'return level;',
+  'switch-project': 'switch (choice) { case 1: /* ... */ break; }',
+  'struct-dot': 'p.name',
+  'struct-fields': 'struct Pet { string name; int age; double weight; };',
+  'struct-compare': 'if (first.age >= second.age) { /* ... */ }',
+  'struct-array': 'team[i].name',
+  'struct-average': 'total = total + team[i].score;',
+  'struct-function': 'void printPet(Pet p) { /* ... */ }',
+  'struct-return': 'return p.level * 10 + p.score;',
+  'struct-best': 'if (team[i].level > team[best].level) { best = i; }',
+  'structs-project': 'if (team[i].score > team[best].score) { best = i; }',
+  'file-write': 'ofstream out("name.txt"); out << name; out.close();',
+  'file-write-values': 'out << score << endl;',
+  'file-read-loop': 'while (in >> score) { /* ... */ }',
+  'file-append': 'ofstream out("visitors.txt", ios::app);',
+  'file-persistence': 'in >> visits; visits = visits + 1;',
+  'file-struct': 'out << p.name << " " << p.level << " " << p.score;',
+  'files-project': 'ifstream in("scores.txt");',
+  'reference-parameter': 'void addTen(int& n) { n = n + 10; }',
+  'reference-reset': 'void resetScore(int& score) { score = 0; }',
+  'reference-state': 'n = n * 2 + 1;',
+  'reference-swap': 'void swapNums(int& a, int& b) { /* temp */ }',
+  'reference-sort-two': 'if (a > b) { swapNums(a, b); }',
+  'reference-sort-three': 'sortTwo(a, b); sortTwo(b, c); sortTwo(a, b);',
+  'reference-input': 'void readTwo(int& first, int& second) { cin >> first >> second; }',
+  'reference-struct-input': 'void readPerson(Person& person) { cin >> person.name >> person.age; }',
+  'reference-room': 'cin >> room.width >> room.height;',
+  'reference-output-parameters': 'void stats(int a, int b, int& sum, int& diff) { /* ... */ }',
+  'reference-player': 'player.score = player.score + points;',
+  'reference-choice': 'void showScore(int score); void addBonus(int& score);',
+  'references-project': 'addOne(x); show(x, y);',
+  'reference-rotate': 'temp = a; a = b; b = c; c = temp;',
+  'reference-min-max': 'void minMax(int a, int b, int& smaller, int& bigger) { /* ... */ }',
+  'shape-repeat': 'string repeat(string s, int times) { /* ... */ return result; }',
+  'shape-banner': 'void printBanner(string word, int width) { /* repeat */ }',
+  'shape-dashed': 'cout << repeat("-", n);',
+  'shape-rectangle': 'void printRectangle(int w, int h) { /* nested loops */ }',
+  'shape-square': 'void printSquare(int n) { printRectangle(n, n); }',
+  'shape-strip': 'void printStrip(string s, int rows) { /* ... */ }',
+  'shape-triangle': 'void printTriangle(int n) { /* nested loops */ }',
+  'shape-full-triangle': 'cout << repeat("*", i) << endl;',
+  'shape-inverted-triangle': 'for (int i = n; i >= 1; i--) { /* ... */ }',
+  'shape-pyramid-guided': 'repeat(" ", n - i); repeat("*", 2 * i - 1);',
+  'shape-pyramid': 'void printPyramid(int n) { /* ... */ }',
+  'shape-tree': 'void printTree(int n) { printPyramid(n); }',
+  'shape-frame': 'if (row == 1 || row == h) { /* border */ } else { /* inside */ }',
+  'shape-functions-project': 'switch (choice) { case 1: printRectangle(w, h); break; }',
+  'shape-diamond': 'void printDiamond(int n) { /* two pyramids */ }',
+  'pointer-declaration': 'int* p = &score;',
+  'pointer-two-declarations': 'int* px = &x; int* py = &y;',
+  'pointer-double': 'double* p = &score;',
+  'pointer-dereference-write': '*p = 42;',
+  'pointer-read-write': '*p = *p * 2;',
+  'pointer-swap': 'void swapValues(int* pa, int* pb) { /* ... */ }',
+  'pointer-retarget': 'p = &y;',
+  'pointer-choice': 'if (b > a) { p = &b; }',
+  'pointer-selected-write': '*p = *p + 100;',
+  'pointer-small-zero': 'if (a < b) { *p = 0; }',
+  'pointer-array-element': 'int* p = &arr[i];',
+  'pointer-double-array': 'double* p = &arr[i]; *p = *p * 2;',
+  'nullptr-guard': 'if (p != nullptr) { cout << *p; }',
+  'pointers-project': 'p = &a; if (p != nullptr) { *p = value; }',
+  'variables-declaration': 'int level = 7;', 'variables-assignment': 'score = 10;',
+  'variables-types': 'double points = 18.5;', 'variables-debugging': 'score = score + 1;',
+  'variables-player-card': 'cout << player << level << points;', 'variables-output': 'cout << points << endl;',
+  'variables-swap': 'int temp = a; a = b; b = temp;', 'variables-cin': 'cin >> score;', variables: 'string player = "Sara";',
+  'cin-input': 'cin >> name;', 'input-project': 'cin >> name >> age;',
+  'math-operators': 'total = coffee + cake + juice;', 'cafe-invoice': 'cout << total << endl;',
+  'if-conditions': 'if (age >= 10) { /* ... */ } else { /* ... */ }',
+  'smart-cashier': 'if (battery < 20) { cout << "اشحن هاتفك"; }',
+  'logic-not': 'if (!(age < 18)) { /* ... */ }',
+  'try-catch': 'try { /* ... */ } catch (const char* msg) { /* ... */ }',
+  'throw-message': 'if (b == 0) { throw "لا يمكن القسمة على صفر"; }',
+  'safe-function': 'int safeDivide(int a, int b) { if (b == 0) throw "..."; return a / b; }',
+  'safe-loop': 'while (done == 0) { try { /* ... */ } catch (const char* msg) { /* ... */ } }',
+  'try-catch-project': 'try { cout << divide(a, b); } catch (const char* msg) { /* ... */ }',
+  accumulator: 'total = total + scores[i];',
+  'nested-loops': 'for (int i = 1; i <= n; i++) { for (int j = 1; j <= i; j++) { /* ... */ } }',
+};
+
+const pythonConceptTitles: Record<string, string> = {
+  'python-first-word-complete': 'أول برنامج Python مكتمل',
+  'python-variables-complete': 'إتقان المتغيرات في Python',
+  'python-input-complete': 'برامج Python التفاعلية',
+  'python-math-complete': 'مشروع كاشير المقهى',
+  'python-rocket-project': 'رسم الصاروخ بالأوامر',
+  'python-captain-card': 'بطاقة القبطان بالمتغيرات',
+  'python-club-card': 'بطاقة النادي التفاعلية',
+  'python-cafe-shift': 'حساب وردية زبونين',
+  'python-int-input': 'تحويل الإجابة إلى عدد',
+  'python-assign-input': 'حفظ إجابة المستخدم',
+};
+
+export function detailForConcept(id: string): { title: string; example: string; description: string } {
+  const known = conceptDetails[id];
+  if (known) return known;
+  if (id.startsWith('python-')) {
+    const example = id.includes('input') || id.includes('club') ? 'name = input("ما اسمك؟ ")'
+      : id.includes('variable') || id.includes('captain') || id.includes('assignment') ? 'rocket_name = "نور"'
+        : id.includes('math') || id.includes('cafe') || id.includes('discount') || id.includes('division') ? 'total = price * count - discount'
+          : 'print("مرحبا")';
+    return {
+      title: pythonConceptTitles[id] ?? 'مهارة Python تطبيقية',
+      example,
+      description: 'أثبتّ هذه المهارة بتنفيذ Python حقيقي وبمدخلات متنوعة.',
+    };
+  }
+  const example = journeyConceptExamples[id] ?? (
+    id.startsWith('for') || id.startsWith('loop') ? 'for (int i = 1; i <= n; i++) { /* ... */ }'
+      : id.startsWith('while') ? 'while (condition) { /* غيّر الشرط */ }'
+        : id.startsWith('function') ? 'int area(int w, int h) { return w * h; }'
+          : id.startsWith('array') ? 'scores[i]'
+            : id.startsWith('string') ? 'word[i]'
+              : id.startsWith('char') ? "pos = (pos + shift) % 26;"
+                : 'total = total + value;'
+  );
+  return {
+    title: journeyConceptTitles[id] ?? 'مهارة C++ تطبيقية',
+    example,
+    description: 'أثبتّ هذه المهارة بكود حقيقي يعمل على قيم مختلفة.',
+  };
+}
+
+const journeyMilestones: Record<string, { title: string; body: string }> = {
+  loops: { title: 'مشغّل الدوّارات', body: 'صنعت لوحة أرقام تعمل لأي رقم' },
+  functions: { title: 'مخترع الأوامر', body: 'بنيت بطاقة مستطيل من دالتين' },
+  arrays: { title: 'قائد القطار', body: 'صنعت بطاقة درجات بمصفوفة واحدة' },
+  strings: { title: 'محلل الكلمات', body: 'بنيت ورشة تفحص أي كلمة لاتينية' },
+  chars: { title: 'صانع الشيفرة', body: 'صنعت آلة تشفّر الرسائل وتفكّها' },
+  random: { title: 'سيّد النرد', body: 'صنعت لعبة تخمين برقم سري وتلميحات' },
+  logic: { title: 'حارس البوابتين', body: 'صنعت نظام تذاكر بشروط مركبة' },
+  switch: { title: 'مصمم القوائم', body: 'صنعت حاسبة جيب تتكرر حتى الخروج' },
+  structs: { title: 'أمين الدفتر', body: 'صنعت دفتر لاعبين يختار الأفضل بالنقاط' },
+  files: { title: 'حافظ الذاكرة', body: 'صنعت دفتراً يبقى بعد إغلاق البرنامج' },
+  'try-catch': { title: 'مهدّئ الأخطاء', body: 'صنعت برنامجاً يحاول ويحتاط دون أن ينهار' },
+  'shape-functions': { title: 'مهندس فريق الدوال', body: 'بنيت مصنع أشكال من دوال تتعاون' },
+  references: { title: 'ساعي البريد الماهر', body: 'حدّثت الصناديق الأصلية عبر المراجع' },
+  pointers: { title: 'حارس العناوين', body: 'قرأت العناوين وحدّثت قيمها عبر المؤشرات' },
+};
+
 const interests = [
   ['football', 'كرة القدم'], ['games', 'الألعاب'], ['space', 'الفضاء'], ['cars', 'السيارات'],
   ['animals', 'الحيوانات'], ['cooking', 'الطبخ'], ['music', 'الموسيقى'], ['none', 'محايد'],
@@ -36,11 +274,15 @@ export default function ProfileScreen({ initialTab = 'profile', onBack, onMap }:
   const setSound = useProgressStore((state) => state.setSound);
   const stars = useTotalStars();
   const achievements = [
-    { id: 'program', title: 'أول «مرحبا»', body: 'شغّلت أول برنامج C++', earned: concepts.includes('print-text') || Boolean(completions['first-word']), icon: Code2 },
+    { id: 'program', title: 'أول «مرحبا»', body: 'شغّلت أول برنامج حقيقي', earned: concepts.includes('print-text') || concepts.includes('python-first-run') || Boolean(completions['first-word']) || Boolean(completions['python-first-word']), icon: Code2 },
     { id: 'fix', title: 'المُصلح الصغير', body: 'قرأت خطأ وأصلحته بنفسك', earned: concepts.includes('fix-semicolon'), icon: Award },
     { id: 'create', title: 'صانع المثلث', body: 'رسمت مثلث النجوم بمسافاته الصحيحة', earned: Boolean(completions['first-word']), icon: Medal },
     { id: 'hunter', title: 'المحقق الصغير', body: 'قبضت على خطأ في كود يبدو سليماً', earned: learningEvents.some((event) => event.type === 'bug_fixed'), icon: Search },
+    ...Object.entries(journeyMilestones).map(([id, milestone]) => ({
+      id, ...milestone, earned: Boolean(completions[id]), icon: Code2,
+    })),
   ];
+  const level = Math.min(19, Object.keys(completions).length + 1);
 
   const toggleInterest = (id: string) => {
     if (id === 'none') { setInterests(['none']); return; }
@@ -52,12 +294,12 @@ export default function ProfileScreen({ initialTab = 'profile', onBack, onMap }:
     <div className="profile-screen" data-world="cpp">
       <header className="simple-page-header page-shell"><div><button className="round-icon-button" onClick={onBack} aria-label={ar.back}><ArrowRight size={19} /></button><Logo /></div><h1>{initialTab === 'achievements' ? ar.achievements : ar.learningRecord}</h1><span /></header>
       <main className="profile-main page-shell">
-        <section className="profile-hero-card"><div className="large-profile-avatar"><UserRound size={32} /></div><div><span>{ar.welcomeBack}</span><h2>صديقنا المبرمج</h2><p>{ar.profileSubtitle}</p></div><div className="profile-level"><span>المستوى</span><strong>١</strong><small>مستكشف C++</small></div></section>
+        <section className="profile-hero-card"><div className="large-profile-avatar"><UserRound size={32} /></div><div><span>{ar.welcomeBack}</span><h2>صديقنا المبرمج</h2><p>{ar.profileSubtitle}</p></div><div className="profile-level"><span>المستوى</span><strong>{level.toLocaleString('ar-EG')}</strong><small>مستكشف C++</small></div></section>
         <section className="profile-stats"><div><span className="stat-icon purple"><Star size={21} fill="currentColor" /></span><strong>{stars}</strong><small>{ar.stars}</small></div><div><span className="stat-icon orange"><Flame size={21} fill="currentColor" /></span><strong>{streak}</strong><small>{ar.dayStreak}</small></div><div><span className="stat-icon cyan"><BookOpenCheck size={21} /></span><strong>{concepts.length}</strong><small>{ar.conceptsLearned}</small></div></section>
 
         <div className="profile-columns">
           <section className="learning-section"><div className="profile-section-title"><div><span>سجل المهارات</span><h2>{ar.learningRecord}</h2></div><BookOpenCheck size={22} /></div>
-            {concepts.length ? <div className="concept-list">{concepts.map((id) => { const detail = conceptDetails[id]; if (!detail) return null; return <article className="concept-card" key={id}><span className="concept-check"><Check size={16} /></span><div><h3>{detail.title}</h3><p>{detail.description}</p><code dir="ltr">{detail.example}</code></div></article>; })}</div> : <div className="profile-empty"><BookOpenCheck size={34} /><h3>أول مهارة تنتظرك</h3><p>ابدأ التحدي الأول، وستظهر هنا كل مهارة تتقنها مع مثال قصير.</p><button className="primary-button" onClick={onMap}>الذهاب إلى الرحلة</button></div>}
+            {concepts.length ? <div className="concept-list">{concepts.map((id) => { const detail = detailForConcept(id); return <article className="concept-card" key={id}><span className="concept-check"><Check size={16} /></span><div><h3>{detail.title}</h3><p>{detail.description}</p><code dir="ltr">{detail.example}</code></div></article>; })}</div> : <div className="profile-empty"><BookOpenCheck size={34} /><h3>أول مهارة تنتظرك</h3><p>ابدأ التحدي الأول، وستظهر هنا كل مهارة تتقنها مع مثال قصير.</p><button className="primary-button" onClick={onMap}>الذهاب إلى الرحلة</button></div>}
           </section>
           <aside className="achievements-section"><div className="profile-section-title"><div><span>لحظات تستحق الفرح</span><h2>{ar.achievements}</h2></div><Medal size={22} /></div><div className="achievement-list">{achievements.map(({ id, title, body, earned, icon: Icon }) => <article className={`achievement-card ${earned ? 'is-earned' : ''}`} key={id}><span><Icon size={23} /></span><div><h3>{title}</h3><p>{body}</p></div>{earned ? <Check size={16} /> : <small>قريباً</small>}</article>)}</div>
             <div className="profile-settings"><h3>تفضيلاتك</h3><button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}><span>{theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}{theme === 'light' ? ar.darkMode : ar.lightMode}</span><i className={theme === 'dark' ? 'on' : ''}><b /></i></button><button onClick={() => setSound(!sound)}><span>{sound ? <Volume2 size={18} /> : <VolumeX size={18} />}{ar.sound}</span><i className={sound ? 'on' : ''}><b /></i></button><div className="profile-interests"><h4>أمثلة تقترب منك</h4><p>تظهر في بعض المهام فقط، والشرح يبقى محايداً.</p><div>{interests.map(([id, label]) => <button key={id} className={studentCard.interests.includes(id) ? 'is-selected' : ''} onClick={() => toggleInterest(id)} aria-pressed={studentCard.interests.includes(id)}>{label}</button>)}</div></div></div>

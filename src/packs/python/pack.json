@@ -1,0 +1,23 @@
+{
+  "id": "python",
+  "language": "Python",
+  "worldName": "عالم Python",
+  "worldTitle": "من أول كلمة إلى كاشير المقهى",
+  "teacherName": "المعلم عمرو",
+  "teacherShortName": "عمرو",
+  "expressions": ["welcome", "happy", "thinking", "surprised", "proud", "encouraging", "empathetic", "playful", "waiting"],
+  "colors": {
+    "primary": "#3776ab",
+    "secondary": "#ffd343",
+    "glow": "#fff1a8"
+  },
+  "runner": {
+    "compiler": "python3",
+    "standard": "3.10",
+    "compileTimeoutMs": 10000,
+    "runTimeoutMs": 5000,
+    "memoryMb": 128,
+    "maxOutputBytes": 64000
+  },
+  "starterCode": "print(\"مرحبا\")\n"
+}

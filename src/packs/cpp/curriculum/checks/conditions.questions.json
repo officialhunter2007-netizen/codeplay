@@ -1,0 +1,199 @@
+[
+  {
+    "id": "c-boundary",
+    "concept": "condition-boundary",
+    "type": "output",
+    "prompt": "ما ناتج هذا البرنامج عندما يكون العمر 10 والشرط يستعمل > 10؟",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 10;\n    if (age > 10) {\n        cout << \"أكبر من عشر سنوات\" << endl;\n    } else {\n        cout << \"ليس أكبر من عشر سنوات\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "ليس أكبر من عشر سنوات\n",
+    "options": [
+      {
+        "id": "else-path",
+        "label": "ليس أكبر من عشر سنوات",
+        "correct": true,
+        "actualOutput": "ليس أكبر من عشر سنوات\n"
+      },
+      {
+        "id": "if-path",
+        "label": "أكبر من عشر سنوات",
+        "correct": false,
+        "misconception_id": "strict_greater_includes_equal",
+        "explanation": "العامل > يعني أكبر تماماً؛ لذلك 10 > 10 خطأ، وينتقل التنفيذ إلى else."
+      },
+      {
+        "id": "no-output",
+        "label": "لا يظهر شيء",
+        "correct": false,
+        "misconception_id": "false_condition_means_no_output",
+        "explanation": "عندما يكون شرط if خطأ ينفَّذ مسار else الموجود، ولذلك تظهر رسالته."
+      }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "c-path",
+    "concept": "condition-boundary",
+    "type": "multiple",
+    "prompt": "نريد دخول كل من عمره 10 سنوات أو أكثر. أي شرط نختار؟",
+    "options": [
+      {
+        "id": "at-least-ten",
+        "label": "if (age >= 10)",
+        "correct": true
+      },
+      {
+        "id": "strictly-over-ten",
+        "label": "if (age > 10)",
+        "correct": false,
+        "misconception_id": "boundary_excludes_ten",
+        "explanation": "الشرط > 10 يستبعد من عمره 10 تماماً؛ أما >= فتشمل 10 وما فوقها."
+      },
+      {
+        "id": "assign-ten",
+        "label": "if (age = 10)",
+        "correct": false,
+        "misconception_id": "assignment_instead_of_condition",
+        "explanation": "العلامة = تضع 10 داخل age بدلاً من فحص عمره الحالي؛ الشرط المناسب هو age >= 10."
+      }
+    ]
+  },
+  {
+    "id": "c-both-paths",
+    "concept": "if-else-paths",
+    "type": "output",
+    "prompt": "ماذا يطبع هذا البرنامج؟ انتبه إلى العلاقة بين if وelse.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 12;\n    if (age >= 10) {\n        cout << \"كبير\" << endl;\n    } else {\n        cout << \"صغير\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "كبير\n",
+    "options": [
+      {
+        "id": "if-only",
+        "label": "كبير فقط",
+        "correct": true,
+        "actualOutput": "كبير\n"
+      },
+      {
+        "id": "both",
+        "label": "كبير ثم صغير",
+        "correct": false,
+        "misconception_id": "if_else_both_paths_run",
+        "explanation": "if وelse مساران بديلان؛ نجاح الشرط ينفذ مسار if ويتجاوز else، فلا ينفذان معاً."
+      },
+      {
+        "id": "else-only",
+        "label": "صغير فقط",
+        "correct": false,
+        "misconception_id": "else_runs_after_true_if",
+        "explanation": "العمر 12 يجعل الشرط صحيحاً، لذلك ينفذ مسار if ولا ينفذ else."
+      }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "c-order",
+    "concept": "else-if-order",
+    "type": "output",
+    "prompt": "ما الناتج؟ تذكّر ماذا يحدث بعد أول شرط صحيح في السلسلة.",
+    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int score = 95;\n    if (score >= 90) {\n        cout << \"ممتاز\" << endl;\n    } else if (score >= 75) {\n        cout << \"جيد\" << endl;\n    } else {\n        cout << \"يحتاج إلى مراجعة\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "ممتاز\n",
+    "options": [
+      {
+        "id": "first-match",
+        "label": "ممتاز فقط",
+        "correct": true,
+        "actualOutput": "ممتاز\n"
+      },
+      {
+        "id": "all-matches",
+        "label": "ممتاز ثم جيد",
+        "correct": false,
+        "misconception_id": "else_if_runs_after_match",
+        "explanation": "بعد نجاح score >= 90 تتوقف السلسلة؛ لا تُفحص else if التالية ولو كان شرطها صحيحاً أيضاً."
+      },
+      {
+        "id": "last-match",
+        "label": "جيد فقط",
+        "correct": false,
+        "misconception_id": "last_true_condition_wins",
+        "explanation": "الفائز هو أول شرط صحيح لا آخر شرط صحيح؛ الشرط score >= 90 يتحقق أولاً."
+      }
+    ]
+  },
+  {
+    "id": "c-single-equals",
+    "concept": "assignment-vs-comparison",
+    "type": "multiple",
+    "prompt": "أي عبارة تصف الفرق بين = و== في C++ وصفاً صحيحاً؟",
+    "options": [
+      {
+        "id": "assign-compare",
+        "label": "= تضع قيمة في المتغير، و== تسأل هل القيمتان متساويتان",
+        "correct": true
+      },
+      {
+        "id": "compare-assign",
+        "label": "= تسأل عن التساوي، و== تضع قيمة في المتغير",
+        "correct": false,
+        "misconception_id": "assignment_comparison_reversed",
+        "explanation": "الوصف معكوس: = للإسناد، أما == فهي عامل المقارنة الذي يعيد true أو false."
+      },
+      {
+        "id": "same-meaning",
+        "label": "= و== تؤديان العمل نفسه داخل if",
+        "correct": false,
+        "misconception_id": "single_double_equals_equivalent",
+        "explanation": "عدد علامتي يساوي يغيّر المعنى: if (age = 10) تغيّر age، بينما if (age == 10) تقارنه من دون تغييره."
+      }
+    ],
+    "checkpoint": true
+  },
+  {
+    "id": "c-string-quotes",
+    "concept": "string-comparison",
+    "type": "multiple",
+    "prompt": "أي شرط يقارن قيمة name بالنص الحرفي Moon؟",
+    "code": "string name = \"Moon\";",
+    "options": [
+      {
+        "id": "quoted-literal",
+        "label": "if (name == \"Moon\")",
+        "correct": true
+      },
+      {
+        "id": "unquoted-literal",
+        "label": "if (name == Moon)",
+        "correct": false,
+        "misconception_id": "string_literal_without_quotes",
+        "explanation": "من دون علامتي تنصيص يعامل C++ الاسم Moon كمتغير أو اسم معرّف، لا كنص حرفي."
+      },
+      {
+        "id": "assign-literal",
+        "label": "if (name = \"Moon\")",
+        "correct": false,
+        "misconception_id": "string_assignment_instead_of_comparison",
+        "explanation": "هذا الشرط يسند \"Moon\" إلى name بسبب =؛ مقارنة النص تحتاج == مع بقاء النص بين علامتي تنصيص."
+      }
+    ]
+  },
+  {
+    "id": "c-case",
+    "concept": "string-case",
+    "type": "boolean",
+    "prompt": "صح أم خطأ: إذا كانت string name = \"Moon\"; فإن name == \"moon\" تكون true.",
+    "code": "string name = \"Moon\";\nbool same = (name == \"moon\");",
+    "options": [
+      {
+        "id": "false",
+        "label": "خطأ",
+        "correct": true
+      },
+      {
+        "id": "true",
+        "label": "صح",
+        "correct": false,
+        "misconception_id": "string_comparison_ignores_case",
+        "explanation": "مقارنة string حساسة لحالة الأحرف؛ الحرف M ليس مثل m، لذلك \"Moon\" لا تساوي \"moon\"."
+      }
+    ],
+    "checkpoint": true
+  }
+]

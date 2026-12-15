@@ -6,4 +6,20 @@
   --world-glow: #f5c96b;
   --world-soft: #ededff;
   --world-gradient: linear-gradient(135deg, #6666df 0%, #5151c4 55%, #397fac 100%);
+  --coach-identity-accent-soft: #f0dfd2;
+  --coach-identity-gradient: linear-gradient(145deg, var(--coach-surface) 0%, var(--coach-identity-accent-soft) 100%);
+  --coach-identity-shadow: 0 12px 32px rgba(64, 45, 31, 0.1), 0 2px 8px rgba(64, 45, 31, 0.06);
+  --coach-presence-bg: var(--coach-identity-accent-soft);
+  --coach-presence-ring: #9a5a35;
+  --coach-presence-shadow: 0 8px 20px rgba(91, 53, 30, 0.18);
+}
+
+:root[data-theme='dark'],
+[data-theme='dark'] [data-world='cpp'] {
+  --coach-identity-accent-soft: #403228;
+  --coach-identity-gradient: linear-gradient(145deg, var(--coach-surface) 0%, var(--coach-identity-accent-soft) 100%);
+  --coach-identity-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --coach-presence-bg: var(--coach-identity-accent-soft);
+  --coach-presence-ring: #edb98c;
+  --coach-presence-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
 }

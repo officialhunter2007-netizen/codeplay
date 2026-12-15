@@ -1,0 +1,112 @@
+[
+  {
+    "id": "c-if1",
+    "concept": "condition-syntax",
+    "level": "easy",
+    "failure": "compile",
+    "title": "شرط if بلا أقواس",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 10;\n    if age >= 10 {\n        cout << \"عشر سنوات أو أكثر\" << endl;\n    } else {\n        cout << \"أقل من عشر سنوات\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 10;\n    if (age >= 10) {\n        cout << \"عشر سنوات أو أكثر\" << endl;\n    } else {\n        cout << \"أقل من عشر سنوات\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "عشر سنوات أو أكثر\n",
+    "bugRange": {
+      "line": 6,
+      "from": 5,
+      "to": 19
+    },
+    "hints": [
+      "المشكلة في سطر if السادس، وليست في عمري 10 أو في أوامر cout.",
+      "قارن شكل الشرط بعد if بقواعد C++: أين تبدأ العبارة age >= 10 وأين تنتهي؟",
+      "شرط if يوضع كاملاً بين قوسين قبل قوس المجموعة {.",
+      "اجعل السطر السادس: if (age >= 10) {"
+    ],
+    "explanation": "تحتاج if إلى قوسين يحيطان بالشرط. الصيغة if (age >= 10) تفصل الشرط عن جسم if، وبعد الإصلاح يتحقق الشرط لأن age يساوي 10."
+  },
+  {
+    "id": "c-if2",
+    "concept": "if-semicolon",
+    "level": "easy",
+    "failure": "wrong_output",
+    "title": "فاصلة منقوطة بعد if",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 7;\n    if(age>=10);\n    {\n        cout << \"عشر سنوات أو أكثر\" << endl;\n    }\n    cout << \"انتهى الفحص\" << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 7;\n    if (age >= 10)\n    {\n        cout << \"عشر سنوات أو أكثر\" << endl;\n    }\n    cout << \"انتهى الفحص\" << endl;\n    return 0;\n}\n",
+    "expectedOutput": "انتهى الفحص\n",
+    "bugRange": {
+      "line": 6,
+      "from": 16,
+      "to": 17
+    },
+    "hints": [
+      "الكود يترجم، لكنه يطبع رسالة الكبار رغم أن age يساوي 7.",
+      "انظر إلى نهاية if(age>=10) في السطر السادس؛ هناك علامة زائدة.",
+      "الفاصلة المنقوطة بعد ) تجعل جسم if أمراً فارغاً، ثم تنفذ الكتلة التالية وحدها دائماً.",
+      "احذف ; من نهاية السطر السادس ليصبح if (age >= 10) وتتبعه الكتلة مباشرة."
+    ],
+    "explanation": "الفاصلة المنقوطة مباشرة بعد شرط if تنهي القرار بجسم فارغ. لذلك تصبح الكتلة التالية مستقلة وتنفذ دائماً؛ حذفها يربط الكتلة بالشرط، فلا تطبع رسالة الكبار عندما يكون العمر 7."
+  },
+  {
+    "id": "c-if3",
+    "concept": "assignment-vs-comparison",
+    "level": "normal",
+    "failure": "wrong_output",
+    "title": "استخدام = بدل ==",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 7;\n    if(age=10) {\n        cout << \"عشر سنوات أو أكثر\" << endl;\n    } else {\n        cout << \"أقل من عشر سنوات\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 7;\n    if (age == 10) {\n        cout << \"عشر سنوات أو أكثر\" << endl;\n    } else {\n        cout << \"أقل من عشر سنوات\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "أقل من عشر سنوات\n",
+    "bugRange": {
+      "line": 6,
+      "from": 11,
+      "to": 12
+    },
+    "hints": [
+      "البرنامج يترجم مع تحذير، لكنه يختار رسالة لا تناسب العمر 7.",
+      "راجع علامة يساوي داخل if(age=10) في السطر السادس.",
+      "العلامة = تسند 10 إلى age، والقيمة 10 تعامل كشرط صحيح؛ المقارنة تحتاج علامة أخرى.",
+      "استبدل = بـ == ليصبح الشرط if (age == 10)."
+    ],
+    "explanation": "في if(age=10) تسند العلامة = القيمة 10 إلى age، ثم تتحول نتيجة الإسناد 10 إلى true فيدخل المسار الأول. قد يحذر المترجم لكنه يترجم البرنامج؛ لذلك نستخدم == للمقارنة من دون تغيير العمر."
+  },
+  {
+    "id": "c-if4",
+    "concept": "else-if-order",
+    "level": "normal",
+    "failure": "wrong_output",
+    "title": "ترتيب شروط التقدير",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int score = 95;\n    if (score >= 50) {\n        cout << \"ناجح\" << endl;\n    } else if (score >= 90) {\n        cout << \"ممتاز\" << endl;\n    } else {\n        cout << \"يحتاج إلى مراجعة\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int score = 95;\n    if (score >= 90) {\n        cout << \"ممتاز\" << endl;\n    } else if (score >= 50) {\n        cout << \"ناجح\" << endl;\n    } else {\n        cout << \"يحتاج إلى مراجعة\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "ممتاز\n",
+    "bugRange": {
+      "line": 6,
+      "from": 5,
+      "to": 23
+    },
+    "hints": [
+      "العلامة 95 تستحق ممتاز، لكن البرنامج يطبع ناجح.",
+      "اقرأ شرطي if وelse if بالترتيب، وحدد أيهما يتحقق أولاً عندما score تساوي 95.",
+      "الشرط score >= 50 صحيح أيضاً، ولأنه أول شرط تتوقف السلسلة قبل الوصول إلى score >= 90.",
+      "اجعل if (score >= 90) أولاً، ثم else if (score >= 50) بعدها."
+    ],
+    "explanation": "تنفذ سلسلة if وelse if أول فرع صحيح فقط. وضع الشرط الأوسع score >= 50 أولاً يحجب تقدير ممتاز عن كل علامة من 50 فأعلى؛ لذلك نبدأ بالشرط الأكثر تحديداً score >= 90."
+  },
+  {
+    "id": "c-if5",
+    "concept": "condition-boundary",
+    "level": "normal",
+    "failure": "wrong_output",
+    "title": "مقارنة الحد 90",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int score = 90;\n    if (score > 90) {\n        cout << \"ممتاز\" << endl;\n    } else {\n        cout << \"أقل من ممتاز\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int score = 90;\n    if (score >= 90) {\n        cout << \"ممتاز\" << endl;\n    } else {\n        cout << \"أقل من ممتاز\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "ممتاز\n",
+    "bugRange": {
+      "line": 6,
+      "from": 15,
+      "to": 16
+    },
+    "hints": [
+      "المطلوب منح ممتاز للعلامة 90 أيضاً، لكن الناتج الحالي أقل من ممتاز.",
+      "اختبر شرط السطر السادس بعد تعويض score بالقيمة 90: هل 90 > 90؟",
+      "العامل > لا يشمل المساواة؛ نحتاج عاملاً يقبل أكبر من 90 أو يساويها.",
+      "استبدل > بـ >= ليصبح الشرط if (score >= 90)."
+    ],
+    "explanation": "الشرط score > 90 يستبعد العلامة 90 نفسها لأن 90 ليست أكبر من 90. أما score >= 90 فيشمل الحد، لذلك يدخل مسار ممتاز كما هو مطلوب."
+  }
+]

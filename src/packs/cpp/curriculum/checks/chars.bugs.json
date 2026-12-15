@@ -1,0 +1,50 @@
+[
+  {
+    "id": "CH1", "concept": "char_quotes", "level": "easy", "failure": "compile", "title": "تنصيص مزدوج للحرف",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    char c = \"a\";\n    cout << c << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    char c = 'a';\n    cout << c << endl;\n    return 0;\n}\n",
+    "expectedOutput": "a\n", "bugRange": { "line": 4, "from": 14, "to": 17 },
+    "hints": ["المترجم يرفض القيمة داخل char.", "char يحمل حرفاً واحداً لا نصاً.", "استعمل علامتين مفردتين.", "اكتب char c = 'a';."],
+    "explanation": "الحرف الواحد بين علامتين مفردتين، أما المزدوجتان فللكلمة string."
+  },
+  {
+    "id": "CH2", "concept": "prints_number", "level": "easy", "failure": "wrong_output", "title": "رقم بدل الحرف التالي",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    char c = 'a';\n    cout << c + 1 << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    char c = 'a';\n    char nextLetter = c + 1;\n    cout << nextLetter << endl;\n    return 0;\n}\n",
+    "expectedOutput": "b\n", "bugRange": { "line": 5, "from": 13, "to": 18 },
+    "hints": ["ظهر 98 بدلاً من b.", "الجمع يحدث حسابياً ثم تختار cout نوع الناتج.", "خزّن الناتج في char قبل الطباعة.", "اكتب char nextLetter = c + 1 واطبعه."],
+    "explanation": "c + 1 تعبير عددي فيطبع 98. تخزينه في char يعيده إلى الحرف b."
+  },
+  {
+    "id": "CH3", "concept": "forgot_minus_a", "level": "normal", "failure": "wrong_output", "title": "الموضع الكبير",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"abc\";\n    int shift = 3;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i];\n        pos = (pos + shift) % 26;\n        word[i] = pos + 'a';\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"abc\";\n    int shift = 3;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i] - 'a';\n        pos = (pos + shift) % 26;\n        word[i] = pos + 'a';\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "expectedOutput": "def\n", "bugRange": { "line": 8, "from": 19, "to": 26 },
+    "hints": ["الحروف خرجت رموزاً غير متوقعة.", "pos يجب أن يبدأ من 0 لا من 97.", "اطرح 'a' قبل الإزاحة والدوران.", "اكتب int pos = word[i] - 'a';."],
+    "explanation": "الدوران تعمل على الموضع من 0 إلى 25. تركنا الرقم الخفي الكبير بلا طرح 'a' فضاع الموضع."
+  },
+  {
+    "id": "CH4", "concept": "percent_missing", "level": "normal", "failure": "wrong_output", "title": "الأبجدية لا تدور",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"xyz\";\n    int shift = 3;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i] - 'a';\n        pos = pos + shift;\n        word[i] = pos + 'a';\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"xyz\";\n    int shift = 3;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i] - 'a';\n        pos = (pos + shift) % 26;\n        word[i] = pos + 'a';\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "expectedOutput": "abc\n", "bugRange": { "line": 9, "from": 9, "to": 26 },
+    "hints": ["بعد z ظهرت رموز أخرى.", "الإزاحة قد تتجاوز 25.", "الباقي % 26 يعيد الموضع إلى الدائرة.", "اكتب pos = (pos + shift) % 26;."],
+    "explanation": "الموضع بعد z يجب أن يعود إلى a. الباقي على 26 يحافظ على الدوران داخل الأبجدية."
+  },
+  {
+    "id": "CH5", "concept": "forgot_plus_a", "level": "hard", "failure": "wrong_output", "title": "الرقم لم يعد حرفاً",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"abc\";\n    int shift = 3;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i] - 'a';\n        pos = (pos + shift) % 26;\n        word[i] = pos;\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"abc\";\n    int shift = 3;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i] - 'a';\n        pos = (pos + shift) % 26;\n        word[i] = pos + 'a';\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "expectedOutput": "def\n", "bugRange": { "line": 10, "from": 19, "to": 22 },
+    "hints": ["الناتج رموز صغيرة غير مفهومة.", "pos رقم من 0 إلى 25 وليس حرفاً بعد.", "أضف 'a' لإعادة الموضع إلى حرف.", "اكتب word[i] = pos + 'a';."],
+    "explanation": "بعد حساب الموضع نعيده إلى المدى الأبجدي بإضافة 'a'؛ إسناد الموضع وحده يعطي رموزاً مختلفة."
+  },
+  {
+    "id": "CH6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "الشيفرة سليمة", "trick": true,
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    int shift = 13;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i] - 'a';\n        pos = (pos + shift) % 26;\n        word[i] = pos + 'a';\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string word = \"moon\";\n    int shift = 13;\n    for (int i = 0; i < word.length(); i++) {\n        int pos = word[i] - 'a';\n        pos = (pos + shift) % 26;\n        word[i] = pos + 'a';\n    }\n    cout << word << endl;\n    return 0;\n}\n",
+    "expectedOutput": "zbba\n", "bugRange": { "line": 9, "from": 9, "to": 33 },
+    "hints": ["شغّل الكود أولاً.", "الطرح والدوران والإعادة كلها موجودة.", "moon مع 13 تعطي zbba كما هو مطلوب.", "لا يوجد خطأ."],
+    "explanation": "كل محطات الشيفرة صحيحة والناتج zbba. لا مشتبه به هذه المرة."
+  }
+]

@@ -13,6 +13,7 @@ export function useVisualViewport(onResize?: (visibleBottom: number) => void) {
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        document.documentElement.style.setProperty('--app-height', `${viewport.height}px`);
         setKeyboardOpen(viewport.height < baseline * 0.78);
         callbackRef.current?.(viewport.height);
       });

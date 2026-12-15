@@ -29,4 +29,11 @@ describe('LiveSnapshot', () => {
     expect(verifySnapshotAnchor(snapshot, `${code}\n`, 'مرحبا')).toEqual({ valid: false, reason: 'stale_snapshot' });
     expect(verifySnapshotAnchor(snapshot, code, 'غير موجود')).toEqual({ valid: false, reason: 'missing_anchor' });
   });
+
+  it('never falls back to another line when the preferred line is wrong', () => {
+    const code = 'cout << "مرحبا";\nint main() {}\n';
+    const snapshot = createLiveSnapshot({ challengeId: 'c', sceneId: 's', goal: 'g', code, previousCode: '', cursor, result: null, idleSec: 0, attempts: 0 });
+    expect(verifySnapshotAnchor(snapshot, code, 'مرحبا', 2)).toEqual({ valid: false, reason: 'missing_anchor' });
+    expect(verifySnapshotAnchor(snapshot, code, 'مرحبا', 99)).toEqual({ valid: false, reason: 'missing_anchor' });
+  });
 });

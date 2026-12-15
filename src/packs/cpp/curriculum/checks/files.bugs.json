@@ -1,0 +1,50 @@
+[
+  {
+    "id": "FL1", "concept": "file_literal_instead_of_variable", "level": "easy", "failure": "wrong_output", "title": "كلمة name بدل الاسم",
+    "buggyCode": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\nint main() {\n    string name = \"Sara\";\n    ofstream out(\"name.txt\");\n    out << \"name\" << endl;\n    out.close();\n    ifstream in(\"name.txt\");\n    string saved;\n    in >> saved;\n    cout << saved << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\nint main() {\n    string name = \"Sara\";\n    ofstream out(\"name.txt\");\n    out << name << endl;\n    out.close();\n    ifstream in(\"name.txt\");\n    string saved;\n    in >> saved;\n    cout << saved << endl;\n    in.close();\n    return 0;\n}\n",
+    "expectedOutput": "Sara\n", "bugRange": { "line": 8, "from": 12, "to": 18 },
+    "hints": ["الملف يعيد كلمة name لا Sara.", "علامتا التنصيص تصنعان نصاً ثابتاً.", "المطلوب قيمة الصندوق name.", "اكتب out << name << endl; بلا تنصيص."],
+    "explanation": "كتابة \"name\" تحفظ الكلمة حرفياً. إزالة التنصيص تجعل out يكتب قيمة المتغير Sara."
+  },
+  {
+    "id": "FL2", "concept": "single_file_read", "level": "easy", "failure": "wrong_output", "title": "درجة واحدة فقط",
+    "buggyCode": "#include <iostream>\n#include <fstream>\nusing namespace std;\nint main() {\n    ofstream out(\"scores.txt\");\n    out << \"80 90 70\";\n    out.close();\n    ifstream in(\"scores.txt\");\n    int score;\n    int total = 0;\n    int count = 0;\n    in >> score;\n    total = total + score;\n    count = count + 1;\n    in.close();\n    cout << total << endl;\n    cout << count << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <fstream>\nusing namespace std;\nint main() {\n    ofstream out(\"scores.txt\");\n    out << \"80 90 70\";\n    out.close();\n    ifstream in(\"scores.txt\");\n    int score;\n    int total = 0;\n    int count = 0;\n    while (in >> score) {\n        total = total + score;\n        count = count + 1;\n    }\n    in.close();\n    cout << total << endl;\n    cout << count << endl;\n    return 0;\n}\n",
+    "expectedOutput": "240\n3\n", "bugRange": { "line": 12, "from": 5, "to": 16 },
+    "hints": ["الناتج 80 و1 رغم وجود ثلاث درجات.", "السطر المشتبه يقرأ قيمة واحدة.", "كرر القراءة والجمع حتى نهاية الملف.", "ضع الجمع والعد داخل while (in >> score)."],
+    "explanation": "عملية >> منفردة تقرأ أول درجة فقط. حلقة while (in >> score) تمر على الدرجات كلها ثم تتوقف."
+  },
+  {
+    "id": "FL3", "concept": "append_vs_overwrite", "level": "normal", "failure": "wrong_output", "title": "اختفت Sara",
+    "buggyCode": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\nint main() {\n    ofstream seed(\"names.txt\");\n    seed << \"Sara\\n\";\n    seed.close();\n    ofstream out(\"names.txt\");\n    out << \"Omar\\n\";\n    out.close();\n    ifstream in(\"names.txt\");\n    string name;\n    while (in >> name) {\n        cout << name << endl;\n    }\n    in.close();\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\nint main() {\n    ofstream seed(\"names.txt\");\n    seed << \"Sara\\n\";\n    seed.close();\n    ofstream out(\"names.txt\", ios::app);\n    out << \"Omar\\n\";\n    out.close();\n    ifstream in(\"names.txt\");\n    string name;\n    while (in >> name) {\n        cout << name << endl;\n    }\n    in.close();\n    return 0;\n}\n",
+    "expectedOutput": "Sara\nOmar\n", "bugRange": { "line": 9, "from": 5, "to": 30 },
+    "hints": ["بقي Omar وحده في الدفتر.", "الفتح الثاني استبدل المحتوى القديم.", "نحتاج وضع الإضافة عند فتح names.txt.", "استعمل ofstream out(\"names.txt\", ios::app);."],
+    "explanation": "الفتح الافتراضي محو Sara قبل كتابة Omar. ios::app يجعل الكتابة تلحق بالمحتوى القديم."
+  },
+  {
+    "id": "FL4", "concept": "total_reset_inside", "level": "normal", "failure": "wrong_output", "title": "حصّالة داخل القراءة",
+    "buggyCode": "#include <iostream>\n#include <fstream>\nusing namespace std;\nint main() {\n    ofstream out(\"scores.txt\");\n    out << \"80 90 70\";\n    out.close();\n    ifstream in(\"scores.txt\");\n    int score;\n    while (in >> score) {\n        int total = 0;\n        total = total + score;\n    }\n    in.close();\n    int total = 0;\n    cout << total << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <fstream>\nusing namespace std;\nint main() {\n    ofstream out(\"scores.txt\");\n    out << \"80 90 70\";\n    out.close();\n    ifstream in(\"scores.txt\");\n    int score;\n    int total = 0;\n    while (in >> score) {\n        total = total + score;\n    }\n    in.close();\n    cout << total << endl;\n    return 0;\n}\n",
+    "expectedOutput": "240\n", "bugRange": { "line": 11, "from": 9, "to": 22 },
+    "hints": ["المجموع النهائي صفر.", "هناك total داخل while وآخر خارجها.", "الصندوق الداخلي يتجدد كل لفة ولا يملأ الخارجي.", "عرّف total مرة واحدة قبل while واجمع فيه."],
+    "explanation": "تعريف total داخل حلقة الملف يصنع حصّالة جديدة كل قراءة. الحصّالة الصحيحة تبدأ قبل الحلقة."
+  },
+  {
+    "id": "FL5", "concept": "file_closed_before_read", "level": "hard", "failure": "wrong_output", "title": "أغلق الباب قبل القراءة",
+    "buggyCode": "#include <iostream>\n#include <fstream>\nusing namespace std;\nint main() {\n    ofstream out(\"scores.txt\");\n    out << \"80 90 70\";\n    out.close();\n    ifstream in(\"scores.txt\");\n    int score;\n    int total = 0;\n    in.close();\n    while (in >> score) {\n        total = total + score;\n    }\n    cout << total << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <fstream>\nusing namespace std;\nint main() {\n    ofstream out(\"scores.txt\");\n    out << \"80 90 70\";\n    out.close();\n    ifstream in(\"scores.txt\");\n    int score;\n    int total = 0;\n    while (in >> score) {\n        total = total + score;\n    }\n    in.close();\n    cout << total << endl;\n    return 0;\n}\n",
+    "expectedOutput": "240\n", "bugRange": { "line": 11, "from": 5, "to": 15 },
+    "hints": ["المجموع صفر رغم وجود الأرقام.", "ابحث عن مكان in.close().", "لا يمكن القراءة بعد إغلاق الملف.", "انقل in.close() إلى ما بعد while."],
+    "explanation": "إغلاق in قبل الحلقة يجعل أول قراءة تفشل، فلا تدخل while. الإغلاق يأتي بعد آخر قراءة."
+  },
+  {
+    "id": "FL6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "الدفتر سليم", "trick": true,
+    "buggyCode": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\nint main() {\n    ofstream seed(\"names.txt\");\n    seed << \"Sara\\n\";\n    seed.close();\n    ofstream out(\"names.txt\", ios::app);\n    out << \"Omar\\n\";\n    out.close();\n    ifstream in(\"names.txt\");\n    string name;\n    while (in >> name) {\n        cout << name << endl;\n    }\n    in.close();\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\n\nint main() {\n    ofstream seed(\"names.txt\");\n    seed << \"Sara\\n\";\n    seed.close();\n    ofstream out(\"names.txt\", ios::app);\n    out << \"Omar\\n\";\n    out.close();\n    ifstream in(\"names.txt\");\n    string name;\n    while (in >> name) {\n        cout << name << endl;\n    }\n    in.close();\n    return 0;\n}\n",
+    "expectedOutput": "Sara\nOmar\n", "bugRange": { "line": 9, "from": 5, "to": 40 },
+    "hints": ["شغّل الكود قبل اتهام سطر.", "الكتابة الأولى والإضافة والقراءة مرتبة.", "ios::app موجود والملفان يُغلقان في مكانهما.", "لا يوجد خطأ."],
+    "explanation": "الدفتر يحفظ Sara ثم يضيف Omar ويقرأهما بالترتيب. جميع الخطوات سليمة ولا مشتبه به."
+  }
+]

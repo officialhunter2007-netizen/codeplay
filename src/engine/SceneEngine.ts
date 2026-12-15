@@ -6,25 +6,45 @@ import type {
   Emotion,
   EngineEvent,
   ExecutionResult,
+  HighlightAnchor,
   Scene,
   SceneStep,
+  ReferenceOutputRequest,
   SpotlightTarget,
   WaitSpec,
 } from '../types/scene';
 
+const HINT_READING_POLL_MS = 100;
+
+function isVisualStep(step: SceneStep): boolean {
+  return 'spotlight' in step || 'highlight_range' in step || 'highlight_ranges' in step || 'highlight_texts' in step || 'highlight_text' in step
+    || 'highlight_output' in step || 'annotate' in step || 'blur' in step;
+}
+
+function spokenStepText(step: SceneStep): string | null {
+  if ('say' in step) return step.say;
+  if ('give_task' in step) return step.give_task.text;
+  if ('ask_choice' in step) return step.ask_choice.question;
+  return null;
+}
+
 export interface SceneEngineHost {
   getContext(result?: ExecutionResult): CheckContext;
-  say(text: string, emotion?: Emotion): void;
+  /** Resolves narration before a visual group and its spoken explanation are painted together. */
+  prepareSay?(text: string): void | Promise<void>;
+  say(text: string, emotion?: Emotion): void | Promise<void>;
   setEmotion(emotion: Emotion): void;
   spotlight(target: SpotlightTarget | null): void;
   highlightRange(range: CodeRange): void;
+  highlightRanges?: (ranges: CodeRange[], style?: CodeRange['style']) => void;
+  highlightTexts?: (anchors: HighlightAnchor[]) => void;
   highlightText(anchor: string, line?: number, style?: CodeRange['style']): void;
   highlightOutput(range?: { from?: number; to?: number }): void;
   clearHighlights(): void;
   blur(target: 'editor' | 'output', range?: CodeRange): void;
   unblur(target: 'editor' | 'output'): void;
   annotate(range: CodeRange, label: string): void;
-  setCode(code: string, mode: 'instant' | 'typewriter'): Promise<void>;
+  setCode(code: string, mode: 'instant' | 'typewriter', options?: { keepOutput?: boolean }): Promise<void>;
   editRange(range: CodeRange, text: string): void;
   insertAt(line: number, text: string): void;
   deleteRange(range: CodeRange): void;
@@ -35,6 +55,8 @@ export interface SceneEngineHost {
   lockRanges(ranges: CodeRange[]): void;
   unlockRanges(): void;
   run(autoInput?: string): Promise<void>;
+  teacherDemo?(code: string): Promise<void>;
+  showReferenceOutput?(request: ReferenceOutputRequest): void;
   onSceneChange(scene: Scene, index: number, total: number): void;
   onWaiting(wait: WaitSpec | null): void;
   onChoices(choices: Array<{ id: string; label: string; next?: string }>): void;
@@ -44,6 +66,9 @@ export interface SceneEngineHost {
   onComplete(): void;
   onError(message: string): void;
   onProgress(sceneId: string, stepIndex: number): void;
+  /** An empty hint revokes the hint previously published for the old wait. */
+  onHintAvailable?(hint: string, level: number): void;
+  isTeacherReading?(): boolean;
   stepThrough?(speed?: number): Promise<void>;
   showVariables?(vars: Array<{ name: string; value: string }>): void;
   showDiagram?(type: string, data: unknown): void;
@@ -79,15 +104,17 @@ export class SceneEngine {
   private history: string[] = [];
   private hintTimer?: ReturnType<typeof setTimeout>;
   private eventTimer?: ReturnType<typeof setTimeout>;
+  private hintPublished = false;
   private failedAttempts = 0;
   private destroyed = false;
+  private visualFresh = false;
 
   constructor(scenes: Scene[], host: SceneEngineHost) {
     this.scenes = scenes;
     this.host = host;
   }
 
-  start(sceneId = this.scenes[0]?.id, addHistory = false): void {
+  start(sceneId = this.scenes[0]?.id, addHistory = false, resumeStep = 0): void {
     if (!sceneId || this.destroyed) return;
     const scene = this.scenes.find((item) => item.id === sceneId);
     if (!scene) {
@@ -99,11 +126,16 @@ export class SceneEngine {
     }
     this.generation += 1;
     this.clearTimers();
+    this.revokeHint();
     this.waiting = null;
     this.choiceOptions = [];
     this.failedAttempts = 0;
     this.current = scene;
-    this.stepIndex = 0;
+    // Saved progress points at the step to execute. If a scene shrank since the
+    // save, resume its last real step rather than skipping its pending action.
+    const lastStepIndex = Math.max(0, scene.steps.length - 1);
+    this.stepIndex = Math.max(0, Math.min(resumeStep, lastStepIndex));
+    this.visualFresh = false;
     this.host.onWaiting(null);
     this.host.onChoices([]);
     this.host.onSceneChange(scene, this.scenes.indexOf(scene), this.scenes.length);
@@ -111,54 +143,59 @@ export class SceneEngine {
   }
 
   next(): void {
-    if (!this.waiting || this.waiting.event !== 'next') return;
-    this.resumeAfterSuccess();
+    const wait = this.waiting;
+    if (!wait || wait.event !== 'next') return;
+    this.resumeAfterSuccess(wait, this.generation);
   }
 
   notifyEdit(): void {
-    if (this.waiting?.event === 'edit') void this.handleEvent({ type: 'edit' });
+    this.dispatchEvent({ type: 'edit' });
   }
 
   notifyRun(result: ExecutionResult): void {
-    if (this.waiting?.event === 'run') void this.handleEvent({ type: 'run', result });
+    this.dispatchEvent({ type: 'run', result });
   }
 
   notifyInputFinished(): void {
-    if (this.waiting?.event === 'program_input_finished') {
-      void this.handleEvent({ type: 'program_input_finished' });
-    }
+    this.dispatchEvent({ type: 'program_input_finished' });
   }
 
   choose(choiceId: string): void {
-    if (this.waiting?.event !== 'choice') return;
+    const wait = this.waiting;
+    if (wait?.event !== 'choice') return;
     const choice = this.choiceOptions.find((item) => item.id === choiceId);
     if (!choice) return;
+    const generation = this.generation;
+    if (!this.isCurrentWait(wait, generation)) return;
     if (choice.next) this.start(choice.next, true);
-    else this.resumeAfterSuccess();
+    else this.resumeAfterSuccess(wait, generation);
   }
 
   notifyPrediction(choiceId: string): void {
-    if (this.waiting?.event === 'prediction') void this.handleEvent({ type: 'prediction', choice: choiceId });
+    this.dispatchEvent({ type: 'prediction', choice: choiceId });
   }
 
   notifyInterests(interests: string[]): void {
-    if (this.waiting?.event === 'interests') void this.handleEvent({ type: 'interests', choice: interests.join(',') });
+    this.dispatchEvent({ type: 'interests', choice: interests.join(',') });
   }
 
   notifyLine(line: number): void {
-    if (this.waiting?.event === 'line') void this.handleEvent({ type: 'line', line });
+    this.dispatchEvent({ type: 'line', line });
   }
 
   notifyBugHunt(): void {
-    if (this.waiting?.event === 'bug_hunt') void this.handleEvent({ type: 'bug_hunt' });
+    this.dispatchEvent({ type: 'bug_hunt' });
   }
 
   cancelWait(): void {
-    if (this.waiting) this.resumeAfterSuccess();
+    const wait = this.waiting;
+    if (wait) this.resumeAfterSuccess(wait, this.generation);
   }
 
   skip(): void {
-    if (!this.current) return;
+    if (!this.current || this.destroyed) return;
+    this.clearTimers();
+    this.revokeHint();
     this.host.onChoices([]);
     this.host.spotlight(null);
     this.host.clearHighlights();
@@ -190,14 +227,16 @@ export class SceneEngine {
     this.destroyed = true;
     this.generation += 1;
     this.clearTimers();
+    this.revokeHint();
   }
 
   private async process(generation: number): Promise<void> {
     while (this.current && generation === this.generation && !this.destroyed) {
-      const steps = this.current.steps;
+      const scene = this.current;
+      const steps = scene.steps;
       if (this.stepIndex >= steps.length) {
-        if (this.current.next) {
-          this.start(this.current.next, true);
+        if (scene.next) {
+          this.start(scene.next, true);
         } else {
           this.host.onWaiting(null);
         }
@@ -205,21 +244,46 @@ export class SceneEngine {
       }
 
       const step = steps[this.stepIndex];
-      this.host.onProgress(this.current.id, this.stepIndex);
+      await this.prepareVisualSpeech(steps, this.stepIndex);
+      if (generation !== this.generation || this.destroyed || this.current !== scene) return;
+      this.host.onProgress(scene.id, this.stepIndex);
+      if (generation !== this.generation || this.destroyed || this.current !== scene) return;
       this.stepIndex += 1;
       const shouldPause = await this.execute(step, generation);
-      if (shouldPause || generation !== this.generation) return;
+      if (shouldPause || generation !== this.generation || this.destroyed) return;
     }
+  }
+
+  private async prepareVisualSpeech(steps: SceneStep[], stepIndex: number): Promise<void> {
+    if (!this.host.prepareSay || !isVisualStep(steps[stepIndex])) return;
+    let spokenIndex = stepIndex + 1;
+    while (spokenIndex < steps.length && isVisualStep(steps[spokenIndex])) spokenIndex += 1;
+    const spokenStep = steps[spokenIndex];
+    if (!spokenStep) return;
+    const text = spokenStepText(spokenStep);
+    if (text) await this.host.prepareSay(text);
   }
 
   /** Returns true when the engine must wait for the student. */
   private async execute(step: SceneStep, generation: number): Promise<boolean> {
+    if (generation !== this.generation || this.destroyed) return true;
     try {
-      if ('say' in step) this.host.say(step.say, step.emotion);
+      const visualStep = isVisualStep(step);
+      const isSpokenStep = 'say' in step || 'give_task' in step || 'ask_choice' in step;
+      if (visualStep) this.visualFresh = true;
+      if (isSpokenStep && !this.visualFresh) {
+        this.host.clearHighlights();
+        this.host.spotlight(null);
+      }
+      if (isSpokenStep) this.visualFresh = false;
+      if ('clear_highlights' in step || 'clear_spotlight' in step) this.visualFresh = false;
+      if ('say' in step) await this.host.say(step.say, step.emotion);
       else if ('emotion' in step) this.host.setEmotion(step.emotion);
       else if ('spotlight' in step) this.host.spotlight(step.spotlight);
       else if ('clear_spotlight' in step) this.host.spotlight(null);
       else if ('highlight_range' in step) this.host.highlightRange(step.highlight_range);
+      else if ('highlight_ranges' in step) this.host.highlightRanges?.(step.highlight_ranges.ranges, step.highlight_ranges.style);
+      else if ('highlight_texts' in step) this.host.highlightTexts?.(step.highlight_texts.anchors);
       else if ('highlight_text' in step) {
         this.host.highlightText(step.highlight_text.anchor, step.highlight_text.line, step.highlight_text.style);
       } else if ('highlight_output' in step) {
@@ -228,7 +292,7 @@ export class SceneEngine {
       else if ('blur' in step) this.host.blur(step.blur.target, step.blur.range);
       else if ('unblur' in step) this.host.unblur(step.unblur.target);
       else if ('annotate' in step) this.host.annotate(step.annotate.range, step.annotate.label);
-      else if ('set_code' in step) await this.host.setCode(step.set_code.code, step.set_code.mode);
+      else if ('set_code' in step) await this.host.setCode(step.set_code.code, step.set_code.mode, { keepOutput: step.set_code.keep_output });
       else if ('edit_range' in step) this.host.editRange(step.edit_range.range, step.edit_range.new_text);
       else if ('insert_at' in step) this.host.insertAt(step.insert_at.line, step.insert_at.text);
       else if ('delete_range' in step) this.host.deleteRange(step.delete_range.range);
@@ -239,11 +303,13 @@ export class SceneEngine {
       else if ('lock_ranges' in step) this.host.lockRanges(step.lock_ranges.ranges);
       else if ('unlock_ranges' in step) this.host.unlockRanges();
       else if ('run' in step) await this.host.run(step.run.auto_input);
+      else if ('teacher_demo' in step) await this.host.teacherDemo?.(step.teacher_demo.code);
+      else if ('reference_output' in step) this.host.showReferenceOutput?.(step.reference_output);
       else if ('wait_for' in step) {
         this.beginWaiting(step.wait_for, generation);
         return true;
       } else if ('give_task' in step) {
-        this.host.say(step.give_task.text, 'encouraging');
+        await this.host.say(step.give_task.text, 'encouraging');
         this.beginWaiting({
           event: 'run',
           check: step.give_task.check,
@@ -254,7 +320,7 @@ export class SceneEngine {
         }, generation);
         return true;
       } else if ('ask_choice' in step) {
-        this.host.say(step.ask_choice.question, 'thinking');
+        await this.host.say(step.ask_choice.question, 'thinking');
         this.choiceOptions = step.ask_choice.options;
         this.host.onChoices(this.choiceOptions);
         this.beginWaiting({ event: 'choice' }, generation);
@@ -290,7 +356,9 @@ export class SceneEngine {
         return true;
       }
       else if ('predict_output' in step) {
+        if (!this.canOpenInteraction()) return false;
         this.host.predictOutput?.(step.predict_output.concept, step.predict_output.distractors);
+        if (generation !== this.generation || this.destroyed) return true;
         this.beginWaiting({ event: 'prediction', concept: step.predict_output.concept }, generation);
         return true;
       }
@@ -302,8 +370,20 @@ export class SceneEngine {
         return true;
       }
       else if ('quick_check' in step) {
-        this.choiceOptions = this.host.quickCheck?.(step.quick_check.question_id) ?? [];
-        this.host.onChoices(this.choiceOptions);
+        if (!this.host.quickCheck || !this.canOpenInteraction()) {
+          this.choiceOptions = [];
+          this.host.onChoices([]);
+          return false;
+        }
+        const options = this.host.quickCheck(step.quick_check.question_id);
+        if (generation !== this.generation || this.destroyed) return true;
+        this.choiceOptions = options;
+        // The QuickCheckOverlay renders the prompt together with these options and
+        // calls choose() on answer, so we must not also surface them as bare
+        // coach choices (that would hide the question and show only buttons).
+        this.host.onChoices([]);
+        if (generation !== this.generation || this.destroyed) return true;
+        if (!options.length) return false;
         this.beginWaiting({ event: 'choice' }, generation);
         return true;
       }
@@ -325,35 +405,80 @@ export class SceneEngine {
       }
     } catch (error) {
       console.error('CodePlay: scene step failed safely', error);
-      this.host.onError('حدث عارض بسيط. تخطّيته لنكمل معاً.');
+      if (generation === this.generation && !this.destroyed) {
+        this.host.onError('حدث عارض بسيط. تخطّيته لنكمل معاً.');
+      }
     }
-    return false;
+    return generation !== this.generation || this.destroyed;
+  }
+
+  private canOpenInteraction(): boolean {
+    if (this.host.isTeacherReading?.()) return false;
+    const context = this.host.getContext();
+    const result = context.result;
+    const hasUnresolvedError = Boolean(
+      context.errorId
+      || context.mistakeId
+      || result?.error
+      || result?.ok === false
+      || result?.diagnostics?.some((diagnostic) => diagnostic.severity === 'error'),
+    );
+    return !hasUnresolvedError;
   }
 
   private beginWaiting(wait: WaitSpec, generation: number): void {
+    if (generation !== this.generation || this.destroyed) return;
+    this.clearTimers();
+    this.revokeHint();
     this.waiting = wait;
     this.host.onWaiting(wait);
+    if (!this.isCurrentWait(wait, generation)) return;
+
     if (wait.event === 'time') {
-      this.eventTimer = setTimeout(() => {
-        if (generation === this.generation) void this.handleEvent({ type: 'time' });
+      const timer = setTimeout(() => {
+        if (this.eventTimer === timer) this.eventTimer = undefined;
+        void this.handleEvent({ type: 'time' }, wait, generation);
       }, Math.max(0, (wait.time_sec ?? 1) * 1000));
+      this.eventTimer = timer;
     }
     if (wait.hint_after_sec || wait.hints?.length) {
-      // Add 2 s buffer so the hint never fires mid-typewriter animation.
+      // Keep the existing buffer; reading state below provides the actual guard.
       const delay = Math.max(10, (wait.hint_after_sec ?? 40)) * 1000 + 2000;
-      this.hintTimer = setTimeout(() => {
-        if (generation === this.generation && this.waiting === wait) {
-          this.host.say(wait.hints?.[0] ?? 'خذ وقتك. جرّب خطوة صغيرة ثم اضغط تشغيل.', 'encouraging');
-        }
-      }, delay);
+      this.scheduleHint(wait, generation, delay);
     }
   }
 
-  private async handleEvent(event: EngineEvent): Promise<void> {
+  private scheduleHint(wait: WaitSpec, generation: number, delay: number): void {
+    if (!this.isCurrentWait(wait, generation)) return;
+    const timer = setTimeout(() => {
+      if (this.hintTimer === timer) this.hintTimer = undefined;
+      if (!this.isCurrentWait(wait, generation)) return;
+
+      const reading = this.host.isTeacherReading?.() ?? false;
+      if (!this.isCurrentWait(wait, generation)) return;
+      if (reading) {
+        this.scheduleHint(wait, generation, HINT_READING_POLL_MS);
+        return;
+      }
+
+      if (!this.host.onHintAvailable) return;
+      const hint = wait.hints?.[0] ?? 'خذ وقتك. جرّب خطوة صغيرة ثم اضغط تشغيل.';
+      this.hintPublished = true;
+      this.host.onHintAvailable(hint, 0);
+    }, delay);
+    this.hintTimer = timer;
+  }
+
+  private dispatchEvent(event: EngineEvent): void {
     const wait = this.waiting;
-    if (!wait || wait.event !== event.type) return;
-    const generation = this.generation;
+    if (!wait || wait.event !== event.type || this.destroyed) return;
+    void this.handleEvent(event, wait, this.generation);
+  }
+
+  private async handleEvent(event: EngineEvent, wait: WaitSpec, generation: number): Promise<void> {
+    if (!this.isCurrentWait(wait, generation) || wait.event !== event.type) return;
     const context = this.host.getContext(event.result);
+    if (!this.isCurrentWait(wait, generation)) return;
     const passed = wait.correct_line !== undefined
       ? event.line === wait.correct_line
       : wait.check
@@ -362,12 +487,14 @@ export class SceneEngine {
 
     if (passed) {
       const levelDestination = wait.on_level_change?.[this.host.getLearningLevel?.() ?? 'steady'];
+      if (!this.isCurrentWait(wait, generation)) return;
       if (levelDestination) this.start(levelDestination, true);
       else if (wait.on_success) this.start(wait.on_success, true);
-      else this.resumeAfterSuccess();
+      else this.resumeAfterSuccess(wait, generation);
       return;
     }
 
+    if (!this.isCurrentWait(wait, generation)) return;
     this.failedAttempts += 1;
     const errorDestination = context.errorId ? wait.on_error?.[context.errorId] : undefined;
     const mistakeDestination = context.mistakeId ? wait.on_wrong_output?.[context.mistakeId] : undefined;
@@ -375,29 +502,42 @@ export class SceneEngine {
       this.start((errorDestination ?? mistakeDestination)!, true);
       return;
     }
-    if (wait.on_fail) {
+    if (wait.on_fail && wait.on_fail !== this.current?.id) {
       this.start(wait.on_fail, true);
       return;
     }
-    if (event.type === 'run') {
-      const hintIndex = Math.min(this.failedAttempts - 1, Math.max((wait.hints?.length ?? 1) - 1, 0));
+    // The first failure keeps the specific coach diagnosis visible. Hints take
+    // over only after a repeated attempt, matching the two-failure simplification rule.
+    if (event.type === 'run' && this.failedAttempts > 1) {
+      const hintIndex = Math.min(this.failedAttempts - 2, Math.max((wait.hints?.length ?? 1) - 1, 0));
       this.host.say(wait.hints?.[hintIndex] ?? 'اقتربت! راجع الإضاءة وجرّب مرة أخرى.', 'encouraging');
     }
-    if (generation !== this.generation) return;
   }
 
-  private resumeAfterSuccess(): void {
+  private resumeAfterSuccess(wait: WaitSpec, generation: number): void {
+    if (!this.isCurrentWait(wait, generation)) return;
     this.clearTimers();
     this.waiting = null;
     this.choiceOptions = [];
+    this.revokeHint();
     this.host.onWaiting(null);
     this.host.onChoices([]);
-    void this.process(this.generation);
+    void this.process(generation);
+  }
+
+  private isCurrentWait(wait: WaitSpec, generation: number): boolean {
+    return !this.destroyed && generation === this.generation && this.waiting === wait;
+  }
+
+  private revokeHint(): void {
+    if (!this.hintPublished) return;
+    this.hintPublished = false;
+    this.host.onHintAvailable?.('', 0);
   }
 
   private clearTimers(): void {
-    if (this.hintTimer) clearTimeout(this.hintTimer);
-    if (this.eventTimer) clearTimeout(this.eventTimer);
+    if (this.hintTimer !== undefined) clearTimeout(this.hintTimer);
+    if (this.eventTimer !== undefined) clearTimeout(this.eventTimer);
     this.hintTimer = undefined;
     this.eventTimer = undefined;
   }

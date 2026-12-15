@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { initialStudentCard, type StudentCard } from '../engine/StudentObserver';
+import { logEvent } from '../engine/telemetry';
+import type { Emotion } from '../types/scene';
+import { scopedStorageKey } from '../reviewers/storageScope';
 
 export interface LearningEvent {
   type: string;
@@ -13,10 +16,12 @@ export interface SavedSession {
   sceneId: string;
   stepIndex: number;
   code: string;
+  message?: string;
+  emotion?: Emotion;
   updatedAt: string;
 }
 
-interface Completion {
+export interface Completion {
   stars: number;
   completedAt: string;
   output: string;
@@ -29,6 +34,7 @@ interface ProgressState {
   streak: number;
   lastActiveDay?: string;
   session?: SavedSession;
+  sessions: Record<string, SavedSession>;
   theme: 'light' | 'dark';
   sound: boolean;
   teacherVisible: boolean;
@@ -54,6 +60,48 @@ const localDay = (date = new Date()) => {
   return `${year}-${month}-${day}`;
 };
 
+const normalizeStars = (value: unknown): number => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return Math.min(3, Math.max(0, Math.floor(value)));
+};
+
+export const getTotalStars = (
+  completions: Readonly<Record<string, Completion | undefined>>,
+): number => Object.values(completions).reduce((total, completion) => total + normalizeStars(completion?.stars), 0);
+
+export const calculateChallengeProgress = (
+  completions: Readonly<Record<string, Completion | undefined>>,
+  challengeIds: readonly string[],
+) => {
+  const total = challengeIds.length;
+  const completed = challengeIds.filter((id) => Boolean(completions[id])).length;
+  return {
+    completed,
+    total,
+    percentage: total === 0 ? 0 : Math.round((completed / total) * 100),
+  };
+};
+
+export function migrateProgress(persisted: unknown, version: number): Partial<ProgressState> {
+  const state = persisted && typeof persisted === 'object'
+    ? persisted as Partial<ProgressState>
+    : {};
+
+  return {
+    ...state,
+    studentName: state.studentName ?? 'صديقي',
+    concepts: state.concepts ?? [],
+    completions: state.completions ?? {},
+    streak: state.streak ?? 0,
+    theme: version < 2 ? 'dark' : state.theme ?? 'dark',
+    sound: state.sound ?? false,
+    teacherVisible: state.teacherVisible ?? true,
+    studentCard: { ...initialStudentCard(), ...(state.studentCard ?? {}) },
+    learningEvents: state.learningEvents ?? [],
+    sessions: state.sessions ?? (state.session ? { [state.session.challengeId]: state.session } : {}),
+  };
+}
+
 export const useProgressStore = create<ProgressState>()(
   persist(
     (set, get) => ({
@@ -66,11 +114,15 @@ export const useProgressStore = create<ProgressState>()(
       teacherVisible: true,
       studentCard: initialStudentCard(),
       learningEvents: [],
+      sessions: {},
       updateStudentCard: (studentCard) => set({ studentCard }),
       setInterests: (interests) => set((state) => ({ studentCard: { ...state.studentCard, interests: interests.slice(0, 2) } })),
-      recordLearningEvent: (type, data = {}) => set((state) => ({
-        learningEvents: [...state.learningEvents, { type, data, at: new Date().toISOString() }].slice(-150),
-      })),
+      recordLearningEvent: (type, data = {}) => {
+        logEvent('learning.event', { type, data });
+        set((state) => ({
+          learningEvents: [...(state.learningEvents ?? []), { type, data, at: new Date().toISOString() }].slice(-1_000),
+        }));
+      },
       recordActivity: () => {
         const today = localDay();
         if (get().lastActiveDay === today) return;
@@ -80,24 +132,29 @@ export const useProgressStore = create<ProgressState>()(
           streak: state.lastActiveDay === yesterday ? state.streak + 1 : 1,
         }));
       },
-      saveSession: (session) => set({
-        session: { ...session, updatedAt: new Date().toISOString() },
+      saveSession: (session) => set((state) => {
+        const saved = { ...session, updatedAt: new Date().toISOString() };
+        return {
+          session: saved,
+          sessions: { ...(state.sessions ?? {}), [saved.challengeId]: saved },
+        };
       }),
       clearSession: () => set({ session: undefined }),
       completeChallenge: (id, hints, attempts, output) => {
         const stars = hints === 0 && attempts <= 2 ? 3 : hints <= 2 ? 2 : 1;
-        const previous = get().completions[id];
-        const earned = Math.max(previous?.stars ?? 0, stars);
+        const previous = (get().completions ?? {})[id];
+        const earned = Math.max(normalizeStars(previous?.stars), normalizeStars(stars));
         set((state) => ({
           completions: {
-            ...state.completions,
+            ...(state.completions ?? {}),
             [id]: {
               stars: earned,
               completedAt: previous?.completedAt ?? new Date().toISOString(),
               output: output.slice(0, 500),
             },
           },
-          session: undefined,
+          sessions: Object.fromEntries(Object.entries(state.sessions ?? {}).filter(([challengeId]) => challengeId !== id)),
+          session: state.session?.challengeId === id ? undefined : state.session,
         }));
         get().recordActivity();
         return earned;
@@ -110,16 +167,15 @@ export const useProgressStore = create<ProgressState>()(
       setTeacherVisible: (teacherVisible) => set({ teacherVisible }),
     }),
     {
-      name: 'codeplay-progress-v1',
-      version: 2,
-      migrate: (persisted, version) => {
-        const state = persisted as Partial<ProgressState>;
-        return version < 2 ? { ...state, theme: 'dark' } : state;
-      },
+      name: scopedStorageKey('codeplay-progress-v1'),
+      version: 3,
+      migrate: migrateProgress,
+      merge: (persisted, currentState) => ({
+        ...currentState,
+        ...migrateProgress(persisted, 3),
+      }),
     },
   ),
 );
 
-export const useTotalStars = () => useProgressStore((state) =>
-  Object.values(state.completions).reduce((total, item) => total + item.stars, 0),
-);
+export const useTotalStars = () => useProgressStore((state) => getTotalStars(state.completions ?? {}));

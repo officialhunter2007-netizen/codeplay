@@ -1,0 +1,50 @@
+[
+  {
+    "id": "LG1", "concept": "single_ampersand", "level": "easy", "failure": "wrong_output", "title": "علامة & وحدها لا تعني «و»",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int age = 2, height = 4;\n    if (age & height) {\n        cout << \"تفضل\" << endl;\n    } else {\n        cout << \"عذراً\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int age = 2, height = 4;\n    if (age && height) {\n        cout << \"تفضل\" << endl;\n    } else {\n        cout << \"عذراً\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "تفضل\n", "bugRange": { "line": 5, "from": 13, "to": 14 },
+    "hints": ["الرقم 2 & الرقم 4 يعطي 0، لكن كلاهما غير صفري.", "افحص الفرق بين & و&&.", "استعمل && للشرط المنطقي لا & للبتات.", "اكتب if (age && height)."],
+    "explanation": "عملية & تجمع البتات: 2 & 4 يساوي 0. أما && فتفحص كون القيمتين غير صفريتين، لذا تفضل."
+  },
+  {
+    "id": "LG2", "concept": "and_or_confused", "level": "easy", "failure": "wrong_output", "title": "«أو» فتحت البوابة لغير المستحق",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int age = 8, height = 150;\n    if (age >= 10 || height >= 120) {\n        cout << \"تفضل\" << endl;\n    } else {\n        cout << \"عذراً\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int age = 8, height = 150;\n    if (age >= 10 && height >= 120) {\n        cout << \"تفضل\" << endl;\n    } else {\n        cout << \"عذراً\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "عذراً\n", "bugRange": { "line": 5, "from": 19, "to": 21 },
+    "hints": ["الطول كافٍ لكن العمر ناقص.", "المطلوب الشرطان معاً لا أحدهما.", "استبدل || بـ&&.", "اكتب if (age >= 10 && height >= 120)."],
+    "explanation": "الطول وحده لا يكفي. && تجبر العمر والطول معاً، بينما || تكفي واحدة منهما."
+  },
+  {
+    "id": "LG3", "concept": "or_instead_of_and_in_range", "level": "normal", "failure": "wrong_output", "title": "مدى يقبل كل الساعات",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int hour = 3;\n    if (hour >= 8 || hour <= 21) {\n        cout << \"وقت اللعب\" << endl;\n    } else {\n        cout << \"وقت الراحة\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int hour = 3;\n    if (hour >= 8 && hour <= 21) {\n        cout << \"وقت اللعب\" << endl;\n    } else {\n        cout << \"وقت الراحة\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "وقت الراحة\n", "bugRange": { "line": 5, "from": 19, "to": 21 },
+    "hints": ["الساعة 3 أصغر من 8 لكن النتيجة وقت اللعب.", "كل ساعة تحقق أحد الشرطين بسبب ||.", "المدى يحتاج الحدين معاً.", "استعمل hour >= 8 && hour <= 21."],
+    "explanation": "كل رقم يكون أكبر من 8 أو أصغر من 21 تقريباً، لذلك يقبل || كل الأرقام. داخل المدى نستعمل &&."
+  },
+  {
+    "id": "LG4", "concept": "incomplete_second_condition", "level": "normal", "failure": "wrong_output", "title": "الرقم 6 ليس سؤالاً",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int day = 3;\n    if (day == 5 || 6) {\n        cout << \"مفتوح\" << endl;\n    } else {\n        cout << \"مغلق\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int day = 3;\n    if (day == 5 || day == 6) {\n        cout << \"مفتوح\" << endl;\n    } else {\n        cout << \"مغلق\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "مغلق\n", "bugRange": { "line": 5, "from": 21, "to": 22 },
+    "hints": ["كل الأيام تفتح لأن 6 قيمة غير صفرية.", "السؤال الثاني يحتاج day == 6.", "اكتب day == 5 || day == 6.", "كرر اسم الصندوق بعد ||."],
+    "explanation": "الرقم 6 وحده ليس مقارنة، وهو قيمة صحيحة دائماً. كل سؤال يكتب كاملاً: day == 5 || day == 6."
+  },
+  {
+    "id": "LG5", "concept": "parens_missing_mix", "level": "hard", "failure": "wrong_output", "title": "الأقواس تغيّر من يدخل مجاناً",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int isVip = 1, age = 15, coupon = 0;\n    if ((isVip || coupon == 1) && age >= 18) {\n        cout << \"مجانية\" << endl;\n    } else {\n        cout << \"بتذكرة\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int isVip = 1, age = 15, coupon = 0;\n    if (isVip || (coupon == 1 && age >= 18)) {\n        cout << \"مجانية\" << endl;\n    } else {\n        cout << \"بتذكرة\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "مجانية\n", "bugRange": { "line": 5, "from": 9, "to": 44 },
+    "hints": ["isVip يسمح بدخول مجاني، لكن الأقواس غيّرت من يُحسب أولاً.", "القاعدة: isVip أو قسيمة مع عمر 18 فأكثر.", "ضع (coupon == 1 && age >= 18) داخل الأقواس فقط.", "اكتب isVip || (coupon == 1 && age >= 18)."],
+    "explanation": "في الخطأ صار دخول VIP مشروطاً بالعمر أيضاً، فظهر «بتذكرة». الصيغة الصحيحة تسمح لـisVip وحده، أو لقسيمة مع عمر 18 فأكثر."
+  },
+  {
+    "id": "LG6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "الشرطان سليمان", "trick": true,
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int age = 20, coupon = 1;\n    if (age >= 60 || (coupon == 1 && age >= 18)) {\n        cout << \"مجانية\" << endl;\n    } else {\n        cout << \"بتذكرة\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 20, coupon = 1;\n    if (age >= 60 || (coupon == 1 && age >= 18)) {\n        cout << \"مجانية\" << endl;\n    } else {\n        cout << \"بتذكرة\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "مجانية\n", "bugRange": { "line": 5, "from": 22, "to": 48 },
+    "hints": ["العمر 20 ومعه قسيمة، والقاعدة تسمح له.", "الأقواس تجمع coupon == 1 && age >= 18 كما ينبغي.", "شغّل الحالتين: قسيمة مع عمر 18، ثم قسيمة بلا عمر 18.", "لا يوجد خطأ يحتاج إصلاحاً."],
+    "explanation": "الأقواس صحيحة والقاعدة صحيحة. أحياناً يكون الكود سليماً، وهذه مهارة محقق حقيقي."
+  }
+]

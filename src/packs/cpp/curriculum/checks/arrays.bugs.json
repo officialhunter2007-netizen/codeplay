@@ -1,0 +1,50 @@
+[
+  {
+    "id": "AR1", "concept": "index_starts_at_one", "level": "easy", "failure": "wrong_output", "title": "العربة الخاطئة",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[3] = {80, 90, 70};\n    cout << scores[1] << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[3] = {80, 90, 70};\n    cout << scores[0] << endl;\n    return 0;\n}\n",
+    "expectedOutput": "80\n", "bugRange": { "line": 5, "from": 15, "to": 16 },
+    "hints": ["المطلوب أول درجة لكن ظهرت 90.", "الأرقام فوق العربات تبدأ من صفر.", "scores[1] هي العربة الثانية.", "استعمل scores[0] للأولى."],
+    "explanation": "أول عربة رقمها 0. الفهرس 1 يعطي العربة الثانية ودرجتها 90."
+  },
+  {
+    "id": "AR2", "concept": "loop_goes_too_far", "level": "easy", "failure": "wrong_output", "title": "عربة بعد نهاية القطار",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[6] = {80, 90, 70, 100, 60, 0};\n    int count = 5;\n    for (int i = 0; i <= count; i++) {\n        cout << scores[i] << \" \";\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[6] = {80, 90, 70, 100, 60, 0};\n    int count = 5;\n    for (int i = 0; i < count; i++) {\n        cout << scores[i] << \" \";\n    }\n    return 0;\n}\n",
+    "expectedOutput": "80 90 70 100 60 ", "bugRange": { "line": 6, "from": 23, "to": 24 },
+    "hints": ["ظهر صفر إضافي بعد الدرجات الخمس.", "count يحمل عدد العربات لا رقم آخر عربة.", "<= count تدخل لفة سادسة خارج القائمة المنطقية.", "استعمل i < count."],
+    "explanation": "القائمة المنطقية خمس عربات أرقامها 0..4. وضعنا خانة احتياطية آمنة ليظهر الفرق دون قراءة خارج حدود الذاكرة؛ الحد الصحيح i < count."
+  },
+  {
+    "id": "AR3", "concept": "array_name_prints_all", "level": "normal", "failure": "wrong_output", "title": "طباعة اسم القطار",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[3] = {80, 90, 70};\n    cout << scores << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[3] = {80, 90, 70};\n    for (int i = 0; i < 3; i++) cout << scores[i] << \" \";\n    return 0;\n}\n",
+    "expectedOutput": "80 90 70 ", "bugRange": { "line": 5, "from": 13, "to": 19 },
+    "hints": ["ظهر عنوان غريب بدل الدرجات.", "اسم المصفوفة وحده لا يطبع ركابها.", "نحتاج حلقة وفهرساً لكل عربة.", "استعمل for وcout << scores[i]."],
+    "explanation": "اسم المصفوفة لا يعني طباعة كل عناصرها في cout. نمر على العربات ونطبع scores[i]."
+  },
+  {
+    "id": "AR4", "concept": "total_reset_inside", "level": "normal", "failure": "wrong_output", "title": "مجموع يتصفّر",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[5] = {80, 90, 70, 100, 60};\n    for (int i = 0; i < 5; i++) {\n        int total = 0;\n        total = total + scores[i];\n    }\n    int total = 0;\n    cout << \"المجموع: \" << total << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[5] = {80, 90, 70, 100, 60};\n    int total = 0;\n    for (int i = 0; i < 5; i++) {\n        total = total + scores[i];\n    }\n    cout << \"المجموع: \" << total << endl;\n    return 0;\n}\n",
+    "expectedOutput": "المجموع: 400\n", "bugRange": { "line": 6, "from": 8, "to": 21 },
+    "hints": ["المجموع النهائي صفر رغم الجمع داخل الحلقة.", "هناك total داخل الحلقة وآخر خارجها.", "الصندوق الداخلي يتجدد ولا يغيّر الصندوق الخارجي.", "عرّف total مرة واحدة قبل الحلقة واجمع فيه."],
+    "explanation": "إنشاء total داخل الحلقة يصنع صندوقاً جديداً كل لفة ولا يملأ الصندوق الخارجي. الحصّالة تبدأ قبل الحلقة."
+  },
+  {
+    "id": "AR5", "concept": "max_starts_at_zero", "level": "hard", "failure": "wrong_output", "title": "مقارنة معكوسة",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[5] = {80, 90, 70, 100, 60};\n    int best = 0;\n    for (int i = 0; i < 5; i++) {\n        if (scores[i] < best) best = scores[i];\n    }\n    cout << \"أعلى درجة: \" << best << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[5] = {80, 90, 70, 100, 60};\n    int best = scores[0];\n    for (int i = 1; i < 5; i++) {\n        if (scores[i] > best) best = scores[i];\n    }\n    cout << \"أعلى درجة: \" << best << endl;\n    return 0;\n}\n",
+    "expectedOutput": "أعلى درجة: 100\n", "bugRange": { "line": 7, "from": 20, "to": 21 },
+    "hints": ["الناتج صفر وليس أعلى درجة.", "علامة المقارنة تبحث عن الأصغر لا الأكبر.", "ابدأ best بأول راكب واستعمل >.", "اجعل if (scores[i] > best)."],
+    "explanation": "البحث عن الأعلى يحتاج > وبداية مضمونة من أول عربة. المقارنة < مع best=0 لا تتحقق لدرجات موجبة."
+  },
+  {
+    "id": "AR6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "القطار سليم", "trick": true,
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[3] = {80, 90, 70};\n    for (int i = 0; i < 3; i++) cout << scores[i] << \" \";\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int scores[3] = {80, 90, 70};\n    for (int i = 0; i < 3; i++) cout << scores[i] << \" \";\n    return 0;\n}\n",
+    "expectedOutput": "80 90 70 ", "bugRange": { "line": 5, "from": 4, "to": 42 },
+    "hints": ["شغّل القطار قبل فحص العربات.", "الفهرس من 0 والحد أقل من 3.", "الناتج يطابق الدرجات الثلاث.", "لا يوجد خطأ."],
+    "explanation": "التعريف والفهرسة والحلقة والناتج كلها سليمة. لا مشتبه به هذه المرة."
+  }
+]

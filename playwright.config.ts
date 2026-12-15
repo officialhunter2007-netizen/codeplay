@@ -14,9 +14,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'PORT=3107 NODE_ENV=production PISTON_API_URL=http://127.0.0.1:2000/api/v2 npm start',
+    command: 'npm run build && PORT=3107 NODE_ENV=production AI_MOCK=true CODEPLAY_ALLOW_GUEST=true CODEPLAY_ALHAM_PASSWORD=test-alham CODEPLAY_AZZAM_PASSWORD=test-azzam CODEPLAY_AMR_PASSWORD=test-amr CODEPLAY_ADMIN_PASSWORD=test-admin SESSION_LOG_DIR=/tmp/codeplay-e2e-logs PISTON_API_URL=http://127.0.0.1:2000/api/v2 npm start',
     url: 'http://127.0.0.1:3107/api/health',
     reuseExistingServer: true,
-    timeout: 30_000,
+    timeout: 120_000,
   },
 });

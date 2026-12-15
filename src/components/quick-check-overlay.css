@@ -1,0 +1,324 @@
+@layer components {
+  .quick-check-overlay {
+    --quiz-accent: #b9a5ff;
+    --quiz-accent-strong: #8b5cf6;
+    --quiz-gold: #ffd166;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-sheet) + 15);
+    display: grid;
+    place-items: center;
+    padding: clamp(16px, 4vw, 48px);
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, rgb(139 92 246 / 18%), transparent 48%), rgb(5 7 18 / 68%);
+    backdrop-filter: blur(4px);
+  }
+
+  .quick-check-overlay__layout {
+    width: min(100%, 950px);
+    display: grid;
+    grid-template-columns: minmax(170px, 260px) minmax(0, 600px);
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 2vw, 28px);
+    direction: rtl;
+  }
+
+  .quick-check-overlay__character {
+    position: relative;
+    height: clamp(350px, 70dvh, 650px);
+    margin: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+    isolation: isolate;
+  }
+
+  .quick-check-overlay__character::before {
+    content: '';
+    position: absolute;
+    inset: 8% -14% 3%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, rgb(185 165 255 / 24%), rgb(139 92 246 / 8%) 45%, transparent 72%);
+    filter: blur(18px);
+  }
+
+  .quick-check-overlay__character::after {
+    content: '';
+    position: absolute;
+    right: 12%;
+    bottom: 0;
+    left: 12%;
+    height: 22px;
+    z-index: -1;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 48%);
+    filter: blur(10px);
+  }
+
+  .quick-check-overlay__character img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: drop-shadow(0 24px 22px rgb(0 0 0 / 46%)) drop-shadow(0 0 18px rgb(185 165 255 / 12%));
+    user-select: none;
+  }
+
+  .quick-check-overlay__card {
+    position: relative;
+    min-width: 0;
+    max-height: 84dvh;
+    padding: clamp(22px, 3vw, 34px);
+    overflow: auto;
+    border: 1px solid rgb(185 165 255 / 38%);
+    border-radius: 36px 12px 36px 12px;
+    color: #f8f6ff;
+    background: linear-gradient(145deg, rgb(45 37 83 / 98%), rgb(20 18 43 / 98%));
+    box-shadow: 0 34px 90px -28px rgb(0 0 0 / 82%), inset 0 1px 0 rgb(255 255 255 / 10%), 0 0 50px -30px var(--quiz-accent-strong);
+    scrollbar-width: thin;
+    scrollbar-color: rgb(185 165 255 / 45%) transparent;
+  }
+
+  .quick-check-overlay__card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 28px;
+    width: 110px;
+    height: 3px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(90deg, transparent, var(--quiz-gold));
+  }
+
+  .quick-check-overlay__header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .quick-check-overlay__badge {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 209 102 / 38%);
+    border-radius: 16px 6px 16px 6px;
+    color: var(--quiz-gold);
+    background: rgb(255 209 102 / 9%);
+  }
+
+  .quick-check-overlay__header > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .quick-check-overlay__header strong {
+    color: var(--quiz-accent);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .quick-check-overlay__header > div > span {
+    color: #bcb5d2;
+    font-size: 12px;
+  }
+
+  .quick-check-overlay__prompt {
+    margin: 22px 0 20px;
+    color: #fff;
+    font-size: clamp(19px, 2vw, 25px);
+    font-weight: 750;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  .quick-check-overlay__prompt code,
+  .quick-check-overlay__answer code {
+    padding: 2px 7px;
+    border: 1px solid rgb(185 165 255 / 20%);
+    border-radius: 7px;
+    color: var(--quiz-gold);
+    background: rgb(8 7 20 / 42%);
+    font-family: var(--font-code);
+    font-size: 0.86em;
+  }
+
+  .quick-check-overlay__code {
+    max-height: min(30dvh, 250px);
+    margin: 0 0 18px;
+    padding: 16px;
+    overflow: auto;
+    border: 1px solid rgb(185 165 255 / 20%);
+    border-radius: 16px 6px 16px 6px;
+    color: #e9e4f7;
+    background: rgb(8 7 20 / 72%);
+    font-family: var(--font-code);
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre;
+  }
+
+  .quick-check-overlay__code:focus-visible {
+    outline: 2px solid var(--quiz-gold);
+    outline-offset: 2px;
+  }
+
+  .quick-check-overlay__options {
+    display: grid;
+    gap: 10px;
+  }
+
+  .quick-check-overlay__option {
+    width: 100%;
+    min-height: 56px;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 13px;
+    border: 1px solid rgb(185 165 255 / 19%);
+    border-radius: 17px 7px 17px 7px;
+    color: #f6f2ff;
+    background: rgb(255 255 255 / 4%);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .quick-check-overlay__option:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .quick-check-overlay__option:focus-visible {
+    outline: 2px solid var(--quiz-gold);
+    outline-offset: 3px;
+  }
+
+  .quick-check-overlay__marker {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 209 102 / 24%);
+    border-radius: 12px 5px 12px 5px;
+    color: var(--quiz-gold);
+    background: rgb(255 209 102 / 8%);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .quick-check-overlay__answer {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .quick-check-overlay__arrow {
+    color: var(--quiz-accent);
+    opacity: 0.48;
+  }
+
+  .quick-check-overlay__help {
+    margin: 16px 0 0;
+    color: #aaa2c2;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (hover: hover) {
+    .quick-check-overlay__option:hover:not(:disabled) {
+      border-color: rgb(185 165 255 / 62%);
+      background: rgb(139 92 246 / 15%);
+      box-shadow: 0 12px 26px -18px rgb(185 165 255 / 65%);
+    }
+
+    .quick-check-overlay__option:hover .quick-check-overlay__arrow { opacity: 1; }
+  }
+
+  @media (max-width: 700px) {
+    .quick-check-overlay {
+      padding: 10px;
+      backdrop-filter: blur(3px);
+    }
+
+    .quick-check-overlay__layout {
+      grid-template-columns: clamp(78px, 24vw, 96px) minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .quick-check-overlay__character {
+      height: clamp(230px, 42dvh, 320px);
+      align-self: center;
+    }
+
+    .quick-check-overlay__card {
+      max-height: 88dvh;
+      padding: 17px 14px;
+      border-radius: 26px 9px 26px 9px;
+    }
+
+    .quick-check-overlay__card::before { right: 20px; width: 76px; }
+    .quick-check-overlay__header { gap: 8px; }
+
+    .quick-check-overlay__badge {
+      width: 38px;
+      height: 38px;
+      flex-basis: 38px;
+      border-radius: 13px 5px 13px 5px;
+    }
+
+    .quick-check-overlay__header strong { font-size: 12px; }
+    .quick-check-overlay__header > div > span { font-size: 10px; }
+
+    .quick-check-overlay__prompt {
+      margin: 16px 0;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .quick-check-overlay__code {
+      max-height: 26dvh;
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    .quick-check-overlay__options { gap: 8px; }
+
+    .quick-check-overlay__option {
+      min-height: 52px;
+      grid-template-columns: 30px minmax(0, 1fr) 14px;
+      gap: 8px;
+      padding: 9px;
+      border-radius: 14px 6px 14px 6px;
+      font-size: 14px;
+    }
+
+    .quick-check-overlay__marker {
+      width: 29px;
+      height: 29px;
+      border-radius: 10px 4px 10px 4px;
+      font-size: 12px;
+    }
+
+    .quick-check-overlay__arrow { width: 14px; }
+    .quick-check-overlay__help { margin-top: 12px; font-size: 10px; }
+  }
+
+  @media (max-height: 520px) {
+    .quick-check-overlay__character { height: 220px; }
+    .quick-check-overlay__card { max-height: 92dvh; }
+    .quick-check-overlay__prompt { margin-block: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quick-check-overlay__option { transition: none; }
+  }
+}

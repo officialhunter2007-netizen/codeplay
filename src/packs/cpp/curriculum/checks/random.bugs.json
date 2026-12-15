@@ -1,0 +1,50 @@
+[
+  {
+    "id": "RN1", "concept": "rand_plus_one", "level": "easy", "failure": "wrong_output", "title": "النرد يبدأ من صفر",
+    "buggyCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int randomValue = 13;\n    int dice = randomValue % 6;\n    cout << dice << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int randomValue = 13;\n    int dice = randomValue % 6 + 1;\n    cout << dice << endl;\n    return 0;\n}\n",
+    "expectedOutput": "2\n", "bugRange": { "line": 8, "from": 16, "to": 31 },
+    "hints": ["ثبتنا القيمة 13 لترى الحساب بوضوح.", "13 % 6 يعطي 1، لكن وجه النرد المقابل يجب أن يكون 2.", "الباقي يعطي 0..5 والنرد يحتاج 1..6.", "أضف +1 بعد randomValue % 6."],
+    "explanation": "الباقي على 6 يبدأ من صفر، بينما وجوه النرد تبدأ من 1. الإضافة +1 تنقل المدى كاملاً إلى 1..6."
+  },
+  {
+    "id": "RN2", "concept": "coin_parity", "level": "easy", "failure": "wrong_output", "title": "العملة تعكس وجهيها",
+    "buggyCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int randomValue = 3;\n    int coin = randomValue % 2;\n    if (coin == 0) {\n        cout << \"كتابة\" << endl;\n    } else {\n        cout << \"صورة\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int randomValue = 3;\n    int coin = randomValue % 2;\n    if (coin == 1) {\n        cout << \"كتابة\" << endl;\n    } else {\n        cout << \"صورة\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "كتابة\n", "bugRange": { "line": 9, "from": 9, "to": 18 },
+    "hints": ["القيمة 3 فردية، لذلك coin يساوي 1.", "اتفقنا أن 1 تعني كتابة و0 تعني صورة.", "الشرط الحالي يطبع كتابة عند 0.", "غيّر coin == 0 إلى coin == 1."],
+    "explanation": "القيمة الفردية تعطي باقياً 1. عكس الشرط جعل 1 يطبع صورة و0 يطبع كتابة، فأعد 1 إلى فرع كتابة."
+  },
+  {
+    "id": "RN3", "concept": "range_includes_hi", "level": "normal", "failure": "wrong_output", "title": "المدى ينسى طرفه الأخير",
+    "buggyCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int randomValue = 13;\n    int lo = 1;\n    int hi = 6;\n    int value = lo + randomValue % (hi - lo);\n    cout << value << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int randomValue = 13;\n    int lo = 1;\n    int hi = 6;\n    int value = lo + randomValue % (hi - lo + 1);\n    cout << value << endl;\n    return 0;\n}\n",
+    "expectedOutput": "2\n", "bugRange": { "line": 10, "from": 37, "to": 44 },
+    "hints": ["المدى من 1 إلى 6 يحتوي ست قيم لا خمساً.", "hi - lo يحسب الفرق ولا يشمل الطرفين معاً.", "عدد القيم في المدى المغلق هو hi - lo + 1.", "غيّر (hi - lo) إلى (hi - lo + 1)."],
+    "explanation": "في المدى الشامل lo..hi توجد hi-lo+1 قيم. حذف +1 يغيّر الباقي والتوزيع ويستبعد hi."
+  },
+  {
+    "id": "RN4", "concept": "attempts_reset_inside", "level": "normal", "failure": "wrong_output", "title": "عدّاد المحاولات ينسى الماضي",
+    "buggyCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int secret = 42;\n    int guesses[3] = {50, 30, 42};\n    int i = 0;\n    int guess = 0;\n    while (guess != secret) {\n        int attempts = 0;\n        guess = guesses[i];\n        i = i + 1;\n        attempts = attempts + 1;\n        if (guess > secret) {\n            cout << \"كبير بعد \" << attempts << endl;\n        } else if (guess < secret) {\n            cout << \"صغير بعد \" << attempts << endl;\n        } else {\n            cout << \"أحسنت بعد \" << attempts << endl;\n        }\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int secret = 42;\n    int guesses[3] = {50, 30, 42};\n    int i = 0;\n    int guess = 0;\n    int attempts = 0;\n    while (guess != secret) {\n        guess = guesses[i];\n        i = i + 1;\n        attempts = attempts + 1;\n        if (guess > secret) {\n            cout << \"كبير بعد \" << attempts << endl;\n        } else if (guess < secret) {\n            cout << \"صغير بعد \" << attempts << endl;\n        } else {\n            cout << \"أحسنت بعد \" << attempts << endl;\n        }\n    }\n    return 0;\n}\n",
+    "expectedOutput": "كبير بعد 1\nصغير بعد 2\nأحسنت بعد 3\n", "bugRange": { "line": 12, "from": 9, "to": 26 },
+    "hints": ["كل سطر يعرض المحاولة رقم 1.", "أين عرّفنا attempts: داخل while أم قبلها؟", "التعريف داخل الحلقة ينشئ عدّاداً جديداً من صفر كل لفة.", "انقل int attempts = 0 قبل while وأبقِ الزيادة داخلها."],
+    "explanation": "عدّاد المحاولات ذاكرة للعبة كلها. تعريفه داخل while يصفّره كل مرة؛ تعريفه قبلها يحفظ 1 ثم 2 ثم 3."
+  },
+  {
+    "id": "RN5", "concept": "while_equal", "level": "hard", "failure": "wrong_output", "title": "النجاح قبل اللعب",
+    "buggyCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int secret = 42;\n    int guesses[3] = {50, 30, 42};\n    int i = 0;\n    int guess = 0;\n    int attempts = 0;\n    while (guess == secret) {\n        guess = guesses[i];\n        i = i + 1;\n        attempts = attempts + 1;\n        if (guess > secret) {\n            cout << \"كبير\" << endl;\n        } else if (guess < secret) {\n            cout << \"صغير\" << endl;\n        }\n    }\n    cout << \"أحسنت بعد \" << attempts << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int secret = 42;\n    int guesses[3] = {50, 30, 42};\n    int i = 0;\n    int guess = 0;\n    int attempts = 0;\n    while (guess != secret) {\n        guess = guesses[i];\n        i = i + 1;\n        attempts = attempts + 1;\n        if (guess > secret) {\n            cout << \"كبير\" << endl;\n        } else if (guess < secret) {\n            cout << \"صغير\" << endl;\n        }\n    }\n    cout << \"أحسنت بعد \" << attempts << endl;\n    return 0;\n}\n",
+    "expectedOutput": "كبير\nصغير\nأحسنت بعد 3\n", "bugRange": { "line": 12, "from": 12, "to": 27 },
+    "hints": ["البرنامج أعلن النجاح بعد صفر محاولات.", "في البداية guess=0 وsecret=42، أي أنهما مختلفان.", "الحلقة الحالية تعمل عند التساوي وتتوقف عند الاختلاف، وهذا عكس المطلوب.", "غيّر while (guess == secret) إلى while (guess != secret)."],
+    "explanation": "نريد تكرار التخمين ما دام مختلفاً عن السر. == جعلت الحلقة لا تبدأ، بينما != تستمر حتى الإصابة ثم تتوقف."
+  },
+  {
+    "id": "RN6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "اللعبة السليمة", "trick": true,
+    "buggyCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int secret = 42;\n    int guesses[3] = {50, 30, 42};\n    int i = 0;\n    int guess = 0;\n    int attempts = 0;\n    while (guess != secret) {\n        guess = guesses[i];\n        i = i + 1;\n        attempts = attempts + 1;\n        if (guess > secret) {\n            cout << \"كبير\" << endl;\n        } else if (guess < secret) {\n            cout << \"صغير\" << endl;\n        }\n    }\n    cout << \"أحسنت! الرقم \" << secret << \" بعد \" << attempts << \" محاولات\" << endl;\n    if (attempts <= 3) {\n        cout << \"ممتاز!\" << endl;\n    } else {\n        cout << \"حاول أن تكون أسرع!\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    int secret = 42;\n    int guesses[3] = {50, 30, 42};\n    int i = 0;\n    int guess = 0;\n    int attempts = 0;\n    while (guess != secret) {\n        guess = guesses[i];\n        i = i + 1;\n        attempts = attempts + 1;\n        if (guess > secret) {\n            cout << \"كبير\" << endl;\n        } else if (guess < secret) {\n            cout << \"صغير\" << endl;\n        }\n    }\n    cout << \"أحسنت! الرقم \" << secret << \" بعد \" << attempts << \" محاولات\" << endl;\n    if (attempts <= 3) {\n        cout << \"ممتاز!\" << endl;\n    } else {\n        cout << \"حاول أن تكون أسرع!\" << endl;\n    }\n    return 0;\n}\n\n",
+    "expectedOutput": "كبير\nصغير\nأحسنت! الرقم 42 بعد 3 محاولات\nممتاز!\n", "bugRange": { "line": 12, "from": 12, "to": 27 },
+    "hints": ["شغّل الكود قبل اتهام أي سطر.", "السر ثابت والعدّاد خارج while والشرط != صحيح.", "التخمينات 50 و30 و42 تعطي كبير ثم صغير ثم النجاح بعد 3.", "لا يوجد خطأ؛ أخبر عمرو أن اللعبة سليمة."],
+    "explanation": "اللعبة سليمة: while تتوقف عند الإصابة، attempts يحفظ ثلاث محاولات، وتقييم ممتاز يظهر كما ينبغي. لا مشتبه به هذه المرة."
+  }
+]

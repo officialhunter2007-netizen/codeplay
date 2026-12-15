@@ -1,0 +1,40 @@
+[
+  {
+    "id": "rn-rand-plus-one", "concept": "rand_plus_one", "type": "output",
+    "prompt": "إذا كانت القيمة التالية من rand() هي 13، فما ناتج rand() % 6 + 1؟",
+    "options": [
+      { "id": "two", "label": "2", "correct": true, "actualOutput": "2\n" },
+      { "id": "one", "label": "1", "correct": false, "misconception_id": "rand_plus_one", "explanation": "الباقي 13 % 6 هو 1، ثم نضيف 1 ليصبح وجه النرد 2." },
+      { "id": "thirteen", "label": "13", "correct": false, "misconception_id": "rand_modulo", "explanation": "الناتج لا يبقى 13؛ الباقي على 6 يحصره من 0 إلى 5 ثم تنقله +1 إلى 1..6." }
+    ],
+    "code": "#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\nint main() {\n    int value = 13;\n    cout << value % 6 + 1 << endl;\n    return 0;\n}\n",
+    "expectedOutput": "2\n", "checkpoint": true
+  },
+  {
+    "id": "rn-srand-once", "concept": "srand_once", "type": "multiple",
+    "prompt": "أين نضع srand(time(0)) في برنامج يرمي النرد عدة مرات؟",
+    "options": [
+      { "id": "once-before", "label": "مرة واحدة في بداية main قبل أول rand()", "correct": true },
+      { "id": "inside-loop", "label": "داخل الحلقة قبل كل رمية", "correct": false, "misconception_id": "srand_inside_loop", "explanation": "إعادة الزرع في كل لفة قد تعيد التسلسل نفسه؛ ازرع مرة واحدة ثم دع rand() تتقدم." },
+      { "id": "after-rand", "label": "بعد كل نداء rand()", "correct": false, "misconception_id": "srand_after_rand", "explanation": "البذرة يجب أن تسبق السحب، وتُكتب مرة واحدة لا بعد كل قيمة." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rn-secret-before-loop", "concept": "secret_before_loop", "type": "multiple",
+    "prompt": "لماذا نعرّف secret = rand() % 100 + 1 قبل while في لعبة التخمين؟",
+    "options": [
+      { "id": "fixed-secret", "label": "ليبقى الرقم السري ثابتاً خلال كل المحاولات", "correct": true },
+      { "id": "inside", "label": "الأفضل داخل while ليتغير السر بعد كل تخمين", "correct": false, "misconception_id": "secret_inside_loop", "explanation": "تغيّر السر داخل الحلقة يجعل الهدف يهرب من اللاعب؛ نختاره مرة واحدة قبلها." },
+      { "id": "after", "label": "نختاره بعد while لأن الحلقة لا تحتاجه", "correct": false, "misconception_id": "secret_after_loop", "explanation": "شرط while والمقارنات تحتاج secret منذ البداية، لذلك لا يمكن تأجيل اختياره إلى ما بعدها." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rn-while-not-equal", "concept": "while_not_equal", "type": "multiple",
+    "prompt": "أي شرط يستمر في قراءة التخمينات حتى يصيب guess قيمة secret؟",
+    "options": [
+      { "id": "not-equal", "label": "while (guess != secret)", "correct": true },
+      { "id": "equal", "label": "while (guess == secret)", "correct": false, "misconception_id": "while_equal", "explanation": "شرط == يكرر عند الإصابة بدلاً من التوقف؛ نريد الاستمرار ما دام التخمين مختلفاً." },
+      { "id": "less-equal", "label": "while (guess <= secret)", "correct": false, "misconception_id": "while_wrong_condition", "explanation": "المقارنة <= تتوقف عند بعض الأخطاء وتستمر عند أخطاء أخرى؛ شرط اللعبة هو الاختلاف !=." }
+    ], "checkpoint": true
+  }
+]

@@ -1,4 +1,5 @@
 import type { ExecutionResult } from '../types/scene';
+import { telemetrySessionId } from './telemetry';
 
 export interface PredictionOption { id: string; label: string }
 export interface PredictionSession { id: string; options: PredictionOption[]; concept: string }
@@ -16,7 +17,7 @@ export async function startPrediction(
   distractors?: string[],
 ): Promise<PredictionSession> {
   const response = await fetch('/api/predict/start', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-codeplay-session': telemetrySessionId() },
     body: JSON.stringify({ code, stdin, concept, distractors }),
   });
   const data = await parseResponse<{ id: string; options: PredictionOption[] }>(response);
@@ -26,7 +27,7 @@ export async function startPrediction(
 
 export async function revealPrediction(id: string, optionId?: string): Promise<{ result: ExecutionResult; hit: boolean | null; skipped: boolean }> {
   const response = await fetch('/api/predict/reveal', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-codeplay-session': telemetrySessionId() },
     body: JSON.stringify({ id, optionId }),
   });
   return parseResponse(response);

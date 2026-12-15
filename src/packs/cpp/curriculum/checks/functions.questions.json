@@ -1,0 +1,36 @@
+[
+  {
+    "id": "fn-definition", "concept": "define_runs_it", "type": "boolean",
+    "prompt": "صح أم خطأ: كتابة الدالة فقط تجعلها تعمل وتطبع، حتى بلا استدعاء.",
+    "options": [
+      { "id": "false", "label": "خطأ؛ نحتاج إلى نداء باسمها وقوسين", "correct": true },
+      { "id": "true", "label": "صح؛ التعريف يشغّلها تلقائياً", "correct": false, "misconception_id": "define_runs_it", "explanation": "الوصفة المكتوبة لا تُطلب وحدها. نكتب اسمها مع () داخل main لينفذها الكمبيوتر." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "fn-order", "concept": "call_before_define", "type": "multiple",
+    "prompt": "أين نكتب تعريف الدالة في هذه الرحلة؟",
+    "options": [
+      { "id": "before", "label": "قبل main، ثم نستدعيها داخلها", "correct": true },
+      { "id": "after", "label": "بعد main دائماً", "correct": false, "misconception_id": "call_before_define", "explanation": "الكمبيوتر يقرأ الأسماء بالترتيب؛ نعرّف الوصفة قبل أن نطلبها." },
+      { "id": "inside-cout", "label": "داخل cout", "correct": false, "misconception_id": "call_before_define", "explanation": "تعريف الدالة كتلة مستقلة فوق main، وليس نصاً داخل الطباعة." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "fn-return", "concept": "return_prints", "type": "boolean",
+    "prompt": "صح أم خطأ: السطر square(5); وحده يطبع 25.",
+    "options": [
+      { "id": "false", "label": "خطأ؛ الجواب خرج لكن لم يستقبله أحد", "correct": true },
+      { "id": "true", "label": "صح؛ return تطبع على الشاشة", "correct": false, "misconception_id": "return_prints", "explanation": "return تعيد قيمة إلى مكان النداء ولا تطبع. نكتب cout << square(5); لتظهر." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "fn-param", "concept": "var_not_visible", "type": "multiple",
+    "prompt": "لماذا لا تستطيع الدالة استعمال width الموجود في main مباشرة؟",
+    "options": [
+      { "id": "scope", "label": "لأنها لا ترى صناديق main؛ نمرر القيمة بين القوسين", "correct": true },
+      { "id": "return", "label": "لأننا نسينا return في دالة void", "correct": false, "misconception_id": "var_not_visible", "explanation": "دالة void لا تعيد قيمة أصلاً. المشكلة نطاق الصندوق، ونحلها بمدخل parameter." },
+      { "id": "same-name", "label": "لأن اسم المدخل يجب أن يطابق اسم متغير main", "correct": false, "misconception_id": "param_name_must_match", "explanation": "الأسماء قد تختلف مثل w وwidth؛ الذي ينتقل هو القيمة لا الاسم." }
+    ], "checkpoint": true
+  }
+]

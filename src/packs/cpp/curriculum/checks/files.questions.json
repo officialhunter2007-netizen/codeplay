@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fl-write", "concept": "file_stream_direction", "type": "multiple",
+    "prompt": "أي سطر يفتح name.txt لكتابة اسم جديد مع استبدال المحتوى القديم؟",
+    "options": [
+      { "id": "output", "label": "ofstream out(\"name.txt\");", "correct": true },
+      { "id": "input", "label": "ifstream in(\"name.txt\");", "correct": false, "misconception_id": "file_stream_direction", "explanation": "ifstream للقراءة من الملف، أما الكتابة فتحتاج ofstream." },
+      { "id": "append", "label": "ofstream out(\"name.txt\", ios::app);", "correct": false, "misconception_id": "append_vs_overwrite", "explanation": "ios::app يحفظ القديم ويضيف إليه؛ المطلوب هنا استبدال المحتوى." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "fl-read", "concept": "file_read_until_end", "type": "multiple",
+    "prompt": "لماذا نستعمل while (in >> score) عند قراءة scores.txt؟",
+    "options": [
+      { "id": "until-end", "label": "لقراءة قيمة كل لفة والتوقف عند فشل القراءة أو نهاية الملف", "correct": true },
+      { "id": "one", "label": "لقراءة أول قيمة مرة واحدة فقط", "correct": false, "misconception_id": "single_file_read", "explanation": "الحلقة تكرر القراءة؛ استخراجاً واحداً خارج حلقة يقرأ قيمة واحدة فقط." },
+      { "id": "infinite", "label": "لأنها حلقة لا تتوقف أبداً", "correct": false, "misconception_id": "file_loop_never_ends", "explanation": "عند نهاية الملف تفشل عملية >> فيصبح شرط الحلقة غير محقق وتتوقف." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "fl-append", "concept": "append_vs_overwrite", "type": "multiple",
+    "prompt": "يبدأ names.txt بـSara. كيف نضيف Omar دون حذف Sara؟",
+    "options": [
+      { "id": "append", "label": "ofstream out(\"names.txt\", ios::app);", "correct": true },
+      { "id": "overwrite", "label": "ofstream out(\"names.txt\");", "correct": false, "misconception_id": "append_vs_overwrite", "explanation": "الفتح الافتراضي للكتابة يستبدل المحتوى القديم؛ ios::app يضيف إلى النهاية." },
+      { "id": "read", "label": "ifstream in(\"names.txt\", ios::app);", "correct": false, "misconception_id": "file_stream_direction", "explanation": "ifstream للقراءة ولا يضيف اسماً إلى الملف." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "fl-close", "concept": "file_close", "type": "multiple",
+    "prompt": "ما فائدة out.close() بعد كتابة سجل لاعب؟",
+    "options": [
+      { "id": "finish", "label": "إنهاء الكتابة وإغلاق الملف بوضوح قبل متابعة العمل", "correct": true },
+      { "id": "erase", "label": "محو محتوى الملف", "correct": false, "misconception_id": "close_erases_file", "explanation": "close لا يمحو البيانات؛ الفتح للكتابة دون ios::app هو الذي يستبدل المحتوى." },
+      { "id": "read", "label": "تحويل out إلى ifstream للقراءة", "correct": false, "misconception_id": "close_changes_stream", "explanation": "close تغلق الملف ولا تغير نوع الكائن؛ القراءة تحتاج ifstream مستقلاً." }
+    ]
+  },
+  {
+    "id": "fl-read-file", "concept": "file_read", "type": "output",
+    "prompt": "ماذا يطبع هذا البرنامج بعد إغلاق الملف وقراءته؟",
+    "code": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\nint main() {\n    ofstream out(\"scores.txt\");\n    out << \"Sara\" << endl;\n    out.close();\n    ifstream in(\"scores.txt\");\n    string name;\n    in >> name;\n    cout << name << endl;\n    in.close();\n    return 0;\n}\n",
+    "expectedOutput": "Sara\n",
+    "options": [
+      { "id": "sara", "label": "Sara", "correct": true, "actualOutput": "Sara\n" },
+      { "id": "nothing", "label": "لا شيء", "correct": false, "misconception_id": "file_read", "explanation": "أغلقنا الملف بعد الكتابة ثم قرأناه من جديد، فيظهر Sara." },
+      { "id": "file-name", "label": "scores.txt", "correct": false, "misconception_id": "file_read_vs_name", "explanation": "نطبع محتوى الملف لا اسمه: Sara." }
+    ],
+    "checkpoint": true
+  }
+]

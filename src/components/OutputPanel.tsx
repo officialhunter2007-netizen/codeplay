@@ -1,18 +1,23 @@
-import { useState } from 'react';
-import { AlertCircle, Check, ChevronLeft, Circle, Eraser, Keyboard, LoaderCircle, Play, TerminalSquare } from 'lucide-react';
+import { useId, useState } from 'react';
+import { AlertCircle, Check, ChevronLeft, Circle, Eraser, Keyboard, LoaderCircle, Play, RotateCcw, TerminalSquare } from 'lucide-react';
 import { ar } from '../i18n/ar';
-import { diffOutput } from '../engine/ErrorCoach';
 import type { ExecutionResult } from '../types/scene';
+import InteractiveTerminal from './InteractiveTerminal';
 
-interface OutputPanelProps {
+const OUTPUT_LINE_LIMIT = 200;
+
+export interface OutputPanelProps {
   result: ExecutionResult | null;
   running: boolean;
+  title?: string;
+  reference?: boolean;
   stdin: string;
   showInput: boolean;
   blurred: boolean;
   highlighted: boolean;
-  target?: { output: string; label: string } | null;
-  expectedOutput?: string;
+  actionsLocked?: boolean;
+  /** onSubmit sends stdin to the active run; onRun below always starts a new run. */
+  interactive?: { awaitingInput: boolean; onSubmit: () => void; onCancel?: () => void };
   onStdin: (value: string) => void;
   onRun: () => void;
   onClear: () => void;
@@ -22,109 +27,182 @@ interface OutputPanelProps {
 function friendlyCompileError(result: ExecutionResult): { line?: string; message: string } {
   const raw = `${result.compileOutput}\n${result.stderr}`;
   const line = raw.match(/(?:main\.cpp|\.cpp):(\d+):/)?.[1];
+  if (result.signal) {
+    return { message: 'البرنامج توقف قبل إكمال بقية الأوامر. جرّب مدخلاً مختلفاً أو أضف خطة بديلة.' };
+  }
   let message = 'هناك تفصيل صغير يحتاج إلى مراجعة في الكود. اقرأ السطر المشار إليه بهدوء.';
-  if (/expected\s+['‘"`]?;|expected.*before/.test(raw)) message = 'يبدو أن فاصلة منقوطة ; ناقصة. ابحث في نهاية السطر السابق للموضع المشار إليه.';
-  else if (/expected.*[‘'"`"]|missing terminating/.test(raw)) message = 'يبدو أن علامة تنصيص أو قوساً لم يُغلق. راجع بداية النص ونهايته.';
+  if (/missing terminating|unterminated/.test(raw)) message = 'إحدى علامتي التنصيص حول النص ناقصة في هذا السطر. راجع بدايته ونهايته.';
+  else if (/expected\s+["“”]/.test(raw)) message = 'راجع علامات التنصيص والأقواس في بداية النص ونهايته.';
+  else if (/expected\s+['‘]?;|expected.*before/.test(raw)) message = 'يبدو أن فاصلة منقوطة ; ناقصة. ابحث في نهاية السطر السابق للموضع المشار إليه.';
   else if (/cout.*was not declared|was not declared.*cout/.test(raw)) message = 'الكمبيوتر لم يتعرف إلى cout. راجع كتابتها والسطرين التجهيزيين أعلى البرنامج.';
   return { line, message };
+}
+
+function outputLines(text: string): { lines: string[]; count: number } {
+  if (!text) return { lines: [], count: 0 };
+  const lines = text.split('\n');
+  return { lines, count: lines.length - (lines.at(-1) === '' ? 1 : 0) };
+}
+
+function cleanTechnicalDetails(text: string): string {
+  return text
+    .replace(/main\.cpp\.cpp/g, 'main.cpp')
+    .split('\n')
+    .filter((line) => !/^chmod:\s+cannot access 'a\.out':/.test(line.trim()))
+    .join('\n')
+    .trim();
 }
 
 export default function OutputPanel({
   result,
   running,
+  title,
+  reference = false,
   stdin,
   showInput,
   blurred,
   highlighted,
-  target,
-  expectedOutput,
+  actionsLocked = false,
+  interactive,
   onStdin,
   onRun,
   onClear,
   onUnblur,
 }: OutputPanelProps) {
-  const compileError = result && !result.ok && !result.timedOut && !result.error
+  const inputId = useId();
+  const [expandedResult, setExpandedResult] = useState<ExecutionResult | null>(null);
+  const outputId = useId();
+  const runtimeCrash = Boolean(result && !result.ok && result.signal);
+  const compileError = result && !result.ok && (runtimeCrash || (!result.timedOut && (result.compileOutput || result.stderr)))
     ? friendlyCompileError(result)
     : null;
   const outputText = result?.stdout ?? '';
-  const [showWhitespace, setShowWhitespace] = useState(false);
-  const expected = expectedOutput ?? target?.output;
-  const outputDiff = result && expected && result.ok && result.stdout.replace(/[ \t]+$/gm, '').trimEnd() !== expected.trimEnd()
-    ? diffOutput(expected, result.stdout, showWhitespace)
-    : null;
+  const fullOutputText = result?.fullStdout ?? outputText;
+  const { lines, count: availableLineCount } = outputLines(fullOutputText);
+  const count = result?.outputTotalLines ?? availableLineCount;
+  const hasHiddenLines = count > OUTPUT_LINE_LIMIT;
+  const showAllLines = expandedResult === result;
+  const visibleOutput = hasHiddenLines && expandedResult === null ? lines.slice(0, OUTPUT_LINE_LIMIT).join('\n') : fullOutputText;
+  const hiddenLineCount = Math.max(0, count - OUTPUT_LINE_LIMIT);
+  const technicalText = runtimeCrash
+    ? ''
+    : cleanTechnicalDetails(result?.compileOutput?.trim() ? result.compileOutput : result?.stderr ?? '');
+  const showTechnicalDetails = !reference && Boolean(technicalText) && Boolean(result?.timedOut || result?.error || compileError);
 
   return (
     <section
-      className={`output-panel ${highlighted ? 'is-output-highlighted' : ''} ${blurred ? 'is-output-blurred' : ''}`}
-      data-spotlight="output"
-      aria-label={ar.output}
+      className={`output-panel ${reference ? 'reference-output-panel' : ''} ${highlighted ? 'is-output-highlighted' : ''} ${blurred ? 'is-output-blurred' : ''}`}
+      data-spotlight={reference ? undefined : 'output'}
+      aria-label={title ?? ar.output}
     >
       <header className="output-header">
-        <div className="output-title"><TerminalSquare size={17} /><span>{ar.output}</span></div>
+        <div className="output-title"><TerminalSquare size={17} aria-hidden="true" /><span>{title ?? ar.output}</span></div>
         <div className="output-status">
-          {running ? <><LoaderCircle className="spin" size={14} /><span>{ar.running}</span></> : result ? (
-            result.ok ? <><Check size={14} /><span>{ar.outputSuccess}</span></> : <><AlertCircle size={14} /><span>{ar.outputError}</span></>
-          ) : <><Circle size={8} /><span>جاهز</span></>}
+          {running ? <><LoaderCircle className="spin" size={14} aria-hidden="true" /><span>{ar.running}</span></> : result ? (
+            result.ok ? <><Check size={14} aria-hidden="true" /><span>{ar.outputSuccess}</span></> : <><AlertCircle size={14} aria-hidden="true" /><span>{result.timedOut ? 'توقف آمن' : ar.outputError}</span></>
+          ) : <><Circle size={8} aria-hidden="true" /><span>جاهز</span></>}
           {result && <span className="output-time" dir="ltr">{(result.durationMs / 1000).toFixed(2)}s</span>}
-          {(result || outputText) && <button className="output-clear" onClick={onClear} title={ar.clearOutput} aria-label={ar.clearOutput}><Eraser size={15} /></button>}
+          {reference && <button className="output-clear reference-rerun" onClick={onRun} disabled={running || actionsLocked} title="إعادة تشغيل نتيجة المعلم" aria-label="إعادة تشغيل نتيجة المعلم"><RotateCcw size={15} aria-hidden="true" /></button>}
+          {!reference && (result || outputText) && <button className="output-clear" onClick={onClear} disabled={actionsLocked} title={ar.clearOutput} aria-label={ar.clearOutput}><Eraser size={15} aria-hidden="true" /></button>}
         </div>
       </header>
 
-      {target && (
-        <section className="target-output" aria-label={target.label} data-target-output>
-          <header><span>{target.label}</span><small>المسافات جزء من الشكل</small></header>
-          <pre dir="ltr">{target.output}</pre>
-        </section>
-      )}
       <div className="output-body">
         {blurred ? (
-          <button className="unblur-output" onClick={onUnblur}>أرني النتيجة</button>
-        ) : running ? (
+          <button className="unblur-output" onClick={onUnblur} disabled={actionsLocked}>{ar.revealResult}</button>
+        ) : running && !interactive ? (
           <div className="terminal-loading" dir="ltr"><span>$</span><i /><i /><i /></div>
-        ) : result?.timedOut ? (
-          <div className="friendly-output-error"><AlertCircle size={20} /><p>{ar.timeout}</p></div>
-        ) : result?.error ? (
-          <div className="friendly-output-error"><AlertCircle size={20} /><p>{result.error || ar.connectionError}</p></div>
-        ) : compileError ? (
-          <div className="compile-error-content">
-            <div className="friendly-output-error"><AlertCircle size={20} /><p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p></div>
-            <details className="raw-error">
-              <summary>تفاصيل المترجم <ChevronLeft size={13} /></summary>
-              <pre dir="ltr">{result?.compileOutput || result?.stderr}</pre>
-            </details>
-          </div>
-        ) : result && outputText ? (
+        ) : (result || interactive) ? (
           <>
-            <pre className="program-output" dir="ltr">{outputText}<span className="terminal-cursor" /></pre>
-            {outputDiff && (
-              <section className="output-diff" aria-label="الفرق بين الناتج والهدف" data-output-diff>
-                <header><strong>قارن بالهدف</strong><button onClick={() => setShowWhitespace((visible) => !visible)}>{showWhitespace ? 'إخفاء المسافات' : 'أظهر المسافات'}</button></header>
-                {outputDiff.map((line) => (
-                  <div className="output-diff-line" key={line.line}>
-                    <span>{line.line}</span>
-                    <pre aria-label={`المطلوب في السطر ${line.line}`} dir="ltr">{line.expected.map((part, index) => <mark className={`diff-${part.type}`} key={index}>{part.value || ' '}</mark>)}</pre>
-                    <pre aria-label={`الناتج في السطر ${line.line}`} dir="ltr">{line.actual.map((part, index) => <mark className={`diff-${part.type}`} key={index}>{part.value || ' '}</mark>)}</pre>
+            {result?.timedOut && (
+              <div className="friendly-output-error output-timeout" role="status" data-output-timeout>
+                <AlertCircle size={20} aria-hidden="true" />
+                <p>{outputText ? 'توقف الدوّار بعد أن طبع هذا الجزء' : 'توقف الدوّار قبل أن يطبع شيئاً'}<small>{ar.timeout}</small></p>
+              </div>
+            )}
+            {result?.error && !compileError && (
+              <div className="friendly-output-error" role="status"><AlertCircle size={20} aria-hidden="true" /><p>{result.error || ar.connectionError}</p></div>
+            )}
+            {compileError && (
+              <div className="compile-error-content" role="status" aria-live="polite">
+                <div className="friendly-output-error"><AlertCircle size={20} aria-hidden="true" /><p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p></div>
+              </div>
+            )}
+            {((interactive && (!compileError || Boolean(outputText))) || outputText) && (
+              <div
+                className="program-output-wrap"
+                id={interactive ? outputId : undefined}
+                data-output-lines={interactive ? count : undefined}
+                data-output-collapsed={interactive ? (hasHiddenLines && !showAllLines ? 'true' : 'false') : undefined}
+              >
+                {interactive ? (
+                  <InteractiveTerminal
+                    output={visibleOutput}
+                    fullOutput={fullOutputText}
+                    outputTotalLines={count}
+                    collapsed={hasHiddenLines && !showAllLines}
+                    running={running}
+                    awaitingInput={interactive.awaitingInput}
+                    input={stdin}
+                    onInput={onStdin}
+                    onSubmit={interactive.onSubmit}
+                    onRun={onRun}
+                    onCancel={interactive.onCancel}
+                    actionsLocked={actionsLocked}
+                    timedOut={result?.timedOut}
+                    runError={result?.error}
+                  />
+                ) : (
+                  <pre
+                    id={outputId}
+                    className="program-output"
+                    dir="ltr"
+                    tabIndex={0}
+                    aria-label={ar.output}
+                    data-testid="program-output"
+                    data-output-lines={count}
+                    data-output-collapsed={hasHiddenLines && !showAllLines ? 'true' : 'false'}
+                  >{visibleOutput}<span className="terminal-cursor" aria-hidden="true" /></pre>
+                )}
+                {result?.outputTruncated && (!hasHiddenLines || showAllLines) && (
+                  <p className="output-truncation-note" role="status" data-output-character-truncated>الناتج الطويل عُرض ضمن حد آمن؛ التنفيذ والتحقق استعملا الناتج الكامل.</p>
+                )}
+                {hasHiddenLines && (
+                  <div className="output-collapse-bar output-truncation" data-output-collapse data-testid="output-truncation-bar">
+                    <span dir="rtl" className="output-truncation" data-testid="output-truncation" role="status">{showAllLines ? 'كل الأسطر ظاهرة' : `+ ${hiddenLineCount} سطراً`}</span>
+                    <button
+                      type="button"
+                      className="output-collapse-toggle"
+                      aria-expanded={showAllLines}
+                      aria-controls={outputId}
+                      onClick={() => setExpandedResult(showAllLines ? null : result)}
+                    >{showAllLines ? 'طي الناتج' : 'عرض الكل'}</button>
                   </div>
-                ))}
-              </section>
+                )}
+              </div>
+            )}
+            {!interactive && result?.ok && !outputText && !result.timedOut && <pre className="program-output is-empty" dir="rtl">البرنامج انتهى دون أن يطبع شيئاً.</pre>}
+            {showTechnicalDetails && (
+              <details className="raw-error" data-technical-details>
+                <summary>تفاصيل المترجم والتنفيذ <ChevronLeft size={13} aria-hidden="true" /></summary>
+                <pre className="technical-output" dir="ltr">{technicalText}</pre>
+              </details>
             )}
           </>
-        ) : result?.ok ? (
-          <pre className="program-output is-empty" dir="ltr">البرنامج انتهى دون أن يطبع شيئاً.</pre>
         ) : (
           <div className="output-empty">
-            <span className="empty-terminal-icon"><ChevronLeft size={22} /></span>
+            <span className="empty-terminal-icon"><ChevronLeft size={22} aria-hidden="true" /></span>
             <div><strong>{ar.terminalReady}</strong><p>{ar.terminalEmpty}</p></div>
           </div>
         )}
       </div>
 
-      {showInput && !blurred && (
+      {showInput && !blurred && !interactive && (
         <div className="stdin-panel" data-spotlight="input_field">
-          <label htmlFor="program-stdin"><Keyboard size={15} /><span>{ar.stdin}</span><small>{ar.stdinHint}</small></label>
+          <label htmlFor={inputId}><Keyboard size={15} aria-hidden="true" /><span>{ar.stdin}</span><small id={`${inputId}-hint`}>{ar.stdinHint}</small></label>
           <div className="stdin-entry">
-            <textarea id="program-stdin" dir="ltr" value={stdin} onChange={(event) => onStdin(event.target.value)} placeholder={ar.stdinPlaceholder} rows={2} />
-            <button onClick={onRun} disabled={running}><Play size={15} fill="currentColor" /><span>{ar.runWithInput}</span></button>
+            <textarea id={inputId} data-testid="program-stdin" dir="auto" aria-describedby={`${inputId}-hint`} value={stdin} disabled={actionsLocked} onChange={(event) => onStdin(event.target.value)} placeholder={ar.stdinPlaceholder} rows={2} />
+            <button type="button" onClick={onRun} disabled={running || actionsLocked} title={actionsLocked ? ar.runWaitingForTeacher : ar.runWithInput}><Play size={15} fill="currentColor" aria-hidden="true" /><span>{ar.runWithInput}</span></button>
           </div>
         </div>
       )}

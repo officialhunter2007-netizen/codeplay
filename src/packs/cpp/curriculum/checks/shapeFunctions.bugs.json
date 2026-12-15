@@ -1,0 +1,81 @@
+[
+  {
+    "id": "SH1",
+    "concept": "repeat_argument_order",
+    "level": "easy",
+    "failure": "compile",
+    "title": "الختم والعدد بدلا مكانهما",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nint main() {\n    cout << repeat(5, \"*\") << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nint main() {\n    cout << repeat(\"*\", 5) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "*****\n",
+    "bugRange": { "line": 12, "from": 13, "to": 27 },
+    "hints": ["اقرأ رسالة المترجم عند سطر النداء.", "تعريف repeat ينتظر نصاً أولاً ثم عدداً.", "القيمة 5 هي times والنص \"*\" هو s.", "بدّل ترتيب القيمتين: repeat(\"*\", 5)."],
+    "explanation": "ترتيب القيم يطابق ترتيب المعاملات. repeat(string s, int times) تحتاج النص أولاً ثم عدد التكرارات؛ لذلك repeat(5, \"*\") لا تُترجم."
+  },
+  {
+    "id": "SH2",
+    "concept": "return_inside_loop",
+    "level": "easy",
+    "failure": "wrong_output",
+    "title": "الختم يخرج بعد نجمة واحدة",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n        return result;\n    }\n    return result;\n}\nint main() {\n    cout << repeat(\"*\", 4) << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nint main() {\n    cout << repeat(\"*\", 4) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "****\n",
+    "bugRange": { "line": 8, "from": 9, "to": 23 },
+    "hints": ["الناتج نجمة واحدة رغم أن times تساوي 4.", "ابحث عن أمر يخرج من الدالة مبكراً.", "return الموجودة داخل for تنهي repeat في أول لفة.", "انقل return result; إلى ما بعد قوس الحلقة."],
+    "explanation": "return تنهي الدالة فوراً. وجودها داخل الحلقة يعيد أول نجمة قبل اكتمال التراكم؛ مكانها الصحيح بعد الحلقة."
+  },
+  {
+    "id": "SH3",
+    "concept": "result_reset_inside_loop",
+    "level": "normal",
+    "failure": "wrong_output",
+    "title": "المثلث ينسى صفوفه",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring triangle(int h) {\n    string result = \"\";\n    for (int i = 1; i <= h; i++) {\n        result = \"\";\n        for (int j = 1; j <= i; j++) {\n            result = result + \"*\";\n        }\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << triangle(3);\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring triangle(int h) {\n    string result = \"\";\n    for (int i = 1; i <= h; i++) {\n        for (int j = 1; j <= i; j++) {\n            result = result + \"*\";\n        }\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << triangle(3);\n    return 0;\n}\n",
+    "expectedOutput": "*\n**\n***\n",
+    "bugRange": { "line": 7, "from": 9, "to": 21 },
+    "hints": ["لا يبقى في الناتج إلا الصف الأخير.", "أحد الأسطر يمسح ما جمعته اللفات السابقة.", "إسناد result = \"\" داخل الحلقة يعيد النص فارغاً كل مرة.", "احذف التصفير الداخلي وأبقِ string result = \"\"; قبل الحلقة."],
+    "explanation": "النص التراكمي يجب أن يعيش بين اللفات. تصفير result داخل الحلقة يحذف الصفوف السابقة، لذلك لا يصل إلى return إلا آخر صف."
+  },
+  {
+    "id": "SH4",
+    "concept": "pyramid_missing_spaces",
+    "level": "normal",
+    "failure": "wrong_output",
+    "title": "هرم ملتصق بالحافة",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nstring pyramid(int n) {\n    string result = \"\";\n    for (int i = 1; i <= n; i++) {\n        result = result + repeat(\" \", 0);\n        result = result + repeat(\"*\", 2 * i - 1);\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << pyramid(4);\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nstring pyramid(int n) {\n    string result = \"\";\n    for (int i = 1; i <= n; i++) {\n        result = result + repeat(\" \", n - i);\n        result = result + repeat(\"*\", 2 * i - 1);\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << pyramid(4);\n    return 0;\n}\n",
+    "expectedOutput": "   *\n  ***\n *****\n*******\n",
+    "bugRange": { "line": 14, "from": 39, "to": 40 },
+    "hints": ["أعداد النجوم صحيحة، لكن الصفوف تبدأ من الحافة.", "افحص عدد المسافات قبل النجوم في كل صف.", "تمرير 0 إلى repeat(\" \", 0) يمنع ظهور المسافات.", "استعمل n - i بدلاً من 0 لتتناقص المسافات."],
+    "explanation": "الهرم يحتاج n - i مسافة بادئة في الصف i. جعل عدد المسافات صفراً يلغي التوسيط مع بقاء أعداد النجوم الفردية صحيحة."
+  },
+  {
+    "id": "SH5",
+    "concept": "pyramid_even_stars",
+    "level": "normal",
+    "failure": "wrong_output",
+    "title": "هرم بأعداد زوجية",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nstring pyramid(int n) {\n    string result = \"\";\n    for (int i = 1; i <= n; i++) {\n        result = result + repeat(\" \", n - i);\n        result = result + repeat(\"*\", 2 * i);\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << pyramid(4);\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nstring pyramid(int n) {\n    string result = \"\";\n    for (int i = 1; i <= n; i++) {\n        result = result + repeat(\" \", n - i);\n        result = result + repeat(\"*\", 2 * i - 1);\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << pyramid(4);\n    return 0;\n}\n",
+    "expectedOutput": "   *\n  ***\n *****\n*******\n",
+    "bugRange": { "line": 15, "from": 39, "to": 44 },
+    "hints": ["المسافات سليمة، لكن أول صف يحتوي نجمتين.", "احسب 2 * i عند i = 1 وقارنها بالمطلوب.", "صيغة الهرم أعداد فردية: 1 و3 و5 و7.", "غيّر 2 * i إلى 2 * i - 1."],
+    "explanation": "الصيغة 2 * i تنتج أعداداً زوجية. طرح 1 يعطي 1 و3 و5 و7، وهي أعداد نجوم صفوف الهرم المطلوب."
+  },
+  {
+    "id": "SH6",
+    "concept": "healthy-code",
+    "level": "advanced",
+    "failure": "wrong_output",
+    "title": "هرم سليم بلا مشتبه به",
+    "trick": true,
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nstring pyramid(int n) {\n    string result = \"\";\n    for (int i = 1; i <= n; i++) {\n        result = result + repeat(\" \", n - i);\n        result = result + repeat(\"*\", 2 * i - 1);\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << pyramid(3);\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nstring repeat(string s, int times) {\n    string result = \"\";\n    for (int i = 0; i < times; i++) {\n        result = result + s;\n    }\n    return result;\n}\nstring pyramid(int n) {\n    string result = \"\";\n    for (int i = 1; i <= n; i++) {\n        result = result + repeat(\" \", n - i);\n        result = result + repeat(\"*\", 2 * i - 1);\n        result = result + \"\\n\";\n    }\n    return result;\n}\nint main() {\n    cout << pyramid(3);\n    return 0;\n}\n",
+    "expectedOutput": "  *\n ***\n*****\n",
+    "bugRange": { "line": 15, "from": 39, "to": 48 },
+    "hints": ["شغّل الكود قبل اتهام أي سطر.", "المسافات 2 ثم 1 ثم 0 كما ينبغي لهرم من ثلاثة صفوف.", "النجوم 1 ثم 3 ثم 5، والناتج يطابق المطلوب حرفياً.", "لا يوجد خطأ؛ هذه الجولة trick والكود سليم."],
+    "explanation": "كل من التراكم وreturn والمسافات n - i والنجوم 2 * i - 1 سليم. لا مشتبه به في هذه الجولة."
+  }
+]

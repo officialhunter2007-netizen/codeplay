@@ -1,14 +1,17 @@
 import type { LiveSnapshot } from './LiveSnapshot';
 import type { StudentCard } from './StudentObserver';
+import { answerCodeQuestion, answerConceptQuestion } from './ErrorCoach';
+import { logEvent, telemetrySessionId } from './telemetry';
 
 export interface DirectorAction { type: string; [key: string]: unknown }
 export interface DirectorRequest {
-  trigger: 'scene' | 'run' | 'edit' | 'idle' | 'help' | 'question' | 'success' | 'unknown_error' | 'exhausted_help';
+  trigger: 'scene' | 'run' | 'edit' | 'idle' | 'help' | 'question' | 'success' | 'unknown_error' | 'exhausted_help' | 'early_run';
   snapshot: LiveSnapshot;
   student: StudentCard & { preferredName?: string };
   memory?: string[];
   recentSayings?: string[];
   allowedTools?: string[];
+  teachingPlan?: string;
   question?: string;
   explanation?: boolean;
 }
@@ -21,11 +24,20 @@ export interface DirectorCallbacks {
 
 export async function streamDirector(request: DirectorRequest, callbacks: DirectorCallbacks): Promise<void> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 4_000);
+  const timeout = window.setTimeout(() => controller.abort(), 20_000);
   let accumulated = '';
+  const actions: DirectorAction[] = [];
+  let logged = false;
+  logEvent('teacher.director.request', request);
+  const logResponse = (mode: string) => {
+    if (logged) return;
+    logged = true;
+    logEvent('teacher.director.response', { mode, text: accumulated, actions });
+  };
   try {
     const response = await fetch('/api/director', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'x-codeplay-session': telemetrySessionId() },
       body: JSON.stringify(request), signal: controller.signal,
     });
     if (!response.ok || !response.body) throw new Error('director_unavailable');
@@ -46,18 +58,43 @@ export async function streamDirector(request: DirectorRequest, callbacks: Direct
         if (eventName === 'message' && data.delta) {
           accumulated += data.delta;
           callbacks.onText(accumulated, data.emotion);
-        } else if (eventName === 'tool' && data.action) callbacks.onTool?.(data.action);
-        else if (eventName === 'done') callbacks.onDone?.(data.mode ?? 'fallback');
+        } else if (eventName === 'tool' && data.action) {
+          actions.push(data.action);
+          callbacks.onTool?.(data.action);
+        } else if (eventName === 'done') {
+          logResponse(data.mode ?? 'fallback');
+          callbacks.onDone?.(data.mode ?? 'fallback');
+        }
       }
     }
   } catch {
-    const error = request.snapshot.structured_errors[0];
-    const fallback = request.question
-      ? 'الاتصال غير متاح الآن، لكن يمكننا المتابعة. اختر الجزء المضاء وجرّب خطوة صغيرة ثم شغّل.'
-      : error
-        ? `لنراجع السطر ${error.line}: ${error.explanation}`
-        : request.trigger === 'idle' ? 'هل تريد تلميحاً صغيراً أم ما زلت تفكر؟' : 'سنكمل بخطوة صغيرة: راجع الجزء المضاء ثم شغّل الكود.';
-    callbacks.onText(fallback, 'encouraging');
+    const localAnswer = answerCodeQuestion(
+      request.question ?? 'اشرح الخطأ الحالي',
+      request.snapshot.code,
+      request.snapshot.last_run,
+    );
+    const conceptAnswer = !localAnswer && request.question ? answerConceptQuestion(request.question) : null;
+    if (localAnswer) {
+      accumulated = localAnswer.message;
+      callbacks.onText(localAnswer.message, localAnswer.emotion ?? 'empathetic');
+      if (localAnswer.highlight) {
+        const action = { type: 'highlight_range', range: localAnswer.highlight } as DirectorAction;
+        actions.push(action);
+        callbacks.onTool?.(action);
+      }
+    } else if (conceptAnswer) {
+      accumulated = conceptAnswer.message;
+      callbacks.onText(conceptAnswer.message, conceptAnswer.emotion ?? 'encouraging');
+    } else {
+      const error = request.snapshot.structured_errors[0];
+      accumulated = request.question
+        ? 'تعذر الاتصال بالمعلم الآن. سؤالك محفوظ، ويمكنك قراءة الشرح ثم المحاولة بعد قليل.'
+        : error
+          ? `لنراجع السطر ${error.highlight.line}: ${error.explanation}`
+          : request.trigger === 'idle' ? 'هل تريد تلميحاً صغيراً أم ما زلت تفكر؟' : 'سنكمل بخطوة صغيرة: راجع الجزء المضاء ثم شغّل الكود.';
+      callbacks.onText(accumulated, 'encouraging');
+    }
+    logResponse('fallback');
     callbacks.onDone?.('fallback');
   } finally {
     window.clearTimeout(timeout);

@@ -1,3 +1,14 @@
+export type ProgrammingLanguage = 'cpp' | 'python';
+
+export interface ReferenceOutputRequest {
+  /** Executable source kept out of the student editor and run by the real server. */
+  code: string;
+  label: string;
+  stdin?: string;
+  /** Used only for checking/feedback; the visible panel always shows server stdout. */
+  expectedOutput?: string;
+}
+
 export type Emotion =
   | 'welcome'
   | 'happy'
@@ -15,8 +26,7 @@ export type SpotlightTarget =
   | 'output'
   | 'input_field'
   | 'challenge_title'
-  | 'progress_bar'
-  | 'symbols_bar';
+  | 'progress_bar';
 
 export interface CodeRange {
   line: number;
@@ -26,15 +36,45 @@ export interface CodeRange {
   style?: 'glow' | 'soft' | 'error';
 }
 
+export interface HighlightAnchor {
+  anchor: string;
+  line?: number;
+  occurrence?: number;
+  style?: CodeRange['style'];
+}
+
+export interface CompilerDiagnostic {
+  line: number;
+  column: number;
+  severity: 'error' | 'warning' | 'note';
+  message: string;
+}
+
 export interface ExecutionResult {
   ok: boolean;
   stdout: string;
+  /** Full output remains bounded by the server and is used only for explicit expansion. */
+  fullStdout?: string;
+  outputTotalLines?: number;
+  outputTruncated?: boolean;
   stderr: string;
   compileOutput: string;
   exitCode: number | null;
+  /** Real process termination signal; never printed as a system diagnostic. */
+  signal?: string | null;
   timedOut: boolean;
   durationMs: number;
   error?: string;
+  diagnostics?: CompilerDiagnostic[];
+  /** Files left in the sandbox after all requested runs have completed. */
+  files?: Record<string, string>;
+}
+
+export interface InputRules {
+  /** Minimum whitespace-separated values accepted by C++ cin extraction. */
+  minTokens?: number;
+  /** Zero-based token positions that must be finite numbers greater than zero. */
+  positiveTokens?: number[];
 }
 
 export type CheckCondition =
@@ -47,11 +87,62 @@ export type CheckCondition =
   | { type: 'input_count'; count: number }
   | { type: 'output_lines_at_least'; count: number }
   | { type: 'output_equals_trim_end'; value: string }
-  | { type: 'custom_tests'; tests: Array<{ input: string; expected: string; hidden?: boolean }> }
-  | { type: 'behaves_like'; referenceCode: string; tests: Array<{ input: string; hidden?: boolean }> }
+  | { type: 'custom_tests'; tests: Array<{ input: string; expected: string; hidden?: boolean }>; inputRules?: InputRules }
+  | { type: 'behaves_like'; referenceCode: string; tests: Array<{ input: string; hidden?: boolean }>; inputRules?: InputRules }
+  | {
+    type: 'mutate_and_run';
+    referenceCode: string;
+    tests: Array<{
+      input: string;
+      hidden?: boolean;
+      replacements?: Array<{ from: string; to: string }>;
+      randomValues?: number[];
+      timeValue?: number;
+      initialFiles?: Record<string, string>;
+      runs?: Array<{
+        input: string;
+        expectedFiles?: Record<string, string>;
+        hidden?: boolean;
+      }>;
+      expectedFiles?: Record<string, string>;
+    }>;
+    inputRules?: InputRules;
+  }
+  | {
+    type: 'code_structure';
+    rule: 'for' | 'while' | 'nested-loops' | 'function' | 'call' | 'return' | 'array' | 'array-access' | 'if' | 'else'       | 'variable-outside-loop'
+      | 'cin-in-loop'
+      | 'srand'
+      | 'secret-outside-loop'
+      | 'try'
+      | 'catch'
+      | 'throw'
+      | 'reference-parameter'
+      | 'pointer-declaration'
+      | 'address-of'
+      | 'pointer-dereference'
+      | 'null-pointer-check'
+      | 'return-outside-loop'
+      | 'function-calls-function';
+    name?: string;
+    minimum?: number;
+    beforeMain?: boolean;
+    parameters?: number;
+    returnsValue?: boolean;
+    insideLoop?: boolean;
+    inMain?: boolean;
+    functionName?: string;
+    calleeName?: string;
+  }
   | { type: 'all'; conditions: CheckCondition[] }
   | { type: 'any'; conditions: CheckCondition[] }
   | { type: 'not'; condition: CheckCondition };
+
+export interface BehavioralEvidence {
+  customTestResults: boolean[];
+  referenceOutputs: string[];
+  primaryRunPassed?: boolean;
+}
 
 export interface CheckContext {
   code: string;
@@ -61,6 +152,7 @@ export interface CheckContext {
   inputCount?: number;
   customTestResults?: boolean[];
   referenceOutputs?: string[];
+  behavioralResultsByCondition?: Record<string, BehavioralEvidence>;
   errorId?: string;
   mistakeId?: string;
   expectedOutput?: string;
@@ -87,13 +179,15 @@ export type SceneStep =
   | { spotlight: SpotlightTarget }
   | { clear_spotlight: true }
   | { highlight_range: CodeRange }
+  | { highlight_ranges: { ranges: CodeRange[]; style?: CodeRange['style'] } }
+  | { highlight_texts: { anchors: HighlightAnchor[] } }
   | { highlight_text: { anchor: string; line?: number; style?: CodeRange['style'] } }
   | { highlight_output: { from?: number; to?: number } | true }
   | { clear_highlights: true }
   | { blur: { target: 'editor' | 'output'; range?: CodeRange } }
   | { unblur: { target: 'editor' | 'output' } }
   | { annotate: { range: CodeRange; label: string } }
-  | { set_code: { code: string; mode: 'instant' | 'typewriter' } }
+  | { set_code: { code: string; mode: 'instant' | 'typewriter'; keep_output?: boolean } }
   | { edit_range: { range: CodeRange; new_text: string } }
   | { insert_at: { line: number; text: string } }
   | { delete_range: { range: CodeRange } }
@@ -104,6 +198,8 @@ export type SceneStep =
   | { lock_ranges: { ranges: CodeRange[] } }
   | { unlock_ranges: true }
   | { run: { auto_input?: string } }
+  | { teacher_demo: { code: string } }
+  | { reference_output: ReferenceOutputRequest }
   | { wait_for: WaitSpec }
   | { give_task: { text: string; check: CheckCondition; hints: string[]; on_success?: string; on_fail?: string } }
   | { ask_choice: { question: string; options: Array<{ id: string; label: string; next?: string }> } }

@@ -25,9 +25,11 @@ for (const file of files.filter((item) => item.endsWith('.css'))) {
   if (relative.endsWith('tokens.css') || relative.endsWith('theme.css')) continue;
   const source = readFileSync(file, 'utf8');
   const rawColors = source.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g) ?? [];
-  const rawFonts = source.match(/font-size\s*:\s*\d+px/g) ?? [];
-  if (relative.endsWith('styles.css')) warnings.push(`${relative}: ${rawColors.length} لوناً و${rawFonts.length} حجماً قديماً من الطبقة السابقة (موثق، ترحيل تدريجي)`);
-  else if (rawColors.length || rawFonts.length) failures.push(`${relative}: ${rawColors.length} لوناً و${rawFonts.length} حجماً مباشراً`);
+  const fontDeclarations = [...source.matchAll(/font(?:-size)?\s*:\s*([^;}]+)/g)].map((match) => match[1]);
+  const undersized = fontDeclarations.filter((value) => [...value.matchAll(/(\d*\.?\d+)(px|rem)\b/g)].some(([, amount, unit]) => (
+    unit === 'px' ? Number(amount) < 13 : Number(amount) < 0.8125
+  )));
+  if (rawColors.length || undersized.length) failures.push(`${relative}: ${rawColors.length} لوناً و${undersized.length} حجماً أقل من 13px أو مباشراً`);
 }
 
 function tokenBlock(selector) {
@@ -51,8 +53,29 @@ function contrast(a, b) {
 }
 const light = tokenBlock(':root {');
 const dark = tokenBlock(":root[data-theme='dark']");
+// افحص النصوص على خلفياتها الفعلية فقط؛ الحدود والتركيز والزخارف ليست نصوصاً.
+const contrastPairs = [
+  ['--text', '--surface'],
+  ['--text', '--bg'],
+  ['--text-muted', '--surface'],
+  ['--primary', '--surface'],
+  ['--success', '--surface'],
+  ['--danger', '--surface'],
+  ['--editor-text', '--editor-bg'],
+  ['--coach-text', '--coach-bg'],
+  ['--coach-text', '--coach-surface'],
+  ['--coach-text', '--coach-card'],
+  ['--coach-muted', '--coach-bg'],
+  ['--coach-muted', '--coach-surface'],
+  ['--coach-muted', '--coach-card'],
+  ['--coach-accent', '--coach-surface'],
+  ['--coach-accent', '--coach-card'],
+  ['--coach-action-text', '--coach-action-bg'],
+  ['--coach-code-text', '--coach-code-bg'],
+  ['--coach-note-text', '--coach-note-bg'],
+];
 for (const [name, block] of [['فاتح', light], ['داكن', dark]]) {
-  for (const [foreground, background] of [['--text', '--surface'], ['--text', '--bg'], ['--text-muted', '--surface'], ['--primary', '--surface'], ['--success', '--surface'], ['--danger', '--surface'], ['--editor-text', '--editor-bg']]) {
+  for (const [foreground, background] of contrastPairs) {
     const foregroundHex = hex(foreground, block);
     const backgroundHex = hex(background, block) ?? (background === '--bg' ? hex('--bg', block) : undefined);
     if (!foregroundHex || !backgroundHex) continue;

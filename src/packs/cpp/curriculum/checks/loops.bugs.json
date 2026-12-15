@@ -1,0 +1,50 @@
+[
+  {
+    "id": "LP1", "concept": "commas_in_for", "level": "easy", "failure": "compile", "title": "فواصل بدل فواصل منقوطة",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1, i <= 5, i++) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "expectedOutput": "1 2 3 4 5 ", "bugRange": { "line": 4, "from": 9, "to": 33 },
+    "hints": ["المشتبه به في رأس for.", "المفاتيح الثلاثة صحيحة لكن الفواصل بينها ليست كذلك.", "افصل البداية والشرط والخطوة بفاصلة منقوطة.", "اكتب for (int i = 1; i <= 5; i++)."],
+    "explanation": "أجزاء for الثلاثة تفصلها فاصلة منقوطة مثل نهايات الجمل القصيرة، وليست فاصلة عادية."
+  },
+  {
+    "id": "LP2", "concept": "off_by_one_count", "level": "easy", "failure": "wrong_output", "title": "الرقم الأخير هرب",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i < 5; i++) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "expectedOutput": "1 2 3 4 5 ", "bugRange": { "line": 4, "from": 23, "to": 24 },
+    "hints": ["الناتج ينتهي عند 4 والمطلوب 5.", "المشتبه به في علامة الحد داخل for.", "< تتوقف قبل الرقم و<= تدخله.", "غيّر i < 5 إلى i <= 5."],
+    "explanation": "الشرط i < 5 يستبعد الخامسة؛ <= تسمح للدوّار بدخول الرقم الأخير."
+  },
+  {
+    "id": "LP3", "concept": "semicolon_after_for", "level": "normal", "failure": "wrong_output", "title": "دوّار بلا عربة",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int i = 1;\n    for (i = 1; i <= 5; i++);\n    {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "expectedOutput": "1 2 3 4 5 ", "bugRange": { "line": 5, "from": 29, "to": 30 },
+    "hints": ["الناتج رقم واحد بدل خمسة أرقام.", "انظر إلى العلامة بعد قوس for مباشرة.", "الفاصلة المنقوطة تجعل جسم الحلقة فارغاً.", "احذف ; بعد for لتتبع الكتلة الحلقة."],
+    "explanation": "علامة ; مباشرة بعد for تنهي الحلقة بجسم فارغ؛ الكتلة التالية تصبح مستقلة وتنفذ مرة واحدة."
+  },
+  {
+    "id": "LP4", "concept": "total_reset_inside", "level": "normal", "failure": "wrong_output", "title": "الحصّالة تُفرغ كل لفة",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i <= 4; i++) {\n        int total = 0;\n        total = total + i;\n        cout << \"المجموع: \" << total << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int total = 0;\n    for (int i = 1; i <= 4; i++) {\n        total = total + i;\n    }\n    cout << \"المجموع: \" << total << endl;\n    return 0;\n}\n",
+    "expectedOutput": "المجموع: 10\n", "bugRange": { "line": 5, "from": 21, "to": 22 },
+    "hints": ["كل سطر يحمل قطعة واحدة فقط.", "أين عرّفنا total؟ داخل الحلقة أم قبلها؟", "التعريف داخل الحلقة يفرغ الحصّالة كل لفة.", "انقل int total = 0 قبل for واطبع النتيجة بعدها."],
+    "explanation": "الحصّالة يجب أن تنشأ مرة واحدة خارج الحلقة؛ تعريفها داخلها يعيدها إلى صفر كل لفة."
+  },
+  {
+    "id": "LP5", "concept": "forget_step", "level": "hard", "failure": "wrong_output", "title": "while لا تتعب",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int i = 1;\n    while (i <= 3) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int i = 1;\n    while (i <= 3) {\n        cout << i << \" \";\n        i = i + 1;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "1 2 3 ", "bugRange": { "line": 6, "from": 8, "to": 24 },
+    "hints": ["التطبيق سيوقف الدوّار بأمان ويعرض الجزء المطبوع.", "الشرط لا يتغير لأن قيمة i ثابتة.", "أضف خطوة تزيد i داخل الحلقة.", "اكتب i = i + 1 بعد cout."],
+    "explanation": "while تكرر ما دام الشرط صحيحاً. من دون تغيير i يبقى الشرط صحيحاً، لذلك يوقفها التطبيق بأمان حتى تضيف الخطوة."
+  },
+  {
+    "id": "LP6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "لا مشتبه به هذه المرة", "trick": true,
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i <= 3; i++) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i = 1; i <= 3; i++) {\n        cout << i << \" \";\n    }\n    return 0;\n}\n",
+    "expectedOutput": "1 2 3 ", "bugRange": { "line": 4, "from": 4, "to": 9 },
+    "hints": ["شغّل الكود قبل اتهام أي سطر.", "الناتج مطابق للمطلوب.", "الحلقة والحد والخطوة والمسافات سليمة.", "لا يوجد خطأ؛ أخبر عمرو أن الكود سليم."],
+    "explanation": "لا مشتبه به هذه المرة. أحياناً يكون الكود سليماً، وإثبات ذلك مهارة محقق حقيقي."
+  }
+]

@@ -1,0 +1,8 @@
+[data-world='python'] {
+  --world-primary: #3776ab;
+  --world-primary-strong: #285d89;
+  --world-secondary: #d5a900;
+  --world-glow: #fff1a8;
+  --world-soft: #e9f3fb;
+  --world-gradient: linear-gradient(135deg, #3776ab 0%, #285d89 58%, #8a7418 100%);
+}

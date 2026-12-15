@@ -1,0 +1,40 @@
+[
+  {
+    "id": "ar-index", "concept": "index_starts_at_one", "type": "output",
+    "prompt": "ماذا يطبع scores[0]؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int scores[5] = {80, 90, 70, 100, 60};\n    cout << scores[0] << endl;\n    return 0;\n}\n",
+    "expectedOutput": "80\n",
+    "options": [
+      { "id": "eighty", "label": "80", "correct": true, "actualOutput": "80\n" },
+      { "id": "ninety", "label": "90", "correct": false, "misconception_id": "index_starts_at_one", "explanation": "العد يبدأ من 0؛ scores[0] أول عربة وفيها 80، أما scores[1] ففيها 90." },
+      { "id": "five", "label": "5", "correct": false, "misconception_id": "size_vs_index_confusion", "explanation": "[0] هنا رقم عربة عند الوصول، وليس عدد العربات في التعريف." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "ar-last", "concept": "last_index_is_size", "type": "multiple",
+    "prompt": "ما رقم آخر عربة في int scores[5]؟",
+    "options": [
+      { "id": "four", "label": "4", "correct": true },
+      { "id": "five", "label": "5", "correct": false, "misconception_id": "last_index_is_size", "explanation": "الأرقام من 0 إلى 4. العربة 5 خارج القطار." },
+      { "id": "six", "label": "6", "correct": false, "misconception_id": "last_index_is_size", "explanation": "حجم القطار 5 فقط، والعد يبدأ من صفر؛ آخر رقم هو 4." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "ar-loop-count", "concept": "off_by_one_count", "type": "multiple",
+    "prompt": "كم مرة تدور for (int i = 0; i < 3; i++)؟",
+    "options": [
+      { "id": "three", "label": "3 مرات: عند 0 و1 و2", "correct": true },
+      { "id": "two", "label": "مرتان فقط", "correct": false, "misconception_id": "off_by_one_count", "explanation": "البداية 0، والشرط يسمح بـ0 و1 و2؛ هذه ثلاث لفات." },
+      { "id": "four", "label": "4 مرات لأنها تدخل 3", "correct": false, "misconception_id": "off_by_one_count", "explanation": "< 3 تتوقف قبل 3، لذلك لا توجد لفة رابعة." }
+    ]
+  },
+  {
+    "id": "ar-division", "concept": "int_division", "type": "multiple",
+    "prompt": "ما ناتج 7 / 2 عندما يكون العددان من int؟",
+    "options": [
+      { "id": "three", "label": "3", "correct": true },
+      { "id": "half", "label": "3.5", "correct": false, "misconception_id": "int_division", "explanation": "قسمة int على int تحذف الكسر. نستعمل 7 / 2.0 أو double ليظهر 3.5." },
+      { "id": "four", "label": "4", "correct": false, "misconception_id": "int_division", "explanation": "C++ لا يقرّب إلى الأعلى هنا؛ يحذف الجزء الكسري فيبقى 3." }
+    ], "checkpoint": true
+  }
+]

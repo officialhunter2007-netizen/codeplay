@@ -1,8 +1,23 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+function buildIdServiceWorker() {
+  return {
+    name: 'codeplay-build-id-service-worker',
+    apply: 'build' as const,
+    closeBundle() {
+      const target = resolve(process.cwd(), 'dist/sw.js');
+      const buildId = Date.now().toString(36);
+      const source = readFileSync(target, 'utf8');
+      writeFileSync(target, source.replaceAll('__BUILD_ID__', buildId));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), buildIdServiceWorker()],
   build: {
     rollupOptions: {
       output: {

@@ -1,0 +1,28 @@
+{
+  "ignoreFiles": [
+    "src/styles/tokens.css",
+    "src/packs/cpp/theme.css"
+  ],
+  "rules": {
+    "declaration-no-important": true
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/styles.css",
+        "src/styles/coach.css",
+        "src/styles/lesson.css"
+      ],
+      "rules": {
+        "color-no-hex": true,
+        "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"],
+        "declaration-property-value-allowed-list": {
+          "font-size": ["/^var\\(--[a-z0-9-]+\\)$/"],
+          "border-radius": ["/^var\\(--[a-z0-9-]+\\)$/"],
+          "box-shadow": ["/^var\\(--[a-z0-9-]+\\)$/", "none"],
+          "z-index": ["/^var\\(--[a-z0-9-]+\\)$/"]
+        }
+      }
+    }
+  ]
+}

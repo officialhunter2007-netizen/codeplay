@@ -1,0 +1,18 @@
+@layer legacy, components, utilities;
+
+@layer components {
+  .world-progress-row span { width: 3%; }
+  .world-progress-row span.is-complete { width: 10%; }
+
+  .styleguide-swatch-color[data-token='--bg'] { background: var(--bg); }
+  .styleguide-swatch-color[data-token='--surface'] { background: var(--surface); }
+  .styleguide-swatch-color[data-token='--surface-2'] { background: var(--surface-2); }
+  .styleguide-swatch-color[data-token='--border'] { background: var(--border); }
+  .styleguide-swatch-color[data-token='--text'] { background: var(--text); }
+  .styleguide-swatch-color[data-token='--text-muted'] { background: var(--text-muted); }
+  .styleguide-swatch-color[data-token='--primary'] { background: var(--primary); }
+  .styleguide-swatch-color[data-token='--highlight'] { background: var(--highlight); }
+  .styleguide-swatch-color[data-token='--success'] { background: var(--success); }
+  .styleguide-swatch-color[data-token='--warning'] { background: var(--warning); }
+  .styleguide-swatch-color[data-token='--danger'] { background: var(--danger); }
+}

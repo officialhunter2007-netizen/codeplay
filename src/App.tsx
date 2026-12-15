@@ -1,11 +1,25 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import HomeScreen from './screens/HomeScreen';
 import { useProgressStore } from './store/useProgressStore';
+import LoginScreen from './reviewers/LoginScreen';
+import ReviewerBar from './reviewers/ReviewerBar';
+import {
+  activeReviewerId,
+  bindActiveReviewer,
+  clearActiveReviewer,
+  fetchCurrentUser,
+  logoutReviewer,
+  type ReviewerUser,
+} from './reviewers/storageScope';
+import { useReviewerMonitor } from './reviewers/useReviewerMonitor';
+import { resetTelemetrySession } from './engine/telemetry';
+import { getActiveWorldId, setActiveWorld, type WorldId } from './packs';
 
 const WorldMapScreen = lazy(() => import('./screens/WorldMapScreen'));
 const LessonScreen = lazy(() => import('./screens/LessonScreen'));
 const ProfileScreen = lazy(() => import('./screens/ProfileScreen'));
 const StyleGuideScreen = lazy(() => import('./screens/StyleGuideScreen'));
+const AdminDashboard = lazy(() => import('./reviewers/AdminDashboard'));
 
 type Screen = 'home' | 'map' | 'lesson' | 'profile' | 'achievements' | 'styleguide';
 const screens: Screen[] = ['home', 'map', 'lesson', 'profile', 'achievements', 'styleguide'];
@@ -16,12 +30,71 @@ const screenFromHash = (): Screen => {
 };
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(screenFromHash);
-  const theme = useProgressStore((state) => state.theme);
+  const [user, setUser] = useState<ReviewerUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
-    document.documentElement.dataset.appReady = 'true';
+    let active = true;
+    void fetchCurrentUser().then((current) => {
+      if (!active) return;
+      if (!current) {
+        clearActiveReviewer();
+        setAuthReady(true);
+        return;
+      }
+      if (current.role === 'reviewer' && !current.guest && activeReviewerId() !== current.id) {
+        bindActiveReviewer(current.id);
+        resetTelemetrySession();
+        window.location.reload();
+        return;
+      }
+      if (current.role === 'admin') clearActiveReviewer();
+      setUser(current);
+      setAuthReady(true);
+    });
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+    document.documentElement.dataset.appReady = 'true';
+  }, [authReady]);
+
+  const logout = async () => {
+    await logoutReviewer();
+    clearActiveReviewer();
+    resetTelemetrySession();
+    window.location.reload();
+  };
+
+  if (!authReady) {
+    return <div className="app-loading auth-loading"><span dir="ltr">CodePlay.</span><p>نتحقق من جلسة المراجعة…</p></div>;
+  }
+  if (!user) {
+    return <LoginScreen onLoggedIn={(loggedIn) => {
+      if (loggedIn.role === 'reviewer' && !loggedIn.guest) {
+        window.location.reload();
+        return;
+      }
+      if (loggedIn.role === 'admin') clearActiveReviewer();
+      setUser(loggedIn);
+    }} />;
+  }
+  if (user.role === 'admin') {
+    return (
+      <Suspense fallback={<div className="app-loading"><span dir="ltr">CodePlay.</span><p>نجهّز لوحة المراجعين…</p></div>}>
+        <AdminDashboard user={user} onLogout={() => void logout()} />
+      </Suspense>
+    );
+  }
+  return <ReviewerWorkspace user={user} onLogout={() => void logout()} />;
+}
+
+function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: () => void }) {
+  const [screen, setScreen] = useState<Screen>(screenFromHash);
+  const [worldId, setWorldId] = useState<WorldId>(getActiveWorldId);
+  const theme = useProgressStore((state) => state.theme);
+  useReviewerMonitor(user);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -41,13 +114,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  const enterWorld = (nextWorld: WorldId) => {
+    setActiveWorld(nextWorld);
+    setWorldId(nextWorld);
+    navigate('map');
+  };
+
   let view;
   switch (screen) {
     case 'map':
-      view = <WorldMapScreen onHome={() => navigate('home')} onStartLesson={() => navigate('lesson')} onProfile={() => navigate('profile')} onAchievements={() => navigate('achievements')} />;
+      view = <WorldMapScreen worldId={worldId} onHome={() => navigate('home')} onStartLesson={() => navigate('lesson')} onProfile={() => navigate('profile')} onAchievements={() => navigate('achievements')} />;
       break;
     case 'lesson':
-      view = <LessonScreen onExit={() => navigate('map')} />;
+      view = <LessonScreen worldId={worldId} onExit={() => navigate('map')} />;
       break;
     case 'profile':
     case 'achievements':
@@ -57,7 +136,13 @@ export default function App() {
       view = <StyleGuideScreen onBack={() => navigate('map')} />;
       break;
     default:
-      view = <HomeScreen onEnterWorld={() => navigate('map')} />;
+      view = <HomeScreen onEnterWorld={enterWorld} />;
   }
-  return <Suspense fallback={<div className="app-loading"><span dir="ltr">CodePlay.</span><p>نجهّز رحلتك...</p></div>}>{view}</Suspense>;
+
+  return (
+    <>
+      <Suspense fallback={<div className="app-loading"><span dir="ltr">CodePlay.</span><p>نجهّز رحلتك...</p></div>}>{view}</Suspense>
+      {!user.guest && <ReviewerBar user={user} onLogout={onLogout} />}
+    </>
+  );
 }

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "FN1", "concept": "call_before_define", "level": "easy", "failure": "compile", "title": "الوصفة جاءت متأخرة",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    sayHello();\n    return 0;\n}\nvoid sayHello() {\n    cout << \"أهلاً\" << endl;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid sayHello() {\n    cout << \"أهلاً\" << endl;\n}\nint main() {\n    sayHello();\n    return 0;\n}\n",
+    "expectedOutput": "أهلاً\n", "bugRange": { "line": 4, "from": 4, "to": 15 },
+    "hints": ["المترجم لا يعرف الاسم عند النداء.", "قارن مكان التعريف بمكان main.", "الوصفة تُكتب قبل أن تُطلب.", "انقل تعريف sayHello كاملاً فوق main."],
+    "explanation": "في هذه الرحلة نعرّف الدالة قبل main حتى يعرف الكمبيوتر اسمها عند الاستدعاء."
+  },
+  {
+    "id": "FN2", "concept": "missing_parens", "level": "easy", "failure": "wrong_output", "title": "نداء بلا قوسين",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nvoid sayHello() {\n    cout << \"أهلاً\" << endl;\n}\nint main() {\n    sayHello;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid sayHello() {\n    cout << \"أهلاً\" << endl;\n}\nint main() {\n    sayHello();\n    return 0;\n}\n",
+    "expectedOutput": "أهلاً\n", "bugRange": { "line": 7, "from": 4, "to": 13 },
+    "hints": ["لا يظهر شيء رغم وجود الوصفة.", "السطر داخل main لا يشبه النداء الصحيح.", "القوسان هما اللذان يناديان الدالة.", "اكتب sayHello(); بدلاً من sayHello;."],
+    "explanation": "كتابة اسم الدالة وحده لا يستدعيها. النداء يحتاج () ثم فاصلة منقوطة."
+  },
+  {
+    "id": "FN3", "concept": "return_prints", "level": "normal", "failure": "wrong_output", "title": "جواب لم يستقبله أحد",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint square(int x) {\n    return x * x;\n}\nint main() {\n    square(5);\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint square(int x) {\n    return x * x;\n}\nint main() {\n    cout << square(5) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "25\n", "bugRange": { "line": 7, "from": 4, "to": 14 },
+    "hints": ["الدالة تعيد 25 لكن الشاشة فارغة.", "return لا تطبع على الشاشة.", "ضع النداء داخل cout مع endl.", "اكتب cout << square(5) << endl;."],
+    "explanation": "return تعيد قيمة إلى مكان النداء فقط. نستقبلها بـcout لتظهر 25."
+  },
+  {
+    "id": "FN4", "concept": "wrong_arg_count", "level": "normal", "failure": "compile", "title": "قيمة واحدة بدل اثنتين",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint area(int w, int h) {\n    return w * h;\n}\nint main() {\n    cout << area(5) << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint area(int w, int h) {\n    return w * h;\n}\nint main() {\n    cout << area(4, 5) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "20\n", "bugRange": { "line": 7, "from": 13, "to": 20 },
+    "hints": ["اقرأ رسالة المترجم عن عدد القيم.", "الدالة تعرف فتحتين w وh.", "النداء يحتاج قيمتين بينهما فاصلة.", "اكتب area(4, 5)."],
+    "explanation": "عدد القيم في النداء يطابق عدد المدخلات؛ area تنتظر عرضاً وارتفاعاً لا قيمة واحدة."
+  },
+  {
+    "id": "FN5", "concept": "var_not_visible", "level": "hard", "failure": "compile", "title": "الدالة لا ترى main",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nvoid printFrame() {\n    for (int i = 1; i <= width; i++) cout << \"=\";\n}\nint main() {\n    int width = 6;\n    printFrame();\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nvoid printFrame(int width) {\n    for (int i = 1; i <= width; i++) cout << \"=\";\n}\nint main() {\n    int w = 6;\n    printFrame(w);\n    return 0;\n}\n",
+    "expectedOutput": "======", "bugRange": { "line": 4, "from": 23, "to": 28 },
+    "hints": ["المترجم لا يعرف width داخل الدالة.", "صندوق main لا تراه الوصفة مباشرة.", "أضف مدخلاً int width وانقل القيمة عند النداء.", "استعمل printFrame(w) مع تعريف printFrame(int width)."],
+    "explanation": "الدالة لا ترى صناديق main. نمرر القيمة إلى parameter حتى لو اختلف اسمه خارج الدالة."
+  },
+  {
+    "id": "FN6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "الوصفة سليمة", "trick": true,
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint square(int x) { return x * x; }\nint main() {\n    cout << square(4) << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint square(int x) { return x * x; }\nint main() {\n    cout << square(4) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "16\n", "bugRange": { "line": 5, "from": 4, "to": 25 },
+    "hints": ["شغّل قبل أن تتهم سطراً.", "التعريف قبل main والنداء له جواب.", "الناتج 16 مطابق لعمل square(4).", "لا يوجد خطأ يحتاج إصلاحاً."],
+    "explanation": "التعريف والاستدعاء وreturn والطباعة كلها صحيحة. لا مشتبه به هذه المرة."
+  }
+]

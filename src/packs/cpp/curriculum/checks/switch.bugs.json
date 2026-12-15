@@ -1,0 +1,50 @@
+[
+  {
+    "id": "SW1", "concept": "switch-case-syntax", "level": "easy", "failure": "compile", "title": "نقطتا case الضائعتان",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 1;\n    switch (choice) {\n        case 1\n            cout << \"واحد\" << endl;\n            break;\n        default:\n            cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 1;\n    switch (choice) {\n        case 1:\n            cout << \"واحد\" << endl;\n            break;\n        default:\n            cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "واحد\n", "bugRange": { "line": 7, "from": 9, "to": 15 },
+    "hints": ["المترجم يتوقف عند أول case.", "اقرأ نهاية case 1 في السطر السابع.", "تسمية الحالة تنتهي بنقطتين لا بفاصلة منقوطة.", "اكتب case 1: في السطر السابع."],
+    "explanation": "صيغة الحالة هي case ثم قيمة ثابتة ثم نقطتان :. من دون النقطتين لا يفهم المترجم بداية جسم الحالة."
+  },
+  {
+    "id": "SW2", "concept": "switch-fallthrough", "level": "easy", "failure": "wrong_output", "title": "الشلال بعد واحد",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 1;\n    switch (choice) {\n        case 1:\n            cout << \"واحد\" << endl;\n        case 2:\n            cout << \"اثنان\" << endl;\n            break;\n        default:\n            cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 1;\n    switch (choice) {\n        case 1:\n            cout << \"واحد\" << endl;\n            break;\n        case 2:\n            cout << \"اثنان\" << endl;\n            break;\n        default:\n            cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "واحد\n", "bugRange": { "line": 9, "from": 9, "to": 16 },
+    "hints": ["البرنامج يطبع واحد ثم اثنان رغم أن choice تساوي 1.", "انظر إلى الحدود قبل case 2 في السطر التاسع.", "لا توجد break بعد طباعة واحد، لذلك يستمر التنفيذ إلى الحالة التالية.", "أضف break; بعد cout << \"واحد\" وقبل case 2:."],
+    "explanation": "الوصول إلى case لا يوقف switch تلقائياً. غياب break بعد رسالة واحد يسمح بالسقوط إلى case 2؛ إضافتها تعيد الناتج إلى سطر واحد."
+  },
+  {
+    "id": "SW3", "concept": "switch-default", "level": "normal", "failure": "compile", "title": "default بشرط زائد",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 9;\n    switch (choice) {\n        case 1:\n            cout << \"واحد\" << endl;\n            break;\n        default (choice == 9):\n            cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 9;\n    switch (choice) {\n        case 1:\n            cout << \"واحد\" << endl;\n            break;\n        default:\n            cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "غير معروف\n", "bugRange": { "line": 10, "from": 9, "to": 31 },
+    "hints": ["المشكلة في سطر default وليست في قيمة choice.", "default ليست case ولا تحتاج مقارنة.", "احذف الشرط والقوسين واترك النقطتين.", "اكتب default: فقط في السطر العاشر."],
+    "explanation": "default هي المسار الباقي عندما لا تطابق المدخلات أي case، لذلك لا تأخذ شرطاً أو قوسين. الصيغة الصحيحة default:."
+  },
+  {
+    "id": "SW4", "concept": "switch-while-menu", "level": "normal", "failure": "wrong_output", "allowTimeout": true, "title": "القائمة لا تتقدم",
+    "buggyCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 1;\n    while (choice <= 3) {\n        cout << \"اختيار \" << choice << endl;\n        choice = choice;\n    }\n    cout << \"خرجنا\" << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int choice = 1;\n    while (choice <= 3) {\n        cout << \"اختيار \" << choice << endl;\n        choice = choice + 1;\n    }\n    cout << \"خرجنا\" << endl;\n    return 0;\n}\n",
+    "expectedOutput": "اختيار 1\nاختيار 2\nاختيار 3\nخرجنا\n", "bugRange": { "line": 8, "from": 9, "to": 25 },
+    "hints": ["سيوقف التطبيق الحلقة بأمان لأن الناتج يتكرر.", "عوّض choice في شرط while؛ هل تتغير قيمتها؟", "السطر choice = choice يعيد القيمة نفسها.", "اجعل السطر choice = choice + 1;."],
+    "explanation": "شرط while يبقى صحيحاً ما دامت choice لا تتغير. زيادتها واحداً في كل دورة تعرض الاختيارات 1 و2 و3 ثم تسمح بالخروج."
+  },
+  {
+    "id": "SW5", "concept": "switch-return-function", "level": "hard", "failure": "compile", "title": "return بلا جواب",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstring levelName(int level) {\n    switch (level) {\n        case 1:\n            return;\n        default:\n            return \"غير معروف\";\n    }\n}\n\nint main() {\n    cout << levelName(1) << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstring levelName(int level) {\n    switch (level) {\n        case 1:\n            return \"سهل\";\n        default:\n            return \"غير معروف\";\n    }\n}\n\nint main() {\n    cout << levelName(1) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "سهل\n", "bugRange": { "line": 8, "from": 13, "to": 20 },
+    "hints": ["الدالة تعد بإرجاع string لكن case 1 لا تعيد نصاً.", "راجع return في السطر الثامن.", "return وحدها تناسب void، أما levelName فتحتاج قيمة.", "اكتب return \"سهل\"; ولا تحتج break بعدها."],
+    "explanation": "نوع الدالة string يعني أن كل مسار مرئي يعيد نصاً. return; لا تحمل قيمة؛ return \"سهل\"; تعيد الجواب وتنهي الدالة فوراً."
+  },
+  {
+    "id": "SW6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "القائمة السليمة", "trick": true,
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int level = 2;\n    switch (level) {\n        case 1: cout << \"سهل\" << endl; break;\n        case 2: cout << \"متوسط\" << endl; break;\n        default: cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int level = 2;\n    switch (level) {\n        case 1: cout << \"سهل\" << endl; break;\n        case 2: cout << \"متوسط\" << endl; break;\n        default: cout << \"غير معروف\" << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "متوسط\n", "bugRange": { "line": 7, "from": 9, "to": 16 },
+    "hints": ["شغّل الكود قبل اتهام أي سطر.", "level تساوي 2 وcase 2 تطبع متوسط.", "break وdefault والنقطتان كلها في مكانها.", "لا يوجد خطأ؛ أخبر عمرو أن الكود سليم."],
+    "explanation": "الكود سليم ويطبع متوسط كما هو متوقع. الجولة هنا للمقارنة فقط، ولا تحتاج إصلاحاً أو اتهام سطر."
+  }
+]

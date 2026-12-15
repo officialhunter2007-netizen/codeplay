@@ -1,0 +1,211 @@
+@layer components {
+  .terminal-output-wrap {
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: var(--space-3);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--editor-text);
+    background: var(--editor-bg);
+    direction: ltr;
+    color-scheme: dark;
+    font-family: var(--font-code);
+    font-size: var(--font-code-size);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-code);
+    text-align: left;
+    tab-size: 4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    unicode-bidi: plaintext;
+    overscroll-behavior: contain;
+  }
+
+  .terminal-output-wrap form {
+    display: inline;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .terminal-output-wrap :where(pre, code) {
+    max-width: 100%;
+    margin: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .terminal-output-wrap .program-output {
+    overflow: visible;
+    color: inherit;
+  }
+
+  .terminal-inline-input {
+    display: inline-block;
+    inline-size: auto;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0;
+    resize: none;
+    border: 0;
+    border-radius: var(--radius-none);
+    outline: 0;
+    color: var(--editor-text);
+    background: transparent;
+    box-shadow: none;
+    direction: ltr;
+    color-scheme: dark;
+    caret-color: var(--code-function);
+    field-sizing: content;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    vertical-align: baseline;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: isolate;
+    touch-action: manipulation;
+  }
+
+  .terminal-inline-input::placeholder {
+    color: var(--editor-text);
+    opacity: 1;
+  }
+
+  .terminal-inline-input::selection {
+    color: var(--editor-text);
+    background: var(--editor-selection);
+  }
+
+  .terminal-inline-input:focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 1px;
+  }
+
+  .terminal-inline-input:disabled {
+    color: var(--editor-text);
+    opacity: 1;
+  }
+
+  .terminal-inline-caret {
+    display: inline-block;
+    inline-size: 2px;
+    block-size: 1.2em;
+    min-block-size: 1rem;
+    margin-inline-start: 1px;
+    border-radius: var(--radius-hairline);
+    background: var(--code-function);
+    vertical-align: text-bottom;
+    animation: terminal-inline-caret-blink 1.05s steps(1, end) infinite;
+    pointer-events: none;
+  }
+
+  .terminal-echo {
+    max-width: 100%;
+    color: var(--code-string);
+    direction: ltr;
+    font-family: var(--font-code);
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+  }
+
+  .terminal-output-wrap.terminal-awaiting-input {
+    border-color: var(--info);
+    box-shadow: var(--legacy-shadow-044);
+  }
+
+  .terminal-awaiting-input:not(.terminal-output-wrap),
+  .terminal-error:not(.terminal-output-wrap) {
+    min-width: 0;
+    max-width: 100%;
+    margin-block: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 3px solid var(--info);
+    border-radius: var(--radius-sm);
+    direction: rtl;
+    font-family: var(--font-ui);
+    font-size: var(--font-sm);
+    line-height: var(--leading-body);
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    unicode-bidi: isolate;
+  }
+
+  .terminal-awaiting-input:not(.terminal-output-wrap) {
+    color: var(--editor-text);
+    background: var(--editor-active-line);
+  }
+
+  .terminal-error:not(.terminal-output-wrap) {
+    border-inline-start-color: var(--danger);
+    color: var(--editor-text);
+    background: var(--editor-active-line);
+  }
+
+  .terminal-output-wrap.terminal-error {
+    border-color: var(--danger);
+  }
+
+  .terminal-awaiting-input code,
+  .terminal-error code {
+    direction: ltr;
+    font-family: var(--font-code);
+    unicode-bidi: isolate;
+  }
+
+  .terminal-output-wrap button,
+  .terminal-awaiting-input button,
+  .terminal-error button {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .terminal-output-wrap button:focus-visible,
+  .terminal-awaiting-input button:focus-visible,
+  .terminal-error button:focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+  }
+
+  .interactive-terminal .terminal-inline-input {
+    unicode-bidi: isolate;
+    caret-color: transparent;
+  }
+
+  @keyframes terminal-inline-caret-blink {
+    0%, 48% { opacity: 1; }
+    49%, 100% { opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+  :where(.terminal-output-wrap, .program-output-wrap) {
+      padding: var(--space-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .terminal-inline-caret {
+      opacity: 1;
+      animation: none;
+    }
+
+    .terminal-output-wrap,
+    .terminal-inline-input {
+      scroll-behavior: auto;
+      transition: none;
+    }
+  }
+}

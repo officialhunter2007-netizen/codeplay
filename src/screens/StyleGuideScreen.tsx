@@ -4,7 +4,7 @@ import { useProgressStore } from '../store/useProgressStore';
 const swatches = [
   ['--bg', 'خلفية التطبيق'], ['--surface', 'البطاقات'], ['--surface-2', 'سطح ثانوي'],
   ['--border', 'الحدود'], ['--text', 'النص'], ['--text-muted', 'نص ثانوي'],
-  ['--primary', 'اللون الرئيسي'], ['--highlight', 'إضاءة رامز'], ['--success', 'النجاح'],
+  ['--primary', 'اللون الرئيسي'], ['--highlight', 'إضاءة عمرو'], ['--success', 'النجاح'],
   ['--warning', 'التحذير'], ['--danger', 'الخطأ'],
 ] as const;
 
@@ -30,7 +30,7 @@ export default function StyleGuideScreen({ onBack }: { onBack: () => void }) {
           <div className="styleguide-swatches">
             {swatches.map(([token, label]) => (
               <div className="styleguide-swatch" key={token}>
-                <i style={{ background: `var(${token})` }} />
+                <i className="styleguide-swatch-color" data-token={token} />
                 <strong>{label}</strong>
                 <code dir="ltr">{token}</code>
               </div>

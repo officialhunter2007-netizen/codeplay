@@ -1,0 +1,50 @@
+[
+  {
+    "id": "PT1", "concept": "pointer_stores_address", "level": "easy", "failure": "compile", "title": "قيمة بدل عنوان",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 12;\n    int* p = n;\n    cout << *p << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 12;\n    int* p = &n;\n    cout << *p << endl;\n    return 0;\n}\n",
+    "expectedOutput": "12\n", "stdin": "", "bugRange": { "line": 5, "from": 14, "to": 15 },
+    "hints": ["المترجم يرفض وضع n في ورقة من النوع int*.", "القيمة 12 محتوى الصندوق، وليست عنوانه.", "المؤشر يحتاج & قبل اسم المتغير عند أخذ عنوانه.", "غيّر n إلى &n ليصبح التعريف int* p = &n;."],
+    "explanation": "النوع int* يحفظ عنوان متغير int. كانت n تعطي القيمة 12، أما &n فتعطي عنوان الصندوق الذي يفتحه *p."
+  },
+  {
+    "id": "PT2", "concept": "address_comparison_vs_value", "level": "easy", "failure": "wrong_output", "title": "مقارنة بدل فتح الصندوق",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 42;\n    int* p = &n;\n    cout << (p == &n) << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 42;\n    int* p = &n;\n    cout << *p << endl;\n    return 0;\n}\n",
+    "expectedOutput": "42\n", "stdin": "", "bugRange": { "line": 6, "from": 13, "to": 22 },
+    "hints": ["ظهر 1 بينما الهدف قيمة n.", "المقارنة p == &n تسأل هل يحمل p عنوان n.", "لا نحتاج طباعة p ولا عنواناً حقيقياً؛ افتح الصندوق بالنجمة.", "استبدل (p == &n) بـ*p داخل cout."],
+    "explanation": "مقارنة المؤشر بالعنوان تعطي 1 هنا ولا تعطي محتوى n. التعبير *p يفتح الصندوق ويُخرج 42 دون طباعة أي عنوان ذاكرة."
+  },
+  {
+    "id": "PT3", "concept": "pointer_assignment_vs_dereference", "level": "normal", "failure": "compile", "title": "الرقم على الورقة لا داخل الصندوق",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 10;\n    int* p = &n;\n    p = 50;\n    cout << n << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 10;\n    int* p = &n;\n    *p = 50;\n    cout << n << endl;\n    return 0;\n}\n",
+    "expectedOutput": "50\n", "stdin": "", "bugRange": { "line": 6, "from": 5, "to": 11 },
+    "hints": ["المترجم لا يقبل جعل قيمة int عنواناً لمؤشر.", "p = 50 يحاول تغيير الورقة لا قيمة n.", "افتح الصندوق الذي يشير إليه p قبل إسناد الرقم.", "اكتب *p = 50; لتتغير n إلى 50."],
+    "explanation": "p نفسها تحفظ عنواناً ولا تقبل الرقم 50. عندما يكون p = &n فإن *p = 50 تكتب القيمة داخل n بأمان."
+  },
+  {
+    "id": "PT4", "concept": "retarget_vs_dereference", "level": "normal", "failure": "compile", "title": "العنوان داخل الصندوق الخطأ",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 5;\n    int b = 9;\n    int* p = &a;\n    *p = &b;\n    cout << *p << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 5;\n    int b = 9;\n    int* p = &a;\n    p = &b;\n    cout << *p << endl;\n    return 0;\n}\n",
+    "expectedOutput": "9\n", "stdin": "", "bugRange": { "line": 7, "from": 5, "to": 12 },
+    "hints": ["المطلوب نقل p من a إلى b لا تغيير قيمة a.", "*p تعني قيمة int، لكن &b عنوان int.", "احذف نجمة الفتح عند تغيير عنوان الورقة نفسها.", "استعمل p = &b; ثم اطبع *p لتحصل على 9."],
+    "explanation": "*p = &b يحاول وضع عنوان داخل قيمة int فيفشل الترجمة. الإسناد p = &b ينقل المؤشر نفسه إلى b، وبعدها *p تساوي 9."
+  },
+  {
+    "id": "PT5", "concept": "nullptr_guard", "level": "hard", "failure": "runtime", "title": "فتح ورقة فارغة",
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 30;\n    int exists = 0;\n    cin >> exists;\n    int* p = nullptr;\n    if (exists == 1) {\n        p = &n;\n    }\n    cout << *p << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 30;\n    int exists = 0;\n    cin >> exists;\n    int* p = nullptr;\n    if (exists == 1) {\n        p = &n;\n    }\n    if (p != nullptr) {\n        cout << *p << endl;\n    } else {\n        cout << 0 << endl;\n    }\n    return 0;\n}\n",
+    "expectedOutput": "0\n", "stdin": "0\n", "bugRange": { "line": 11, "from": 13, "to": 15 },
+    "hints": ["عند exists = 0 لا يحصل p على عنوان n.", "تبقى قيمة p هي nullptr ثم يحاول cout فتحها.", "افحص p != nullptr قبل استعمال *p، واطبع قيمة بديلة عند الفراغ.", "ضع cout << *p داخل if (p != nullptr) وأضف else تطبع 0."],
+    "explanation": "عند إدخال 0 يبقى p فارغاً، وفتح *p يؤدي إلى خطأ تشغيل. الفحص يمنع الفتح ويطبع 0، وعند إدخال 1 يشير p إلى n ويطبع 30 بأمان."
+  },
+  {
+    "id": "PT6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "الورقة السليمة", "trick": true,
+    "buggyCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 6;\n    int b = 9;\n    int* p = &a;\n    p = &b;\n    *p = 12;\n    if (p != nullptr) cout << b << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 6;\n    int b = 9;\n    int* p = &a;\n    p = &b;\n    *p = 12;\n    if (p != nullptr) cout << b << endl;\n    return 0;\n}\n",
+    "expectedOutput": "12\n", "stdin": "", "bugRange": { "line": 7, "from": 5, "to": 11 },
+    "hints": ["شغّل الكود قبل اتهام سطر سليم.", "نقل p إلى &b صحيح، وفتح *p بعده يغيّر b.", "المؤشر ليس nullptr والفحص والناتج 12 متفقان.", "لا يوجد خطأ يحتاج إصلاحاً في هذه الجولة."],
+    "explanation": "المؤشر مهيأ بعنوان a ثم ينتقل إلى b، والكتابة عبر *p تجعل b تساوي 12. الفحص والناتج سليمان ولا مشتبه به."
+  }
+]

@@ -1,5 +1,5 @@
 import type { Challenge, Scene } from '../../../types/scene';
-import pack from '../pack.json';
+import pack from '../pack.json' with { type: 'json' };
 
 const code = pack.starterCode;
 const runSuccessfully = { type: 'ran_without_error' } as const;
@@ -10,7 +10,7 @@ const scenes: Scene[] = [
     title: 'الترحيب',
     next: 'tour',
     steps: [
-      { say: 'مرحباً! أنا المعلم رامز، معلمك الذي سيمشي معك خطوة بخطوة في رحلة تعلّم C++.', emotion: 'welcome' },
+      { say: 'مرحباً! أنا المعلم عمرو، معلمك الذي سيمشي معك خطوة بخطوة في رحلة تعلّم C++.', emotion: 'welcome' },
       { wait_for: { event: 'next' } },
       { say: 'مهمتك الوحيدة الآن أن تتبع تعليماتي وتقرأ بهدوء. لا شيء هنا يحتاج إلى حفظ.', emotion: 'encouraging' },
       { wait_for: { event: 'next' } },
@@ -19,17 +19,16 @@ const scenes: Scene[] = [
   {
     id: 'tour',
     title: 'جولة الواجهة',
-    predict: true,
     personalizable: false,
     goal: 'يشغّل الطالب أول برنامج ويربط زر التشغيل بالنتيجة.',
     allowed_tools: ['say', 'emotion', 'spotlight', 'highlight_range', 'highlight_text'],
     steps: [
       { set_editable: false },
       { spotlight: 'editor' },
-      { say: 'هذا المحرر. هنا تكتب أوامرك للكمبيوتر، تماماً كما تكتب رسالة لصديق.', emotion: 'happy' },
+      { say: 'هذا هو المحرر: هنا تكتب أوامرك للكمبيوتر. سيراها الكمبيوتر وسيقوم بتنفيذها لك 😉', emotion: 'happy' },
       { wait_for: { event: 'next' } },
       { spotlight: 'run_button' },
-      { say: 'ومن هنا تُشغّل الكود؛ أي تقول للكمبيوتر: نفّذ!', emotion: 'playful' },
+      { say: 'هذا زر التشغيل، وبه نطلب من الكمبيوتر تنفيذ الكود. لا تضغطه الآن؛ سيأتي وقته. اضغط «التالي» في الأسفل لنكمل الجولة.', emotion: 'playful' },
       { wait_for: { event: 'next' } },
       { spotlight: 'output' },
       { say: 'وهنا تظهر نتيجة ما كتبته. المحرر والناتج صديقان لا ينفصلان.' },
@@ -90,31 +89,34 @@ const scenes: Scene[] = [
       { clear_highlights: true },
       { set_editable: false },
       { highlight_text: { anchor: 'cout', line: 5 } },
-      { say: 'هذه الكلمة تعني: اكتب على الشاشة. هي أهم كلمة في درسنا اليوم.', emotion: 'happy' },
+      { say: 'الكلمة `cout` هي أداة الإخراج التي ترسل النص إلى الشاشة. هي أهم كلمة في درسنا اليوم.', emotion: 'happy' },
       { wait_for: { event: 'next' } },
       { highlight_text: { anchor: 'مرحبا', line: 5 } },
-      { say: 'ما بين علامتي التنصيص هو الكلام الذي سيظهر كما هو. هنا تضع رسالتك للعالم.' },
+      { say: 'النص `"مرحبا"` بين علامتي التنصيص هو الكلام الذي سيظهر في خانة النتيجة والذي سيكون مرئياً في الشاشة.' },
       { wait_for: { event: 'next' } },
       { highlight_text: { anchor: '<<', line: 5 } },
-      { say: 'تخيّله سهماً صغيراً يدفع الكلام نحو الشاشة.', emotion: 'playful' },
+      { say: 'السهمان `<<` يدفعان النص نحو `cout` ثم إلى الشاشة.', emotion: 'happy' },
       { wait_for: { event: 'next' } },
       { highlight_text: { anchor: 'endl', line: 5 } },
-      { say: 'وتعني: انزل إلى سطر جديد بعد الكلام. سنكتشف أهميتها بالتجربة بعد قليل.' },
+      { say: 'الأداة `endl` تنقل موضع الكتابة إلى سطر جديد بعد النص. سنكتشف أهميتها بالتجربة بعد قليل.' },
       { wait_for: { event: 'next' } },
       { highlight_text: { anchor: ';', line: 5 } },
-      { say: 'هذه الفاصلة المنقوطة مثل النقطة في نهاية الجملة؛ كل أمر ينتهي بها.' },
+      { say: 'الفاصلة المنقوطة `;` مثل النقطة في نهاية الجملة؛ نضعها في نهاية أوامر مثل الطباعة و`return 0;`.' },
       { wait_for: { event: 'next' } },
-      { highlight_range: { line: 4, from: 1, to: 13, style: 'soft' } },
-      { say: 'اعتبر هذا المنزل الذي يعيش فيه برنامجك. الكمبيوتر يبدأ من هنا، ولا يهمك فهم تفاصيله الآن.', emotion: 'thinking' },
+      { highlight_text: { anchor: 'int main()', line: 4, style: 'glow' } },
+      { say: '`int main()` هي البوابة التي يبدأ منها البرنامج. وبعدها ترى القوس المعقوف `{` يفتح صندوق الأوامر، وفي آخر البرنامج يقابله القوس `}` الذي يغلق الصندوق. لا تحفظهما الآن؛ ستراهما في كل برنامج.', emotion: 'thinking' },
       { wait_for: { event: 'next' } },
-      { highlight_range: { line: 1, from: 1, to: 20, endLine: 2, style: 'soft' } },
-      { say: 'هذان السطران تجهيزيان يبدآن كل برنامج. لا تحفظهما؛ ستعتاد عليهما وحدهما.' },
+      { highlight_text: { anchor: '{', line: 4, style: 'glow' } },
+      { say: 'هذا هو القوس المعقوف المفتوح `{`: ضعه في بداية جسم البرنامج، ثم أغلق الجسم في النهاية بالقوس `}`.' },
+      { wait_for: { event: 'next' } },
+      { highlight_range: { line: 1, from: 1, to: 21, endLine: 2, style: 'soft' } },
+      { say: 'في برنامجنا هذا، يجهّز `#include <iostream>` أدوات الإدخال والإخراج، ويتيح `using namespace std;` استعمال أسمائها القياسية مباشرة.' },
       { wait_for: { event: 'next' } },
       { highlight_text: { anchor: 'return 0;', line: 6, style: 'soft' } },
-      { say: 'وهذا يعني: انتهى البرنامج بسلام. مجرد تحية وداع مهذبة للكمبيوتر.' },
+      { say: 'الأمر `return 0;` ينهي `main` ويعيد صفراً يدل على أن التنفيذ انتهى بنجاح.' },
       { wait_for: { event: 'next' } },
       { clear_highlights: true },
-      { say: 'رأيت؟ المهم الآن فقط هو cout وما بعده. الباقي سيصير مألوفاً مع الوقت.', emotion: 'proud' },
+      { say: 'رأيت؟ المهم الآن فقط هو `cout` وما بعدها. وإن لم تفهم كل ما قلت الآن، فلا تقلق؛ كل شيء سيصبح مفهوماً في وقته. هذه ليست إلا البداية.', emotion: 'proud' },
       { wait_for: { event: 'next' } },
       { quick_check: { question_id: 'cout-purpose' } },
       { wait_for: { event: 'next' } },
@@ -126,12 +128,11 @@ const scenes: Scene[] = [
     steps: [
       { set_editable: true },
       { highlight_text: { anchor: 'مرحبا', line: 5 } },
-      { annotate: { range: { line: 5, from: 14, to: 19 }, label: 'اكتب اسمك هنا' } },
       { lock_ranges: { ranges: [
         { line: 1, from: 1, endLine: 4, to: 13 },
         { line: 6, from: 1, endLine: 7, to: 2 },
       ] } },
-      { say: 'دورك الآن: غيّر كلمة «مرحبا» إلى اسمك، ثم شغّل. حمايت بقية الأسطر لتجرّب براحتك.', emotion: 'encouraging' },
+      { say: 'دورك الآن: استبدل كلمة «مرحبا» المضيئة باسمك، مع إبقاء علامتي التنصيص، ثم شغّل. ثبّتُّ بقية الأسطر، فلن تحتاج إلى تعديلها.', emotion: 'encouraging' },
       {
         wait_for: {
           event: 'run',
@@ -144,8 +145,8 @@ const scenes: Scene[] = [
           hint_after_sec: 40,
           hints: [
             'ضع المؤشر على كلمة «مرحبا» المضيئة، واستبدلها باسمك مع إبقاء علامتي التنصيص.',
-            'يجب أن يبقى الشكل هكذا: cout << "اسمك" << endl; ثم اضغط تشغيل.',
-            'إن ظهر خطأ، ابحث عن علامة تنصيص ناقصة بجانب اسمك. يمكنك أيضاً الضغط على «أرني الكود» لاستعادة السطر.',
+            'يجب أن يبقى السطر كهذا: `cout << "اسمك" << endl;`. بعدها اضغط تشغيل.',
+            'إن ظهر خطأ، راجع علامتي التنصيص حول اسمك: ضع " قبل الاسم وبعده مباشرةً، ثم شغّل البرنامج.',
           ],
         },
       },
@@ -172,19 +173,20 @@ const scenes: Scene[] = [
     steps: [
       { quick_check: { question_id: 'endl-print' } },
       { wait_for: { event: 'next' } },
-      { ask_choice: { question: 'سنجرب شيئاً مثيراً: إذا حذفنا endl، ماذا تتوقع أن يحدث؟', options: [
-        { id: 'nothing', label: 'لن يتغير شيء' },
-        { id: 'error', label: 'سيظهر خطأ' },
-        { id: 'change', label: 'ستتغير النتيجة' },
+      { highlight_texts: { anchors: [
+        { anchor: '<<', occurrence: 2, style: 'soft' },
+        { anchor: 'endl', occurrence: 1, style: 'soft' },
       ] } },
-      { highlight_text: { anchor: 'endl', line: 5 } },
-      { say: 'توقع جميل! احذف endl وشغّل البرنامج، ولنرَ إن كان توقعك صحيحاً.', emotion: 'playful' },
+      { say: 'سنرى أثر `endl` بالتجربة في الكود الحالي. أضئت `<< الثاني` وكلمة `endl`؛ احذفهما مع إبقاء `;` وعلامتي التنصيص حول النص. إذا كان جزء من الأمر في السطر التالي فاجعله سطراً واحداً. يجب أن يصبح سطر الطباعة كهذا: `cout << "{{printText}}";`. بعدها شغّل.', emotion: 'playful' },
       {
         wait_for: {
           event: 'run',
           check: { type: 'all', conditions: [runSuccessfully, { type: 'code_not_contains', value: 'endl' }] },
           on_success: 'no-endl',
-          hints: ['احذف كلمة endl فقط من سطر الطباعة، واترك الفاصلة المنقوطة مكانها، ثم شغّل.'],
+          hints: [
+            'احذف `<<` الثاني وكلمة `endl` فقط.',
+            'يجب أن يصبح السطر كهذا: `cout << "مرحبا";`. بعدها اضغط تشغيل.',
+          ],
         },
       },
     ],
@@ -195,7 +197,7 @@ const scenes: Scene[] = [
     next: 'semicolon',
     steps: [
       { clear_highlights: true },
-      { say: 'لا فرق ظاهر لأن عندنا جملة واحدة فقط. لم يخطئ الكمبيوتر؛ سنرى أهمية endl عندما نضيف جملة ثانية.', emotion: 'thinking' },
+      { say: 'لا فرق ظاهر لأن عندنا جملة واحدة فقط. لم يخطئ الكمبيوتر؛ سنرى أهمية `endl` عندما نضيف جملة ثانية.', emotion: 'thinking' },
       { wait_for: { event: 'next' } },
     ],
   },
@@ -204,13 +206,13 @@ const scenes: Scene[] = [
     title: 'أول خطأ تصلحه',
     steps: [
       { highlight_text: { anchor: ';', line: 5 } },
-      { say: 'والآن تجربة أجرأ: احذف الفاصلة المنقوطة ; من نهاية سطر الطباعة وشغّل. أتوقع رسالة جديدة!', emotion: 'playful' },
+      { say: 'والآن تجربة أجرأ: احذف الفاصلة المنقوطة `;` من نهاية سطر الطباعة وشغّل. أتوقع رسالة جديدة!', emotion: 'playful' },
       {
         wait_for: {
           event: 'run',
           check: { type: 'has_compile_error' },
           on_success: 'semicolon-discovery',
-          hints: ['ستجد الفاصلة المنقوطة بعد نهاية سطر cout. احذفها وحدها ثم اضغط تشغيل لترى رسالة المترجم.'],
+          hints: ['ستجد الفاصلة المنقوطة `;` بعد نهاية سطر `cout`. احذفها وحدها ثم اضغط تشغيل لترى رسالة المترجم.'],
         },
       },
     ],
@@ -229,13 +231,13 @@ const scenes: Scene[] = [
     id: 'repair-semicolon',
     title: 'أول خطأ تصلحه',
     steps: [
-      { say: 'أعد الفاصلة المنقوطة إلى نهاية سطر الطباعة وشغّل من جديد. أنت الآن تُصلح كوداً مثل المحترفين.', emotion: 'encouraging' },
+      { say: 'أعد الفاصلة المنقوطة `;` إلى نهاية سطر الطباعة وشغّل من جديد. أنت الآن تُصلح كوداً مثل المحترفين.', emotion: 'encouraging' },
       {
         wait_for: {
           event: 'run',
           check: runSuccessfully,
           on_success: 'task-more',
-          hints: ['اكتب ; في نهاية السطر الذي يبدأ بـ cout، بعد علامة التنصيص أو endl إن أعدتها.'],
+          hints: ['اكتب `;` في نهاية السطر الذي يبدأ بـ `cout`، بعد علامة التنصيص أو `endl` إن أعدتها.'],
         },
       },
     ],
@@ -258,9 +260,9 @@ const scenes: Scene[] = [
           on_success: 'more-success',
           hint_after_sec: 45,
           hints: [
-            'انسخ السطر الذي يبدأ بـ cout والصقه تحته، ثم غيّر الكلام بين علامتي التنصيص.',
-            'إن ظهرت الجملتان ملتصقتين، أعد << endl إلى نهاية السطر الأول.',
-            'الشكل المطلوب: سطر cout لاسمك، وتحته سطر cout آخر للجملة الجديدة، وكلاهما ينتهي بفاصلة منقوطة.',
+            'انسخ السطر الذي يبدأ بـ `cout` والصقه تحته، ثم غيّر الكلام بين علامتي التنصيص.',
+            'إن ظهرت الجملتان ملتصقتين، أعد `<< endl` إلى نهاية السطر الأول.',
+            'الشكل المطلوب: سطر `cout` لاسمك، وتحته سطر `cout` آخر للجملة الجديدة، وكلاهما ينتهي بفاصلة منقوطة `;`.',
           ],
         },
       },
@@ -269,24 +271,24 @@ const scenes: Scene[] = [
   {
     id: 'more-success',
     title: 'اجعله يتكلم أكثر',
-    next: 'bug-round',
+    next: 'finale',
     steps: [
       { highlight_output: true },
       { mark_concept_learned: { concept_id: 'new-line' } },
       { mark_concept_learned: { concept_id: 'fix-semicolon' } },
-      { say: 'لاحظ كيف نزلت الجملة الثانية في سطر جديد؟ هذا عمل endl، والآن رأيت أهميته بنفسك!', emotion: 'proud' },
+      { say: 'لاحظ كيف نزلت الجملة الثانية في سطر جديد؟ هذا عمل `endl`، والآن رأيت أهميتها بنفسك!', emotion: 'proud' },
       { wait_for: { event: 'next' } },
-      { tap_line_question: { question: 'المس السطر الذي يطبع «أنا أتعلم C++».', correct_line: 6 } },
+      { tap_line_question: { question: 'اكتب رقم السطر الذي يطبع «أنا أتعلم C++» في حقل سؤال المعلم بالأسفل.', correct_line: 6 } },
     ],
   },
   {
     id: 'bug-round',
-    title: 'مطاردة المشتبه به',
+    title: 'اكتشاف خطأ وإصلاحه',
     next: 'finale',
     goal: 'يكتشف الطالب خطأً في كود سليم الشكل ويصلحه بنفسه.',
     steps: [
       { start_bug_hunt: { bug_id: 'bug-semicolon', level: 'easy' } },
-      { say: 'قبضنا على المشتبه به وأصلحناه. أحياناً يكون الخطأ علامة صغيرة لا يفهمها المترجم.', emotion: 'proud' },
+      { say: 'أصلحنا الخطأ. لاحظ أن علامة صغيرة قد تمنع المترجم من فهم البرنامج.', emotion: 'proud' },
     ],
   },
   {
@@ -294,15 +296,19 @@ const scenes: Scene[] = [
     title: 'مثلث النجوم',
     goal: 'يطابق الطالب ناتجاً دقيقاً بالمسافات والأسطر، ويرى أن الفراغات جزء من الناتج.',
     misconceptions: ['missing_leading_spaces', 'missing_endl', 'wrong_star_count', 'spaces_ignored'],
-    allowed_tools: ['say', 'emotion', 'show_target', 'highlight_range', 'highlight_text', 'ghost_code', 'diff_output', 'offer_help'],
+    allowed_tools: ['say', 'emotion', 'highlight_range', 'highlight_text', 'ghost_code', 'offer_help'],
     steps: [
       { clear_highlights: true },
       { snapshot: { id: 'before-triangle' } },
-      { show_target: { label: 'الشكل المطلوب' } },
-      { set_code: { code: '{{triangle_starter}}', mode: 'instant' } },
+      { reference_output: { code: '{{triangle_solution}}', label: 'نتيجة المعلم للمقارنة' } },
+      { say: 'هذا ناتج حقيقي كامل أمامك، كتبته في برنامج واحد. لاحظ ثلاثة أسطر، وفي كل سطر تزيد النجمة الثانية والفراغات قبلها. المسافات هنا ليست تنسيقاً؛ إنها جزء من الناتج نفسه.', emotion: 'thinking' },
+      { wait_for: { event: 'next' } },
+      { set_code: { code: '{{triangle_starter}}', mode: 'instant', keep_output: true } },
+      { unblur: { target: 'editor' } },
       { set_editable: true },
       { unlock_ranges: true },
-      { say: 'الآن تحدٍّ حقيقي! سترسم مثلثاً من النجوم. لا تنظر إلى الشكل كله؛ ابدأ بالسطر الأول واستخدم cout وendl.', emotion: 'playful' },
+      { say: 'الآن دورك: اكتب برنامجاً ينتج الناتج نفسه. المثال بقي في لوحة النتيجة حتى تعدّل كودك، فارجع إليه كلما احتجت.', emotion: 'encouraging' },
+      { spotlight: 'run_button' },
       {
         wait_for: {
           event: 'run',
@@ -329,8 +335,7 @@ const scenes: Scene[] = [
     title: 'سرّ المسافات',
     goal: 'يميز الطالب بين محاذاة الكود ومسافات الناتج.',
     steps: [
-      { diff_output: { mode: 'leading_spaces' } },
-      { say: 'شكلك قريب جداً! لكن الفراغات قبل النجمة مفقودة. هل تراها في الهدف؟', emotion: 'encouraging' },
+      { say: 'شكلك قريب جداً! لكن الفراغات قبل النجمة مفقودة. عدّها في المثال الذي شغّله المعلم.', emotion: 'encouraging' },
       { wait_for: { event: 'run', check: { type: 'output_equals_trim_end', value: '{{expected_output}}' }, on_success: 'triangle-success', on_fail: 'triangle-stars', hints: ['ضع في أول سطر مسافتين قبل النجمة.'] } },
     ],
   },
@@ -339,10 +344,9 @@ const scenes: Scene[] = [
     title: 'النجوم الملتصقة',
     goal: 'يستخدم endl بين أوامر cout.',
     steps: [
-      { diff_output: { mode: 'whitespace' } },
       { highlight_text: { anchor: 'endl', line: 5 } },
-      { say: 'النجوم التصقت في سطر واحد! ما الكلمة التي تنزلنا إلى سطر جديد؟', emotion: 'thinking' },
-      { wait_for: { event: 'run', check: { type: 'output_equals_trim_end', value: '{{expected_output}}' }, on_success: 'triangle-success', on_fail: 'triangle-stars', hints: ['أضف << endl بعد النص في كل سطر.'] } },
+      { say: 'النجوم التصقت في سطر واحد! أيّ أداة تعلّمناها تنقل موضع الكتابة إلى سطر جديد؟', emotion: 'thinking' },
+      { wait_for: { event: 'run', check: { type: 'output_equals_trim_end', value: '{{expected_output}}' }, on_success: 'triangle-success', on_fail: 'triangle-stars', hints: ['أضف `<< endl` بعد النص في كل سطر.'] } },
     ],
   },
   {
@@ -350,9 +354,7 @@ const scenes: Scene[] = [
     title: 'عدّ النجوم',
     goal: 'يضبط عدد النجوم والمسافات حسب الهدف.',
     steps: [
-      { diff_output: { mode: 'exact' } },
-      { show_target: { label: 'قارن الشكلين' } },
-      { say: 'قارن السطر المختلف بالهدف. كم نجمة هنا، وكم نجمة هناك؟', emotion: 'thinking' },
+      { say: 'قارن السطر المختلف بالمثال. كم نجمة هنا، وكم نجمة هناك؟', emotion: 'thinking' },
       { wait_for: { event: 'run', check: { type: 'output_equals_trim_end', value: '{{expected_output}}' }, on_success: 'triangle-success', hints: ['كل سطر يزيد نجمتين عن السابق.'] } },
     ],
   },

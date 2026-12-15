@@ -1,0 +1,68 @@
+[
+  {
+    "id": "rf-copy-output", "concept": "pass_by_value_copy", "type": "output",
+    "prompt": "ماذا يطبع البرنامج بعد نداء addOne؟",
+    "code": "#include <iostream>\nusing namespace std;\nvoid addOne(int n) {\n    n = n + 1;\n}\nint main() {\n    int score = 4;\n    addOne(score);\n    cout << score << endl;\n    return 0;\n}\n",
+    "expectedOutput": "4\n",
+    "options": [
+      { "id": "four", "label": "4", "correct": true, "actualOutput": "4\n" },
+      { "id": "five", "label": "5", "correct": false, "misconception_id": "pass_by_value_changes_original", "explanation": "المعامل int n نسخة من score. تصبح النسخة 5 داخل addOne، لكن score الأصلي في main يبقى 4." },
+      { "id": "zero", "label": "0", "correct": false, "misconception_id": "copy_loses_value", "explanation": "النسخة تحمل القيمة 4 ولا تبدأ فارغة. تعديل النسخة لا يمحو score ولا يغيره، فيظل الأصل 4." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rf-amp-position", "concept": "reference_parameter_syntax", "type": "multiple",
+    "prompt": "أي تعريف يجعل n مرجعاً للمتغير الأصلي الذي تستقبله addOne؟",
+    "options": [
+      { "id": "after-type", "label": "void addOne(int& n)", "correct": true },
+      { "id": "after-name", "label": "void addOne(int n&)", "correct": false, "misconception_id": "reference_ampersand_after_name", "explanation": "في تعريف المعامل نكتب & بعد النوع وقبل الاسم: int& n. الصيغة int n& ليست تعريف مرجع صحيحاً." },
+      { "id": "without-amp", "label": "void addOne(int n)", "correct": false, "misconception_id": "reference_ampersand_missing", "explanation": "من دون & يكون n نسخة مستقلة. نحتاج int& n حتى يشير الاسم n إلى المتغير الأصلي." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rf-swap-two-refs", "concept": "swap_needs_two_references", "type": "multiple",
+    "prompt": "أي تعريف يمنح swapNums مفتاحي x وy حتى تبدّل قيمتيهما داخل main؟",
+    "options": [
+      { "id": "both", "label": "void swapNums(int& a, int& b)", "correct": true },
+      { "id": "first-only", "label": "void swapNums(int& a, int b)", "correct": false, "misconception_id": "swap_one_reference_is_enough", "explanation": "a مرجع للأصل لكن b نسخة. سيصل التبديل إلى أحد المتغيرين فقط؛ كل معامل يحتاج & مستقلة." },
+      { "id": "neither", "label": "void swapNums(int a, int b)", "correct": false, "misconception_id": "swap_copies_change_originals", "explanation": "كلا المعاملين نسختان مستقلتان، لذلك يحدث التبديل داخل الدالة فقط ولا يتغير x أو y في main." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rf-readtwo", "concept": "input_needs_references", "type": "multiple",
+    "prompt": "أي تعريف يجعل readTwo تملأ x وy الموجودين في main بقيمتين تقرؤهما cin؟",
+    "options": [
+      { "id": "both-references", "label": "void readTwo(int& a, int& b)", "correct": true },
+      { "id": "second-reference", "label": "void readTwo(int a, int& b)", "correct": false, "misconception_id": "cin_writes_through_copy", "explanation": "cin >> a تكتب في النسخة a فقط، بينما تصل الكتابة في b إلى الأصل. ليصل المدخلان إلى x وy يجب أن يكون المعاملان مرجعين." },
+      { "id": "two-copies", "label": "void readTwo(int a, int b)", "correct": false, "misconception_id": "cin_updates_caller_copies", "explanation": "تقرأ cin داخل نسختين محليتين ثم تختفيان عند نهاية readTwo. استعمل int& a وint& b ليبقى المدخلان في متغيري main." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rf-player-ref", "concept": "struct_reference_parameter", "type": "multiple",
+    "prompt": "أي تعريف لـlevelUp يجعل p.level++ تزيد مستوى سجل Player الأصلي؟",
+    "options": [
+      { "id": "player-reference", "label": "void levelUp(Player& p)", "correct": true },
+      { "id": "player-copy", "label": "void levelUp(Player p)", "correct": false, "misconception_id": "struct_parameter_is_original", "explanation": "Player p تنشئ نسخة من السجل، فيزيد مستوى النسخة فقط. نكتب Player& p ليكون p اسماً آخر للسجل الأصلي." },
+      { "id": "misplaced-amp", "label": "void levelUp(Player p&)", "correct": false, "misconception_id": "struct_reference_ampersand_position", "explanation": "موضع & في تعريف المرجع هو بعد النوع Player وقبل الاسم p: Player& p، وليس بعد اسم المعامل." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rf-return-alias", "concept": "return_is_value_snapshot", "type": "output",
+    "prompt": "ما ناتج البرنامج؟ انتبه إلى لحظة return ولحظة تغيير stars.",
+    "code": "#include <iostream>\nusing namespace std;\nint stars = 4;\nint getStars() {\n    return stars;\n}\nint main() {\n    int saved = getStars();\n    stars = 10;\n    cout << saved << \" \" << stars << endl;\n    return 0;\n}\n",
+    "expectedOutput": "4 10\n",
+    "options": [
+      { "id": "four-ten", "label": "4 10", "correct": true, "actualOutput": "4 10\n" },
+      { "id": "ten-ten", "label": "10 10", "correct": false, "misconception_id": "return_makes_live_alias", "explanation": "return تعيد قيمة stars الحالية 4 وتنسخها في saved؛ لا تجعل saved مرجعاً يتبع stars. لذلك يبقى saved قيمة 4 بينما تصبح stars قيمة 10." },
+      { "id": "ten-four", "label": "10 4", "correct": false, "misconception_id": "return_reads_future_value", "explanation": "ينفذ getStars قبل stars = 10، فيحفظ القيمة 4. بعد ذلك يتغير stars نفسه إلى 10، فالناتج 4 10 لا 10 4." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "rf-read-copy", "concept": "copy_for_read_only", "type": "multiple",
+    "prompt": "دالة showScore تقرأ قيمة score وتطبعها فقط، ولا تحتاج تعديل الأصل. أي تعريف يختار نسخة مناسبة لهذه المهمة؟",
+    "options": [
+      { "id": "value-copy", "label": "void showScore(int score)", "correct": true },
+      { "id": "reference", "label": "void showScore(int& score)", "correct": false, "misconception_id": "reference_needed_for_reading", "explanation": "المرجع يمنح الدالة مفتاح الأصل وقدرتها على تعديله، وهذا غير مطلوب للقراءة فقط. التمرير int score يعطيها نسخة تكفي للطباعة." }
+    ], "checkpoint": true
+  }
+]

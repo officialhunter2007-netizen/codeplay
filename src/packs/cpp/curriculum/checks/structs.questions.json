@@ -1,0 +1,42 @@
+[
+  {
+    "id": "st-semicolon", "concept": "struct_missing_semicolon", "type": "multiple",
+    "prompt": "أي ختام صحيح لتعريف struct Player الذي يحتوي الحقول بين قوسين؟",
+    "options": [
+      { "id": "brace-semicolon", "label": "};", "correct": true },
+      { "id": "brace-only", "label": "}", "correct": false, "misconception_id": "struct_missing_semicolon", "explanation": "تعريف struct يحتاج فاصلة منقوطة بعد القوس الأخير: };. قوس main أو if لا يتبعه هذا الختام، لكن تعريف النوع يحتاجه." },
+      { "id": "semicolon-only", "label": "; بلا قوس أخير", "correct": false, "misconception_id": "struct_missing_brace", "explanation": "الفاصلة المنقوطة لا تغني عن إغلاق جسم القالب. الصورة الصحيحة هي قوس أخير ثم فاصلة منقوطة: };." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "st-dot", "concept": "struct_member_dot", "type": "output",
+    "prompt": "ماذا يطبع cout << p.name؟",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n    double score;\n};\nint main() {\n    Player p = {\"Sara\", 7, 30};\n    cout << p.name << endl;\n    return 0;\n}\n",
+    "expectedOutput": "Sara\n",
+    "options": [
+      { "id": "sara", "label": "Sara", "correct": true, "actualOutput": "Sara\n" },
+      { "id": "name", "label": "name", "correct": false, "misconception_id": "struct_member_dot", "explanation": "p.name لا تطبع اسم الحقل؛ النقطة تصل إلى قيمة name داخل p، والقيمة هي Sara." },
+      { "id": "seven", "label": "7", "correct": false, "misconception_id": "struct_field_mixup", "explanation": "القيمة 7 محفوظة في p.level. أما p.name فهي الحقل النصي Sara." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "st-team-dot", "concept": "struct_array_member_order", "type": "output",
+    "prompt": "ماذا يطبع team[0].name؟",
+    "code": "#include <iostream>\n#include <string>\nusing namespace std;\nstruct Player {\n    string name;\n    int level;\n    double score;\n};\nint main() {\n    Player team[2] = {{\"Omar\", 4, 15}, {\"Dan\", 8, 25}};\n    cout << team[0].name << endl;\n    return 0;\n}\n",
+    "expectedOutput": "Omar\n",
+    "options": [
+      { "id": "omar", "label": "Omar", "correct": true, "actualOutput": "Omar\n" },
+      { "id": "dan", "label": "Dan", "correct": false, "misconception_id": "index_starts_at_one", "explanation": "الفهرس 0 يعني أول بطاقة، وفيها Omar. البطاقة Dan رقمها 1." },
+      { "id": "four", "label": "4", "correct": false, "misconception_id": "struct_array_member_order", "explanation": "team[0].level يعطي 4، لكن السؤال عن team[0].name؛ نختار البطاقة أولاً ثم حقل name." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "st-function", "concept": "struct_function_parameter", "type": "multiple",
+    "prompt": "أي صيغة تستقبل سجل Player باسم p في دالة price تعيد قيمة double؟",
+    "options": [
+      { "id": "typed-player", "label": "double price(Player p)", "correct": true },
+      { "id": "missing-type", "label": "int price(p)", "correct": false, "misconception_id": "struct_function_parameter", "explanation": "المعامل يحتاج نوعاً مثل أي معامل آخر. نكتب Player p حتى تعرف الدالة أن p يملك level وscore." },
+      { "id": "void-return", "label": "void price(Player p)", "correct": false, "misconception_id": "struct_return_type", "explanation": "تمرير Player صحيح هنا، لكن void لا تعيد قيمة. المطلوب double price(Player p) مع return لقيمة double." }
+    ], "checkpoint": true
+  }
+]

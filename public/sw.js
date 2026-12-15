@@ -1,4 +1,4 @@
-const CACHE = 'codeplay-shell-v1';
+const CACHE = 'codeplay-shell-__BUILD_ID__';
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -14,19 +14,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).pathname.startsWith('/api/')) return;
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put('/', copy));
-      return response;
-    }).catch(() => caches.match('/')));
-    return;
-  }
-  event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-    if (response.ok && new URL(request.url).origin === self.location.origin) {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put(request, copy));
-    }
+  if (new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(fetch(request).then((response) => {
+    const copy = response.clone();
+    const key = request.mode === 'navigate' ? '/' : request;
+    caches.open(CACHE).then((cache) => cache.put(key, copy));
     return response;
-  })));
+  }).catch(() => caches.match(request.mode === 'navigate' ? '/' : request)));
 });

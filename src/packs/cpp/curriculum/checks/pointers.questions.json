@@ -1,0 +1,75 @@
+[
+  {
+    "id": "pt-address-of", "concept": "address_of_not_value", "type": "multiple",
+    "prompt": "لدينا int a = 7؛ ماذا يعني التعبير &a؟",
+    "options": [
+      { "id": "address", "label": "عنوان الصندوق a، وليس القيمة 7", "correct": true },
+      { "id": "value", "label": "القيمة 7 الموجودة داخل a", "correct": false, "misconception_id": "address_of_not_value", "explanation": "كتابة a وحدها تعطي القيمة 7، أما &a فتعطي عنوان الصندوق الذي يمكن لمؤشر أن يحفظه." },
+      { "id": "change", "label": "أمر يغيّر قيمة a إلى عنوان", "correct": false, "misconception_id": "address_of_changes_value", "explanation": "العامل & يقرأ عنوان المتغير ولا يبدّل محتواه؛ تبقى قيمة a كما هي." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "pt-pointer-declaration", "concept": "pointer_stores_address", "type": "multiple",
+    "prompt": "أي تعريف يجعل الورقة p تحفظ عنوان متغير int اسمه a؟",
+    "options": [
+      { "id": "pointer-address", "label": "int* p = &a;", "correct": true },
+      { "id": "pointer-value", "label": "int* p = a;", "correct": false, "misconception_id": "pointer_stores_address", "explanation": "النوع int* يحفظ عنواناً لا قيمة int. لذلك نأخذ عنوان a بالعامل &." },
+      { "id": "integer-address", "label": "int p = &a;", "correct": false, "misconception_id": "pointer_declaration_star", "explanation": "النجمة في int* تجعل p مؤشراً إلى int. أما int وحده فيحفظ قيمة عددية وليس عنوان متغير." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "pt-dereference-write", "concept": "dereference_reads_and_writes", "type": "output",
+    "prompt": "المؤشر p يحمل عنوان a ثم يفتح الصندوق بـ*p ويغيّره. ماذا يطبع البرنامج؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 8;\n    int* p = &a;\n    *p = 15;\n    cout << a << endl;\n    return 0;\n}\n",
+    "expectedOutput": "15\n",
+    "options": [
+      { "id": "fifteen", "label": "15", "correct": true, "actualOutput": "15\n" },
+      { "id": "eight", "label": "8", "correct": false, "misconception_id": "dereference_reads_and_writes", "explanation": "الإسناد *p = 15 يفتح الصندوق الذي يشير إليه p، وهو a، لذلك تتغير قيمته من 8 إلى 15." },
+      { "id": "zero", "label": "0", "correct": false, "misconception_id": "dereference_reads_and_writes", "explanation": "المؤشر مهيأ بعنوان a، والكتابة عبر *p تضع 15 في a؛ لا توجد قيمة صفرية هنا." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "pt-retarget", "concept": "pointer_retarget", "type": "output",
+    "prompt": "بعد p = &b تنتقل الورقة من a إلى b. ما ناتج المقارنتين؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 4;\n    int b = 9;\n    int* p = &a;\n    p = &b;\n    cout << (p == &a) << \" \" << (p == &b) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "0 1\n",
+    "options": [
+      { "id": "false-true", "label": "0 1", "correct": true, "actualOutput": "0 1\n" },
+      { "id": "true-false", "label": "1 0", "correct": false, "misconception_id": "pointer_retarget", "explanation": "كان p يشير إلى a ثم نقلناه بـp = &b، لذلك صار يطابق عنوان b ولم يعد يطابق عنوان a." },
+      { "id": "values", "label": "4 9", "correct": false, "misconception_id": "address_comparison_vs_values", "explanation": "المطبوع ناتجا مقارنة عناوين لا قيمتا a وb. بعد النقل تكون المقارنة مع a خطأ 0 ومع b صح 1." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "pt-array-address", "concept": "array_element_address", "type": "output",
+    "prompt": "هنا &arr[i] هو عنوان العنصر ذي الفهرس i. ماذا يطبع البرنامج؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int arr[3] = {5, 8, 13};\n    int i = 1;\n    int* p = &arr[i];\n    *p = 21;\n    cout << (p == &arr[1]) << \" \" << arr[1] << endl;\n    return 0;\n}\n",
+    "expectedOutput": "1 21\n",
+    "options": [
+      { "id": "true-twenty-one", "label": "1 21", "correct": true, "actualOutput": "1 21\n" },
+      { "id": "true-eight", "label": "1 8", "correct": false, "misconception_id": "dereference_reads_and_writes", "explanation": "صحيح أن p يطابق &arr[1]، لكن *p = 21 غيّرت قيمة العنصر من 8 إلى 21." },
+      { "id": "false-twenty-one", "label": "0 21", "correct": false, "misconception_id": "array_element_address", "explanation": "قيمة i هي 1، لذا &arr[i] و&arr[1] عنوان العنصر نفسه والمقارنة تعطي 1." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "pt-null-check", "concept": "nullptr_guard", "type": "output",
+    "prompt": "لا يفتح الشرط *p إلا عندما لا يكون p فارغاً. ما الناتج؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int* p = nullptr;\n    int value = 7;\n    if (p != nullptr) value = *p;\n    cout << value << \" \" << (p == nullptr) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "7 1\n",
+    "options": [
+      { "id": "seven-true", "label": "7 1", "correct": true, "actualOutput": "7 1\n" },
+      { "id": "zero-false", "label": "0 0", "correct": false, "misconception_id": "nullptr_guard", "explanation": "قيمة p هي nullptr، لذا الشرط p != nullptr خطأ وتبقى value بقيمتها 7، بينما مقارنة p == nullptr تعطي 1." },
+      { "id": "seven-false", "label": "7 0", "correct": false, "misconception_id": "nullptr_comparison", "explanation": "تبقى value كما هي لأن الفحص منع الفتح، لكن p ما زال nullptr؛ لذلك ناتج المقارنة الثانية 1 لا 0." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "pt-reference-declaration", "concept": "reference_declaration_vs_address_of", "type": "output",
+    "prompt": "في التعريف int& r = a تصبح r اسماً آخر لـa، ولا تصبح مؤشراً يحفظ عنواناً. ماذا يطبع البرنامج؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 3;\n    int& r = a;\n    int* p = &a;\n    r = 11;\n    cout << a << \" \" << (p == &a) << endl;\n    return 0;\n}\n",
+    "expectedOutput": "11 1\n",
+    "options": [
+      { "id": "eleven-true", "label": "11 1", "correct": true, "actualOutput": "11 1\n" },
+      { "id": "three-true", "label": "3 1", "correct": false, "misconception_id": "reference_declaration_vs_address_of", "explanation": "الرمز & في int& r يعرّف مرجعاً، لذا r وa اسمان للصندوق نفسه. تغيير r إلى 11 يغيّر a أيضاً." },
+      { "id": "eleven-false", "label": "11 0", "correct": false, "misconception_id": "pointer_stores_address", "explanation": "المرجع r غيّر a فعلاً، والمؤشر p ما زال يحفظ &a؛ لذلك المقارنة p == &a تبقى 1." }
+    ], "checkpoint": true
+  }
+]

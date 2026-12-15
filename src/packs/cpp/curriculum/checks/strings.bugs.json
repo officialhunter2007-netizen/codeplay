@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ST1", "concept": "length_without_parens", "level": "easy", "failure": "compile", "title": "length بلا قوسين",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    cout << \"الطول: \" << word.length << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    cout << \"الطول: \" << word.length() << endl;\n    return 0;\n}\n",
+    "expectedOutput": "الطول: 4\n", "bugRange": { "line": 6, "from": 28, "to": 34 },
+    "hints": ["المترجم يشير إلى length.", "نحن نسأل الكلمة بأمر لا بصندوق عادي.", "أضف قوسين بعد length.", "اكتب word.length()."],
+    "explanation": "length() أمر نسأل به الكلمة عن طولها؛ القوسان جزء من العبارة."
+  },
+  {
+    "id": "ST2", "concept": "index_starts_at_one", "level": "easy", "failure": "wrong_output", "title": "الحرف الثاني بدل الأول",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    cout << word[1] << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    cout << word[0] << endl;\n    return 0;\n}\n",
+    "expectedOutput": "m\n", "bugRange": { "line": 6, "from": 16, "to": 17 },
+    "hints": ["الناتج o والمطلوب أول حرف m.", "أرقام عربات الكلمة تبدأ من صفر.", "word[1] هو الحرف الثاني.", "استعمل word[0]."],
+    "explanation": "أول حرف رقمه 0؛ الفهرس 1 يعطي o."
+  },
+  {
+    "id": "ST3", "concept": "loop_goes_too_far", "level": "normal", "failure": "wrong_output", "title": "عربة بعد آخر حرف",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    for (int i = 0; i <= word.length(); i++) {\n        cout << word[i] << \"|\";\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    for (int i = 0; i < word.length(); i++) {\n        cout << word[i] << \"|\";\n    }\n    return 0;\n}\n",
+    "expectedOutput": "m|o|o|n|", "bugRange": { "line": 6, "from": 23, "to": 24 },
+    "hints": ["ظهر فاصل إضافي بعد آخر حرف.", "آخر حرف رقمه length - 1.", "<= تدخل موضع الطول ولا تتوقف قبله.", "استعمل i < word.length()."],
+    "explanation": "الموضع المساوي للطول ليس حرفاً مطلوباً. نستخدم < للتوقف قبله ولا ندعي ظهور حرف عشوائي ثابت."
+  },
+  {
+    "id": "ST4", "concept": "char_vs_string_quotes", "level": "normal", "failure": "compile", "title": "تنصيص مزدوج لحرف",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    int count = 0;\n    for (int i = 0; i < word.length(); i++) {\n        if (word[i] == \"o\") count = count + 1;\n    }\n    cout << count << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    int count = 0;\n    for (int i = 0; i < word.length(); i++) {\n        if (word[i] == 'o') count = count + 1;\n    }\n    cout << count << endl;\n    return 0;\n}\n",
+    "expectedOutput": "2\n", "bugRange": { "line": 8, "from": 20, "to": 24 },
+    "hints": ["المترجم لا يعرف مقارنة الحرف بهذا النوع.", "word[i] حرف واحد.", "الحرف الواحد بين علامتين مفردتين.", "اكتب word[i] == 'o'."],
+    "explanation": "العلامتان المزدوجتان للنص، أما الحرف الواحد فيوضع بين علامتين مفردتين."
+  },
+  {
+    "id": "ST5", "concept": "count_reset_inside", "level": "hard", "failure": "wrong_output", "title": "العدّاد يتصفّر",
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    for (int i = 0; i < word.length(); i++) {\n        int count = 0;\n        if (word[i] == 'o') count = count + 1;\n        cout << count << endl;\n    }\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    int count = 0;\n    for (int i = 0; i < word.length(); i++) {\n        if (word[i] == 'o') count = count + 1;\n    }\n    cout << count << endl;\n    return 0;\n}\n",
+    "expectedOutput": "2\n", "bugRange": { "line": 7, "from": 8, "to": 21 },
+    "hints": ["كل سطر يعرض صفراً أو واحداً بدل العدد الكلي.", "count معرّف داخل الحلقة.", "التعريف الداخلي يفرغ الحصّالة كل لفة.", "انقل count قبل الحلقة واطبعه بعدها."],
+    "explanation": "العدّاد يجب أن يعيش خارج الحلقة ليتراكم؛ تعريفه داخلها يعيده إلى صفر في كل لفة."
+  },
+  {
+    "id": "ST6", "concept": "healthy-code", "level": "advanced", "failure": "wrong_output", "title": "الكلمة سليمة", "trick": true,
+    "buggyCode": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string word = \"moon\";\n    for (int i = word.length() - 1; i >= 0; i--) cout << word[i];\n    cout << endl;\n    return 0;\n}\n",
+    "fixedCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string word = \"moon\";\n    for (int i = word.length() - 1; i >= 0; i--) cout << word[i];\n    cout << endl;\n    return 0;\n}\n",
+    "expectedOutput": "noom\n", "bugRange": { "line": 6, "from": 4, "to": 59 },
+    "hints": ["شغّل الكود أولاً.", "البداية عند آخر حرف صحيحة.", "العكس noom هو الناتج المطلوب.", "لا يوجد خطأ."],
+    "explanation": "الفهرسة والحلقة التنازلية والناتج كلها صحيحة. لا مشتبه به هذه المرة."
+  }
+]

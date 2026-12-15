@@ -1,0 +1,40 @@
+[
+  {
+    "id": "ch-quotes", "concept": "char_quotes", "type": "multiple",
+    "prompt": "أي تعريف صحيح لصندوق يحمل الحرف a؟",
+    "options": [
+      { "id": "single", "label": "char c = 'a';", "correct": true },
+      { "id": "double", "label": "char c = \"a\";", "correct": false, "misconception_id": "char_quotes", "explanation": "char للحرف الواحد وقيمته بين علامتين مفردتين؛ المزدوجتان للكلمة string." },
+      { "id": "word", "label": "char c = 'ab';", "correct": false, "misconception_id": "char_quotes", "explanation": "صندوق char يحمل حرفاً واحداً فقط، لا حرفين." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "ch-position", "concept": "forgot_minus_a", "type": "output",
+    "prompt": "ماذا يطبع c - 'a' عندما تكون c='d'؟",
+    "code": "#include <iostream>\nusing namespace std;\nint main() {\n    char c = 'd';\n    cout << c - 'a' << endl;\n    return 0;\n}\n",
+    "expectedOutput": "3\n",
+    "options": [
+      { "id": "three", "label": "3", "correct": true, "actualOutput": "3\n" },
+      { "id": "four", "label": "4", "correct": false, "misconception_id": "index_starts_at_one", "explanation": "الموضع يبدأ من صفر: a=0 وb=1 وc=2 وd=3." },
+      { "id": "hundred", "label": "100", "correct": false, "misconception_id": "forgot_minus_a", "explanation": "int(c) يعطي الرقم الخفي 100، لكن c-'a' يطرح 97 فيعطي الموضع 3." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "ch-wrap", "concept": "percent_missing", "type": "multiple",
+    "prompt": "ما الحرف الناتج من z مع إزاحة 1 بعد الدوران الصحيح؟",
+    "options": [
+      { "id": "a", "label": "a", "correct": true },
+      { "id": "brace", "label": "{", "correct": false, "misconception_id": "wrap_forgotten", "explanation": "بعد z نعود إلى a بالباقي % 26، لا ننتقل إلى رموز أخرى." },
+      { "id": "za", "label": "za", "correct": false, "misconception_id": "plus_makes_text", "explanation": "الإزاحة حساب على موضع الحرف، وليست لصق حرفين." }
+    ], "checkpoint": true
+  },
+  {
+    "id": "ch-decode", "concept": "decode_minus_only", "type": "multiple",
+    "prompt": "كيف نفك إزاحة 3 باستعمال shiftWord نفسها؟",
+    "options": [
+      { "id": "forward", "label": "shiftWord(word, 26 - 3)", "correct": true },
+      { "id": "negative", "label": "shiftWord(word, -3) بلا تعديل", "correct": false, "misconception_id": "decode_minus_only", "explanation": "السالب قد يخرج قبل a. في الدائرة الرجوع 3 يساوي التقدم 23." },
+      { "id": "same", "label": "shiftWord(word, 3) دائماً", "correct": false, "misconception_id": "decode_minus_only", "explanation": "الإزاحة نفسها تشفّر إلى الأمام؛ الفك يحتاج الإزاحة المكملة إلى 26." }
+    ], "checkpoint": true
+  }
+]
