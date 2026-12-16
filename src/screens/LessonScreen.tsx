@@ -723,7 +723,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   function runPermitted(automatic = false): boolean {
     if (automatic) return true;
     const bugFix = activeBugRef.current?.phase === 'fix';
-    return (waitingRef.current?.event === 'run' || bugFix) && !teacherReadingRef.current;
+    return (waitingRef.current?.event === 'run' || bugFix || currentSceneRef.current.predict === true) && !teacherReadingRef.current;
   }
 
   function lessonActionsLockedNow(): boolean {
@@ -2881,6 +2881,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
               onSelectionChange={handleSelectionChange}
               onGhostDecision={applyGhostDecision}
               onRun={handleRunShortcut}
+              onPasteNotice={(count) => setMessage(`لصقت نصاً فيه ${count === 1 ? 'حرفاً غير مرئياً' : 'أحرفاً غير مرئية'}. راجع موضعها قبل التشغيل.`, 'thinking', 'diagnostic', 'local_template')}
               readOnly={!editorEditable || lessonActionsLocked}
             />
           </div>

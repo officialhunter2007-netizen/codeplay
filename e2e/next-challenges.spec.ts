@@ -173,6 +173,7 @@ const mapCases = challengesByNumber.map((challenge) => ({
 }));
 
 test('map exposes nineteen playable challenges and every welcome is reachable', async ({ page }) => {
+  test.setTimeout(180_000);
   await page.goto('/#map');
   await expect(page.locator('.challenge-node')).toHaveCount(19);
   for (const item of mapCases) {

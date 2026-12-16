@@ -147,7 +147,7 @@ function mockActions(body: DirectorBody, allowed: Set<string>): Action[] {
   } else if (question) {
     message = findings.length
       ? `لنقرأ السطر ${Number(firstFinding.line) || 1} معاً: ${text(firstFinding.message, 130)}`
-      : `سؤالك مهم. ${name ? `${name}، ` : ''}أخبرني أي سطر في المحرر تريد أن نقرأه معاً.`;
+      : `سؤالك مهم. ${name ? `${name}، ` : ''}حدد السطر في المحرر الذي تريد أن نقرأه معاً.`;
   } else if (findings.length) {
     message = `في السطر ${Number(firstFinding.line) || 1}: ${text(firstFinding.message, 140)}`;
   } else if (trigger === 'idle') {

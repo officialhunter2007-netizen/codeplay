@@ -351,15 +351,14 @@ for (const challenge of newChallenges) {
       expect(question, `${challenge.id}/${questionId} bank entry`).toBeDefined();
       await expect(card).toBeVisible({ timeout: 15_000 });
       await expect(card).toHaveAttribute('data-question-id', questionId);
-      await expect(card.locator('.learning-options button')).toHaveCount(question!.options.length);
+      await expect(card.locator('.quick-check-overlay__option')).toHaveCount(question!.options.length);
       await expect(page.locator('.coach-choices button')).toHaveCount(0);
       const correctIndex = question!.options.findIndex((option) => option.correct === true);
       expect(correctIndex).toBeGreaterThanOrEqual(0);
-      const correct = card.locator('.learning-options button').nth(correctIndex);
+      const correct = card.locator('.quick-check-overlay__option').nth(correctIndex);
       await correct.focus();
       await page.keyboard.press('Enter');
-      await expect.poll(async () => (await card.count()) === 0
-        || (await card.getAttribute('data-question-id')) !== questionId).toBe(true);
+      await expect.poll(async () => await page.locator(`[data-learning-card="quick-check"][data-question-id="${questionId}"]`).count()).toBe(0);
       await expect.poll(() => page.evaluate((answeredId) => {
         const state = JSON.parse(localStorage.getItem('codeplay-progress-v1') ?? '{}').state;
         return state.learningEvents?.some((event: { type: string; data: { question?: string } }) => event.type === 'quick_check_answer' && event.data.question === answeredId);

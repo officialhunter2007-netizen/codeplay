@@ -5,6 +5,7 @@ import {
   useImperativeHandle,
   useRef,
 } from 'react';
+import { collectInvisibleCharacters } from '../teacher/ArabicGuard';
 import {
   EditorView,
   keymap,
@@ -91,6 +92,7 @@ interface CodeEditorProps {
   onRun: () => void;
   onSelectionChange?: (selection: EditorSelection) => void;
   onGhostDecision?: (accepted: boolean) => void;
+  onPasteNotice?: (count: number) => void;
   readOnly?: boolean;
 }
 
@@ -396,14 +398,14 @@ function readSelection(view: EditorView): EditorSelection {
 }
 
 const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEditor(
-  { initialCode, language = 'cpp', onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, readOnly = false },
+  { initialCode, language = 'cpp', onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, readOnly = false },
   forwardedRef,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView>();
   const typingGeneration = useRef(0);
-  const callbacksRef = useRef({ onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision });
-  callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision };
+  const callbacksRef = useRef({ onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice });
+  callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice };
   const setTeacherStage = (stage?: 'preparing' | 'editing') => {
     const host = containerRef.current;
     if (!host) return;
@@ -454,6 +456,14 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       lockField,
       ghostField,
       lockedRangeFilter,
+      EditorView.domEventHandlers({
+        paste(event) {
+          const pasted = event.clipboardData?.getData('text/plain') ?? '';
+          const count = collectInvisibleCharacters(pasted).length;
+          if (count > 0) callbacksRef.current.onPasteNotice?.(count);
+          return false;
+        },
+      }),
       editorTheme,
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({

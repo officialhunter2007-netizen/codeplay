@@ -1,8 +1,8 @@
 @layer components {
   .quick-check-overlay {
-    --quiz-accent: #b9a5ff;
-    --quiz-accent-strong: #8b5cf6;
-    --quiz-gold: #ffd166;
+    --quiz-accent: var(--primary);
+    --quiz-accent-strong: var(--primary-strong);
+    --quiz-gold: var(--highlight);
     position: fixed;
     inset: 0;
     z-index: calc(var(--z-sheet) + 15);
@@ -10,7 +10,7 @@
     place-items: center;
     padding: clamp(16px, 4vw, 48px);
     overflow: hidden;
-    background: radial-gradient(circle at 50% 42%, rgb(139 92 246 / 18%), transparent 48%), rgb(5 7 18 / 68%);
+    background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary-strong) 18%, transparent), transparent 48%), color-mix(in srgb, var(--editor-bg) 68%, transparent);
     backdrop-filter: blur(4px);
   }
 
@@ -41,7 +41,7 @@
     inset: 8% -14% 3%;
     z-index: -1;
     border-radius: 50%;
-    background: radial-gradient(ellipse at 50% 40%, rgb(185 165 255 / 24%), rgb(139 92 246 / 8%) 45%, transparent 72%);
+    background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--primary) 24%, transparent), color-mix(in srgb, var(--primary-strong) 8%, transparent) 45%, transparent 72%);
     filter: blur(18px);
   }
 
@@ -54,7 +54,7 @@
     height: 22px;
     z-index: -1;
     border-radius: 50%;
-    background: rgb(0 0 0 / 48%);
+    background: color-mix(in srgb, var(--editor-bg) 48%, transparent);
     filter: blur(10px);
   }
 
@@ -63,7 +63,7 @@
     height: 100%;
     object-fit: contain;
     object-position: bottom center;
-    filter: drop-shadow(0 24px 22px rgb(0 0 0 / 46%)) drop-shadow(0 0 18px rgb(185 165 255 / 12%));
+    filter: drop-shadow(0 24px 22px color-mix(in srgb, var(--editor-bg) 46%, transparent)) drop-shadow(0 0 18px color-mix(in srgb, var(--primary) 12%, transparent));
     user-select: none;
   }
 
@@ -73,13 +73,13 @@
     max-height: 84dvh;
     padding: clamp(22px, 3vw, 34px);
     overflow: auto;
-    border: 1px solid rgb(185 165 255 / 38%);
+    border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
     border-radius: 36px 12px 36px 12px;
-    color: #f8f6ff;
-    background: linear-gradient(145deg, rgb(45 37 83 / 98%), rgb(20 18 43 / 98%));
-    box-shadow: 0 34px 90px -28px rgb(0 0 0 / 82%), inset 0 1px 0 rgb(255 255 255 / 10%), 0 0 50px -30px var(--quiz-accent-strong);
+    color: var(--primary-contrast);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--editor-bg) 98%, transparent), color-mix(in srgb, var(--editor-bg) 98%, transparent));
+    box-shadow: 0 34px 90px -28px color-mix(in srgb, var(--editor-bg) 82%, transparent), inset 0 1px 0 color-mix(in srgb, var(--primary-contrast) 10%, transparent), 0 0 50px -30px var(--quiz-accent-strong);
     scrollbar-width: thin;
-    scrollbar-color: rgb(185 165 255 / 45%) transparent;
+    scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent;
   }
 
   .quick-check-overlay__card::before {
@@ -105,10 +105,10 @@
     flex: 0 0 46px;
     display: grid;
     place-items: center;
-    border: 1px solid rgb(255 209 102 / 38%);
+    border: 1px solid color-mix(in srgb, var(--highlight) 38%, transparent);
     border-radius: 16px 6px 16px 6px;
     color: var(--quiz-gold);
-    background: rgb(255 209 102 / 9%);
+    background: color-mix(in srgb, var(--highlight) 9%, transparent);
   }
 
   .quick-check-overlay__header > div {
@@ -123,13 +123,13 @@
   }
 
   .quick-check-overlay__header > div > span {
-    color: #bcb5d2;
-    font-size: 12px;
+    color: var(--text-muted);
+    font-size: var(--font-xs);
   }
 
   .quick-check-overlay__prompt {
     margin: 22px 0 20px;
-    color: #fff;
+    color: var(--primary-contrast);
     font-size: clamp(19px, 2vw, 25px);
     font-weight: 750;
     line-height: 1.8;
@@ -139,12 +139,12 @@
   .quick-check-overlay__prompt code,
   .quick-check-overlay__answer code {
     padding: 2px 7px;
-    border: 1px solid rgb(185 165 255 / 20%);
+    border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
     border-radius: 7px;
     color: var(--quiz-gold);
-    background: rgb(8 7 20 / 42%);
+    background: color-mix(in srgb, var(--editor-bg) 42%, transparent);
     font-family: var(--font-code);
-    font-size: 0.86em;
+    font-size: var(--font-sm);
   }
 
   .quick-check-overlay__code {
@@ -152,10 +152,10 @@
     margin: 0 0 18px;
     padding: 16px;
     overflow: auto;
-    border: 1px solid rgb(185 165 255 / 20%);
+    border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
     border-radius: 16px 6px 16px 6px;
-    color: #e9e4f7;
-    background: rgb(8 7 20 / 72%);
+    color: var(--primary-contrast);
+    background: color-mix(in srgb, var(--editor-bg) 72%, transparent);
     font-family: var(--font-code);
     font-size: 14px;
     line-height: 1.65;
@@ -180,10 +180,10 @@
     align-items: center;
     gap: 12px;
     padding: 10px 13px;
-    border: 1px solid rgb(185 165 255 / 19%);
+    border: 1px solid color-mix(in srgb, var(--primary) 19%, transparent);
     border-radius: 17px 7px 17px 7px;
-    color: #f6f2ff;
-    background: rgb(255 255 255 / 4%);
+    color: var(--primary-contrast);
+    background: color-mix(in srgb, var(--primary-contrast) 4%, transparent);
     font: inherit;
     font-size: 16px;
     line-height: 1.6;
@@ -208,10 +208,10 @@
     height: 36px;
     display: grid;
     place-items: center;
-    border: 1px solid rgb(255 209 102 / 24%);
+    border: 1px solid color-mix(in srgb, var(--highlight) 24%, transparent);
     border-radius: 12px 5px 12px 5px;
     color: var(--quiz-gold);
-    background: rgb(255 209 102 / 8%);
+    background: color-mix(in srgb, var(--highlight) 8%, transparent);
     font-size: 14px;
     font-weight: 800;
   }
@@ -224,10 +224,10 @@
   .quick-check-overlay__output {
     margin: 10px 0 0;
     padding: 10px 12px;
-    border: 1px solid rgb(185 165 255 / 18%);
+    border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
     border-radius: 10px;
-    color: #f8f6ff;
-    background: rgb(8 7 20 / 45%);
+    color: var(--primary-contrast);
+    background: color-mix(in srgb, var(--editor-bg) 45%, transparent);
     font-family: var(--font-code);
     font-size: 14px;
     line-height: 1.75;
@@ -243,16 +243,16 @@
 
   .quick-check-overlay__help {
     margin: 16px 0 0;
-    color: #aaa2c2;
-    font-size: 12px;
+    color: var(--text-muted);
+    font-size: var(--font-xs);
     text-align: center;
   }
 
   @media (hover: hover) {
     .quick-check-overlay__option:hover:not(:disabled) {
-      border-color: rgb(185 165 255 / 62%);
-      background: rgb(139 92 246 / 15%);
-      box-shadow: 0 12px 26px -18px rgb(185 165 255 / 65%);
+      border-color: color-mix(in srgb, var(--primary) 62%, transparent);
+      background: color-mix(in srgb, var(--primary-strong) 15%, transparent);
+      box-shadow: 0 12px 26px -18px color-mix(in srgb, var(--primary) 65%, transparent);
     }
 
     .quick-check-overlay__option:hover .quick-check-overlay__arrow { opacity: 1; }
@@ -290,19 +290,19 @@
       border-radius: 13px 5px 13px 5px;
     }
 
-    .quick-check-overlay__header strong { font-size: 12px; }
-    .quick-check-overlay__header > div > span { font-size: 10px; }
+    .quick-check-overlay__header strong { font-size: var(--font-xs); }
+    .quick-check-overlay__header > div > span { font-size: var(--font-xs); }
 
     .quick-check-overlay__prompt {
       margin: 16px 0;
-      font-size: 17px;
+      font-size: var(--font-body);
       line-height: 1.75;
     }
 
     .quick-check-overlay__code {
       max-height: 26dvh;
       padding: 12px;
-      font-size: 12px;
+      font-size: var(--font-xs);
     }
 
     .quick-check-overlay__options { gap: 8px; }
@@ -320,11 +320,11 @@
       width: 29px;
       height: 29px;
       border-radius: 10px 4px 10px 4px;
-      font-size: 12px;
+      font-size: var(--font-xs);
     }
 
     .quick-check-overlay__arrow { width: 14px; }
-    .quick-check-overlay__help { margin-top: 12px; font-size: 10px; }
+    .quick-check-overlay__help { margin-top: 12px; font-size: var(--font-xs); }
   }
 
   @media (max-height: 520px) {
