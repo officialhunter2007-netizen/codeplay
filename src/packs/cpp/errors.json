@@ -1,38 +1,1180 @@
 [
-  {"id":"missing_semicolon","patterns":["expected[^\\n]*;"],"title":"فاصلة منقوطة ناقصة","explanation":"الفاصلة المنقوطة تخبر المترجم أن الأمر انتهى، مثل نقطة آخر الجملة.","hints":["اقرأ نهاية العبارة عند الموضع المضاء؛ فقد يبلغ المترجم عن السطر الذي يليها.","هل ترى ; بعد أمر cout أو return؟","أضف ; في نهاية الأمر ثم شغّل من جديد."],"fix":";","anchor":"line_end_previous","variants":["رسالة صغيرة من المترجم: يبدو أن الأمر لم يأخذ نقطته الأخيرة.","السطر يحتاج علامة تخبر الحاسوب أن الأمر اكتمل.","وصلنا إلى نهاية الأمر، وبقيت علامة صغيرة واحدة."]},
-  {"id":"stray_string_literal","patterns":["statement has no effect.*string literal"],"title":"نص مستقل زائد","explanation":"هذا السطر يحتوي نصاً منفصلاً بعد انتهاء أمر الطباعة؛ وجوده لا يطبع شيئاً ويجعل الكود مربكاً.","hints":["انظر إلى السطر الذي يلي أمر cout المنتهي بفاصلة منقوطة.","النص المستقل ليس جزءاً من أمر الطباعة حتى لو أضفت بعده فاصلة منقوطة.","احذف سطر النص المستقل كاملاً واترك أمر cout السابق كما هو."],"fix":"","anchor":"quote","variants":["هناك نص مستقل بقي خارج أمر الطباعة.","السطر الزائد لا يرسل شيئاً إلى cout.","إضافة فاصلة منقوطة للنص المستقل لا تجعله جزءاً مفيداً من البرنامج."]},
-  {"id":"unterminated_string","patterns":["missing terminating","unterminated.*string","expected.*['\"`]"],"title":"علامة تنصيص غير مغلقة","explanation":"النص الذي بدأ بـ\" يحتاج \" في نهايته؛ وإلا يعدّ المترجم بقية السطر جزءاً من النص.","hints":["في السطر المضاء، ابحث عن \" التي تبدأ النص وحدد آخر كلمة فيه.","علامة \" الناقصة توضع بعد آخر حرف من النص وقبل << أو ;.","اكتب \" بعد نهاية النص مباشرة؛ مثلاً \"مرحبا\" << endl;."],"fix":"\"","anchor":"quote","variants":["في السطر المضاء بدأ النص بـ\" ولم تُغلق علامة التنصيص.","هناك \" تفتح النص ولا توجد \" تنهيه قبل بقية الأمر.","المشكلة علامة تنصيص ناقصة في نهاية النص، وليست فاصلة منقوطة."]},
-  {"id":"cout_not_declared","patterns":["cout.*was not declared","was not declared.*cout","Cout.*was not declared"],"title":"كلمة cout غير معروفة","explanation":"يجب كتابة cout بحروف صغيرة، وتجهيز iostream ونطاق std قبل استعمالها.","hints":["قارن كتابة cout بحروفها الصغيرة.","راجع #include <iostream> وusing namespace std; أعلى الملف.","اكتب cout وليس Cout، وتأكد من السطرين التجهيزيين."],"fix":"cout","anchor":"Cout|cout","variants":["المترجم يبحث عن cout ولا يتعرف إلى الاسم المكتوب.","حرف واحد كبير قد يغيّر الاسم تماماً في C++.","لنراجع تهجئة أمر الطباعة وأسطر التجهيز."]},
-  {"id":"endl_not_declared","patterns":["endl.*was not declared","was not declared.*endl","Endl.*was not declared"],"title":"كلمة endl غير معروفة","explanation":"endl تكتب بحروف صغيرة وتحتاج إلى iostream ونطاق std.","hints":["تأكد أنها endl وليس Endl.","راجع using namespace std; أعلى البرنامج.","صحّح الاسم ثم شغّل لترى الانتقال إلى سطر جديد."],"fix":"endl","anchor":"Endl|endl","variants":["اسم أداة السطر الجديد يحتاج مراجعة صغيرة.","الحروف الصغيرة مهمة هنا؛ C++ دقيقة مع الأسماء.","لنتحقق من endl ومن سطر النطاق في الأعلى."]},
-  {"id":"missing_iostream","patterns":["iostream.*No such file","cout.*not a member of std","cin.*not a member of std"],"title":"مكتبة الإدخال والإخراج ناقصة","explanation":"iostream هي صندوق الأدوات الذي يحتوي cout وcin وendl.","hints":["انظر إلى أول سطر في البرنامج.","هل يوجد #include <iostream> قبل main؟","أضف #include <iostream> في السطر الأول."],"fix":"#include <iostream>","anchor":"include|main","variants":["أمر الطباعة يحتاج صندوق أدواته أولاً.","يبدو أن مكتبة الشاشة لم تدخل البرنامج بعد.","لنضف سطر التجهيز الذي يجلب أدوات الطباعة."]},
-  {"id":"missing_namespace_std","patterns":["cout.*was not declared.*note.*std","endl.*was not declared.*note.*std","cin.*was not declared.*note.*std"],"title":"نطاق std ناقص","explanation":"أدوات المكتبة القياسية تعيش داخل الاسم std، ويمكن استخدامها مباشرة بعد using namespace std;.","hints":["هل يوجد using namespace std; بعد include؟","يمكن كتابة std::cout أو تسهيلها بسطر النطاق.","أضف using namespace std; بعد سطر include."],"fix":"using namespace std;","anchor":"include","variants":["الأدوات موجودة، لكننا لم نفتح مساحة أسمائها.","نحتاج سطراً يعرّف البرنامج على أدوات std مباشرة.","بقيت تهيئة صغيرة بين المكتبة وmain."]},
-  {"id":"missing_closing_brace","patterns":["expected.*}.*at end","expected.*}.*before","unterminated.*{"],"title":"قوس معقوف ناقص","explanation":"كل { تفتح مقطعاً تحتاج إلى } تغلقه.","hints":["عدّ أقواس { و} في البرنامج.","ابحث عن main وهل أُغلق جسمها؟","ضع } في نهاية جسم main قبل نهاية الملف."],"fix":"}","anchor":"brace","variants":["هناك قوس فتح باباً ولم يجد ما يغلقه.","جسم البرنامج يحتاج نهايته المعقوفة.","لنوازن أقواس البداية والنهاية."]},
-  {"id":"missing_opening_brace","patterns":["expected.*{.*before.*return","expected.*{.*at end","function.*expected.*{"],"title":"بداية جسم الدالة ناقصة","explanation":"بعد int main() نحتاج { ليبدأ جسم البرنامج.","hints":["انظر ما بعد int main().","هل يوجد { قبل أول أمر؟","أضف { بعد int main() مباشرة."],"fix":"{","anchor":"main","variants":["أوامر البرنامج تحتاج بداية واضحة لبيتها.","بعد main ينقصنا قوس يفتح جسم البرنامج.","لنضع قوس البداية قبل أول أمر."]},
-  {"id":"missing_closing_paren","patterns":["expected.*\\).*before","expected.*\\).*at end","missing.*\\)"],"title":"قوس هلالي ناقص","explanation":"كل ( تحتاج ) مقابلة لها في التعبير نفسه.","hints":["راجع السطر المضاء قوساً قوساً.","هل أُغلق قوس main أو الشرط؟","أضف ) في نهاية القائمة المفتوحة."],"fix":")","anchor":"paren","variants":["بقيت قائمة مفتوحة بلا قوسها الأخير.","الحاسوب وجد بداية القوس وينتظر نهايته.","لنراجع توازن الأقواس الهلالية."]},
-  {"id":"missing_opening_paren","patterns":["expected.*\\(.*before","expected.*\\(.*after"],"title":"بداية قوس هلالي ناقصة","explanation":"القوس ) لا يعمل دون ( تسبقه وتفتح القائمة.","hints":["ابحث عن ) التي لا يسبقها (.","راجع ما بعد اسم الدالة.","أضف ( قبل المعاملات أو بعد main."],"fix":"(","anchor":"paren","variants":["ظهر قوس نهاية دون بداية واضحة.","لنبحث عن القوس الذي فقد شريكه الأول.","اسم الدالة يحتاج قوساً يفتح قائمتها."]},
-  {"id":"single_stream_operator","patterns":["invalid operands.*<","no match for.*operator<.*basic_ostream","cannot bind.*ostream.*<"],"title":"سهم إخراج ناقص","explanation":"أمر الطباعة يستخدم << بسهمين، لا < واحداً.","hints":["انظر بين cout والنص.","هل السهم مكوّن من علامتين <<؟","استبدل < المنفردة بـ <<."],"fix":"<<","anchor":"cout","variants":["اتجاه السهم صحيح، لكنه يحتاج نسخة ثانية.","cout تنتظر سهمين متلاصقين لدفع النص.","بقيت علامة واحدة لتكتمل أداة الإخراج."]},
-  {"id":"stray_stream_operator","patterns":["expected primary-expression before ';'","expected primary-expression before ‘;’"],"title":"سهم زائد قبل الفاصلة","explanation":"بقي سهم < واحد بعد النص، فلا يجد المترجم القيمة التي ينتظرها قبل الفاصلة. احذف < الزائدة، أو أعد << endl إن كان المطلوب إبقاء endl.","hints":["انظر إلى ما قبل الفاصلة المنقوطة مباشرة.","هل بقي رمز < وحده بعد النص؟","احذف < الزائدة، أو أعد << endl قبل ;."],"fix":"","anchor":"column","variants":["هناك سهم ناقص الطرف الآخر قبل نهاية السطر.","الفاصلة موجودة، لكن قبلها عملية لم تكتمل.","لا تضف فاصلة جديدة؛ راجع الجزء الذي قبلها."]},
-  {"id":"stream_without_value","patterns":["expected primary-expression before ';'","expected primary-expression before ‘;’"],"title":"سهم طباعة بلا قيمة","explanation":"بعد << لا توجد قيمة يطبعها cout. أضف النص أو endl بعد <<، أو احذف << إن كنت لا تريد طباعة هذا الجزء.","hints":["انظر إلى آخر << في السطر.","ماذا تتوقع أن يطبع cout بعد هذا السهم؟","أضف نصاً أو endl بعد <<، أو احذف السهم الزائد."],"fix":"","anchor":"column","variants":["cout تنتظر شيئاً بعد << ولم تجد.","السهم موجود، لكن القيمة التي تدفعه إلى الشاشة ناقصة.","قبل الفاصلة، نحتاج قيمة أو إزالة السهم."]},
-  {"id":"missing_stream_operator","patterns":["expected ';' before 'endl'","expected ‘;’ before ‘endl’"],"title":"سهم << ناقص قبل endl","explanation":"endl جزء من أمر الطباعة، ويحتاج << قبله. إذا كانت endl بعد فاصلة منقوطة فاستبدل الفاصلة بـ << بدلاً من إضافة endl كأمر مستقل.","hints":["انظر إلى ما قبل endl مباشرة.","هل يوجد << يصل النص بـ endl؟","ضع << قبل endl، أو استبدل ; endl بـ << endl."],"fix":"<< ","anchor":"endl","variants":["endl موجودة، لكن السهم الذي يصلها بcout ناقص.","بين النص وendl مسافة أو فاصلة فقط؛ المترجم ينتظر <<.","أضف << قبل endl ثم أعد التشغيل."]},
-  {"id":"missing_main","patterns":["undefined reference to.*main","cannot find.*main","first defined here.*main.*linker"],"title":"دالة main غير موجودة","explanation":"برنامج C++ يبدأ من main، ولا يعرف المترجم نقطة البداية دونها.","hints":["ابحث عن int main() في الملف.","أعد هيكل int main() { ... }.","ضع أوامر البرنامج داخل main ثم أعد return 0;."],"fix":"int main() {\n    return 0;\n}","anchor":"main","variants":["البرنامج يبحث عن باب البداية المسمى main.","كل رحلة C++ تبدأ من main؛ لنجدها في الكود.","هيكل البرنامج موجود، لكن نقطة انطلاقه غائبة."]},
-  {"id":"invalid_main","patterns":["main.*must return.*int","main.*cannot be.*void","::main.*must.*int"],"title":"تعريف main غير صالح","explanation":"التعريف المعتاد هو int main()، ثم نعيد 0 عند النهاية.","hints":["قارن بداية main بـ int main().","تأكد أن نوعها int وليس void.","استعمل int main() واترك return 0; في النهاية."],"fix":"int main()","anchor":"main","variants":["اسم نقطة البداية صحيح، وتحتاج صيغتها مراجعة.","main تحب أن تبدأ بالنوع int.","لنصحح تعريف الباب الرئيسي للبرنامج."]},
-  {"id":"string_not_declared","patterns":["string.*was not declared","was not declared.*string","string.*not a member of std"],"title":"نوع string غير معرّف","explanation":"النوع string يحتاج مكتبة string ونطاق std قبل استعماله. أضف #include <string> ثم استخدم std::string أو using namespace std;.","hints":["راجع سطور include أعلى الملف.","هل كتبت std::string أو جهزت using namespace std;؟","أضف #include <string> واكتب string name;."],"fix":"#include <string>","anchor":"include|main","variants":["نوع النص موجود لكن مكتبته أو نطاقه غير جاهز.","لنضف أدوات string قبل تعريف المتغير.","المترجم لا يعرف string في موضعها الحالي."]},
-  {"id":"undeclared_variable","patterns":["was not declared in this scope","undeclared identifier","use of undeclared"],"title":"اسم غير معرّف","explanation":"لا تستطيع C++ استعمال اسم متغير قبل تعريفه أو إذا كُتب بتهجئة مختلفة.","hints":["ابحث عن أول ظهور للاسم المضاء.","قارن تهجئته وعامل الأحرف مع تعريفه.","عرّف المتغير بنوعه قبل استعماله أو صحح اسمه."],"fix":"int name = 0;","anchor":"word","variants":["ظهر اسم لا يعرفه البرنامج بعد.","قد تكون التهجئة مختلفة أو التعريف يسبق الاستعمال.","لنعرّف الاسم قبل أن نطلب منه العمل."]},
-  {"id":"type_mismatch","patterns":["cannot convert.*to.*in assignment","invalid conversion.*from.*to","conversion.*discards qualifiers"],"title":"نوع القيمة غير مناسب","explanation":"نوع القيمة يجب أن يناسب نوع الصندوق الذي نضعها فيه.","hints":["قارن نوع المتغير بالقيمة بعد =.","النص يناسب string والعدد الصحيح يناسب int.","غيّر القيمة أو نوع المتغير ليتوافقا."],"fix":"auto","anchor":"assignment","variants":["القيمة والصندوق لهما نوعان مختلفان.","لنقارن نوع ما كتبته بنوع المتغير.","تحتاج القيمة إلى صندوق يناسب شكلها."]},
-  {"id":"assignment_in_condition","patterns":["suggest parentheses around assignment used as truth value","assignment.*within.*conditional","using the result of an assignment as a condition"],"title":"مساواة واحدة داخل شرط","explanation":"= تخزّن قيمة، أما == فتقارن بين قيمتين.","hints":["هل قصدك التخزين أم المقارنة؟","داخل if استخدم == للمقارنة.","ضاعف علامة = إن كنت تقارن قيمتين."],"fix":"==","anchor":"=","variants":["المترجم لاحظ تخزيناً في مكان يتوقع سؤالاً.","علامة واحدة تخزّن؛ وعلامتان تقارنان.","لنراجع هل نريد مقارنة أم إعطاء قيمة."]},
-  {"id":"missing_return","patterns":["control reaches end of non-void function","no return statement.*non-void","expected.*return.*}"],"title":"قيمة عودة ناقصة","explanation":"الدالة من نوع int تنهي عملها بقيمة، وفي main نستعمل return 0;.","hints":["اقرأ آخر سطر داخل main.","هل يوجد return 0; قبل }؟","أضف return 0; ثم شغّل من جديد."],"fix":"return 0;","anchor":"return|brace","variants":["وصل البرنامج إلى النهاية دون تحية الوداع المعتادة.","main انتهت ولم تعد قيمتها الصغيرة.","بقي return 0; لإغلاق الرحلة بسلام."]},
-  {"id":"invalid_include","patterns":["#include.*expects.*FILENAME","invalid preprocessing directive.*include","No such file or directory.*include"],"title":"سطر المكتبة غير صالح","explanation":"صيغة إدخال مكتبة الشاشة هي #include <iostream> دون علامة ;.","hints":["راجع علامة # وكلمة include في أول سطر.","اسم iostream يوضع بين < و>.","اكتب #include <iostream> كما هو دون فاصلة منقوطة."],"fix":"#include <iostream>","anchor":"include","variants":["سطر تجهيز المكتبة يحتاج صياغته الدقيقة.","لنراجع اسم المكتبة وعلامتي الزاوية.","صندوق الأدوات موجود لكن عنوانه غير واضح."]},
-  {"id":"expected_primary_expression","patterns":["expected primary-expression before","expected primary-expression after"],"title":"جزء ناقص في التعبير","explanation":"وجد المترجم رمزاً حيث كان يتوقع قيمة أو اسماً أو نصاً.","hints":["انظر إلى الرمز الذي قبل الموضع المضاء.","هل يوجد نص أو متغير بعد << أو =؟","أكمل القيمة الناقصة ثم راجع علامات التنصيص."],"fix":"\"النص\"","anchor":"column","variants":["هناك مكان في التعبير ينتظر قيمة لم تصل.","رمز العملية موجود، لكن ما بعده غير مكتمل.","لنكمل الجزء الذي ينتظره المترجم."]},
-  {"id":"expected_unqualified_id","patterns":["expected unqualified-id before"],"title":"رمز غير متوقع","explanation":"يوجد رمز زائد أو ناقص قرب الموضع المشار إليه.","hints":["اقرأ السطر المضاء والسطر الذي قبله.","ابحث عن ; أو قوس زائد.","أزل الرمز الزائد أو أكمل ما قبله."],"fix":"","anchor":"column","variants":["المترجم توقف عند رمز لم يكن في مكانه.","قد تكون علامة زائدة غيّرت معنى السطر.","لنراجع الرمز المضاء وما حوله بهدوء."]},
-  {"id":"redefined_variable","patterns":["redefinition of","conflicting declaration.*previous"],"title":"اسم معرّف مرتين","explanation":"لا يمكن تعريف متغيرين بالاسم نفسه داخل النطاق نفسه.","hints":["ابحث عن تعريفين للاسم المضاء.","استعمل اسم السطر الأول ثم غيّر قيمته دون نوع جديد.","احذف النوع من التعريف الثاني أو اختر اسماً مختلفاً."],"fix":"name = value;","anchor":"word","variants":["الاسم نفسه دخل المكان مرتين بتعريفين.","يمكننا تغيير قيمة الصندوق دون صنع صندوق جديد.","لنحتفظ بتعريف واحد ونستعمل الاسم بعده."]},
-  {"id":"cin_not_declared","patterns":["cin.*was not declared","was not declared.*cin","Cin.*was not declared"],"title":"كلمة cin غير معروفة","explanation":"cin تكتب بحروف صغيرة وتحتاج iostream وusing namespace std.","hints":["قارن cin بحروفها الصغيرة.","راجع سطري include والنطاق.","صحح Cin إلى cin وتأكد من التجهيز."],"fix":"cin","anchor":"Cin|cin","variants":["أداة قراءة المدخلات تحتاج اسمها الصحيح.","المترجم لا يتعرف إلى Cin الكبيرة؛ الأسماء حساسة هنا.","لنراجع cin وصندوق أدوات الإدخال."]},
-  {"id":"missing_colon","patterns":["expected.*:.*before","expected.*:.*at end"],"title":"نقطتان ناقصتان","explanation":"بعض البنى مثل case ونطاقات الأسماء تحتاج : أو :: في موضعها الدقيق.","hints":["انظر قبل الموضع المضاء.","هل تستعمل std:: أو case بصيغة كاملة؟","أضف النقطتين المطلوبتين دون مسافة بينهما في std::."],"fix":"::","anchor":"column","variants":["رمز صغير يفصل الجزأين لم يظهر بعد.","لنراجع النقطتين في الاسم أو الحالة.","صيغة السطر تحتاج فاصلة من نوع آخر: نقطتين."]},
-  {"id":"stray_character","patterns":["stray .* in program","invalid character","non-ASCII.*in program"],"title":"رمز غير صالح في الكود","explanation":"قد تدخل علامة عربية أو محرف غير مرئي خارج النص فيفسد قراءة المترجم.","hints":["افحص الرمز المضاء وليس النص بين التنصيص.","استبدل الأقواس أو علامات الاقتباس العربية بالإنجليزية.","احذف الرمز الغريب واكتب المقابل من لوحة الرموز."],"fix":"","anchor":"column","variants":["تسلل رمز لا يفهمه المترجم إلى خارج النص.","قد تبدو العلامتان متشابهتين لكن للحاسوب رمزاً واحداً فقط.","لنستبدل الرمز الغريب بمقابله الإنجليزي."]},
-  {"id":"linker_error","patterns":["undefined reference to","collect2: error: ld returned","ld:.*symbol.*not found"],"title":"تعذّر ربط البرنامج","explanation":"نجحت قراءة أجزاء من الكود لكن رابط البرنامج لم يجد دالة مطلوبة.","hints":["ابحث عن اسم الدالة في رسالة الرابط.","تأكد أن تعريفها موجود ومكتوب بالتهجئة نفسها.","أضف تعريف الدالة أو صحح استدعاءها ثم أعد التشغيل."],"fix":"","anchor":"word","variants":["الكود قُرئ، لكن أجزاءه لم تتصل كلها بعد.","الرابط يبحث عن دالة مذكورة ولا يجد جسمها.","بقي وصل تعريف الدالة بمكان استعمالها."]},
-  {"id":"unterminated_comment","patterns":["unterminated comment","expected.*\\*/"],"title":"تعليق غير مغلق","explanation":"التعليق الذي يبدأ بـ /* يحتاج */ لينتهي.","hints":["ابحث عن /* في السطر المضاء.","هل يوجد */ بعد نهاية التعليق؟","أضف */ ليستأنف المترجم قراءة الكود."],"fix":"*/","anchor":"comment","variants":["تعليق طويل أخفى ما بعده لأنه لم يُغلق.","المترجم ما زال داخل التعليق وينتظر نهايته.","لنضع علامة نهاية التعليق ليظهر الكود من جديد."]},
-  {"id":"loop_empty_body","patterns":["suggest braces around empty body in an.*(?:for|while)","(?:for|while).*has empty body"],"title":"حلقة بجسم فارغ","explanation":"الفاصلة المنقوطة مباشرة بعد for أو while تجعل الحلقة تنتهي بلا أمر. احذف ; إن كنت تريد تنفيذ الأمر التالي داخل الحلقة، أو ضع الأوامر بين { و}.","hints":["انظر إلى نهاية سطر for أو while قبل الأمر المضاء.","هل توجد ; منفردة قبل جسم الحلقة؟","احذف ; الزائدة وضع أمر الحلقة بين قوسين معقوفين."],"fix":"","anchor":"column","variants":["الحلقة موجودة لكن جسمها فارغ.","فاصلة صغيرة بعد الشرط قد تنهي الحلقة قبل أن تعمل.","لنراجع ما الذي يقع فعلاً داخل الحلقة."]},
-  {"id":"function_argument_mismatch","patterns":["too few arguments to function","too many arguments to function","no matching function for call to"],"title":"معاملات استدعاء الدالة غير مناسبة","explanation":"عدد القيم أو أنواعها في الاستدعاء لا يطابق تعريف الدالة. قارن كل معامل في الاستدعاء بمعامل الدالة بالترتيب ثم صحّح الناقص أو الزائد.","hints":["افتح تعريف الدالة واقرأ معاملاتها من اليسار إلى اليمين.","كم قيمة مررتها، وهل نوع كل قيمة مناسب؟","عدّل الاستدعاء ليطابق التعريف دون تغيير بقية البرنامج."],"fix":"functionName(argument);","anchor":"word","variants":["الدالة تعرف شكل مدخلاتها، والاستدعاء الحالي مختلف.","لنقارن المعاملات واحداً بواحد.","قد تكون قيمة ناقصة أو زائدة أو من نوع آخر."]},
-  {"id":"array_size_not_constant","patterns":["storage size of .* isn't constant","variable length array","size of array .* is not an integral constant-expression"],"title":"حجم المصفوفة غير ثابت","explanation":"حجم مصفوفة C++ الثابتة يجب أن يكون معروفاً وقت الترجمة. استعمل عدداً ثابتاً أو const int للحجم، أو std::vector عندما يتغير العدد أثناء التشغيل.","hints":["انظر إلى القيمة بين [ و] في تعريف المصفوفة.","هل الحجم رقم ثابت أم متغير يتغير أثناء التشغيل؟","استعمل const int SIZE = 5; ثم اكتب int values[SIZE];."],"fix":"const int SIZE = 5;","anchor":"word","variants":["المترجم يريد معرفة عدد عناصر المصفوفة مسبقاً.","حجم المصفوفة الحالي ليس ثابتاً وقت الترجمة.","لنثبت العدد أو نختار حاوية مرنة."]},
-  {"id":"invalid_array_subscript","patterns":["subscripted value is neither array nor pointer","invalid types .* for array subscript"],"title":"فهرسة غير صالحة لمصفوفة","explanation":"الفهرسة بين [ و] تعمل على مصفوفة أو مؤشر وبفهرس عددي صحيح. راجع نوع الاسم والفهرس، واستعمل values[index] بدلاً من فهرسة قيمة مفردة.","hints":["تحقق أن الاسم قبل [ معرّف كمصفوفة.","تأكد أن الفهرس int وليس نصاً أو مصفوفة أخرى.","اكتب values[index] مع مصفوفة وفهرس صحيحين."],"fix":"values[index]","anchor":"word","variants":["الأقواس هنا تطلب مصفوفة وفهرساً مناسباً.","أحد طرفي الفهرسة ليس من النوع المطلوب.","لنراجع اسم المصفوفة وقيمة الفهرس."]},
-  {"id":"multicharacter_literal","patterns":["character constant too long for its type","multi-character character constant"],"title":"أكثر من حرف داخل تنصيص مفرد","explanation":"علامتا ' ' تخصان char واحداً، بينما النص الأطول يحتاج string وعلامتي \" \". اجعل القيمة حرفاً مثل 'A' أو استخدم \"text\" مع string.","hints":["عدّ الرموز بين علامتي التنصيص المفردتين.","هل تريد char واحداً أم نصاً من عدة أحرف؟","استعمل 'A' لحرف، أو \"text\" مع string لنص."],"fix":"\"text\"","anchor":"quote","variants":["char تتسع لحرف واحد فقط.","هناك أكثر من رمز داخل علامتي التنصيص المفردتين.","لنختر char لحرف أو string لنص."]}
+  {
+    "id": "missing_semicolon",
+    "patterns": [
+      "expected[^\\n]*;"
+    ],
+    "title": "فاصلة منقوطة ناقصة",
+    "explanation": "الفاصلة المنقوطة تخبر المترجم أن الأمر انتهى، مثل نقطة آخر الجملة.",
+    "hints": [
+      "اقرأ نهاية العبارة عند الموضع المضاء؛ فقد يبلغ المترجم عن السطر الذي يليها.",
+      "هل ترى ; بعد أمر cout أو return؟",
+      "أضف ; في نهاية الأمر ثم شغّل من جديد."
+    ],
+    "fix": ";",
+    "anchor": "line_end_previous",
+    "variants": [
+      "رسالة صغيرة من المترجم: يبدو أن الأمر لم يأخذ نقطته الأخيرة.",
+      "السطر يحتاج علامة تخبر الحاسوب أن الأمر اكتمل.",
+      "وصلنا إلى نهاية الأمر، وبقيت علامة صغيرة واحدة."
+    ]
+  },
+  {
+    "id": "stray_string_literal",
+    "patterns": [
+      "statement has no effect.*string literal"
+    ],
+    "title": "نص مستقل زائد",
+    "explanation": "هذا السطر يحتوي نصاً منفصلاً بعد انتهاء أمر الطباعة؛ وجوده لا يطبع شيئاً ويجعل الكود مربكاً.",
+    "hints": [
+      "انظر إلى السطر الذي يلي أمر cout المنتهي بفاصلة منقوطة.",
+      "النص المستقل ليس جزءاً من أمر الطباعة حتى لو أضفت بعده فاصلة منقوطة.",
+      "احذف سطر النص المستقل كاملاً واترك أمر cout السابق كما هو."
+    ],
+    "fix": "",
+    "anchor": "quote",
+    "variants": [
+      "هناك نص مستقل بقي خارج أمر الطباعة.",
+      "السطر الزائد لا يرسل شيئاً إلى cout.",
+      "إضافة فاصلة منقوطة للنص المستقل لا تجعله جزءاً مفيداً من البرنامج."
+    ]
+  },
+  {
+    "id": "unterminated_string",
+    "patterns": [
+      "missing terminating",
+      "unterminated.*string",
+      "expected.*['\"`]"
+    ],
+    "title": "علامة تنصيص غير مغلقة",
+    "explanation": "النص الذي بدأ بـ\" يحتاج \" في نهايته؛ وإلا يعدّ المترجم بقية السطر جزءاً من النص.",
+    "hints": [
+      "في السطر المضاء، ابحث عن \" التي تبدأ النص وحدد آخر كلمة فيه.",
+      "علامة \" الناقصة توضع بعد آخر حرف من النص وقبل << أو ;.",
+      "اكتب \" بعد نهاية النص مباشرة؛ مثلاً \"مرحبا\" << endl;."
+    ],
+    "fix": "\"",
+    "anchor": "quote",
+    "variants": [
+      "في السطر المضاء بدأ النص بـ\" ولم تُغلق علامة التنصيص.",
+      "هناك \" تفتح النص ولا توجد \" تنهيه قبل بقية الأمر.",
+      "المشكلة علامة تنصيص ناقصة في نهاية النص، وليست فاصلة منقوطة."
+    ]
+  },
+  {
+    "id": "cout_not_declared",
+    "patterns": [
+      "cout.*was not declared",
+      "was not declared.*cout",
+      "Cout.*was not declared"
+    ],
+    "title": "كلمة cout غير معروفة",
+    "explanation": "يجب كتابة cout بحروف صغيرة، وتجهيز iostream ونطاق std قبل استعمالها.",
+    "hints": [
+      "قارن كتابة cout بحروفها الصغيرة.",
+      "راجع #include <iostream> وusing namespace std; أعلى الملف.",
+      "اكتب cout وليس Cout، وتأكد من السطرين التجهيزيين."
+    ],
+    "fix": "cout",
+    "anchor": "Cout|cout",
+    "variants": [
+      "المترجم يبحث عن cout ولا يتعرف إلى الاسم المكتوب.",
+      "حرف واحد كبير قد يغيّر الاسم تماماً في C++.",
+      "لنراجع تهجئة أمر الطباعة وأسطر التجهيز."
+    ]
+  },
+  {
+    "id": "endl_not_declared",
+    "patterns": [
+      "endl.*was not declared",
+      "was not declared.*endl",
+      "Endl.*was not declared"
+    ],
+    "title": "كلمة endl غير معروفة",
+    "explanation": "endl تكتب بحروف صغيرة وتحتاج إلى iostream ونطاق std.",
+    "hints": [
+      "تأكد أنها endl وليس Endl.",
+      "راجع using namespace std; أعلى البرنامج.",
+      "صحّح الاسم ثم شغّل لترى الانتقال إلى سطر جديد."
+    ],
+    "fix": "endl",
+    "anchor": "Endl|endl",
+    "variants": [
+      "اسم أداة السطر الجديد يحتاج مراجعة صغيرة.",
+      "الحروف الصغيرة مهمة هنا؛ C++ دقيقة مع الأسماء.",
+      "لنتحقق من endl ومن سطر النطاق في الأعلى."
+    ]
+  },
+  {
+    "id": "missing_iostream",
+    "patterns": [
+      "iostream.*No such file",
+      "cout.*not a member of std",
+      "cin.*not a member of std"
+    ],
+    "title": "مكتبة الإدخال والإخراج ناقصة",
+    "explanation": "iostream هي صندوق الأدوات الذي يحتوي cout وcin وendl.",
+    "hints": [
+      "انظر إلى أول سطر في البرنامج.",
+      "هل يوجد #include <iostream> قبل main؟",
+      "أضف #include <iostream> في السطر الأول."
+    ],
+    "fix": "#include <iostream>",
+    "anchor": "include|main",
+    "variants": [
+      "أمر الطباعة يحتاج صندوق أدواته أولاً.",
+      "يبدو أن مكتبة الشاشة لم تدخل البرنامج بعد.",
+      "لنضف سطر التجهيز الذي يجلب أدوات الطباعة."
+    ]
+  },
+  {
+    "id": "missing_namespace_std",
+    "patterns": [
+      "cout.*was not declared.*note.*std",
+      "endl.*was not declared.*note.*std",
+      "cin.*was not declared.*note.*std"
+    ],
+    "title": "نطاق std ناقص",
+    "explanation": "أدوات المكتبة القياسية تعيش داخل الاسم std، ويمكن استخدامها مباشرة بعد using namespace std;.",
+    "hints": [
+      "هل يوجد using namespace std; بعد include؟",
+      "يمكن كتابة std::cout أو تسهيلها بسطر النطاق.",
+      "أضف using namespace std; بعد سطر include."
+    ],
+    "fix": "using namespace std;",
+    "anchor": "include",
+    "variants": [
+      "الأدوات موجودة، لكننا لم نفتح مساحة أسمائها.",
+      "نحتاج سطراً يعرّف البرنامج على أدوات std مباشرة.",
+      "بقيت تهيئة صغيرة بين المكتبة وmain."
+    ]
+  },
+  {
+    "id": "missing_closing_brace",
+    "patterns": [
+      "expected.*}.*at end",
+      "expected.*}.*before",
+      "unterminated.*{"
+    ],
+    "title": "قوس معقوف ناقص",
+    "explanation": "كل { تفتح مقطعاً تحتاج إلى } تغلقه.",
+    "hints": [
+      "عدّ أقواس { و} في البرنامج.",
+      "ابحث عن main وهل أُغلق جسمها؟",
+      "ضع } في نهاية جسم main قبل نهاية الملف."
+    ],
+    "fix": "}",
+    "anchor": "brace",
+    "variants": [
+      "هناك قوس فتح باباً ولم يجد ما يغلقه.",
+      "جسم البرنامج يحتاج نهايته المعقوفة.",
+      "لنوازن أقواس البداية والنهاية."
+    ]
+  },
+  {
+    "id": "missing_opening_brace",
+    "patterns": [
+      "expected.*{.*before.*return",
+      "expected.*{.*at end",
+      "function.*expected.*{"
+    ],
+    "title": "بداية جسم الدالة ناقصة",
+    "explanation": "بعد int main() نحتاج { ليبدأ جسم البرنامج.",
+    "hints": [
+      "انظر ما بعد int main().",
+      "هل يوجد { قبل أول أمر؟",
+      "أضف { بعد int main() مباشرة."
+    ],
+    "fix": "{",
+    "anchor": "main",
+    "variants": [
+      "أوامر البرنامج تحتاج بداية واضحة لبيتها.",
+      "بعد main ينقصنا قوس يفتح جسم البرنامج.",
+      "لنضع قوس البداية قبل أول أمر."
+    ]
+  },
+  {
+    "id": "missing_closing_paren",
+    "patterns": [
+      "expected.*\\).*before",
+      "expected.*\\).*at end",
+      "missing.*\\)"
+    ],
+    "title": "قوس هلالي ناقص",
+    "explanation": "كل ( تحتاج ) مقابلة لها في التعبير نفسه.",
+    "hints": [
+      "راجع السطر المضاء قوساً قوساً.",
+      "هل أُغلق قوس main أو الشرط؟",
+      "أضف ) في نهاية القائمة المفتوحة."
+    ],
+    "fix": ")",
+    "anchor": "paren",
+    "variants": [
+      "بقيت قائمة مفتوحة بلا قوسها الأخير.",
+      "الحاسوب وجد بداية القوس وينتظر نهايته.",
+      "لنراجع توازن الأقواس الهلالية."
+    ]
+  },
+  {
+    "id": "missing_opening_paren",
+    "patterns": [
+      "expected.*\\(.*before",
+      "expected.*\\(.*after"
+    ],
+    "title": "بداية قوس هلالي ناقصة",
+    "explanation": "القوس ) لا يعمل دون ( تسبقه وتفتح القائمة.",
+    "hints": [
+      "ابحث عن ) التي لا يسبقها (.",
+      "راجع ما بعد اسم الدالة.",
+      "أضف ( قبل المعاملات أو بعد main."
+    ],
+    "fix": "(",
+    "anchor": "paren",
+    "variants": [
+      "ظهر قوس نهاية دون بداية واضحة.",
+      "لنبحث عن القوس الذي فقد شريكه الأول.",
+      "اسم الدالة يحتاج قوساً يفتح قائمتها."
+    ]
+  },
+  {
+    "id": "single_stream_operator",
+    "patterns": [
+      "invalid operands.*<",
+      "no match for.*operator<.*basic_ostream",
+      "cannot bind.*ostream.*<"
+    ],
+    "title": "سهم إخراج ناقص",
+    "explanation": "أمر الطباعة يستخدم << بسهمين، لا < واحداً.",
+    "hints": [
+      "انظر بين cout والنص.",
+      "هل السهم مكوّن من علامتين <<؟",
+      "استبدل < المنفردة بـ <<."
+    ],
+    "fix": "<<",
+    "anchor": "cout",
+    "variants": [
+      "اتجاه السهم صحيح، لكنه يحتاج نسخة ثانية.",
+      "cout تنتظر سهمين متلاصقين لدفع النص.",
+      "بقيت علامة واحدة لتكتمل أداة الإخراج."
+    ]
+  },
+  {
+    "id": "stray_stream_operator",
+    "patterns": [
+      "expected primary-expression before ';'",
+      "expected primary-expression before ‘;’"
+    ],
+    "title": "سهم زائد قبل الفاصلة",
+    "explanation": "بقي سهم < واحد بعد النص، فلا يجد المترجم القيمة التي ينتظرها قبل الفاصلة. احذف < الزائدة، أو أعد << endl إن كان المطلوب إبقاء endl.",
+    "hints": [
+      "انظر إلى ما قبل الفاصلة المنقوطة مباشرة.",
+      "هل بقي رمز < وحده بعد النص؟",
+      "احذف < الزائدة، أو أعد << endl قبل ;."
+    ],
+    "fix": "",
+    "anchor": "column",
+    "variants": [
+      "هناك سهم ناقص الطرف الآخر قبل نهاية السطر.",
+      "الفاصلة موجودة، لكن قبلها عملية لم تكتمل.",
+      "لا تضف فاصلة جديدة؛ راجع الجزء الذي قبلها."
+    ]
+  },
+  {
+    "id": "stream_without_value",
+    "patterns": [
+      "expected primary-expression before ';'",
+      "expected primary-expression before ‘;’"
+    ],
+    "title": "سهم طباعة بلا قيمة",
+    "explanation": "بعد << لا توجد قيمة يطبعها cout. أضف النص أو endl بعد <<، أو احذف << إن كنت لا تريد طباعة هذا الجزء.",
+    "hints": [
+      "انظر إلى آخر << في السطر.",
+      "ماذا تتوقع أن يطبع cout بعد هذا السهم؟",
+      "أضف نصاً أو endl بعد <<، أو احذف السهم الزائد."
+    ],
+    "fix": "",
+    "anchor": "column",
+    "variants": [
+      "cout تنتظر شيئاً بعد << ولم تجد.",
+      "السهم موجود، لكن القيمة التي تدفعه إلى الشاشة ناقصة.",
+      "قبل الفاصلة، نحتاج قيمة أو إزالة السهم."
+    ]
+  },
+  {
+    "id": "missing_stream_operator",
+    "patterns": [
+      "expected ';' before 'endl'",
+      "expected ‘;’ before ‘endl’"
+    ],
+    "title": "سهم << ناقص قبل endl",
+    "explanation": "endl جزء من أمر الطباعة، ويحتاج << قبله. إذا كانت endl بعد فاصلة منقوطة فاستبدل الفاصلة بـ << بدلاً من إضافة endl كأمر مستقل.",
+    "hints": [
+      "انظر إلى ما قبل endl مباشرة.",
+      "هل يوجد << يصل النص بـ endl؟",
+      "ضع << قبل endl، أو استبدل ; endl بـ << endl."
+    ],
+    "fix": "<< ",
+    "anchor": "endl",
+    "variants": [
+      "endl موجودة، لكن السهم الذي يصلها بcout ناقص.",
+      "بين النص وendl مسافة أو فاصلة فقط؛ المترجم ينتظر <<.",
+      "أضف << قبل endl ثم أعد التشغيل."
+    ]
+  },
+  {
+    "id": "missing_main",
+    "patterns": [
+      "undefined reference to.*main",
+      "cannot find.*main",
+      "first defined here.*main.*linker"
+    ],
+    "title": "دالة main غير موجودة",
+    "explanation": "برنامج C++ يبدأ من main، ولا يعرف المترجم نقطة البداية دونها.",
+    "hints": [
+      "ابحث عن int main() في الملف.",
+      "أعد هيكل int main() { ... }.",
+      "ضع أوامر البرنامج داخل main ثم أعد return 0;."
+    ],
+    "fix": "int main() {\n    return 0;\n}",
+    "anchor": "main",
+    "variants": [
+      "البرنامج يبحث عن باب البداية المسمى main.",
+      "كل رحلة C++ تبدأ من main؛ لنجدها في الكود.",
+      "هيكل البرنامج موجود، لكن نقطة انطلاقه غائبة."
+    ]
+  },
+  {
+    "id": "invalid_main",
+    "patterns": [
+      "main.*must return.*int",
+      "main.*cannot be.*void",
+      "::main.*must.*int"
+    ],
+    "title": "تعريف main غير صالح",
+    "explanation": "التعريف المعتاد هو int main()، ثم نعيد 0 عند النهاية.",
+    "hints": [
+      "قارن بداية main بـ int main().",
+      "تأكد أن نوعها int وليس void.",
+      "استعمل int main() واترك return 0; في النهاية."
+    ],
+    "fix": "int main()",
+    "anchor": "main",
+    "variants": [
+      "اسم نقطة البداية صحيح، وتحتاج صيغتها مراجعة.",
+      "main تحب أن تبدأ بالنوع int.",
+      "لنصحح تعريف الباب الرئيسي للبرنامج."
+    ]
+  },
+  {
+    "id": "string_not_declared",
+    "patterns": [
+      "string.*was not declared",
+      "was not declared.*string",
+      "string.*does not name a type",
+      "string.*not a member of std"
+    ],
+    "title": "نوع string غير معرّف",
+    "explanation": "النوع string يحتاج مكتبة string ونطاق std قبل استعماله. أضف #include <string> ثم استخدم std::string أو using namespace std;.",
+    "hints": [
+      "راجع سطور include أعلى الملف.",
+      "هل كتبت std::string أو جهزت using namespace std;؟",
+      "أضف #include <string> واكتب string name;."
+    ],
+    "fix": "#include <string>",
+    "anchor": "include|main",
+    "variants": [
+      "نوع النص موجود لكن مكتبته أو نطاقه غير جاهز.",
+      "لنضف أدوات string قبل تعريف المتغير.",
+      "المترجم لا يعرف string في موضعها الحالي."
+    ]
+  },
+  {
+    "id": "undeclared_variable",
+    "patterns": [
+      "was not declared in this scope",
+      "undeclared identifier",
+      "use of undeclared"
+    ],
+    "title": "اسم غير معرّف",
+    "explanation": "لا تستطيع C++ استعمال اسم متغير قبل تعريفه أو إذا كُتب بتهجئة مختلفة.",
+    "hints": [
+      "ابحث عن أول ظهور للاسم المضاء.",
+      "قارن تهجئته وعامل الأحرف مع تعريفه.",
+      "عرّف المتغير بنوعه قبل استعماله أو صحح اسمه."
+    ],
+    "fix": "int name = 0;",
+    "anchor": "word",
+    "variants": [
+      "ظهر اسم لا يعرفه البرنامج بعد.",
+      "قد تكون التهجئة مختلفة أو التعريف يسبق الاستعمال.",
+      "لنعرّف الاسم قبل أن نطلب منه العمل."
+    ]
+  },
+  {
+    "id": "type_mismatch",
+    "patterns": [
+      "cannot convert.*to.*in assignment",
+      "invalid conversion.*from.*to",
+      "conversion.*discards qualifiers",
+      "invalid initialization of.*reference",
+      "cannot bind.*reference"
+    ],
+    "title": "نوع القيمة غير مناسب",
+    "explanation": "نوع القيمة يجب أن يناسب نوع الصندوق الذي نضعها فيه.",
+    "hints": [
+      "قارن نوع المتغير بالقيمة بعد =.",
+      "النص يناسب string والعدد الصحيح يناسب int.",
+      "غيّر القيمة أو نوع المتغير ليتوافقا."
+    ],
+    "fix": "auto",
+    "anchor": "assignment",
+    "variants": [
+      "القيمة والصندوق لهما نوعان مختلفان.",
+      "لنقارن نوع ما كتبته بنوع المتغير.",
+      "تحتاج القيمة إلى صندوق يناسب شكلها."
+    ]
+  },
+  {
+    "id": "assignment_in_condition",
+    "patterns": [
+      "suggest parentheses around assignment used as truth value",
+      "assignment.*within.*conditional",
+      "using the result of an assignment as a condition"
+    ],
+    "title": "مساواة واحدة داخل شرط",
+    "explanation": "= تخزّن قيمة، أما == فتقارن بين قيمتين.",
+    "hints": [
+      "هل قصدك التخزين أم المقارنة؟",
+      "داخل if استخدم == للمقارنة.",
+      "ضاعف علامة = إن كنت تقارن قيمتين."
+    ],
+    "fix": "==",
+    "anchor": "=",
+    "variants": [
+      "المترجم لاحظ تخزيناً في مكان يتوقع سؤالاً.",
+      "علامة واحدة تخزّن؛ وعلامتان تقارنان.",
+      "لنراجع هل نريد مقارنة أم إعطاء قيمة."
+    ]
+  },
+  {
+    "id": "missing_return",
+    "patterns": [
+      "control reaches end of non-void function",
+      "no return statement.*non-void",
+      "expected.*return.*}"
+    ],
+    "title": "قيمة عودة ناقصة",
+    "explanation": "الدالة من نوع int تنهي عملها بقيمة، وفي main نستعمل return 0;.",
+    "hints": [
+      "اقرأ آخر سطر داخل main.",
+      "هل يوجد return 0; قبل }؟",
+      "أضف return 0; ثم شغّل من جديد."
+    ],
+    "fix": "return 0;",
+    "anchor": "return|brace",
+    "variants": [
+      "وصل البرنامج إلى النهاية دون تحية الوداع المعتادة.",
+      "main انتهت ولم تعد قيمتها الصغيرة.",
+      "بقي return 0; لإغلاق الرحلة بسلام."
+    ]
+  },
+  {
+    "id": "invalid_include",
+    "patterns": [
+      "#include.*expects.*FILENAME",
+      "invalid preprocessing directive.*include",
+      "No such file or directory.*include"
+    ],
+    "title": "سطر المكتبة غير صالح",
+    "explanation": "صيغة إدخال مكتبة الشاشة هي #include <iostream> دون علامة ;.",
+    "hints": [
+      "راجع علامة # وكلمة include في أول سطر.",
+      "اسم iostream يوضع بين < و>.",
+      "اكتب #include <iostream> كما هو دون فاصلة منقوطة."
+    ],
+    "fix": "#include <iostream>",
+    "anchor": "include",
+    "variants": [
+      "سطر تجهيز المكتبة يحتاج صياغته الدقيقة.",
+      "لنراجع اسم المكتبة وعلامتي الزاوية.",
+      "صندوق الأدوات موجود لكن عنوانه غير واضح."
+    ]
+  },
+  {
+    "id": "expected_primary_expression",
+    "patterns": [
+      "expected primary-expression before",
+      "expected primary-expression after"
+    ],
+    "title": "جزء ناقص في التعبير",
+    "explanation": "وجد المترجم رمزاً حيث كان يتوقع قيمة أو اسماً أو نصاً.",
+    "hints": [
+      "انظر إلى الرمز الذي قبل الموضع المضاء.",
+      "هل يوجد نص أو متغير بعد << أو =؟",
+      "أكمل القيمة الناقصة ثم راجع علامات التنصيص."
+    ],
+    "fix": "\"النص\"",
+    "anchor": "column",
+    "variants": [
+      "هناك مكان في التعبير ينتظر قيمة لم تصل.",
+      "رمز العملية موجود، لكن ما بعده غير مكتمل.",
+      "لنكمل الجزء الذي ينتظره المترجم."
+    ]
+  },
+  {
+    "id": "expected_unqualified_id",
+    "patterns": [
+      "expected unqualified-id before"
+    ],
+    "title": "رمز غير متوقع",
+    "explanation": "يوجد رمز زائد أو ناقص قرب الموضع المشار إليه.",
+    "hints": [
+      "اقرأ السطر المضاء والسطر الذي قبله.",
+      "ابحث عن ; أو قوس زائد.",
+      "أزل الرمز الزائد أو أكمل ما قبله."
+    ],
+    "fix": "",
+    "anchor": "column",
+    "variants": [
+      "المترجم توقف عند رمز لم يكن في مكانه.",
+      "قد تكون علامة زائدة غيّرت معنى السطر.",
+      "لنراجع الرمز المضاء وما حوله بهدوء."
+    ]
+  },
+  {
+    "id": "redefined_variable",
+    "patterns": [
+      "redefinition of",
+      "conflicting declaration.*previous"
+    ],
+    "title": "اسم معرّف مرتين",
+    "explanation": "لا يمكن تعريف متغيرين بالاسم نفسه داخل النطاق نفسه.",
+    "hints": [
+      "ابحث عن تعريفين للاسم المضاء.",
+      "استعمل اسم السطر الأول ثم غيّر قيمته دون نوع جديد.",
+      "احذف النوع من التعريف الثاني أو اختر اسماً مختلفاً."
+    ],
+    "fix": "name = value;",
+    "anchor": "word",
+    "variants": [
+      "الاسم نفسه دخل المكان مرتين بتعريفين.",
+      "يمكننا تغيير قيمة الصندوق دون صنع صندوق جديد.",
+      "لنحتفظ بتعريف واحد ونستعمل الاسم بعده."
+    ]
+  },
+  {
+    "id": "cin_not_declared",
+    "patterns": [
+      "cin.*was not declared",
+      "was not declared.*cin",
+      "Cin.*was not declared"
+    ],
+    "title": "كلمة cin غير معروفة",
+    "explanation": "cin تكتب بحروف صغيرة وتحتاج iostream وusing namespace std.",
+    "hints": [
+      "قارن cin بحروفها الصغيرة.",
+      "راجع سطري include والنطاق.",
+      "صحح Cin إلى cin وتأكد من التجهيز."
+    ],
+    "fix": "cin",
+    "anchor": "Cin|cin",
+    "variants": [
+      "أداة قراءة المدخلات تحتاج اسمها الصحيح.",
+      "المترجم لا يتعرف إلى Cin الكبيرة؛ الأسماء حساسة هنا.",
+      "لنراجع cin وصندوق أدوات الإدخال."
+    ]
+  },
+  {
+    "id": "missing_colon",
+    "patterns": [
+      "expected.*:.*before",
+      "expected.*:.*at end"
+    ],
+    "title": "نقطتان ناقصتان",
+    "explanation": "بعض البنى مثل case ونطاقات الأسماء تحتاج : أو :: في موضعها الدقيق.",
+    "hints": [
+      "انظر قبل الموضع المضاء.",
+      "هل تستعمل std:: أو case بصيغة كاملة؟",
+      "أضف النقطتين المطلوبتين دون مسافة بينهما في std::."
+    ],
+    "fix": "::",
+    "anchor": "column",
+    "variants": [
+      "رمز صغير يفصل الجزأين لم يظهر بعد.",
+      "لنراجع النقطتين في الاسم أو الحالة.",
+      "صيغة السطر تحتاج فاصلة من نوع آخر: نقطتين."
+    ]
+  },
+  {
+    "id": "stray_character",
+    "patterns": [
+      "stray .* in program",
+      "invalid character",
+      "non-ASCII.*in program"
+    ],
+    "title": "رمز غير صالح في الكود",
+    "explanation": "قد تدخل علامة عربية أو محرف غير مرئي خارج النص فيفسد قراءة المترجم.",
+    "hints": [
+      "افحص الرمز المضاء وليس النص بين التنصيص.",
+      "استبدل الأقواس أو علامات الاقتباس العربية بالإنجليزية.",
+      "احذف الرمز الغريب واكتب المقابل من لوحة الرموز."
+    ],
+    "fix": "",
+    "anchor": "column",
+    "variants": [
+      "تسلل رمز لا يفهمه المترجم إلى خارج النص.",
+      "قد تبدو العلامتان متشابهتين لكن للحاسوب رمزاً واحداً فقط.",
+      "لنستبدل الرمز الغريب بمقابله الإنجليزي."
+    ]
+  },
+  {
+    "id": "linker_error",
+    "patterns": [
+      "undefined reference to",
+      "collect2: error: ld returned",
+      "ld:.*symbol.*not found"
+    ],
+    "title": "تعذّر ربط البرنامج",
+    "explanation": "نجحت قراءة أجزاء من الكود لكن رابط البرنامج لم يجد دالة مطلوبة.",
+    "hints": [
+      "ابحث عن اسم الدالة في رسالة الرابط.",
+      "تأكد أن تعريفها موجود ومكتوب بالتهجئة نفسها.",
+      "أضف تعريف الدالة أو صحح استدعاءها ثم أعد التشغيل."
+    ],
+    "fix": "",
+    "anchor": "word",
+    "variants": [
+      "الكود قُرئ، لكن أجزاءه لم تتصل كلها بعد.",
+      "الرابط يبحث عن دالة مذكورة ولا يجد جسمها.",
+      "بقي وصل تعريف الدالة بمكان استعمالها."
+    ]
+  },
+  {
+    "id": "unterminated_comment",
+    "patterns": [
+      "unterminated comment",
+      "expected.*\\*/"
+    ],
+    "title": "تعليق غير مغلق",
+    "explanation": "التعليق الذي يبدأ بـ /* يحتاج */ لينتهي.",
+    "hints": [
+      "ابحث عن /* في السطر المضاء.",
+      "هل يوجد */ بعد نهاية التعليق؟",
+      "أضف */ ليستأنف المترجم قراءة الكود."
+    ],
+    "fix": "*/",
+    "anchor": "comment",
+    "variants": [
+      "تعليق طويل أخفى ما بعده لأنه لم يُغلق.",
+      "المترجم ما زال داخل التعليق وينتظر نهايته.",
+      "لنضع علامة نهاية التعليق ليظهر الكود من جديد."
+    ]
+  },
+  {
+    "id": "loop_empty_body",
+    "patterns": [
+      "suggest braces around empty body in an.*(?:for|while)",
+      "(?:for|while).*has empty body"
+    ],
+    "title": "حلقة بجسم فارغ",
+    "explanation": "الفاصلة المنقوطة مباشرة بعد for أو while تجعل الحلقة تنتهي بلا أمر. احذف ; إن كنت تريد تنفيذ الأمر التالي داخل الحلقة، أو ضع الأوامر بين { و}.",
+    "hints": [
+      "انظر إلى نهاية سطر for أو while قبل الأمر المضاء.",
+      "هل توجد ; منفردة قبل جسم الحلقة؟",
+      "احذف ; الزائدة وضع أمر الحلقة بين قوسين معقوفين."
+    ],
+    "fix": "",
+    "anchor": "column",
+    "variants": [
+      "الحلقة موجودة لكن جسمها فارغ.",
+      "فاصلة صغيرة بعد الشرط قد تنهي الحلقة قبل أن تعمل.",
+      "لنراجع ما الذي يقع فعلاً داخل الحلقة."
+    ]
+  },
+  {
+    "id": "function_argument_mismatch",
+    "patterns": [
+      "too few arguments to function",
+      "too many arguments to function",
+      "no matching function for call to"
+    ],
+    "title": "معاملات استدعاء الدالة غير مناسبة",
+    "explanation": "عدد القيم أو أنواعها في الاستدعاء لا يطابق تعريف الدالة. قارن كل معامل في الاستدعاء بمعامل الدالة بالترتيب ثم صحّح الناقص أو الزائد.",
+    "hints": [
+      "افتح تعريف الدالة واقرأ معاملاتها من اليسار إلى اليمين.",
+      "كم قيمة مررتها، وهل نوع كل قيمة مناسب؟",
+      "عدّل الاستدعاء ليطابق التعريف دون تغيير بقية البرنامج."
+    ],
+    "fix": "functionName(argument);",
+    "anchor": "word",
+    "variants": [
+      "الدالة تعرف شكل مدخلاتها، والاستدعاء الحالي مختلف.",
+      "لنقارن المعاملات واحداً بواحد.",
+      "قد تكون قيمة ناقصة أو زائدة أو من نوع آخر."
+    ]
+  },
+  {
+    "id": "array_size_not_constant",
+    "patterns": [
+      "storage size of .* isn't constant",
+      "variable length array",
+      "size of array .* is not an integral constant-expression"
+    ],
+    "title": "حجم المصفوفة غير ثابت",
+    "explanation": "حجم مصفوفة C++ الثابتة يجب أن يكون معروفاً وقت الترجمة. استعمل عدداً ثابتاً أو const int للحجم، أو std::vector عندما يتغير العدد أثناء التشغيل.",
+    "hints": [
+      "انظر إلى القيمة بين [ و] في تعريف المصفوفة.",
+      "هل الحجم رقم ثابت أم متغير يتغير أثناء التشغيل؟",
+      "استعمل const int SIZE = 5; ثم اكتب int values[SIZE];."
+    ],
+    "fix": "const int SIZE = 5;",
+    "anchor": "word",
+    "variants": [
+      "المترجم يريد معرفة عدد عناصر المصفوفة مسبقاً.",
+      "حجم المصفوفة الحالي ليس ثابتاً وقت الترجمة.",
+      "لنثبت العدد أو نختار حاوية مرنة."
+    ]
+  },
+  {
+    "id": "invalid_array_subscript",
+    "patterns": [
+      "subscripted value is neither array nor pointer",
+      "invalid types .* for array subscript"
+    ],
+    "title": "فهرسة غير صالحة لمصفوفة",
+    "explanation": "الفهرسة بين [ و] تعمل على مصفوفة أو مؤشر وبفهرس عددي صحيح. راجع نوع الاسم والفهرس، واستعمل values[index] بدلاً من فهرسة قيمة مفردة.",
+    "hints": [
+      "تحقق أن الاسم قبل [ معرّف كمصفوفة.",
+      "تأكد أن الفهرس int وليس نصاً أو مصفوفة أخرى.",
+      "اكتب values[index] مع مصفوفة وفهرس صحيحين."
+    ],
+    "fix": "values[index]",
+    "anchor": "word",
+    "variants": [
+      "الأقواس هنا تطلب مصفوفة وفهرساً مناسباً.",
+      "أحد طرفي الفهرسة ليس من النوع المطلوب.",
+      "لنراجع اسم المصفوفة وقيمة الفهرس."
+    ]
+  },
+  {
+    "id": "multicharacter_literal",
+    "patterns": [
+      "character constant too long for its type",
+      "multi-character character constant"
+    ],
+    "title": "أكثر من حرف داخل تنصيص مفرد",
+    "explanation": "علامتا ' ' تخصان char واحداً، بينما النص الأطول يحتاج string وعلامتي \" \". اجعل القيمة حرفاً مثل 'A' أو استخدم \"text\" مع string.",
+    "hints": [
+      "عدّ الرموز بين علامتي التنصيص المفردتين.",
+      "هل تريد char واحداً أم نصاً من عدة أحرف؟",
+      "استعمل 'A' لحرف، أو \"text\" مع string لنص."
+    ],
+    "fix": "\"text\"",
+    "anchor": "quote",
+    "variants": [
+      "char تتسع لحرف واحد فقط.",
+      "هناك أكثر من رمز داخل علامتي التنصيص المفردتين.",
+      "لنختر char لحرف أو string لنص."
+    ]
+  },
+  {
+    "id": "stray_quote_inside_string",
+    "patterns": [
+      "missing terminating",
+      "expected unqualified-id before"
+    ],
+    "title": "انظر إلى السطر السطر. كم علامة تنصيص \" فيه؟ وكم يجب أن تكون حول كلمة واحدة؟",
+    "explanation": "علامة تنصيص زائدة في منتصف الكلمة تقسم النص إلى جزأين وتترك اسماً غير معرّف.",
+    "hints": [
+      "انظر إلى السطر {line}. كم علامة تنصيص \" فيه؟ وكم يجب أن تكون حول كلمة واحدة؟",
+      "في السطر {line} علامة تنصيص في منتصف الكلمة قطعتها إلى قسمين. أضأت لك الموضع.",
+      "احذف علامة التنصيص التي في منتصف الكلمة حتى تبقى علامتان فقط حول النص كله، ثم شغّل."
+    ],
+    "fix": "\"",
+    "anchor": "quote",
+    "variants": [
+      "انظر إلى السطر {line}. كم علامة تنصيص \" فيه؟ وكم يجب أن تكون حول كلمة واحدة؟",
+      "في السطر {line} علامة تنصيص في منتصف الكلمة قطعتها إلى قسمين. أضأت لك الموضع.",
+      "احذف علامة التنصيص التي في منتصف الكلمة حتى تبقى علامتان فقط حول النص كله، ثم شغّل."
+    ]
+  },
+  {
+    "id": "misspelled_std_name",
+    "patterns": [
+      "'(?:cot|coutt|cuot)' was not declared",
+      "'(?:cott|ciin)' was not declared"
+    ],
+    "title": "في السطر السطر كلمة لا تعرفها C++. قارنها بالكلمة التي تعلمناها للطباعة.",
+    "explanation": "اسم الأمر القياسي مكتوب بتهجئة قريبة لكنها غير صحيحة؛ قارن الحروف مع الاسم الأصلي.",
+    "hints": [
+      "في السطر {line} كلمة لا تعرفها C++. قارنها بالكلمة التي تعلمناها للطباعة.",
+      "{wrong} ليست كلمة معروفة، وأظنك تقصد أمر الطباعة. قارن الحروف حرفاً حرفاً.",
+      "اكتب {right} بدل {wrong}، ثم شغّل."
+    ],
+    "fix": "cout",
+    "anchor": "word",
+    "variants": [
+      "في السطر {line} كلمة لا تعرفها C++. قارنها بالكلمة التي تعلمناها للطباعة.",
+      "{wrong} ليست كلمة معروفة، وأظنك تقصد أمر الطباعة. قارن الحروف حرفاً حرفاً.",
+      "اكتب {right} بدل {wrong}، ثم شغّل."
+    ]
+  },
+  {
+    "id": "wrong_stream_direction",
+    "patterns": [
+      "no match for.*operator>>",
+      "no match for.*operator<<"
+    ],
+    "title": "السهمان في السطر السطر يشيران في اتجاه واحد فقط يناسب الطباعة. أي اتجاه هو؟",
+    "explanation": "اتجاه سهمي الإدخال أو الإخراج لا يناسب نوع العملية التي تستخدمها.",
+    "hints": [
+      "السهمان في السطر {line} يشيران في اتجاه واحد فقط يناسب الطباعة. أي اتجاه هو؟",
+      "cout يرسل إلى الشاشة، فاتجاه السهمين يجب أن يشير نحو الخارج. اتجاهك معكوس.",
+      "بدّل {wrong} إلى {right} في السطر {line}، ثم شغّل."
+    ],
+    "fix": "<<",
+    "anchor": ">>|<<",
+    "variants": [
+      "السهمان في السطر {line} يشيران في اتجاه واحد فقط يناسب الطباعة. أي اتجاه هو؟",
+      "cout يرسل إلى الشاشة، فاتجاه السهمين يجب أن يشير نحو الخارج. اتجاهك معكوس.",
+      "بدّل {wrong} إلى {right} في السطر {line}، ثم شغّل."
+    ]
+  },
+  {
+    "id": "arabic_semicolon",
+    "patterns": [
+      "\\U0000061b",
+      "؛"
+    ],
+    "title": "انظر جيداً إلى العلامة في نهاية السطر السطر. هل هي نفس العلامة التي نكتبها في C+",
+    "explanation": "الفاصلة المنقوطة العربية تشبه الإنجليزية لكن المترجم لا يقبلها.",
+    "hints": [
+      "انظر جيداً إلى العلامة في نهاية السطر {line}. هل هي نفس العلامة التي نكتبها في C++؟",
+      "هذه فاصلة منقوطة عربية ؛. تبدو متشابهة لكن C++ تفهم الإنجليزية فقط.",
+      "احذف ؛ واكتب ; بالإنجليزية، ثم شغّل."
+    ],
+    "fix": ";",
+    "anchor": "؛",
+    "variants": [
+      "انظر جيداً إلى العلامة في نهاية السطر {line}. هل هي نفس العلامة التي نكتبها في C++؟",
+      "هذه فاصلة منقوطة عربية ؛. تبدو متشابهة لكن C++ تفهم الإنجليزية فقط.",
+      "احذف ؛ واكتب ; بالإنجليزية، ثم شغّل."
+    ]
+  },
+  {
+    "id": "arabic_comma",
+    "patterns": [
+      "\\U0000060c",
+      "،"
+    ],
+    "title": "انظر إلى الفاصلة في السطر السطر. هل هي الفاصلة الإنجليزية؟",
+    "explanation": "الفاصلة العربية ليست فاصلة C++ المطلوبة ويجب استبدالها بالإنجليزية.",
+    "hints": [
+      "انظر إلى الفاصلة في السطر {line}. هل هي الفاصلة الإنجليزية؟",
+      "هذه فاصلة عربية ، وليست الفاصلة التي يفهمها C++.",
+      "استبدل ، بالفاصلة الإنجليزية , ثم شغّل."
+    ],
+    "fix": ",",
+    "anchor": "،",
+    "variants": [
+      "انظر إلى الفاصلة في السطر {line}. هل هي الفاصلة الإنجليزية؟",
+      "هذه فاصلة عربية ، وليست الفاصلة التي يفهمها C++.",
+      "استبدل ، بالفاصلة الإنجليزية , ثم شغّل."
+    ]
+  },
+  {
+    "id": "smart_quote",
+    "patterns": [
+      "extended character.*[”“‘’]",
+      "[”“‘’]"
+    ],
+    "title": "في السطر السطر توجد علامة اقتباس زخرفية. هل تطابق علامة C++ المستقيمة؟",
+    "explanation": "علامات الاقتباس المنحنية زخرفية ولا تؤدي وظيفة علامة التنصيص المستقيمة.",
+    "hints": [
+      "في السطر {line} توجد علامة اقتباس زخرفية. هل تطابق علامة C++ المستقيمة؟",
+      "علامات الاقتباس المنحنية لا تفتح النص في C++. استخدم علامة اقتباس مستقيمة.",
+      "استبدل علامة الاقتباس الزخرفية بعلامة \" الإنجليزية، ثم شغّل."
+    ],
+    "fix": "\"",
+    "anchor": "quote",
+    "variants": [
+      "في السطر {line} توجد علامة اقتباس زخرفية. هل تطابق علامة C++ المستقيمة؟",
+      "علامات الاقتباس المنحنية لا تفتح النص في C++. استخدم علامة اقتباس مستقيمة.",
+      "استبدل علامة الاقتباس الزخرفية بعلامة \" الإنجليزية، ثم شغّل."
+    ]
+  },
+  {
+    "id": "arabic_digit",
+    "patterns": [
+      "\\U0000066[0-9]",
+      "[٠-٩]"
+    ],
+    "title": "انظر إلى الرقم في السطر السطر. هل كتبته بلوحة مفاتيح عربية؟",
+    "explanation": "الأرقام العربية تختلف عن الأرقام الإنجليزية في تمثيلها وقراءتها للمترجم.",
+    "hints": [
+      "انظر إلى الرقم في السطر {line}. هل كتبته بلوحة مفاتيح عربية؟",
+      "الرقم {wrong} عربي؛ C++ يتوقع الأرقام الإنجليزية.",
+      "اكتب {right} بدلاً من {wrong}، ثم شغّل."
+    ],
+    "fix": "0",
+    "anchor": "digit",
+    "variants": [
+      "انظر إلى الرقم في السطر {line}. هل كتبته بلوحة مفاتيح عربية؟",
+      "الرقم {wrong} عربي؛ C++ يتوقع الأرقام الإنجليزية.",
+      "اكتب {right} بدلاً من {wrong}، ثم شغّل."
+    ]
+  },
+  {
+    "id": "invisible_char",
+    "patterns": [
+      "stray.*in program",
+      "invalid character",
+      "non-ASCII.*in program"
+    ],
+    "title": "هناك حرف غير مرئي قريب من السطر السطر. هل لصقت جزءاً من الكود؟",
+    "explanation": "حرف غير مرئي قد دخل بالنسخ واللصق ويغيّر قراءة المترجم رغم عدم ظهوره.",
+    "hints": [
+      "هناك حرف غير مرئي قريب من السطر {line}. هل لصقت جزءاً من الكود؟",
+      "حرف غير مرئي يغيّر قراءة المترجم رغم أنك لا تراه. أضأت موضعه.",
+      "احذف الحرف غير المرئي في الموضع المضاء بموافقتك، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "invisible",
+    "variants": [
+      "هناك حرف غير مرئي قريب من السطر {line}. هل لصقت جزءاً من الكود؟",
+      "حرف غير مرئي يغيّر قراءة المترجم رغم أنك لا تراه. أضأت موضعه.",
+      "احذف الحرف غير المرئي في الموضع المضاء بموافقتك، ثم شغّل."
+    ]
+  },
+  {
+    "id": "tatweel",
+    "patterns": [
+      "\\U00000640",
+      "ـ"
+    ],
+    "title": "في السطر السطر توجد علامة تطويل خارج النص. هل هي مطلوبة في الكود؟",
+    "explanation": "علامة التطويل لا تفيد في صياغة C++ وقد تفسد الاسم أو الرمز.",
+    "hints": [
+      "في السطر {line} توجد علامة تطويل خارج النص. هل هي مطلوبة في الكود؟",
+      "علامة التطويل لا تفيد في صياغة C++ وقد تفسد الاسم أو الرمز.",
+      "احذف علامة التطويل في الموضع المضاء، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "ـ",
+    "variants": [
+      "في السطر {line} توجد علامة تطويل خارج النص. هل هي مطلوبة في الكود؟",
+      "علامة التطويل لا تفيد في صياغة C++ وقد تفسد الاسم أو الرمز.",
+      "احذف علامة التطويل في الموضع المضاء، ثم شغّل."
+    ]
+  },
+  {
+    "id": "adjacent_string_literals",
+    "patterns": [
+      "statement has no effect.*string literal",
+      "expected.*before.*string"
+    ],
+    "title": "في السطر السطر يوجد نصان متلاصقان. هل قصدت نصاً واحداً؟",
+    "explanation": "وجود نصين متلاصقين قد يكون مقصوداً لكنه يحتاج مراجعة نص الطالب وقصده.",
+    "hints": [
+      "في السطر {line} يوجد نصان متلاصقان. هل قصدت نصاً واحداً؟",
+      "وجود نصين بجوار بعضهما قد يكون مقصوداً في C++، لكنه هنا يحتاج مراجعة.",
+      "راجع النصين وادمجهما فقط إن كان المقصود نصاً واحداً، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "quote",
+    "variants": [
+      "في السطر {line} يوجد نصان متلاصقان. هل قصدت نصاً واحداً؟",
+      "وجود نصين بجوار بعضهما قد يكون مقصوداً في C++، لكنه هنا يحتاج مراجعة.",
+      "راجع النصين وادمجهما فقط إن كان المقصود نصاً واحداً، ثم شغّل."
+    ]
+  },
+  {
+    "id": "runtime_div_zero",
+    "patterns": [
+      "Floating point exception",
+      "exit.*136"
+    ],
+    "title": "توقف البرنامج أثناء حساب. ما العملية التي قد يكون المقسوم عليه فيها صفراً؟",
+    "explanation": "القسمة على صفر أثناء التشغيل توقف البرنامج وليست خطأ ترجمة.",
+    "hints": [
+      "توقف البرنامج أثناء حساب. ما العملية التي قد يكون المقسوم عليه فيها صفراً؟",
+      "القسمة وقت التشغيل وصلت إلى مقسوم عليه يساوي صفراً.",
+      "تحقق من أن المقسوم عليه لا يساوي صفراً قبل القسمة، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "/",
+    "variants": [
+      "توقف البرنامج أثناء حساب. ما العملية التي قد يكون المقسوم عليه فيها صفراً؟",
+      "القسمة وقت التشغيل وصلت إلى مقسوم عليه يساوي صفراً.",
+      "تحقق من أن المقسوم عليه لا يساوي صفراً قبل القسمة، ثم شغّل."
+    ]
+  },
+  {
+    "id": "runtime_segfault",
+    "patterns": [
+      "Segmentation fault",
+      "segfault",
+      "exit.*139"
+    ],
+    "title": "انهار البرنامج عند قراءة ذاكرة. أين تستعمل مؤشراً أو فهرساً؟",
+    "explanation": "الوصول إلى مؤشر فارغ أو فهرس خارج الحدود قد يؤدي إلى انهيار البرنامج.",
+    "hints": [
+      "انهار البرنامج عند قراءة ذاكرة. أين تستعمل مؤشراً أو فهرساً؟",
+      "الوصول إلى مؤشر فارغ أو فهرس خارج الحدود قد يسبب هذا الانهيار.",
+      "راجع تهيئة المؤشر وحدود الفهرس قبل الوصول إليهما، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "*",
+    "variants": [
+      "انهار البرنامج عند قراءة ذاكرة. أين تستعمل مؤشراً أو فهرساً؟",
+      "الوصول إلى مؤشر فارغ أو فهرس خارج الحدود قد يسبب هذا الانهيار.",
+      "راجع تهيئة المؤشر وحدود الفهرس قبل الوصول إليهما، ثم شغّل."
+    ]
+  },
+  {
+    "id": "runtime_bad_alloc",
+    "patterns": [
+      "bad_alloc",
+      "exit.*134"
+    ],
+    "title": "تعذر تخصيص ذاكرة كافية. هل طلب البرنامج حجماً كبيراً؟",
+    "explanation": "طلب ذاكرة أكبر من المتاح يؤدي إلى فشل التخصيص أثناء التشغيل.",
+    "hints": [
+      "تعذر تخصيص ذاكرة كافية. هل طلب البرنامج حجماً كبيراً؟",
+      "حجم التخصيص أكبر من الذاكرة المتاحة للبرنامج.",
+      "قلّل حجم البيانات أو حرّر الذاكرة قبل إعادة المحاولة، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "new",
+    "variants": [
+      "تعذر تخصيص ذاكرة كافية. هل طلب البرنامج حجماً كبيراً؟",
+      "حجم التخصيص أكبر من الذاكرة المتاحة للبرنامج.",
+      "قلّل حجم البيانات أو حرّر الذاكرة قبل إعادة المحاولة، ثم شغّل."
+    ]
+  },
+  {
+    "id": "runtime_stack_or_memory",
+    "patterns": [
+      "Killed",
+      "exit.*137"
+    ],
+    "title": "استهلك البرنامج مورداً أكثر من المسموح. هل هناك استدعاء متكرر بلا نهاية؟",
+    "explanation": "الاستدعاء المتكرر أو التخصيص الكبير قد يستنزف حدود الذاكرة والموارد.",
+    "hints": [
+      "استهلك البرنامج مورداً أكثر من المسموح. هل هناك استدعاء متكرر بلا نهاية؟",
+      "الاستدعاء المتكرر بلا شرط توقف أو تخصيص كبير قد يستنزف الذاكرة.",
+      "أضف شرط توقف واضحاً وقلّل استهلاك الذاكرة، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "memory",
+    "variants": [
+      "استهلك البرنامج مورداً أكثر من المسموح. هل هناك استدعاء متكرر بلا نهاية؟",
+      "الاستدعاء المتكرر بلا شرط توقف أو تخصيص كبير قد يستنزف الذاكرة.",
+      "أضف شرط توقف واضحاً وقلّل استهلاك الذاكرة، ثم شغّل."
+    ]
+  },
+  {
+    "id": "runtime_infinite_loop",
+    "patterns": [
+      "Time limit exceeded",
+      "timed out"
+    ],
+    "title": "البرنامج لم ينتهِ. أي حلقة قد لا يتغير شرطها أبداً؟",
+    "explanation": "البرنامج لم ينتهِ خلال المهلة لأن شرط الحلقة قد لا يتغير.",
+    "hints": [
+      "البرنامج لم ينتهِ. أي حلقة قد لا يتغير شرطها أبداً؟",
+      "انظر إلى الحلقة: هل يتغير شيء داخلها يقرّبها من الانتهاء؟",
+      "أضف داخل الحلقة سطراً يغيّر المتغير الذي في شرطها، ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "while",
+    "variants": [
+      "البرنامج لم ينتهِ. أي حلقة قد لا يتغير شرطها أبداً؟",
+      "انظر إلى الحلقة: هل يتغير شيء داخلها يقرّبها من الانتهاء؟",
+      "أضف داخل الحلقة سطراً يغيّر المتغير الذي في شرطها، ثم شغّل."
+    ]
+  },
+  {
+    "id": "runtime_waiting_input",
+    "patterns": [
+      "awaiting_input",
+      "timeout.*input"
+    ],
+    "title": "البرنامج ينتظر منك إدخالاً. هل كتبت القيمة في خانة الإدخال؟",
+    "explanation": "البرنامج ينتظر إدخال المستخدم ولا يعاني خطأ ترجمة.",
+    "hints": [
+      "البرنامج ينتظر منك إدخالاً. هل كتبت القيمة في خانة الإدخال؟",
+      "تنفيذ البرنامج متوقف عند قراءة الإدخال، وليس خطأ في الترجمة.",
+      "اكتب الإدخال في الخانة داخل لوحة النتيجة ثم أرسله."
+    ],
+    "fix": "",
+    "anchor": "cin",
+    "variants": [
+      "البرنامج ينتظر منك إدخالاً. هل كتبت القيمة في خانة الإدخال؟",
+      "تنفيذ البرنامج متوقف عند قراءة الإدخال، وليس خطأ في الترجمة.",
+      "اكتب الإدخال في الخانة داخل لوحة النتيجة ثم أرسله."
+    ]
+  },
+  {
+    "id": "runtime_nonzero_exit",
+    "patterns": [
+      "Exited with error status [1-9]"
+    ],
+    "title": "انتهى البرنامج بكود خروج غير صفري. هل كتبت return بقيمة غير 0؟",
+    "explanation": "انتهى البرنامج بكود خروج غير صفري ويجب مراجعة مسار الإنهاء.",
+    "hints": [
+      "انتهى البرنامج بكود خروج غير صفري. هل كتبت return بقيمة غير 0؟",
+      "كود الخروج يخبرك أن البرنامج لم ينتهِ بالمسار الطبيعي المتوقع.",
+      "أعد return 0 في نهاية main إن كان ذلك هو المطلوب، ثم شغّل."
+    ],
+    "fix": "return 0;",
+    "anchor": "return",
+    "variants": [
+      "انتهى البرنامج بكود خروج غير صفري. هل كتبت return بقيمة غير 0؟",
+      "كود الخروج يخبرك أن البرنامج لم ينتهِ بالمسار الطبيعي المتوقع.",
+      "أعد return 0 في نهاية main إن كان ذلك هو المطلوب، ثم شغّل."
+    ]
+  },
+  {
+    "id": "runtime_error",
+    "patterns": [
+      "terminate called",
+      "Aborted"
+    ],
+    "title": "توقف البرنامج أثناء التشغيل. ما آخر عملية قبل التوقف؟",
+    "explanation": "حدث فشل أثناء التشغيل ونراجع آخر خطوة تنفيذية قبل التوقف.",
+    "hints": [
+      "توقف البرنامج أثناء التشغيل. ما آخر عملية قبل التوقف؟",
+      "هذا فشل وقت تشغيل وليس رسالة ترجمة، لذلك نراجع آخر خطوة تنفيذية.",
+      "قرّب من موضع التوقف وعدّل سبباً واحداً ثم شغّل."
+    ],
+    "fix": "",
+    "anchor": "runtime",
+    "variants": [
+      "توقف البرنامج أثناء التشغيل. ما آخر عملية قبل التوقف؟",
+      "هذا فشل وقت تشغيل وليس رسالة ترجمة، لذلك نراجع آخر خطوة تنفيذية.",
+      "قرّب من موضع التوقف وعدّل سبباً واحداً ثم شغّل."
+    ]
+  },
+  {
+    "id": "logic_wrong_output",
+    "patterns": [
+      "output mismatch",
+      "wrong answer"
+    ],
+    "title": "قارن أول سطر مختلف في الناتج بالمطلوب. أي جزء من الكود سببه؟",
+    "explanation": "البرنامج يترجم ويعمل لكن الناتج لا يطابق شرط المهمة في أول موضع مختلف.",
+    "hints": [
+      "قارن أول سطر مختلف في الناتج بالمطلوب. أي جزء من الكود سببه؟",
+      "الناتج لا يطابق شرط المهمة في أول موضع مختلف؛ راجع سبباً واحداً في الكود.",
+      "عدّل سبب أول اختلاف في الناتج، ثم أعد التشغيل وقارن من جديد."
+    ],
+    "fix": "",
+    "anchor": "output",
+    "variants": [
+      "قارن أول سطر مختلف في الناتج بالمطلوب. أي جزء من الكود سببه؟",
+      "الناتج لا يطابق شرط المهمة في أول موضع مختلف؛ راجع سبباً واحداً في الكود.",
+      "عدّل سبب أول اختلاف في الناتج، ثم أعد التشغيل وقارن من جديد."
+    ]
+  }
 ]

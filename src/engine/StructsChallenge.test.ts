@@ -129,8 +129,8 @@ function waitMutationFor(id: string): MutationCondition {
 }
 
 function targetFor(id: string): string | undefined {
-  const step = getScene(id).steps.find((entry) => 'show_target' in entry);
-  return step && 'show_target' in step ? step.show_target.output : undefined;
+  const step = getScene(id).steps.find((entry) => 'reference_output' in entry);
+  return step && 'reference_output' in step ? step.reference_output.expectedOutput : undefined;
 }
 
 function sceneTargets(scene: Scene): string[] {

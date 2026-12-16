@@ -1,0 +1,2171 @@
+{
+  "summary": {
+    "total": 150,
+    "accepted": 124,
+    "ratio": 0.8266666666666667,
+    "inputTokens": 27842,
+    "outputTokens": 6835,
+    "failures": [
+      {
+        "id": "common_24",
+        "reasons": [
+          "literal_changed"
+        ]
+      },
+      {
+        "id": "common_25",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "common_37",
+        "reasons": [
+          "literal_changed"
+        ]
+      },
+      {
+        "id": "arabic_07",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "arabic_13",
+        "reasons": [
+          "compile_failed"
+        ]
+      },
+      {
+        "id": "multi_03",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "multi_04",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "multi_11",
+        "reasons": [
+          "literal_changed"
+        ]
+      },
+      {
+        "id": "multi_12",
+        "reasons": [
+          "literal_changed"
+        ]
+      },
+      {
+        "id": "multi_14",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "multi_15",
+        "reasons": [
+          "literal_changed"
+        ]
+      },
+      {
+        "id": "runtime_02",
+        "reasons": [
+          "no_change"
+        ]
+      },
+      {
+        "id": "runtime_03",
+        "reasons": [
+          "no_candidate_fix"
+        ]
+      },
+      {
+        "id": "runtime_05",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "runtime_06",
+        "reasons": [
+          "no_change"
+        ]
+      },
+      {
+        "id": "runtime_10",
+        "reasons": [
+          "no_candidate_fix"
+        ]
+      },
+      {
+        "id": "logic_01",
+        "reasons": [
+          "no_candidate_fix"
+        ]
+      },
+      {
+        "id": "logic_05",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "advanced_01",
+        "reasons": [
+          "compile_failed"
+        ]
+      },
+      {
+        "id": "advanced_02",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "advanced_10",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "advanced_11",
+        "reasons": [
+          "compile_failed"
+        ]
+      },
+      {
+        "id": "advanced_13",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "advanced_15",
+        "reasons": [
+          "no_more_candidates"
+        ]
+      },
+      {
+        "id": "advanced_17",
+        "reasons": [
+          "compile_failed"
+        ]
+      },
+      {
+        "id": "advanced_18",
+        "reasons": [
+          "no_change"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "common_01",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 47,
+        "durationMs": 821
+      },
+      "rounds": 1,
+      "durationMs": 1787
+    },
+    {
+      "id": "common_02",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 44,
+        "durationMs": 977
+      },
+      "rounds": 1,
+      "durationMs": 1947
+    },
+    {
+      "id": "common_03",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 45,
+        "durationMs": 817
+      },
+      "rounds": 1,
+      "durationMs": 1711
+    },
+    {
+      "id": "common_04",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 43,
+        "durationMs": 726
+      },
+      "rounds": 1,
+      "durationMs": 1528
+    },
+    {
+      "id": "common_05",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 37,
+        "durationMs": 508
+      },
+      "rounds": 1,
+      "durationMs": 1232
+    },
+    {
+      "id": "common_06",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 42,
+        "durationMs": 583
+      },
+      "rounds": 1,
+      "durationMs": 1357
+    },
+    {
+      "id": "common_07",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 173,
+        "output": 37,
+        "durationMs": 550
+      },
+      "rounds": 1,
+      "durationMs": 1304
+    },
+    {
+      "id": "common_08",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 174,
+        "output": 46,
+        "durationMs": 696
+      },
+      "rounds": 1,
+      "durationMs": 1379
+    },
+    {
+      "id": "common_09",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 40,
+        "durationMs": 691
+      },
+      "rounds": 1,
+      "durationMs": 1466
+    },
+    {
+      "id": "common_10",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 44,
+        "durationMs": 664
+      },
+      "rounds": 1,
+      "durationMs": 1106
+    },
+    {
+      "id": "common_11",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 168,
+        "output": 47,
+        "durationMs": 991
+      },
+      "rounds": 1,
+      "durationMs": 1748
+    },
+    {
+      "id": "common_12",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 43,
+        "durationMs": 590
+      },
+      "rounds": 1,
+      "durationMs": 1409
+    },
+    {
+      "id": "common_13",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 173,
+        "output": 39,
+        "durationMs": 1372
+      },
+      "rounds": 1,
+      "durationMs": 2161
+    },
+    {
+      "id": "common_14",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 173,
+        "output": 40,
+        "durationMs": 549
+      },
+      "rounds": 1,
+      "durationMs": 1361
+    },
+    {
+      "id": "common_15",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 173,
+        "output": 38,
+        "durationMs": 860
+      },
+      "rounds": 1,
+      "durationMs": 1607
+    },
+    {
+      "id": "common_16",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 42,
+        "durationMs": 992
+      },
+      "rounds": 1,
+      "durationMs": 1675
+    },
+    {
+      "id": "common_17",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 42,
+        "durationMs": 1476
+      },
+      "rounds": 1,
+      "durationMs": 2173
+    },
+    {
+      "id": "common_18",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 38,
+        "durationMs": 825
+      },
+      "rounds": 1,
+      "durationMs": 1473
+    },
+    {
+      "id": "common_19",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 44,
+        "durationMs": 727
+      },
+      "rounds": 1,
+      "durationMs": 1476
+    },
+    {
+      "id": "common_20",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 181,
+        "output": 42,
+        "durationMs": 637
+      },
+      "rounds": 1,
+      "durationMs": 1559
+    },
+    {
+      "id": "common_21",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 164,
+        "output": 42,
+        "durationMs": 1590
+      },
+      "rounds": 1,
+      "durationMs": 1977
+    },
+    {
+      "id": "common_22",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 528
+    },
+    {
+      "id": "common_23",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 43,
+        "durationMs": 953
+      },
+      "rounds": 1,
+      "durationMs": 1654
+    },
+    {
+      "id": "common_24",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "literal_changed"
+      ],
+      "usage": {
+        "input": 413,
+        "output": 82,
+        "durationMs": 1600
+      },
+      "rounds": 1,
+      "durationMs": 1058
+    },
+    {
+      "id": "common_25",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 429,
+        "output": 86,
+        "durationMs": 1853
+      },
+      "rounds": 1,
+      "durationMs": 2182
+    },
+    {
+      "id": "common_26",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 179,
+        "output": 53,
+        "durationMs": 665
+      },
+      "rounds": 1,
+      "durationMs": 1865
+    },
+    {
+      "id": "common_27",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 38,
+        "durationMs": 562
+      },
+      "rounds": 1,
+      "durationMs": 1379
+    },
+    {
+      "id": "common_28",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 40,
+        "durationMs": 539
+      },
+      "rounds": 1,
+      "durationMs": 1349
+    },
+    {
+      "id": "common_29",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 183,
+        "output": 40,
+        "durationMs": 1028
+      },
+      "rounds": 1,
+      "durationMs": 2102
+    },
+    {
+      "id": "common_30",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 179,
+        "output": 48,
+        "durationMs": 572
+      },
+      "rounds": 1,
+      "durationMs": 1368
+    },
+    {
+      "id": "common_31",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 178,
+        "output": 43,
+        "durationMs": 570
+      },
+      "rounds": 1,
+      "durationMs": 1387
+    },
+    {
+      "id": "common_32",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 403,
+        "output": 88,
+        "durationMs": 1393
+      },
+      "rounds": 1,
+      "durationMs": 1428
+    },
+    {
+      "id": "common_33",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 431,
+        "output": 62,
+        "durationMs": 1230
+      },
+      "rounds": 1,
+      "durationMs": 1111
+    },
+    {
+      "id": "common_34",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 50,
+        "durationMs": 555
+      },
+      "rounds": 1,
+      "durationMs": 1295
+    },
+    {
+      "id": "common_35",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 645
+    },
+    {
+      "id": "common_36",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 178,
+        "output": 41,
+        "durationMs": 581
+      },
+      "rounds": 1,
+      "durationMs": 1403
+    },
+    {
+      "id": "common_37",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "literal_changed"
+      ],
+      "usage": {
+        "input": 407,
+        "output": 81,
+        "durationMs": 1407
+      },
+      "rounds": 3,
+      "durationMs": 2394
+    },
+    {
+      "id": "common_38",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 389,
+        "output": 52,
+        "durationMs": 1376
+      },
+      "rounds": 1,
+      "durationMs": 1169
+    },
+    {
+      "id": "common_39",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 161,
+        "output": 48,
+        "durationMs": 575
+      },
+      "rounds": 1,
+      "durationMs": 1257
+    },
+    {
+      "id": "common_40",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 421,
+        "output": 54,
+        "durationMs": 1814
+      },
+      "rounds": 2,
+      "durationMs": 1045
+    },
+    {
+      "id": "arabic_01",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 44,
+        "durationMs": 808
+      },
+      "rounds": 1,
+      "durationMs": 1608
+    },
+    {
+      "id": "arabic_02",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 44,
+        "durationMs": 848
+      },
+      "rounds": 1,
+      "durationMs": 1597
+    },
+    {
+      "id": "arabic_03",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 44,
+        "durationMs": 750
+      },
+      "rounds": 1,
+      "durationMs": 1528
+    },
+    {
+      "id": "arabic_04",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 45,
+        "durationMs": 874
+      },
+      "rounds": 1,
+      "durationMs": 1590
+    },
+    {
+      "id": "arabic_05",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 176,
+        "output": 40,
+        "durationMs": 751
+      },
+      "rounds": 1,
+      "durationMs": 1429
+    },
+    {
+      "id": "arabic_06",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 183,
+        "output": 45,
+        "durationMs": 878
+      },
+      "rounds": 1,
+      "durationMs": 1583
+    },
+    {
+      "id": "arabic_07",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 393,
+        "output": 85,
+        "durationMs": 1393
+      },
+      "rounds": 2,
+      "durationMs": 1739
+    },
+    {
+      "id": "arabic_08",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 565
+    },
+    {
+      "id": "arabic_09",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 43,
+        "durationMs": 599
+      },
+      "rounds": 1,
+      "durationMs": 1385
+    },
+    {
+      "id": "arabic_10",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 41,
+        "durationMs": 587
+      },
+      "rounds": 1,
+      "durationMs": 1524
+    },
+    {
+      "id": "arabic_11",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 555
+    },
+    {
+      "id": "arabic_12",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 647
+    },
+    {
+      "id": "arabic_13",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "compile_failed"
+      ],
+      "usage": {
+        "input": 409,
+        "output": 89,
+        "durationMs": 1190
+      },
+      "rounds": 2,
+      "durationMs": 1969
+    },
+    {
+      "id": "arabic_14",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 42,
+        "durationMs": 763
+      },
+      "rounds": 1,
+      "durationMs": 1482
+    },
+    {
+      "id": "arabic_15",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 572
+    },
+    {
+      "id": "multi_01",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 179,
+        "output": 68,
+        "durationMs": 1154
+      },
+      "rounds": 1,
+      "durationMs": 1862
+    },
+    {
+      "id": "multi_02",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 180,
+        "output": 68,
+        "durationMs": 820
+      },
+      "rounds": 1,
+      "durationMs": 1571
+    },
+    {
+      "id": "multi_03",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 417,
+        "output": 110,
+        "durationMs": 1163
+      },
+      "rounds": 1,
+      "durationMs": 920
+    },
+    {
+      "id": "multi_04",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 417,
+        "output": 116,
+        "durationMs": 1345
+      },
+      "rounds": 1,
+      "durationMs": 1049
+    },
+    {
+      "id": "multi_05",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 178,
+        "output": 74,
+        "durationMs": 1411
+      },
+      "rounds": 2,
+      "durationMs": 2822
+    },
+    {
+      "id": "multi_06",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 180,
+        "output": 66,
+        "durationMs": 949
+      },
+      "rounds": 1,
+      "durationMs": 1695
+    },
+    {
+      "id": "multi_07",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 175,
+        "output": 66,
+        "durationMs": 707
+      },
+      "rounds": 1,
+      "durationMs": 1468
+    },
+    {
+      "id": "multi_08",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 181,
+        "output": 75,
+        "durationMs": 988
+      },
+      "rounds": 1,
+      "durationMs": 1877
+    },
+    {
+      "id": "multi_09",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 178,
+        "output": 72,
+        "durationMs": 689
+      },
+      "rounds": 1,
+      "durationMs": 1485
+    },
+    {
+      "id": "multi_10",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 179,
+        "output": 74,
+        "durationMs": 675
+      },
+      "rounds": 1,
+      "durationMs": 1418
+    },
+    {
+      "id": "multi_11",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "literal_changed"
+      ],
+      "usage": {
+        "input": 431,
+        "output": 174,
+        "durationMs": 1323
+      },
+      "rounds": 1,
+      "durationMs": 1070
+    },
+    {
+      "id": "multi_12",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "literal_changed"
+      ],
+      "usage": {
+        "input": 429,
+        "output": 188,
+        "durationMs": 2191
+      },
+      "rounds": 1,
+      "durationMs": 1220
+    },
+    {
+      "id": "multi_13",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 189,
+        "output": 91,
+        "durationMs": 1299
+      },
+      "rounds": 1,
+      "durationMs": 2365
+    },
+    {
+      "id": "multi_14",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 429,
+        "output": 175,
+        "durationMs": 2022
+      },
+      "rounds": 1,
+      "durationMs": 1494
+    },
+    {
+      "id": "multi_15",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "literal_changed"
+      ],
+      "usage": {
+        "input": 431,
+        "output": 178,
+        "durationMs": 1961
+      },
+      "rounds": 1,
+      "durationMs": 1719
+    },
+    {
+      "id": "runtime_01",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 409,
+        "output": 58,
+        "durationMs": 1394
+      },
+      "rounds": 1,
+      "durationMs": 1271
+    },
+    {
+      "id": "runtime_02",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_change"
+      ],
+      "usage": {
+        "input": 405,
+        "output": 50,
+        "durationMs": 1456
+      },
+      "rounds": 0,
+      "durationMs": 2431
+    },
+    {
+      "id": "runtime_03",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_candidate_fix"
+      ],
+      "usage": {
+        "input": 409,
+        "output": 83,
+        "durationMs": 2008
+      },
+      "rounds": 0,
+      "durationMs": 1723
+    },
+    {
+      "id": "runtime_04",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 407,
+        "output": 57,
+        "durationMs": 1562
+      },
+      "rounds": 1,
+      "durationMs": 1330
+    },
+    {
+      "id": "runtime_05",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 399,
+        "output": 66,
+        "durationMs": 1106
+      },
+      "rounds": 0,
+      "durationMs": 1316
+    },
+    {
+      "id": "runtime_06",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_change"
+      ],
+      "usage": {
+        "input": 405,
+        "output": 97,
+        "durationMs": 3335
+      },
+      "rounds": 1,
+      "durationMs": 1962
+    },
+    {
+      "id": "runtime_07",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 403,
+        "output": 52,
+        "durationMs": 1676
+      },
+      "rounds": 1,
+      "durationMs": 1732
+    },
+    {
+      "id": "runtime_08",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 617
+    },
+    {
+      "id": "runtime_09",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 688
+    },
+    {
+      "id": "runtime_10",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_candidate_fix"
+      ],
+      "usage": {
+        "input": 409,
+        "output": 80,
+        "durationMs": 2642
+      },
+      "rounds": 0,
+      "durationMs": 2035
+    },
+    {
+      "id": "logic_01",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_candidate_fix"
+      ],
+      "usage": {
+        "input": 401,
+        "output": 83,
+        "durationMs": 1468
+      },
+      "rounds": 0,
+      "durationMs": 1150
+    },
+    {
+      "id": "logic_02",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 176,
+        "output": 47,
+        "durationMs": 537
+      },
+      "rounds": 1,
+      "durationMs": 1546
+    },
+    {
+      "id": "logic_03",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 399,
+        "output": 56,
+        "durationMs": 1160
+      },
+      "rounds": 2,
+      "durationMs": 1025
+    },
+    {
+      "id": "logic_04",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 411,
+        "output": 59,
+        "durationMs": 1718
+      },
+      "rounds": 2,
+      "durationMs": 1242
+    },
+    {
+      "id": "logic_05",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 445,
+        "output": 70,
+        "durationMs": 1113
+      },
+      "rounds": 0,
+      "durationMs": 1049
+    },
+    {
+      "id": "valid_01",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 530
+    },
+    {
+      "id": "valid_02",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 483
+    },
+    {
+      "id": "valid_03",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 689
+    },
+    {
+      "id": "valid_04",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 556
+    },
+    {
+      "id": "valid_05",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 532
+    },
+    {
+      "id": "valid_06",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 497
+    },
+    {
+      "id": "valid_07",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 510
+    },
+    {
+      "id": "valid_08",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 561
+    },
+    {
+      "id": "valid_09",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 531
+    },
+    {
+      "id": "valid_10",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 513
+    },
+    {
+      "id": "valid_11",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 564
+    },
+    {
+      "id": "valid_12",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 523
+    },
+    {
+      "id": "valid_13",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 539
+    },
+    {
+      "id": "valid_14",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 525
+    },
+    {
+      "id": "valid_15",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 530
+    },
+    {
+      "id": "valid_16",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 551
+    },
+    {
+      "id": "valid_17",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 505
+    },
+    {
+      "id": "valid_18",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 636
+    },
+    {
+      "id": "valid_19",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 492
+    },
+    {
+      "id": "valid_20",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 620
+    },
+    {
+      "id": "valid_21",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 704
+    },
+    {
+      "id": "valid_22",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 738
+    },
+    {
+      "id": "valid_23",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 631
+    },
+    {
+      "id": "valid_24",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 523
+    },
+    {
+      "id": "valid_25",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 527
+    },
+    {
+      "id": "advanced_01",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "compile_failed"
+      ],
+      "usage": {
+        "input": 405,
+        "output": 99,
+        "durationMs": 1218
+      },
+      "rounds": 1,
+      "durationMs": 1058
+    },
+    {
+      "id": "advanced_02",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 405,
+        "output": 94,
+        "durationMs": 1205
+      },
+      "rounds": 1,
+      "durationMs": 1013
+    },
+    {
+      "id": "advanced_03",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 175,
+        "output": 60,
+        "durationMs": 1710
+      },
+      "rounds": 1,
+      "durationMs": 2363
+    },
+    {
+      "id": "advanced_04",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 512
+    },
+    {
+      "id": "advanced_05",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 177,
+        "output": 66,
+        "durationMs": 829
+      },
+      "rounds": 1,
+      "durationMs": 1532
+    },
+    {
+      "id": "advanced_06",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 176,
+        "output": 52,
+        "durationMs": 1004
+      },
+      "rounds": 1,
+      "durationMs": 1756
+    },
+    {
+      "id": "advanced_07",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 175,
+        "output": 48,
+        "durationMs": 641
+      },
+      "rounds": 1,
+      "durationMs": 1349
+    },
+    {
+      "id": "advanced_08",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 177,
+        "output": 50,
+        "durationMs": 638
+      },
+      "rounds": 1,
+      "durationMs": 1578
+    },
+    {
+      "id": "advanced_09",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 178,
+        "output": 45,
+        "durationMs": 708
+      },
+      "rounds": 1,
+      "durationMs": 1389
+    },
+    {
+      "id": "advanced_10",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 393,
+        "output": 93,
+        "durationMs": 1093
+      },
+      "rounds": 1,
+      "durationMs": 976
+    },
+    {
+      "id": "advanced_11",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "compile_failed"
+      ],
+      "usage": {
+        "input": 411,
+        "output": 92,
+        "durationMs": 2385
+      },
+      "rounds": 1,
+      "durationMs": 995
+    },
+    {
+      "id": "advanced_12",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 176,
+        "output": 45,
+        "durationMs": 518
+      },
+      "rounds": 1,
+      "durationMs": 1201
+    },
+    {
+      "id": "advanced_13",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 401,
+        "output": 78,
+        "durationMs": 1024
+      },
+      "rounds": 1,
+      "durationMs": 866
+    },
+    {
+      "id": "advanced_14",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 56,
+        "durationMs": 1572
+      },
+      "rounds": 1,
+      "durationMs": 2315
+    },
+    {
+      "id": "advanced_15",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_more_candidates"
+      ],
+      "usage": {
+        "input": 403,
+        "output": 88,
+        "durationMs": 1390
+      },
+      "rounds": 1,
+      "durationMs": 1180
+    },
+    {
+      "id": "advanced_16",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 54,
+        "durationMs": 794
+      },
+      "rounds": 1,
+      "durationMs": 1904
+    },
+    {
+      "id": "advanced_17",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "compile_failed"
+      ],
+      "usage": {
+        "input": 393,
+        "output": 107,
+        "durationMs": 1813
+      },
+      "rounds": 1,
+      "durationMs": 1608
+    },
+    {
+      "id": "advanced_18",
+      "accepted": false,
+      "source": "fallback",
+      "reasons": [
+        "no_change"
+      ],
+      "usage": {
+        "input": 405,
+        "output": 67,
+        "durationMs": 1537
+      },
+      "rounds": 0,
+      "durationMs": 1809
+    },
+    {
+      "id": "advanced_19",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 46,
+        "durationMs": 858
+      },
+      "rounds": 1,
+      "durationMs": 1845
+    },
+    {
+      "id": "advanced_20",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 161,
+        "output": 54,
+        "durationMs": 1202
+      },
+      "rounds": 1,
+      "durationMs": 2187
+    },
+    {
+      "id": "extra_01",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 37,
+        "durationMs": 664
+      },
+      "rounds": 1,
+      "durationMs": 1621
+    },
+    {
+      "id": "extra_02",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 44,
+        "durationMs": 552
+      },
+      "rounds": 1,
+      "durationMs": 1327
+    },
+    {
+      "id": "extra_03",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 39,
+        "durationMs": 562
+      },
+      "rounds": 1,
+      "durationMs": 1370
+    },
+    {
+      "id": "extra_04",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 38,
+        "durationMs": 631
+      },
+      "rounds": 1,
+      "durationMs": 1443
+    },
+    {
+      "id": "extra_05",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 42,
+        "durationMs": 593
+      },
+      "rounds": 1,
+      "durationMs": 1377
+    },
+    {
+      "id": "extra_06",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 43,
+        "durationMs": 1289
+      },
+      "rounds": 1,
+      "durationMs": 2164
+    },
+    {
+      "id": "extra_07",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 169,
+        "output": 41,
+        "durationMs": 570
+      },
+      "rounds": 1,
+      "durationMs": 1638
+    },
+    {
+      "id": "extra_08",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 536
+    },
+    {
+      "id": "extra_09",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 173,
+        "output": 42,
+        "durationMs": 1473
+      },
+      "rounds": 1,
+      "durationMs": 2218
+    },
+    {
+      "id": "extra_10",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 42,
+        "durationMs": 1006
+      },
+      "rounds": 1,
+      "durationMs": 1787
+    },
+    {
+      "id": "extra_11",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 40,
+        "durationMs": 888
+      },
+      "rounds": 1,
+      "durationMs": 1663
+    },
+    {
+      "id": "extra_12",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 172,
+        "output": 43,
+        "durationMs": 1144
+      },
+      "rounds": 1,
+      "durationMs": 2038
+    },
+    {
+      "id": "extra_13",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 167,
+        "output": 39,
+        "durationMs": 562
+      },
+      "rounds": 1,
+      "durationMs": 1357
+    },
+    {
+      "id": "extra_14",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 40,
+        "durationMs": 834
+      },
+      "rounds": 1,
+      "durationMs": 1561
+    },
+    {
+      "id": "extra_15",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 40,
+        "durationMs": 1535
+      },
+      "rounds": 1,
+      "durationMs": 2316
+    },
+    {
+      "id": "extra_16",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 40,
+        "durationMs": 906
+      },
+      "rounds": 1,
+      "durationMs": 1745
+    },
+    {
+      "id": "extra_17",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 171,
+        "output": 42,
+        "durationMs": 580
+      },
+      "rounds": 1,
+      "durationMs": 1409
+    },
+    {
+      "id": "extra_18",
+      "accepted": true,
+      "source": "model_verified",
+      "reasons": [],
+      "usage": {
+        "input": 170,
+        "output": 43,
+        "durationMs": 673
+      },
+      "rounds": 1,
+      "durationMs": 1525
+    },
+    {
+      "id": "extra_19",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 694
+    },
+    {
+      "id": "extra_20",
+      "accepted": true,
+      "source": "local_template",
+      "reasons": [],
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "durationMs": 0
+      },
+      "rounds": 0,
+      "durationMs": 562
+    }
+  ]
+}

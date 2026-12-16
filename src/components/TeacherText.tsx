@@ -145,6 +145,8 @@ function trailingPartialStart(text: string): number | null {
     const candidate = text.slice(start);
     const partial = candidate.trimEnd();
     if (!partial || partial !== partial.trimStart()) continue;
+    // Colons are prose punctuation until a second colon completes the C++ scope operator.
+    if (partial === ':') continue;
     if (start > 0 && /^[A-Za-z0-9_]/.test(partial) && /[A-Za-z0-9_]/.test(text[start - 1])) continue;
     if (isCompleteCodeToken(partial) && !deferrableCompleteTokens.has(partial)) continue;
     const belongsToCompleteToken = completeTokens.some((match) =>
@@ -286,8 +288,8 @@ function renderCodeToken(part: TeacherTextPart): ReactNode {
   );
 }
 
-export function TeacherInlineText({ text }: { text: string }): ReactNode {
-  const parts = parseTeacherText(text, true);
+export function TeacherInlineText({ text, deferPartial = true }: { text: string; deferPartial?: boolean }): ReactNode {
+  const parts = parseTeacherText(text, deferPartial);
   const rendered: ReactNode[] = [];
   for (let index = 0; index < parts.length; index += 1) {
     const part = parts[index];

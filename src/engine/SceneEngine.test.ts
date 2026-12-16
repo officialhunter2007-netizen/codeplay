@@ -74,13 +74,13 @@ describe('SceneEngine', () => {
     await flush();
     engine.notifyRun({ ...successful, ok: false, exitCode: 1 });
     await flush();
-    // The first failure keeps the specific coach diagnosis instead of replacing
-    // it with a generic hint; the hint arrives on the repeated attempt.
+    // A failed run already produced source-specific feedback in the host. The
+    // engine must never replace it with a generic scene hint, even on retries.
     expect(host.say).toHaveBeenLastCalledWith('شغّل', undefined);
     expect(host.onComplete).not.toHaveBeenCalled();
     engine.notifyRun({ ...successful, ok: false, exitCode: 1 });
     await flush();
-    expect(host.say).toHaveBeenLastCalledWith('حاول مجدداً', 'encouraging');
+    expect(host.say).toHaveBeenCalledExactlyOnceWith('شغّل', undefined);
     expect(host.onComplete).not.toHaveBeenCalled();
     engine.notifyRun(successful);
     await flush();
@@ -109,6 +109,7 @@ describe('SceneEngine', () => {
     const triangle = '  *\n ***\n*****';
     const triangleScenes = new Set(['finale', 'triangle-spaces', 'triangle-endl', 'triangle-stars']);
 
+    host.quickCheck = vi.fn(() => [{ id: 'answer', label: 'إجابة' }]);
     host.onSceneChange = (scene) => { sceneId = scene.id; };
     host.getContext = (result) => {
       const code = sceneId === 'task-name'
@@ -128,7 +129,7 @@ describe('SceneEngine', () => {
     host.onWaiting = (wait) => {
       window.setTimeout(() => {
         if (wait?.event === 'next') engine.next();
-        else if (wait?.event === 'choice') engine.choose('nothing');
+        else if (wait?.event === 'choice') engine.choose('answer');
         else if (wait?.event === 'line') engine.notifyLine(6);
         else if (wait?.event === 'bug_hunt') engine.notifyBugHunt();
         else if (wait?.event === 'run') {

@@ -1,0 +1,1815 @@
+{
+  "summary": {
+    "totalCases": 150,
+    "compileAccepted": 44,
+    "compileRatio": 0.29333333333333333,
+    "validClean": {
+      "passed": 37,
+      "total": 37
+    },
+    "noLeak": {
+      "passed": 150,
+      "total": 150
+    },
+    "planCountAccurate": 44,
+    "multiMutation": {
+      "generated": 50,
+      "expectedSpans": 202,
+      "coveredSpans": 56,
+      "recall": 0.27722772277227725,
+      "precision": 0.5257731958762887,
+      "failures": [
+        {
+          "id": "hidden_mut_1",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 2,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_2",
+          "expected": [
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 11,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 14,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 13,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream"
+          ]
+        },
+        {
+          "id": "hidden_mut_3",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 11,
+              "column": 9
+            },
+            {
+              "id": "unterminated_string",
+              "line": 10,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "wrong_stream_direction"
+          ]
+        },
+        {
+          "id": "hidden_mut_4",
+          "expected": [
+            {
+              "id": "wrong_stream_direction",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std"
+          ]
+        },
+        {
+          "id": "hidden_mut_5",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_6",
+          "expected": [
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 7,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_7",
+          "expected": [
+            {
+              "id": "invisible_char",
+              "line": 7,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "undeclared_variable",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_8",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 4,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_9",
+          "expected": [
+            {
+              "id": "arabic_semicolon",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "missing_iostream",
+            "missing_iostream",
+            "undeclared_variable",
+            "undeclared_variable",
+            "undeclared_variable",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_10",
+          "expected": [
+            {
+              "id": "misspelled_std_name",
+              "line": 13,
+              "column": 5
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 2,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_iostream",
+            "undeclared_variable",
+            "undeclared_variable",
+            "misspelled_std_name",
+            "undeclared_variable",
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_11",
+          "expected": [
+            {
+              "id": "invisible_char",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "undeclared_variable",
+            "undeclared_variable",
+            "undeclared_variable",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_12",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 7,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 3,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "arabic_semicolon",
+            "missing_semicolon",
+            "missing_closing_brace",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_14",
+          "expected": [
+            {
+              "id": "unterminated_string",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 8,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_15",
+          "expected": [
+            {
+              "id": "misspelled_std_name",
+              "line": 7,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std"
+          ]
+        },
+        {
+          "id": "hidden_mut_16",
+          "expected": [
+            {
+              "id": "arabic_semicolon",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 4,
+              "column": 5
+            }
+          ],
+          "actual": [
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_17",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 2,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_18",
+          "expected": [
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 6,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_19",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 9
+            }
+          ],
+          "actual": [
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_namespace_std",
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_20",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 12,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 3,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_21",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 7,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 5,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "misspelled_std_name",
+            "misspelled_std_name",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_22",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 5,
+              "column": 33
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 4,
+              "column": 33
+            }
+          ],
+          "actual": [
+            "arabic_semicolon",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_23",
+          "expected": [
+            {
+              "id": "invisible_char",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 9,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 2,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_namespace_std",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_24",
+          "expected": [
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 5,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_25",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 13,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 15,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_26",
+          "expected": [
+            {
+              "id": "unterminated_string",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 5
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 13,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 11,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_iostream",
+            "missing_iostream",
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_27",
+          "expected": [
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 9,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_28",
+          "expected": [
+            {
+              "id": "unterminated_string",
+              "line": 5,
+              "column": 33
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_29",
+          "expected": [
+            {
+              "id": "wrong_stream_direction",
+              "line": 12,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 11,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 10,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 12,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "undeclared_variable",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_30",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "arabic_semicolon",
+            "missing_semicolon",
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_31",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 6,
+              "column": 33
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "misspelled_std_name",
+            "misspelled_std_name",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_32",
+          "expected": [
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 20,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 13,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 19,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "missing_iostream",
+            "missing_iostream",
+            "undeclared_variable",
+            "undeclared_variable",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_33",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 7,
+              "column": 5
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "misspelled_std_name",
+            "misspelled_std_name",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_34",
+          "expected": [
+            {
+              "id": "misspelled_std_name",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 2,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_35",
+          "expected": [
+            {
+              "id": "wrong_stream_direction",
+              "line": 9,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 4,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "arabic_semicolon",
+            "invisible_char",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "undeclared_variable",
+            "undeclared_variable",
+            "undeclared_variable",
+            "undeclared_variable",
+            "missing_semicolon",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_36",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 10,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 10,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 16,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_37",
+          "expected": [
+            {
+              "id": "wrong_stream_direction",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 11,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_38",
+          "expected": [
+            {
+              "id": "wrong_stream_direction",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 6,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "undeclared_variable",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_39",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 17,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 8,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "arabic_semicolon",
+            "missing_iostream",
+            "missing_iostream",
+            "undeclared_variable",
+            "undeclared_variable",
+            "undeclared_variable",
+            "missing_semicolon",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_40",
+          "expected": [
+            {
+              "id": "misspelled_std_name",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 7,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 7,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "arabic_semicolon",
+            "missing_semicolon",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_41",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 2,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 28
+            },
+            {
+              "id": "unterminated_string",
+              "line": 2,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "invisible_char",
+            "missing_namespace_std",
+            "missing_namespace_std",
+            "missing_closing_brace",
+            "missing_closing_brace",
+            "unclassified_error",
+            "unclassified_error"
+          ]
+        },
+        {
+          "id": "hidden_mut_42",
+          "expected": [
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 7,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 7,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "arabic_semicolon",
+            "missing_iostream",
+            "missing_semicolon"
+          ]
+        },
+        {
+          "id": "hidden_mut_43",
+          "expected": [
+            {
+              "id": "wrong_stream_direction",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 3,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_44",
+          "expected": [
+            {
+              "id": "missing_closing_brace",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 5,
+              "column": 5
+            },
+            {
+              "id": "invisible_char",
+              "line": 7,
+              "column": 1
+            },
+            {
+              "id": "arabic_semicolon",
+              "line": 5,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_46",
+          "expected": [
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "invisible_char",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 3,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_47",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 15,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 9,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 5,
+              "column": 1
+            }
+          ],
+          "actual": [
+            "missing_iostream",
+            "missing_iostream",
+            "missing_iostream",
+            "missing_namespace_std",
+            "undeclared_variable",
+            "undeclared_variable",
+            "undeclared_variable",
+            "missing_closing_brace",
+            "missing_closing_brace"
+          ]
+        },
+        {
+          "id": "hidden_mut_48",
+          "expected": [
+            {
+              "id": "wrong_stream_direction",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "unterminated_string",
+              "line": 4,
+              "column": 1
+            },
+            {
+              "id": "missing_semicolon",
+              "line": 2,
+              "column": 1
+            }
+          ],
+          "actual": []
+        },
+        {
+          "id": "hidden_mut_50",
+          "expected": [
+            {
+              "id": "missing_semicolon",
+              "line": 8,
+              "column": 1
+            },
+            {
+              "id": "misspelled_std_name",
+              "line": 3,
+              "column": 1
+            },
+            {
+              "id": "missing_namespace_std",
+              "line": 1,
+              "column": 1
+            },
+            {
+              "id": "missing_closing_brace",
+              "line": 5,
+              "column": 1
+            },
+            {
+              "id": "wrong_stream_direction",
+              "line": 6,
+              "column": 1
+            },
+            {
+              "id": "missing_iostream",
+              "line": 1,
+              "column": 1
+            }
+          ],
+          "actual": []
+        }
+      ]
+    },
+    "literalAdversaryRejected": true,
+    "stable": true,
+    "batches": {
+      "struggling": 1,
+      "steady": 2,
+      "flying": 4
+    },
+    "fallbackCount": 106,
+    "durationMs": 143880.60918200001,
+    "gates": {
+      "H1_compile_90": false,
+      "H2_zero_edits_valid": true,
+      "H3_recall_90_precision_95": false,
+      "H4_literals": true,
+      "H5_no_leak": true,
+      "H6_deterministic": true,
+      "H8_batches": true,
+      "H10_fallback": true
+    }
+  },
+  "caseResults": [
+    {
+      "id": "common_01",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "stray_quote_inside_string"
+    },
+    {
+      "id": "common_02",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "unterminated_string"
+    },
+    {
+      "id": "common_03",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "unterminated_string"
+    },
+    {
+      "id": "common_04",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "missing_semicolon"
+    },
+    {
+      "id": "common_05",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "misspelled_std_name"
+    },
+    {
+      "id": "common_06",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "wrong_stream_direction"
+    },
+    {
+      "id": "common_07",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "cout_not_declared"
+    },
+    {
+      "id": "common_08",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "endl_not_declared"
+    },
+    {
+      "id": "common_09",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "cin_not_declared"
+    },
+    {
+      "id": "common_10",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "missing_iostream"
+    },
+    {
+      "id": "common_11",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "missing_namespace_std"
+    },
+    {
+      "id": "common_12",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "missing_closing_brace"
+    },
+    {
+      "id": "common_13",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 4,
+      "expected": "missing_opening_brace"
+    },
+    {
+      "id": "common_14",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 8,
+      "expected": "missing_closing_paren"
+    },
+    {
+      "id": "common_15",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "missing_opening_paren"
+    },
+    {
+      "id": "common_16",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "single_stream_operator"
+    },
+    {
+      "id": "common_17",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "stray_stream_operator"
+    },
+    {
+      "id": "common_19",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "missing_stream_operator"
+    },
+    {
+      "id": "common_20",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "stray_string_literal"
+    },
+    {
+      "id": "common_39",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "invalid_main"
+    },
+    {
+      "id": "arabic_01",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "stray_quote_inside_string"
+    },
+    {
+      "id": "arabic_02",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "unterminated_string"
+    },
+    {
+      "id": "arabic_03",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "unterminated_string"
+    },
+    {
+      "id": "arabic_04",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "arabic_semicolon"
+    },
+    {
+      "id": "arabic_05",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "arabic_semicolon"
+    },
+    {
+      "id": "arabic_07",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "arabic_digit"
+    },
+    {
+      "id": "arabic_09",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "smart_quote"
+    },
+    {
+      "id": "arabic_14",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "arabic_comma"
+    },
+    {
+      "id": "multi_01",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "misspelled_std_name"
+    },
+    {
+      "id": "multi_02",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "cout_not_declared"
+    },
+    {
+      "id": "multi_05",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "misspelled_std_name"
+    },
+    {
+      "id": "multi_10",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 2,
+      "expected": "cout_not_declared"
+    },
+    {
+      "id": "multi_13",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 3,
+      "expected": "endl_not_declared"
+    },
+    {
+      "id": "advanced_12",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "missing_semicolon"
+    },
+    {
+      "id": "advanced_17",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 4,
+      "expected": "missing_namespace_std"
+    },
+    {
+      "id": "extra_01",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "cout_not_declared"
+    },
+    {
+      "id": "extra_02",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "endl_not_declared"
+    },
+    {
+      "id": "extra_03",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "stray_stream_operator"
+    },
+    {
+      "id": "extra_05",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "missing_stream_operator"
+    },
+    {
+      "id": "extra_06",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "missing_semicolon"
+    },
+    {
+      "id": "extra_07",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "missing_semicolon"
+    },
+    {
+      "id": "extra_15",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "single_stream_operator"
+    },
+    {
+      "id": "extra_16",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "wrong_stream_direction"
+    },
+    {
+      "id": "extra_18",
+      "accepted": true,
+      "source": "local_template",
+      "issues": 1,
+      "expected": "missing_semicolon"
+    }
+  ]
+}

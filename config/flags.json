@@ -1,0 +1,12 @@
+{
+  "TEACHER_V2": "off",
+  "ARABIC_GUARD": "off",
+  "LEXER_V2": "off",
+  "DIAG_JSON": "off",
+  "MODEL_EXPLAINER": "off",
+  "FIX_COMPILE_VERIFY": "off",
+  "LEVEL_GATE": "off",
+  "RUNTIME_CLASSIFY": "off",
+  "PROGRESS_MSG": "off",
+  "HIDDEN_FIX": "off"
+}

@@ -50,6 +50,26 @@ describe('ErrorCoach', () => {
     expect(error.suggested_fix).toBe('');
   });
 
+  it('deletes a stray empty literal ending in a colon after a complete cout statement', () => {
+    const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عمرو";\n    "":\n    return 0;\n}\n';
+    const result = failed("main.cpp:6:8: error: expected ';' before ':' token");
+    const [error] = parseCompilerErrors(result, code);
+
+    expect(error.error_id).toBe('stray_string_literal');
+    expect(error.highlight).toMatchObject({ line: 6, endLine: 7 });
+    expect(error.guidance).toContain('احذف السطر 6 كاملاً');
+    expect(error.guidance).toContain('السطر السابق مكتمل');
+    expect(error.guidance).not.toContain('ليست إصلاحاً مؤكداً');
+    expect(confirmedFixInstruction(code, error)).toContain('حذف السطر 6 كاملاً');
+
+    const offsets = codeRangeToOffsets(code, error.highlight)!;
+    const fixed = `${code.slice(0, offsets.from)}${error.suggested_fix}${code.slice(offsets.to)}`;
+    expect(fixed).toContain('    cout << "عمرو";\n    return 0;');
+    expect(fixed).not.toContain('"":');
+    expect(inspectCode(fixed)).toEqual([]);
+    expect(reviewWholeCode(code, result)).toContain('احذف السطر 6 كاملاً');
+  });
+
   it('recognizes a missing << before endl instead of adding a semicolon', () => {
     const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عمرو" endl;\n    return 0;\n}\n';
     const [error] = parseCompilerErrors(failed("main.cpp:5:23: error: expected ';' before 'endl'"), code);
@@ -274,6 +294,19 @@ describe('ErrorCoach', () => {
     const applied = `${code.slice(0, offsets.from)}${repair!.fix}${code.slice(offsets.to)}`;
     expect(applied).toBe(expected);
     expect(recoverBrokenCoutProgram(expected)).toBeNull();
+  });
+
+  it('keeps every compiler diagnostic and lists all affected lines without a review announcement', () => {
+    const result = failed(Array.from({ length: 5 }, (_, index) =>
+      `main.cpp:${index + 1}:1: error: independent failure ${index + 1}`).join('\n'));
+    const code = 'int main() {\n    return 0;\n}\n';
+    const errors = parseCompilerErrors(result, code);
+    const review = reviewWholeCode(code, result);
+
+    expect(errors).toHaveLength(5);
+    for (let line = 1; line <= 5; line += 1) expect(review).toContain(`السطر ${line}`);
+    expect(review).toContain('**المواضع التي تحتاج إصلاحاً:**');
+    expect(review).not.toContain('قرأت الكود');
   });
 
   it('shows exact line and whitespace differences', () => {

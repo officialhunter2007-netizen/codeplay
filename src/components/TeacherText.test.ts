@@ -39,6 +39,8 @@ describe('TeacherText', () => {
     const phrase = document.querySelector('.teacher-code-phrase');
 
     expect(phrase).not.toBeNull();
+    expect(phrase?.getAttribute('dir')).toBe('rtl');
+    expect(phrase?.querySelector('bdi')?.getAttribute('dir')).toBe('ltr');
     expect(phrase?.querySelector('code')?.textContent).toBe('C++');
     expect(phrase ? visibleText(phrase) : '').toBe('C++.');
     expect(visibleText(document.body)).toBe(text.replaceAll('`', ''));

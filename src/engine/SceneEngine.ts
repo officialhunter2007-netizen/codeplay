@@ -105,7 +105,6 @@ export class SceneEngine {
   private hintTimer?: ReturnType<typeof setTimeout>;
   private eventTimer?: ReturnType<typeof setTimeout>;
   private hintPublished = false;
-  private failedAttempts = 0;
   private destroyed = false;
   private visualFresh = false;
 
@@ -129,7 +128,6 @@ export class SceneEngine {
     this.revokeHint();
     this.waiting = null;
     this.choiceOptions = [];
-    this.failedAttempts = 0;
     this.current = scene;
     // Saved progress points at the step to execute. If a scene shrank since the
     // save, resume its last real step rather than skipping its pending action.
@@ -495,7 +493,6 @@ export class SceneEngine {
     }
 
     if (!this.isCurrentWait(wait, generation)) return;
-    this.failedAttempts += 1;
     const errorDestination = context.errorId ? wait.on_error?.[context.errorId] : undefined;
     const mistakeDestination = context.mistakeId ? wait.on_wrong_output?.[context.mistakeId] : undefined;
     if (errorDestination || mistakeDestination) {
@@ -504,14 +501,9 @@ export class SceneEngine {
     }
     if (wait.on_fail && wait.on_fail !== this.current?.id) {
       this.start(wait.on_fail, true);
-      return;
     }
-    // The first failure keeps the specific coach diagnosis visible. Hints take
-    // over only after a repeated attempt, matching the two-failure simplification rule.
-    if (event.type === 'run' && this.failedAttempts > 1) {
-      const hintIndex = Math.min(this.failedAttempts - 2, Math.max((wait.hints?.length ?? 1) - 1, 0));
-      this.host.say(wait.hints?.[hintIndex] ?? 'اقتربت! راجع الإضاءة وجرّب مرة أخرى.', 'encouraging');
-    }
+    // The host owns result-specific feedback. A failed run must not replace it
+    // with a static wait hint; hints remain available only on an explicit request.
   }
 
   private resumeAfterSuccess(wait: WaitSpec, generation: number): void {

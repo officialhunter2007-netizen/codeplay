@@ -19,5 +19,5 @@
     "memoryMb": 128,
     "maxOutputBytes": 64000
   },
-  "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\" << endl;\n    return 0;\n}\n"
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    return 0;\n}\n"
 }

@@ -38,6 +38,7 @@ interface TaskOptions {
   optional?: boolean;
   concept?: string;
   target?: string;
+  targetInput?: string;
   diagram?: { type: string; data: unknown };
   level?: string;
 }
@@ -68,7 +69,7 @@ export function taskScenes(options: TaskOptions): Scene[] {
       { set_code: { code: starter, mode: 'instant' } },
       ...(options.target ? [{ reference_output: {
         code: reference,
-        stdin: tests.find((test) => !test.hidden)?.input ?? '',
+        stdin: options.targetInput ?? tests.find((test) => !test.hidden)?.input ?? '',
         expectedOutput: options.target,
         label: 'نتيجة المعلم للمقارنة',
       } } as SceneStep] : []),

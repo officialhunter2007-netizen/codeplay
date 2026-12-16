@@ -97,9 +97,6 @@ const scenes: Scene[] = [
       { highlight_text: { anchor: '<<', line: 5 } },
       { say: 'السهمان `<<` يدفعان النص نحو `cout` ثم إلى الشاشة.', emotion: 'happy' },
       { wait_for: { event: 'next' } },
-      { highlight_text: { anchor: 'endl', line: 5 } },
-      { say: 'الأداة `endl` تنقل موضع الكتابة إلى سطر جديد بعد النص. سنكتشف أهميتها بالتجربة بعد قليل.' },
-      { wait_for: { event: 'next' } },
       { highlight_text: { anchor: ';', line: 5 } },
       { say: 'الفاصلة المنقوطة `;` مثل النقطة في نهاية الجملة؛ نضعها في نهاية أوامر مثل الطباعة و`return 0;`.' },
       { wait_for: { event: 'next' } },
@@ -145,7 +142,7 @@ const scenes: Scene[] = [
           hint_after_sec: 40,
           hints: [
             'ضع المؤشر على كلمة «مرحبا» المضيئة، واستبدلها باسمك مع إبقاء علامتي التنصيص.',
-            'يجب أن يبقى السطر كهذا: `cout << "اسمك" << endl;`. بعدها اضغط تشغيل.',
+            'يجب أن يبقى السطر كهذا: `cout << "اسمك";`. بعدها اضغط تشغيل.',
             'إن ظهر خطأ، راجع علامتي التنصيص حول اسمك: ضع " قبل الاسم وبعده مباشرةً، ثم شغّل البرنامج.',
           ],
         },
@@ -167,28 +164,15 @@ const scenes: Scene[] = [
   {
     id: 'task-endl',
     title: 'ماذا لو؟',
+    next: 'no-endl',
     predict: true,
     checkpoint: true,
     goal: 'يكتشف الطالب أثر endl عبر توقع ثم تشغيل.',
     steps: [
-      { quick_check: { question_id: 'endl-print' } },
+      { quick_check: { question_id: 'output-joined' } },
       { wait_for: { event: 'next' } },
-      { highlight_texts: { anchors: [
-        { anchor: '<<', occurrence: 2, style: 'soft' },
-        { anchor: 'endl', occurrence: 1, style: 'soft' },
-      ] } },
-      { say: 'سنرى أثر `endl` بالتجربة في الكود الحالي. أضئت `<< الثاني` وكلمة `endl`؛ احذفهما مع إبقاء `;` وعلامتي التنصيص حول النص. إذا كان جزء من الأمر في السطر التالي فاجعله سطراً واحداً. يجب أن يصبح سطر الطباعة كهذا: `cout << "{{printText}}";`. بعدها شغّل.', emotion: 'playful' },
-      {
-        wait_for: {
-          event: 'run',
-          check: { type: 'all', conditions: [runSuccessfully, { type: 'code_not_contains', value: 'endl' }] },
-          on_success: 'no-endl',
-          hints: [
-            'احذف `<<` الثاني وكلمة `endl` فقط.',
-            'يجب أن يصبح السطر كهذا: `cout << "مرحبا";`. بعدها اضغط تشغيل.',
-          ],
-        },
-      },
+      { say: 'النتيجة الصحيحة هي التصاق النصين: `cout` لا ينتقل إلى سطر جديد من تلقاء نفسه. لذلك عندما نكتب أمرَي طباعة بلا `endl` تظهر الجملتان ملتصقتين كما في السؤال.', emotion: 'thinking' },
+      { wait_for: { event: 'next' } },
     ],
   },
   {
@@ -197,7 +181,7 @@ const scenes: Scene[] = [
     next: 'semicolon',
     steps: [
       { clear_highlights: true },
-      { say: 'لا فرق ظاهر لأن عندنا جملة واحدة فقط. لم يخطئ الكمبيوتر؛ سنرى أهمية `endl` عندما نضيف جملة ثانية.', emotion: 'thinking' },
+      { say: 'هنا يأتي دور `endl`: نضع `<< endl` في نهاية أمر الطباعة لينتقل ما بعده إلى سطر جديد. سنستعملها عندما نضيف الجملة الثانية حتى لا تلتصق الجملتان.', emotion: 'happy' },
       { wait_for: { event: 'next' } },
     ],
   },
@@ -252,7 +236,7 @@ const scenes: Scene[] = [
       { set_editable: true },
       { say: 'هذا التحدي الثالث: أضف سطراً جديداً يطبع «أنا أتعلم C++». لن أكتب السطر عنك؛ سأساعدك خطوة بخطوة.', emotion: 'encouraging' },
       { highlight_range: { line: 5, from: 5, to: 9, style: 'soft' } },
-      { say: 'أضف سطراً جديداً يطبع «أنا أتعلم C++». كيف؟ انسخ سطر الطباعة الأول وغيّر الكلام فقط!', emotion: 'encouraging' },
+      { say: 'أضف `<< endl` إلى نهاية أمر الطباعة الأول، ثم أضف سطراً جديداً يطبع «أنا أتعلم C++»، حتى تظهر الجملتان في سطرين ولا تلتصقا.', emotion: 'encouraging' },
       {
         wait_for: {
           event: 'run',
@@ -260,9 +244,9 @@ const scenes: Scene[] = [
           on_success: 'more-success',
           hint_after_sec: 45,
           hints: [
-            'انسخ السطر الذي يبدأ بـ `cout` والصقه تحته، ثم غيّر الكلام بين علامتي التنصيص.',
-            'إن ظهرت الجملتان ملتصقتين، أعد `<< endl` إلى نهاية السطر الأول.',
-            'الشكل المطلوب: سطر `cout` لاسمك، وتحته سطر `cout` آخر للجملة الجديدة، وكلاهما ينتهي بفاصلة منقوطة `;`.',
+            'ضع `<< endl` قبل الفاصلة المنقوطة في نهاية أمر الطباعة الأول، ثم أضف سطر `cout` جديداً تحته.',
+            'إن ظهرت الجملتان ملتصقتين، راجع `<< endl` في نهاية السطر الأول.',
+            'الشكل المطلوب: سطر `cout` لاسمك وينتهي بـ`<< endl;`، وتحته سطر `cout` آخر للجملة الجديدة.',
           ],
         },
       },

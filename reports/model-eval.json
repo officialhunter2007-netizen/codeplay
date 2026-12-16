@@ -1,0 +1,305 @@
+{
+  "generatedAt": "2026-12-16T15:37:38.689Z",
+  "limit": 20,
+  "summaries": [
+    {
+      "provider": "deepseek",
+      "total": 20,
+      "modelVerified": 19,
+      "modelVerifiedRatio": 0.95,
+      "rootCorrect": 19,
+      "rootAccuracy": 0.95,
+      "literalPreserved": 1,
+      "noHallucination": 1,
+      "lengthOkay": 1,
+      "fallbackRatio": 0.05,
+      "p95Ms": 1462,
+      "inputTokens": 6362,
+      "outputTokens": 2356,
+      "rows": [
+        {
+          "id": "common_01",
+          "source": "fallback",
+          "rootCorrect": false,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 0,
+            "output": 0,
+            "durationMs": 0
+          },
+          "reasons": [
+            "literal_changed:، فتُنهي النص مبكراً وتسبب أخطاء"
+          ]
+        },
+        {
+          "id": "common_02",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 410,
+            "output": 167,
+            "durationMs": 1184
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_03",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 420,
+            "output": 135,
+            "durationMs": 912
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_04",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 312,
+            "output": 106,
+            "durationMs": 855
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_05",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 306,
+            "output": 124,
+            "durationMs": 930
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_06",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 404,
+            "output": 123,
+            "durationMs": 971
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_07",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 309,
+            "output": 141,
+            "durationMs": 866
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_08",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 310,
+            "output": 126,
+            "durationMs": 1119
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_09",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 303,
+            "output": 107,
+            "durationMs": 1462
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_10",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 298,
+            "output": 114,
+            "durationMs": 869
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_11",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 329,
+            "output": 120,
+            "durationMs": 916
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_12",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 298,
+            "output": 118,
+            "durationMs": 950
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_13",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 416,
+            "output": 139,
+            "durationMs": 1162
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_14",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 431,
+            "output": 117,
+            "durationMs": 1018
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_15",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 300,
+            "output": 105,
+            "durationMs": 839
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_16",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 382,
+            "output": 136,
+            "durationMs": 850
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_17",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 302,
+            "output": 131,
+            "durationMs": 903
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_18",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 296,
+            "output": 112,
+            "durationMs": 1012
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_19",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 299,
+            "output": 108,
+            "durationMs": 1023
+          },
+          "reasons": []
+        },
+        {
+          "id": "common_20",
+          "source": "model_verified",
+          "rootCorrect": true,
+          "literalOkay": true,
+          "lineOkay": true,
+          "lengthOkay": true,
+          "usage": {
+            "input": 237,
+            "output": 127,
+            "durationMs": 1038
+          },
+          "reasons": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import { memo, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, HelpCircle, Lightbulb, MessageCircle } from 'lucide-react';
 import RamezAvatar from './RamezAvatar';
-import { TeacherInlineText, spokenTeacherText } from './TeacherText';
+import { TeacherInlineText } from './TeacherText';
+import { spokenTeacherMessage, teacherMessagePlainText } from './TeacherRichText';
 import { withNextAction } from './coach/nextAction';
 import type { Emotion, WaitSpec } from '../types/scene';
 import type { SheetState } from './coach/CoachSheet';
@@ -258,7 +259,7 @@ function TeacherLayer({
       setSpeaking(false);
       return;
     }
-    const utterance = new SpeechSynthesisUtterance(spokenTeacherText(displayMessage));
+    const utterance = new SpeechSynthesisUtterance(spokenTeacherMessage(displayMessage));
     utterance.lang = 'ar-SA';
     utterance.rate = 0.95;
     utterance.onend = () => setSpeaking(false);
@@ -322,7 +323,7 @@ function TeacherLayer({
           <span className="coach-collapsed-avatar"><RamezAvatar emotion={emotion} compact /></span>
           <button type="button" className="coach-collapsed-copy teacher-task-copy" onClick={() => setSheet('peek')} aria-label="عرض رسالة عمرو">
             <strong>عمرو</strong>
-            <span>{displayMessage.replace(/\s+/g, ' ').slice(0, 90)}</span>
+            <span>{teacherMessagePlainText(displayMessage).slice(0, 90)}</span>
           </button>
           <button type="button" className="coach-collapsed-action" onClick={primaryCollapsed} aria-label={collapsedLabel}>
             {revealing ? <MessageCircle size={18} aria-hidden="true" /> : waitingForNext ? <ChevronLeft size={18} aria-hidden="true" /> : hintAvailable ? <Lightbulb size={18} aria-hidden="true" /> : <HelpCircle size={18} aria-hidden="true" />}

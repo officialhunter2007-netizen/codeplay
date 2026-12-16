@@ -46,6 +46,8 @@ export default function ReferenceOutputPanel({ request, language }: ReferenceOut
       title={request.label}
       result={result}
       running={running}
+      code={request.code}
+      language={language}
       stdin=""
       showInput={false}
       blurred={false}

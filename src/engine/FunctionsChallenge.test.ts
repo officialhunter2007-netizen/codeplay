@@ -27,6 +27,6 @@ describe('التحدي السابع: الدوال', () => {
       expect.objectContaining({ rule: 'call', name: 'printFrame', minimum: 2 }),
       expect.objectContaining({ rule: 'call', name: 'area' }),
     ]));
-    expect(project?.steps.some((step) => 'show_target' in step && step.show_target.output?.includes('المساحة: 24'))).toBe(true);
+    expect(project?.steps.some((step) => 'reference_output' in step && step.reference_output.expectedOutput?.includes('المساحة: 24'))).toBe(true);
   });
 });

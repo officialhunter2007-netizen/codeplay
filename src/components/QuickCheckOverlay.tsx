@@ -119,7 +119,12 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
                 whileTap={reducedMotion ? undefined : { scale: 0.985 }}
               >
                 <span className="quick-check-overlay__marker" aria-hidden="true">{optionMarkers[index] ?? index + 1}</span>
-                <span className="quick-check-overlay__answer" dir="auto"><TeacherInlineText text={option.label} /></span>
+                <span className="quick-check-overlay__answer" dir="auto">
+                  <TeacherInlineText text={option.label} />
+                  {option.output !== undefined && (
+                    <pre className="quick-check-overlay__output" dir="auto">{option.output}</pre>
+                  )}
+                </span>
                 <ChevronLeft className="quick-check-overlay__arrow" size={18} aria-hidden="true" />
               </motion.button>
             ))}

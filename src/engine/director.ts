@@ -28,7 +28,14 @@ export async function streamDirector(request: DirectorRequest, callbacks: Direct
   let accumulated = '';
   const actions: DirectorAction[] = [];
   let logged = false;
-  logEvent('teacher.director.request', request);
+  const {
+    last_run: _lastRun,
+    structured_errors: _structuredErrors,
+    expected_output: _expectedOutput,
+    ...sourceSnapshot
+  } = request.snapshot;
+  const teacherRequest = { ...request, snapshot: sourceSnapshot };
+  logEvent('teacher.director.request', teacherRequest);
   const logResponse = (mode: string) => {
     if (logged) return;
     logged = true;
@@ -38,7 +45,7 @@ export async function streamDirector(request: DirectorRequest, callbacks: Direct
     const response = await fetch('/api/director', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'x-codeplay-session': telemetrySessionId() },
-      body: JSON.stringify(request), signal: controller.signal,
+      body: JSON.stringify(teacherRequest), signal: controller.signal,
     });
     if (!response.ok || !response.body) throw new Error('director_unavailable');
     const reader = response.body.getReader();
@@ -71,7 +78,6 @@ export async function streamDirector(request: DirectorRequest, callbacks: Direct
     const localAnswer = answerCodeQuestion(
       request.question ?? 'اشرح الخطأ الحالي',
       request.snapshot.code,
-      request.snapshot.last_run,
     );
     const conceptAnswer = !localAnswer && request.question ? answerConceptQuestion(request.question) : null;
     if (localAnswer) {
@@ -86,11 +92,11 @@ export async function streamDirector(request: DirectorRequest, callbacks: Direct
       accumulated = conceptAnswer.message;
       callbacks.onText(conceptAnswer.message, conceptAnswer.emotion ?? 'encouraging');
     } else {
-      const error = request.snapshot.structured_errors[0];
+      const finding = request.snapshot.static_findings[0];
       accumulated = request.question
         ? 'تعذر الاتصال بالمعلم الآن. سؤالك محفوظ، ويمكنك قراءة الشرح ثم المحاولة بعد قليل.'
-        : error
-          ? `لنراجع السطر ${error.highlight.line}: ${error.explanation}`
+        : finding
+          ? `لنراجع السطر ${finding.line}: ${finding.message}`
           : request.trigger === 'idle' ? 'هل تريد تلميحاً صغيراً أم ما زلت تفكر؟' : 'سنكمل بخطوة صغيرة: راجع الجزء المضاء ثم شغّل الكود.';
       callbacks.onText(accumulated, 'encouraging');
     }

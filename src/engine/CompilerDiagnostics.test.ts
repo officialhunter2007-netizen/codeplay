@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCompilerDiagnostics } from '../../server/runner';
 import { parseCompilerErrors } from './ErrorCoach';
 import { firstWordChallenge } from '../packs/cpp/scenes/firstWord';
+import firstWordQuestions from '../packs/cpp/curriculum/checks/questions.json' with { type: 'json' };
 import type { ExecutionResult } from '../types/scene';
 
 describe('compiler diagnostics', () => {
@@ -37,35 +38,45 @@ describe('compiler diagnostics', () => {
 });
 
 describe('first challenge coaching guidance', () => {
-  it('keeps the numeric line question and explains complete and partial endl deletion', () => {
-    const moreSuccess = firstWordChallenge.scenes.find((scene) => scene.id === 'more-success');
-    const tapLine = moreSuccess?.steps.find((step) => 'tap_line_question' in step);
-    expect(tapLine && 'tap_line_question' in tapLine ? tapLine.tap_line_question.question : '').toContain('اكتب رقم السطر');
-
+  it('starts without endl and asks for a real output prediction before the second-print task', () => {
+    expect(firstWordChallenge.starterCode).not.toContain('endl');
+    const sceneIds = firstWordChallenge.scenes.map((scene) => scene.id);
     const taskEndl = firstWordChallenge.scenes.find((scene) => scene.id === 'task-endl');
-    const text = taskEndl?.steps.map((step) => 'say' in step ? step.say : '').join('\n') ?? '';
-    expect(text).toContain('أضئت لك بضوء هادئ');
-    expect(text).toContain('احذفهما معاً');
-    expect(text).toContain('cout << "مرحبا";');
-    expect(text).toContain('`;`');
+    const quickCheck = taskEndl?.steps.find((step) => 'quick_check' in step);
+    expect(quickCheck && 'quick_check' in quickCheck ? quickCheck.quick_check.question_id : '').toBe('output-joined');
+    expect(sceneIds.indexOf('task-endl')).toBeLessThan(sceneIds.indexOf('task-more'));
+
+    const question = firstWordQuestions.find((item) => item.id === 'output-joined');
+    expect(question?.code).toContain('cout << "مرحبا";');
+    expect(question?.code).toContain('cout << "أنا أتعلم C++";');
+    expect(question?.code).not.toContain('endl');
+    expect(question?.prompt).toContain('ماذا تتوقع');
+    expect(question?.options[0]).toMatchObject({
+      correct: true,
+      output: 'مرحباأنا أتعلم C++',
+    });
+    expect(question?.options[1]).toMatchObject({
+      correct: false,
+      output: 'مرحبا\nأنا أتعلم C++',
+    });
   });
 
-  it('keeps the structural explanations, whole << endl highlight and manual bug round', () => {
+  it('introduces endl at the second-print task while preserving structure and the manual bug round', () => {
     const explain = firstWordChallenge.scenes.find((scene) => scene.id === 'explain');
     const explainText = explain?.steps.map((step) => 'say' in step ? step.say : '').join('\n') ?? '';
     expect(explainText).toContain('int main()');
     expect(explainText).toContain('#include <iostream>');
     expect(explainText).toContain('return 0;');
     expect(explainText).toContain('`<<`');
-    expect(explainText).not.toContain('`<< endl` هي');
+    expect(explainText).not.toContain('`endl`');
 
-    const taskEndl = firstWordChallenge.scenes.find((scene) => scene.id === 'task-endl');
-    const highlights = taskEndl?.steps.filter((step) => 'highlight_ranges' in step) ?? [];
-    const ranges = highlights.flatMap((step) => 'highlight_ranges' in step ? step.highlight_ranges.ranges : []);
-    expect(ranges).toEqual([
-      { line: 5, from: 21, to: 23 },
-      { line: 5, from: 24, to: 28 },
-    ]);
+    const taskMore = firstWordChallenge.scenes.find((scene) => scene.id === 'task-more');
+    const taskText = taskMore?.steps.map((step) => 'say' in step ? step.say : '').join('\n') ?? '';
+    expect(taskText).toContain('`<< endl`');
+    expect(taskText).toContain('أنا أتعلم C++');
+    const moreSuccess = firstWordChallenge.scenes.find((scene) => scene.id === 'more-success');
+    const tapLine = moreSuccess?.steps.find((step) => 'tap_line_question' in step);
+    expect(tapLine && 'tap_line_question' in tapLine ? tapLine.tap_line_question.question : '').toContain('اكتب رقم السطر');
 
     const bugRound = firstWordChallenge.scenes.find((scene) => scene.id === 'bug-round');
     expect(bugRound?.steps.some((step) => 'start_bug_hunt' in step)).toBe(true);

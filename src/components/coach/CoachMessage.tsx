@@ -2,7 +2,7 @@ import RamezAvatar from '../RamezAvatar';
 import type { CoachStatus } from '../../state/coachMachine';
 import { coachStatusLabel } from '../../state/coachMachine';
 import type { Emotion } from '../../types/scene';
-import { TeacherInlineText } from '../TeacherText';
+import { TeacherRichText } from '../TeacherRichText';
 
 interface CoachMessageProps {
   text: string;
@@ -24,10 +24,10 @@ export function CoachMessage({ text, revealing, emotion = 'welcome', status = 'i
           {coachStatusLabel[status]}
         </span>
       </div>
-      <p className="coach-message teacher-message" aria-busy={revealing} aria-live="off">
-        <TeacherInlineText text={text} />
+      <div className="coach-message teacher-message" aria-busy={revealing} aria-live="off">
+        <TeacherRichText text={text} revealing={revealing} />
         {revealing && <span className="coach-caret" aria-hidden="true" />}
-      </p>
+      </div>
     </article>
   );
 }
