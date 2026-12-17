@@ -1446,9 +1446,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         if (clearMessage) void setMessage(clearMessage, 'empathetic', 'diagnostic');
       }
       setEmotion(shouldOfferFix || shouldOfferRecovery ? 'encouraging' : 'empathetic');
-      const diagnosticRange = shouldOfferRecovery ? wholeProgramRepair.fixRange : teacherDecision?.highlights[0] ?? errors[0].highlight;
-      editorRef.current?.highlightRange({ ...diagnosticRange, style: 'error' });
-      useProgressStore.getState().recordLearningEvent('error_coached', { error: errors[0].error_id, level: feedback.level });
+      const diagnosticRange = shouldOfferRecovery
+        ? wholeProgramRepair.fixRange
+        : teacherDecision
+          ? teacherDecision.highlights[0]
+          : errors[0].highlight;
+      if (diagnosticRange) editorRef.current?.highlightRange({ ...diagnosticRange, style: 'error' });
+      else editorRef.current?.clearHighlights();
+      useProgressStore.getState().recordLearningEvent('error_coached', { error: teacherDecision?.root?.id ?? errors[0].error_id, level: teacherDecision?.level ?? feedback.level });
     } else if (execution.ok && behavioralCheck && !checkPassed && wait?.event === 'run') {
       useProgressStore.getState().recordLearningEvent('behavioral_tests_failed', {
         scene: snapshot.sceneId,
