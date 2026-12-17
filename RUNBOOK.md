@@ -2,9 +2,11 @@
 
 ## Production endpoint
 
+- Public HTTPS: `https://vmi3256829.tail12d9a5.ts.net/` via Tailscale Funnel → `http://127.0.0.1:3002`
 - Local production listener: `http://127.0.0.1:3002`
-- Health check: `curl -fsS http://127.0.0.1:3002/api/health`
+- Local health check: `curl -fsS http://127.0.0.1:3002/api/health`
 - Process: PM2 `codeplay-app` (fork mode, cwd `/root/codeplay`)
+- On-host checks of the public hostname may resolve through MagicDNS to `100.70.211.94:443`, where the local Docker nginx listener answers; external Funnel traffic resolves to the Tailscale public ingress and reaches CodePlay. Verify externally or with explicit resolve to a Funnel ingress IP.
 
 ## Current full-feature configuration
 
