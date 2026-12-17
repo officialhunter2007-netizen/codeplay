@@ -78,3 +78,27 @@
   - Round 1: count **5**, 5 highlights (2 glow, 3 soft), panel message equals teacher message, raw compiler hidden and sanitized in collapsed details.
   - Round 2 after fixing Cout: “أصلحت كلمة Cout في السطر 5. بقي 4 مواضع…” with 4 highlights (2 glow, 2 soft), panel/teacher identical.
   - All ten flags returned `true`.
+
+## Deployment 7 — DeepSeek-V4.1-Flash-1214 + count/elimination fixes
+
+- Time: 2026-12-17 04:47:03+01:00
+- Commit: `c56a144` (`Switch teacher to DeepSeek-V4.1-Flash-1214 and tighten hidden-plan counts`)
+- Flags: all ten `on`
+- Build: passed; PM2 restarted; health `{"status":"ok"}`; `/api/metrics` confirmed provider `deepseek`, model `deepseek/deepseek-v4.1-flash-1214`.
+- Verification: QuoteCount 20/20, TeacherCore 64/64, PromptConsistency 3/3, Flags/Verification 7/7.
+
+## Deployment 8 — thinking disabled and final quality gates
+
+- Time: 2026-12-17 05:38:43+01:00
+- Commit: `2a986b2` (`Tune DeepSeek thinking and finalize teacher-v2 quality gates`)
+- Flags: all ten `on`
+- Build: passed (`lint:messages` included); PM2 restarted; health `{"status":"ok"}`.
+- Production smoke refreshed for all seven baseline cases, five-error steady rounds, and struggling/flying rounds. `REVIEW_QUEUE.md` generated with 50 synthetic conversations; mutation-quality 2000-case report generated.
+
+## Deployment 9 — diagnostic range merge fix (current)
+
+- Time: 2026-12-17 05:58:50+01:00
+- Commit: `a146db3` (`Fix diagnostic range merging and document final gate status`)
+- Flags: all ten `on`
+- Build: passed; PM2 restarted; health `{"status":"ok"}`; served bundle `assets/index-D-SJ6Qz3.js`.
+- Production verification: seven baseline smoke cases pass; five-error round 1 shows count 5 and line-sorted batch (line 5 then line 9), round 2 shows `cot` correctly; struggling and flying smoke checks all true; panel/teacher diagnostic equality true.
