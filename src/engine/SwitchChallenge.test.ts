@@ -327,7 +327,7 @@ describe('التحدي الثالث عشر: القوائم الذكية', () => 
       expect(mutation.referenceCode).toContain(token);
     }
     expectStaticChecksPass(give.check, mutation.referenceCode, 'switch-project');
-    expect(scene('switch-project').steps.some((step) => 'show_target' in step && step.show_target.output?.includes('الناتج: 42'))).toBe(true);
+    expect(scene('switch-project').steps.some((step) => 'reference_output' in step && step.reference_output.expectedOutput?.includes('الناتج: 42'))).toBe(true);
 
     const floatCode = mutation.referenceCode.replace('double a, b;', 'float a, b;');
     const staticChecks = staticConditions(task('switch-project').give.check).filter(

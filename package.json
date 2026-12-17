@@ -15,7 +15,15 @@
     "test:e2e": "npm run build && playwright test",
     "lint:css": "stylelint \"src/styles.css\" \"src/styles/**/*.css\"",
     "test:a11y": "playwright test e2e/a11y.spec.ts",
-    "quality": "npm run check:tokens && npm run lint:css && npm test && npm run build && npm run test:a11y"
+    "quality": "npm run check:tokens && npm run lint:css && npm test && npm run build && npm run test:a11y",
+    "golden": "tsx scripts/golden.ts",
+    "golden:generate": "node scripts/generate-golden.mjs",
+    "hints:generate": "node scripts/build-hints.mjs",
+    "mutate": "tsx scripts/mutate.ts",
+    "hidden-eval": "tsx scripts/hidden-eval.ts",
+    "model-eval": "tsx scripts/model-eval.ts",
+    "verify": "npm run check:tokens && npm run lint:css && npm test && npm run golden -- --gate && npx tsc --noEmit && vite build",
+    "verify:visual": "playwright test e2e/teacher-visual.spec.ts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.18.4",
@@ -36,8 +44,10 @@
     "fastify": "^5.2.1",
     "framer-motion": "^12.4.7",
     "lucide-react": "^0.468.0",
+    "playwright-core": "^1.65.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "rrweb": "^2.4.0",
     "zustand": "^5.0.3"
   },
   "devDependencies": {

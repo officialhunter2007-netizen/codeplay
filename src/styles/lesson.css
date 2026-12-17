@@ -24,6 +24,8 @@
   }
 
   .lesson-topbar {
+    position: relative;
+    z-index: var(--z-topbar);
     flex: 0 0 56px;
     height: 56px;
     min-height: 56px;
@@ -410,7 +412,7 @@
     gap: var(--space-1);
     padding: var(--space-2);
     border: 2px solid var(--primary);
-    border-radius: var(--radius-sm) var(--radius-sm) var(--radius-md) var(--radius-md);
+    border-radius: var(--radius-md);
     color: var(--text);
     background: var(--primary-soft);
   }

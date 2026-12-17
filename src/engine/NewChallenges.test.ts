@@ -358,7 +358,7 @@ describe.each(challengeCases)('$id challenge contract', ({ id, challenge, questi
     if (id === 'first-word') {
       const finale = challenge.scenes.find((scene) => scene.id === 'finale');
       expect(finale, 'first-word: finale').toBeDefined();
-      expect(finale!.steps.some((step) => 'teacher_demo' in step && step.teacher_demo.code === '{{triangle_solution}}')).toBe(true);
+      expect(finale!.steps.some((step) => 'reference_output' in step && step.reference_output.code === '{{triangle_solution}}')).toBe(true);
       expect(finale!.steps.some((step) => 'show_target' in step || 'diff_output' in step)).toBe(false);
       expect(sceneConditions(finale!).some((condition) => condition.type === 'output_equals_trim_end' || condition.type === 'output_equals'))
         .toBe(true);

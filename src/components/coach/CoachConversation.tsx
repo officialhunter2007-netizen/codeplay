@@ -3,6 +3,7 @@ import { ArrowDown } from 'lucide-react';
 import { CoachMessage } from './CoachMessage';
 import type { CoachStatus } from '../../state/coachMachine';
 import type { Emotion } from '../../types/scene';
+import { spokenTeacherMessage } from '../TeacherRichText';
 
 interface CoachConversationProps {
   message: string;
@@ -39,7 +40,7 @@ export function CoachConversation({ message, revealing, interaction, emotion = '
   useEffect(() => {
     if (revealing || !message) return;
     setAnnouncement('');
-    const frame = requestAnimationFrame(() => setAnnouncement(message));
+    const frame = requestAnimationFrame(() => setAnnouncement(spokenTeacherMessage(message)));
     return () => cancelAnimationFrame(frame);
   }, [message, revealing]);
 

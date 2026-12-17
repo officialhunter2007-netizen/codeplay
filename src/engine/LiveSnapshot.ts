@@ -31,6 +31,9 @@ export interface LiveSnapshot {
   expected_output?: string;
   idle_sec: number;
   attempts: number;
+  /** Optional teacher-v2 policy fields; ignored by legacy consumers. */
+  level?: 'struggling' | 'steady' | 'flying';
+  fix_allowed?: boolean;
   created_at: string;
 }
 

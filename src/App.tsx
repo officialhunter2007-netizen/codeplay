@@ -14,6 +14,7 @@ import {
 import { useReviewerMonitor } from './reviewers/useReviewerMonitor';
 import { resetTelemetrySession } from './engine/telemetry';
 import { getActiveWorldId, setActiveWorld, type WorldId } from './packs';
+import SessionRecorder from './recording/SessionRecorder';
 
 const WorldMapScreen = lazy(() => import('./screens/WorldMapScreen'));
 const LessonScreen = lazy(() => import('./screens/LessonScreen'));
@@ -61,6 +62,15 @@ export default function App() {
   }, [authReady]);
 
   const logout = async () => {
+    await new Promise<void>((resolve) => {
+      const timer = window.setTimeout(resolve, 15_000);
+      const onFinalized = () => {
+        window.clearTimeout(timer);
+        resolve();
+      };
+      window.addEventListener('codeplay:recording-finalized', onFinalized, { once: true });
+      window.dispatchEvent(new Event('codeplay:finalize-recording'));
+    });
     await logoutReviewer();
     clearActiveReviewer();
     resetTelemetrySession();
@@ -142,6 +152,7 @@ function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: (
   return (
     <>
       <Suspense fallback={<div className="app-loading"><span dir="ltr">CodePlay.</span><p>نجهّز رحلتك...</p></div>}>{view}</Suspense>
+      <SessionRecorder user={user} />
       {!user.guest && <ReviewerBar user={user} onLogout={onLogout} />}
     </>
   );

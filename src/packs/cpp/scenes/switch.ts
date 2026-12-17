@@ -433,6 +433,7 @@ export const switchChallenge: Challenge = advancedChallenge({
       starter: cpp('    int choice = 0;\n    while (choice != 5) {\n        cout << "1) جمع  2) طرح  3) ضرب  4) قسمة  5) خروج" << endl;\n        cout << "اختر: ";\n        cin >> choice;\n        // العمليات الأربع والخروج والخطأ\n    }'),
       reference: calculatorCode,
       target: '1) جمع  2) طرح  3) ضرب  4) قسمة  5) خروج\nاختر: 3\nالرقم الأول: 6\nالرقم الثاني: 7\nالناتج: 42\n1) جمع  2) طرح  3) ضرب  4) قسمة  5) خروج\nاختر: 5\nإلى اللقاء!',
+      targetInput: '3\n6\n7\n5\n',
       tests: [
         { input: '1\n8\n5\n5\n' },
         { input: '3\n6\n7\n5\n' },

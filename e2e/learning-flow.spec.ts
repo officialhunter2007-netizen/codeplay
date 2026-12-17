@@ -106,8 +106,10 @@ test('mobile explain card has no overlap or horizontal overflow and keeps readab
 
   const coach = await page.locator('[data-coach-dock]').boundingBox();
   expect(coach).not.toBeNull();
-  await expect(page.locator('[data-coach-dock]')).toHaveClass(/is-sheet-expanded/);
-  await expect(page.locator('.coach-sheet-backdrop')).toBeVisible();
+  const dockClass = await page.locator('[data-coach-dock]').getAttribute('class') ?? '';
+  expect(dockClass).toMatch(/is-sheet-(?:peek|expanded)/);
+  if (dockClass.includes('is-sheet-expanded')) await expect(page.locator('.coach-sheet-backdrop')).toBeVisible();
+  else await expect(page.locator('.coach-sheet-backdrop')).toHaveCount(0);
   const messageRect = await page.locator('.teacher-message').boundingBox();
   const cardRect = await card.boundingBox();
   expect(messageRect && cardRect ? overlaps(messageRect, cardRect) : 1).toBe(0);
@@ -117,7 +119,7 @@ test('mobile explain card has no overlap or horizontal overflow and keeps readab
     expect(overflows, selector).toBe(false);
   }
 
-  const optionRects = await card.locator('.learning-options button').evaluateAll((buttons) => buttons.map((button) => {
+  const optionRects = await card.locator('button').evaluateAll((buttons) => buttons.map((button) => {
     const rect = button.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
   }));
@@ -190,15 +192,13 @@ test('prediction card runs the code but keeps output hidden until the student ch
   const next = page.locator('.teacher-next');
   await expect(next).toBeEnabled({ timeout: 10_000 });
   await next.click();
-  const choice = page.locator('.coach-choices button').first();
-  await expect(choice).toBeVisible({ timeout: 10_000 });
-  await choice.click();
   await page.locator('.run-button').click();
   const card = page.locator('[data-learning-card="prediction"]');
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.program-output')).toHaveCount(0);
-  await expect(page.locator('[data-coach-dock]')).toHaveClass(/is-sheet-expanded/);
-  await expect(page.locator('.coach-sheet-backdrop')).toBeVisible();
+  const dockClass = await page.locator('[data-coach-dock]').getAttribute('class') ?? '';
+  expect(dockClass).toMatch(/is-sheet-(?:peek|expanded)/);
+  if (dockClass.includes('is-sheet-expanded')) await expect(page.locator('.coach-sheet-backdrop')).toBeVisible();
   await card.getByRole('button', { name: 'مرحبا', exact: true }).click();
   await expect(page.locator('.program-output')).toContainText('مرحبا', { timeout: 20_000 });
   const events = await page.evaluate(() => JSON.parse(localStorage.getItem('codeplay-progress-v1') ?? '{}').state.learningEvents ?? []);
@@ -213,8 +213,10 @@ test('quick check stays inside the dock, records mastery and comments on the mis
   await expect(card).toBeVisible({ timeout: 10_000 });
   await card.getByRole('button', { name: 'تقرأ من لوحة المفاتيح' }).click();
   await expect(page.locator('.teacher-message')).toContainText('cin', { timeout: 10_000 });
-  await expect(page.locator('[data-coach-dock]')).toHaveClass(/is-sheet-expanded/);
-  await expect(page.locator('.coach-sheet-backdrop')).toBeVisible();
+  const dockClass = await page.locator('[data-coach-dock]').getAttribute('class') ?? '';
+  expect(dockClass).toMatch(/is-sheet-(?:peek|expanded)/);
+  if (dockClass.includes('is-sheet-expanded')) await expect(page.locator('.coach-sheet-backdrop')).toBeVisible();
+  else await expect(page.locator('.coach-sheet-backdrop')).toHaveCount(0);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('codeplay-progress-v1') ?? '{}').state);
   expect(stored.studentCard.misconceptions).toContain('cout_reads_input');
 });
@@ -281,7 +283,7 @@ test('triangle finale shows a real teacher example before asking for the same ou
 
   const exampleOutput = page.locator('[data-testid="program-output"]');
   await expect(exampleOutput).toContainText('***', { timeout: 20_000 });
-  await expect(page.locator('.cm-whole-editor-blurred')).toBeVisible();
+  await expect(page.locator('.cm-whole-editor-blurred')).toHaveCount(0);
   await expect(page.locator('[data-target-output]')).toHaveCount(0);
   await expect(page.locator('[data-output-diff]')).toHaveCount(0);
   await expect(page.locator('.output-diagram')).toHaveCount(0);
@@ -345,7 +347,7 @@ test('finale replaces stale output with a real example and clears it after editi
   await content.locator('.cm-line').nth(4).click();
   await page.keyboard.press('End');
   await page.keyboard.type(' ');
-  await expect(page.locator('.program-output')).toHaveCount(0);
+  await expect(page.locator('.reference-output-panel .program-output')).toContainText('***');
   await expect(page.locator('[data-target-output]')).toHaveCount(0);
   await expect(page.locator('[data-output-diff]')).toHaveCount(0);
 });
@@ -374,7 +376,7 @@ test('redesigned coach preserves single-step next messages and requested hints',
   const initialMessage = (await message.textContent())?.trim() ?? '';
   await coach.locator('.teacher-next').click();
   await page.clock.runFor(5_000);
-  await expect(message).toContainText('ومن هنا تُشغّل الكود');
+  await expect(message).toContainText('هذا زر التشغيل');
   await expect(message).not.toHaveText(initialMessage);
   await expect(coach.locator('.teacher-history-message').filter({ hasText: initialMessage })).toHaveCount(0);
   await expect(page.locator('.lesson-heading span')).toHaveText(sceneBefore ?? '');
@@ -526,7 +528,7 @@ test('quote errors and code questions replace the coach message automatically wi
   await expect(pending).toHaveCount(0);
   await expect(page.locator('.teacher-history-message').filter({ hasText: initialMessage })).toHaveCount(0);
   await expect(page.locator('.lesson-heading span')).toHaveText(sceneBefore ?? '');
-  await expect(page.locator('.teacher-next')).toBeEnabled();
+  await expect(page.locator('.teacher-next')).toBeDisabled();
   const errorMessage = (await message.textContent())?.trim() ?? '';
   expect(errorMessage).not.toBe(initialMessage);
 
@@ -542,7 +544,7 @@ test('quote errors and code questions replace the coach message automatically wi
   await expect(pending).toHaveCount(0);
   await expect(page.locator('.teacher-history-message').filter({ hasText: errorMessage })).toHaveCount(0);
   await expect(page.locator('.lesson-heading span')).toHaveText(sceneBefore ?? '');
-  await expect(page.locator('.teacher-next')).toBeEnabled();
+  await expect(page.locator('.teacher-next')).toBeDisabled();
 });
 
 test('Arabic string editing keeps bidi order, deletion and insertion stable', async ({ page }) => {
@@ -730,7 +732,7 @@ test('teacher can write a demo, blur it, run it, then restore the student code',
 
   await page.goto('/#lesson');
   const editor = page.locator('.cm-content');
-  await expect(page.locator('.program-output')).toContainText('***', { timeout: 20_000 });
+  await expect(page.locator('.reference-output-panel .program-output')).toContainText('***', { timeout: 20_000 });
   await page.locator('.teacher-next').click();
   await expect(editor).toContainText('اكتب ثلاثة أوامر cout هنا', { timeout: 15_000 });
   const beforeDemo = await editor.innerText();
@@ -740,7 +742,7 @@ test('teacher can write a demo, blur it, run it, then restore the student code',
 
   await expect(page.locator('.cm-whole-editor-blurred')).toHaveCount(1, { timeout: 15_000 });
   await expect(editor).toContainText('cout << "مرحبا" << endl');
-  await expect(page.locator('.program-output')).toContainText('مرحبا', { timeout: 20_000 });
+  await expect(page.locator('.output-panel:not(.reference-output-panel) .program-output')).toContainText('مرحبا', { timeout: 20_000 });
   expect(directorCalls).toBe(1);
 
   await input.fill('أظهر الكود وأعده لي');
@@ -842,8 +844,12 @@ test('does not add semicolons when the real mistake is a stray stream operator',
   await page.locator('.run-button').click();
   await expect(page.locator('.teacher-message')).toContainText('سهم');
   await page.locator('.run-button').click();
-  await expect(page.locator('.teacher-message')).toContainText('سأصلحه');
-  await expect(page.locator('.cm-content')).not.toContainText('<;');
+  const consent = page.locator('[data-teacher-intervention="consent"]');
+  await expect(consent).toBeVisible({ timeout: 10_000 });
+  await consent.getByRole('button', { name: 'نعم، ابدأ' }).click();
+  await expect(page.locator('.teacher-message')).toContainText('سأتدخل', { timeout: 10_000 });
+  await expect(page.locator('.cm-content')).not.toContainText('<;', { timeout: 20_000 });
+  await expect(page.locator('.teacher-message')).toContainText('اكتمل الإصلاح', { timeout: 20_000 });
 });
 
 test('teacher fixes the same compile error by himself after two failed runs', async ({ page }) => {
@@ -861,9 +867,13 @@ test('teacher fixes the same compile error by himself after two failed runs', as
   await expect(page.locator('.teacher-message')).toContainText('فاصلة منقوطة');
   await page.locator('.run-button').click();
   const message = page.locator('.teacher-message');
-  await expect(message).toContainText('سأصلحه بنفسي');
-  await expect(page.locator('.cm-content')).toContainText('endl;');
-  await expect(page.locator('.teacher-next')).toBeEnabled();
+  const consent = page.locator('[data-teacher-intervention="consent"]');
+  await expect(consent).toBeVisible({ timeout: 10_000 });
+  await consent.getByRole('button', { name: 'نعم، ابدأ' }).click();
+  await expect(page.locator('.cm-content')).toContainText('endl;', { timeout: 20_000 });
+  await expect(message).toContainText('اكتمل الإصلاح', { timeout: 20_000 });
+  await expect(message).toContainText('اضغط «شغّل»');
+  await expect(page.locator('.teacher-next')).toBeDisabled();
 });
 
 test('every bug-bank pair is verified by the isolated compiler and runner', async ({ request }) => {

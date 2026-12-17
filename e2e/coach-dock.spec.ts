@@ -2,18 +2,18 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 
 const starter = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "مرحبا" << endl;\n    return 0;\n}\n';
 
-async function seedScene(page: Page, sceneId: string) {
-  await page.addInitScript(({ sceneId, starter }) => {
+async function seedScene(page: Page, sceneId: string, code = starter) {
+  await page.addInitScript(({ sceneId, code }) => {
     localStorage.setItem('codeplay-progress-v1', JSON.stringify({
-      state: { session: { challengeId: 'first-word', sceneId, stepIndex: 0, code: starter, updatedAt: new Date().toISOString() } },
+      state: { session: { challengeId: 'first-word', sceneId, stepIndex: 0, code, updatedAt: new Date().toISOString() } },
       version: 1,
     }));
     if (sceneId !== 'welcome') localStorage.setItem('codeplay-welcome-seen', 'true');
-  }, { sceneId, starter });
+  }, { sceneId, code });
 }
 
-async function openScene(page: Page, sceneId: string) {
-  await seedScene(page, sceneId);
+async function openScene(page: Page, sceneId: string, code?: string) {
+  await seedScene(page, sceneId, code);
   await page.goto('/#lesson');
   await expect(page.locator('.cm-content')).toBeVisible({ timeout: 20_000 });
 }
@@ -396,4 +396,415 @@ test('timed hint waits for typewriter and never replaces the lesson without a re
   await expect(message).toContainText('ضع المؤشر');
   await expect(page.locator('.lesson-heading span')).toHaveText(sceneBefore ?? '');
   await expect(pending).toHaveCount(0);
+});
+
+test('repeated quote errors keep their diagnosis after retries and requested hints', async ({ page }) => {
+  const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "مرحبا << endl;\n    return 0;\n}\n';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install({ time: new Date('2026-01-01T08:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T10:00:00Z'));
+  await page.route('**/api/execute', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: false,
+        stdout: '',
+        stderr: '',
+        compileOutput: 'main.cpp:5:20: error: missing terminating " character',
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+      }),
+    });
+  });
+  await openScene(page, 'task-name', code);
+  const message = page.locator('.coach-message');
+  const run = page.locator('.run-button');
+  await page.clock.runFor(3_000);
+  await expect(page.locator('.lesson-toast')).toHaveCount(0);
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await expect(run).toBeEnabled();
+    await run.click();
+    await expect(message).toContainText('علامة التنصيص');
+    await expect(message).toContainText('السطر 5');
+    await expect(message).not.toContainText('ضع المؤشر على كلمة');
+    await expect(message).not.toContainText('حاول مجدداً');
+  }
+
+  await page.clock.runFor(42_000);
+  const hint = page.locator('.coach-hint-action');
+  await expect(hint).toBeVisible();
+  await hint.click();
+  await expect(message).toContainText('علامة التنصيص');
+  await expect(message).toContainText('السطر 5');
+  await expect(message).not.toContainText('ضع المؤشر على كلمة');
+});
+
+test('compiler-only quote diagnostics do not become generic scene guidance', async ({ page }) => {
+  // Keep the source balanced to cover a compiler/source diagnostic mismatch:
+  // the terminal can still identify the compiler line while static scanning
+  // has no local finding to offer the teacher.
+  const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عم ر و";\n    return 0;\n}\n';
+  await page.route('**/api/execute', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: false,
+        stdout: '',
+        stderr: '',
+        compileOutput: 'main.cpp:5:20: error: missing terminating " character',
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+      }),
+    });
+  });
+  await openScene(page, 'task-name', code);
+  await expect(page.locator('.run-button')).toBeEnabled();
+  await page.locator('.run-button').click();
+
+  const message = page.locator('.coach-message');
+  await expect(message).toContainText('السطر 5');
+  await expect(message).toContainText('تنصيص');
+  await expect(message).not.toContainText('أكمل وفق خطوة المشهد الحالية');
+  await expect(page.locator('.compile-error-content')).toContainText('السطر 5');
+  await expect(page.locator('.compile-error-content')).toContainText('تنصيص');
+});
+
+test('next keeps lesson guidance while using the full code as silent narration context', async ({ page }, testInfo) => {
+  const review = `**الأخطاء في كودك:**
+- **السطر 5:** الرمز << غير مكتمل؛ أعد بناء أمر \`cout\` في سطر واحد.
+- **السطر 6:** احذف هذا السطر الزائد بدلاً من تركه منفصلاً.
+
+**الإصلاح المطلوب:**
+1. أعد كتابة السطر الخامس كاملاً.
+2. احذف السطر السادس، ثم شغّل البرنامج.
+
+\`\`\`cpp
+cout << "علي" << endl;
+\`\`\`
+
+بعد التعديل ستكون علامة التنصيص والفاصلة المنقوطة في موضعهما.`;
+
+  const requests: Array<{
+    context?: { code?: string };
+    beats?: Array<{ id?: string; kind?: string; text?: string }>;
+  }> = [];
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.route('**/api/narrate', async (route) => {
+    const body = route.request().postDataJSON() as typeof requests[number];
+    requests.push(body);
+    const lines = (body.beats ?? []).map((beat) => ({
+      id: beat.id,
+      text: beat.id === 's0' ? review : beat.text,
+    }));
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ mode: 'live', lines }),
+    });
+  });
+  await openScene(page, 'welcome');
+
+  const message = page.locator('.coach-message');
+  await expect(message.locator('.coach-text-heading').first()).toHaveText('الأخطاء في كودك:');
+  await expect(message).toHaveAttribute('aria-busy', 'false');
+  await expect(message.locator('ul.coach-text-list li')).toHaveCount(2);
+  await expect(message.locator('ol.coach-text-list li')).toHaveCount(2);
+  await expect(message.locator('pre.coach-code-block')).toHaveCount(1);
+  await expect(message.locator('pre.coach-code-block')).toHaveAttribute('dir', 'ltr');
+  await expect(message.locator('pre.coach-code-block code')).toHaveText('cout << "علي" << endl;');
+  await expect(message.locator('.coach-text-heading .teacher-code-token')).toHaveCount(0);
+  await expect(message.locator('[data-teacher-code-pending="true"]')).toHaveCount(0);
+  const inlineToken = message.locator('.teacher-code-token').first();
+  await expect(inlineToken).toBeVisible();
+  await expect(inlineToken).toHaveAttribute('dir', 'ltr');
+  await expect(inlineToken.locator('..')).toHaveAttribute('dir', 'ltr');
+  await expect(inlineToken.locator('../..')).toHaveAttribute('dir', 'rtl');
+  expect(await inlineToken.evaluate((element) => getComputedStyle(element).display)).toBe('inline-block');
+  expect(await inlineToken.locator('code').evaluate((element) => getComputedStyle(element).overflowWrap)).toBe('break-word');
+  expect(await inlineToken.locator('code').evaluate((element) => getComputedStyle(element).wordBreak)).toBe('normal');
+  await expect(message).not.toContainText('**');
+  await expect(message).not.toContainText('```');
+  const cardBackground = await message.locator('..').evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(cardBackground).toBe('rgba(0, 0, 0, 0)');
+  await page.screenshot({ path: testInfo.outputPath('lesson-narration-formatted.png') });
+
+  await page.locator('.teacher-next:visible').click();
+  await expect(message).toContainText('مهمتك الوحيدة الآن أن تتبع تعليماتي وتقرأ بهدوء');
+  await expect(message).not.toContainText('قرأت الكود');
+  await expect(message).not.toContainText('فحص ساكن');
+  await expect(message).not.toContainText('لا يحتاج الكود');
+  expect(requests.length).toBeGreaterThan(0);
+  for (const request of requests) {
+    expect(request.context?.code).toBe(starter);
+    expect(request.beats?.some((beat) => beat.kind === 'action_review')).toBe(false);
+  }
+
+  await page.getByRole('button', { name: 'خيارات عمرو' }).click();
+  await page.getByRole('menuitem', { name: 'سجل الرسائل' }).click();
+  const historyListItem = page.locator('.coach-history-dialog .coach-text-list li').first();
+  await expect(historyListItem).toBeVisible();
+  expect(await historyListItem.evaluate((element) => getComputedStyle(element).display)).toBe('list-item');
+  expect(await historyListItem.evaluate((element) => getComputedStyle(element).borderBlockEndWidth)).toBe('0px');
+});
+
+test('run shares only the current source with the teacher, never the execution result', async ({ page }) => {
+  const requests: Array<{
+    context?: {
+      code?: string;
+      output?: string;
+      lastRunOk?: boolean;
+      last_run?: { stdout?: string } | null;
+      errors?: unknown[];
+    };
+    beats?: Array<{ id?: string; kind?: string; text?: string }>;
+  }> = [];
+  await page.route('**/api/narrate', async (route) => {
+    const body = route.request().postDataJSON() as typeof requests[number];
+    requests.push(body);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        mode: 'live',
+        lines: (body.beats ?? []).map((beat) => ({ id: beat.id, text: beat.text })),
+      }),
+    });
+  });
+  await page.route('**/api/execute', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        stdout: 'مرحبا\n',
+        stderr: 'RUNTIME_STDERR_SECRET',
+        compileOutput: 'RUNTIME_COMPILE_OUTPUT_SECRET',
+        exitCode: 0,
+        timedOut: false,
+        durationMs: 1,
+      }),
+    });
+  });
+  await openScene(page, 'task-name');
+  await expect(page.locator('.run-button')).toBeEnabled();
+  const requestsBeforeRun = requests.length;
+  await page.locator('.run-button').click();
+
+  const message = page.locator('.coach-message');
+  await expect(message).toContainText('كلمة «مرحبا» ما زالت داخل علامتي التنصيص');
+  await expect(message).not.toContainText('الكود يعمل');
+  await expect(message).not.toContainText(/RUNTIME_STDERR_SECRET|RUNTIME_COMPILE_OUTPUT_SECRET/);
+  await expect(message).not.toContainText('قرأت الكود');
+  await expect(message).not.toContainText('فحص ساكن');
+  await expect.poll(() => requests.length).toBeGreaterThan(requestsBeforeRun);
+  for (const request of requests.slice(requestsBeforeRun)) {
+    expect(request.context?.code).toBe(starter);
+    expect(request.context).not.toHaveProperty('last_run');
+    expect(request.context).not.toHaveProperty('output');
+    expect(request.context).not.toHaveProperty('lastRunOk');
+    expect(request.context).not.toHaveProperty('errors');
+    expect(JSON.stringify(request.context)).not.toMatch(/RUNTIME_STDERR_SECRET|RUNTIME_COMPILE_OUTPUT_SECRET/);
+    expect(JSON.stringify(request)).not.toMatch(/RUNTIME_STDERR_SECRET|RUNTIME_COMPILE_OUTPUT_SECRET/);
+    expect(request.beats?.some((beat) => beat.kind === 'action_review')).toBe(false);
+  }
+});
+
+test('director receives only source and static findings after a run with runtime secrets', async ({ page }) => {
+  const brokenCode = [
+    '#include <iostream>',
+    'using namespace std;',
+    '',
+    'int main() {',
+    '    cout < "أول" << endl;',
+    '    cout << ;',
+    '    cout << "ثالث" endl;',
+    '    Cout << "رابع";',
+    '    return 0;',
+    '}',
+    '// LAST_LINE_SENTINEL',
+  ].join('\n');
+  const requests: Array<{
+    snapshot?: {
+      code?: string;
+      static_findings?: unknown[];
+      last_run?: unknown;
+      structured_errors?: unknown[];
+      expected_output?: string;
+    };
+  }> = [];
+  const narrationRequests: unknown[] = [];
+  await page.route('**/api/narrate', async (route) => {
+    const body = route.request().postDataJSON() as { beats?: Array<{ id?: string; text?: string }> };
+    narrationRequests.push(body);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        mode: 'live',
+        lines: (body.beats ?? []).map((beat) => ({ id: beat.id, text: beat.text })),
+      }),
+    });
+  });
+  await page.route('**/api/execute', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        stdout: 'RUNTIME_STDOUT_SECRET\n',
+        stderr: 'RUNTIME_STDERR_SECRET',
+        compileOutput: 'RUNTIME_COMPILE_OUTPUT_SECRET',
+        exitCode: 0,
+        timedOut: false,
+        durationMs: 1,
+      }),
+    });
+  });
+  await page.route('**/api/director', async (route) => {
+    requests.push(route.request().postDataJSON() as typeof requests[number]);
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+      body: [
+        `event: message\ndata: ${JSON.stringify({ delta: 'راجع السطر المضاء وعدّل رمزاً واحداً.', emotion: 'encouraging' })}\n\n`,
+        `event: done\ndata: ${JSON.stringify({ mode: 'mock' })}\n\n`,
+      ].join(''),
+    });
+  });
+  await openScene(page, 'task-name', brokenCode);
+  await expect(page.locator('.run-button')).toBeEnabled();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.program-output')).toContainText('RUNTIME_STDOUT_SECRET');
+
+  await expandCoach(page);
+  const input = page.locator('#ramez-question');
+  await input.fill('ما الخطوة التالية؟');
+  await input.press('Enter');
+  await expect.poll(() => requests.length).toBe(1);
+  await expect(page.locator('[data-director-chat]')).toHaveAttribute('aria-busy', 'false');
+
+  const snapshot = requests[0].snapshot;
+  expect(snapshot?.code).toBe(brokenCode);
+  expect(snapshot?.static_findings?.length).toBeGreaterThanOrEqual(4);
+  expect(snapshot).not.toHaveProperty('last_run');
+  expect(snapshot).not.toHaveProperty('structured_errors');
+  expect(snapshot).not.toHaveProperty('expected_output');
+  const runtimeSecrets = /RUNTIME_STDOUT_SECRET|RUNTIME_STDERR_SECRET|RUNTIME_COMPILE_OUTPUT_SECRET/;
+  expect(JSON.stringify(requests[0])).not.toMatch(runtimeSecrets);
+  expect(narrationRequests.length).toBeGreaterThan(0);
+  for (const request of narrationRequests) expect(JSON.stringify(request)).not.toMatch(runtimeSecrets);
+});
+
+test('failed run keeps the entire source and guides through every source-confirmed error', async ({ page }) => {
+  const brokenCode = [
+    '#include <iostream>',
+    'using namespace std;',
+    '',
+    'int main() {',
+    '    cout < "أول" << endl;',
+    '    cout << ;',
+    '    cout << "ثالث" endl;',
+    '    Cout << "رابع";',
+    '    return 0;',
+    '}',
+    '// LAST_LINE_SENTINEL',
+  ].join('\n');
+  const requests: Array<{
+    context?: {
+      code?: string;
+      source_findings?: Array<{ error_id?: string; line?: number }>;
+      last_run?: { ok?: boolean } | null;
+      output?: string;
+      lastRunOk?: boolean;
+      errors?: unknown[];
+    };
+    beats?: Array<{ id?: string; kind?: string; text?: string }>;
+  }> = [];
+  await page.route('**/api/narrate', async (route) => {
+    const body = route.request().postDataJSON() as typeof requests[number];
+    requests.push(body);
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        mode: 'live',
+        lines: (body.beats ?? []).map((beat) => ({ id: beat.id, text: beat.text })),
+      }),
+    });
+  });
+  await page.route('**/api/execute', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: false,
+        stdout: '',
+        stderr: '',
+        compileOutput: [
+          "main.cpp:5:10: error: no match for 'operator<'",
+          "main.cpp:6:15: error: expected primary-expression before ';' token",
+          "main.cpp:7:25: error: expected ';' before 'endl'",
+          "main.cpp:8:5: error: 'Cout' was not declared in this scope",
+        ].join('\n'),
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+      }),
+    });
+  });
+  await openScene(page, 'task-name', brokenCode);
+  await expect(page.locator('.run-button')).toBeEnabled();
+  const requestsBeforeRun = requests.length;
+  await page.locator('.run-button').click();
+
+  const message = page.locator('.coach-message');
+  await expect(message).toContainText('المواضع التي تحتاج إصلاحاً');
+  for (const line of [5, 6, 7, 8]) await expect(message).toContainText(`السطر ${line}`);
+  await expect(message).not.toContainText('قرأت الكود');
+  await expect.poll(() => requests.slice(requestsBeforeRun).some((request) =>
+    (request.context?.source_findings?.length ?? 0) >= 4)).toBe(true);
+  for (const request of requests.slice(requestsBeforeRun)) {
+    expect(request.context?.code).toBe(brokenCode);
+    expect(request.context?.code?.split('\n')[0]).toBe('#include <iostream>');
+    expect(request.context?.code?.split('\n').at(-1)).toBe('// LAST_LINE_SENTINEL');
+    expect(request.context).not.toHaveProperty('last_run');
+    expect(request.context).not.toHaveProperty('output');
+    expect(request.context).not.toHaveProperty('lastRunOk');
+    expect(request.context).not.toHaveProperty('errors');
+  }
+});
+
+test('stray empty literal after a complete cout statement gets one exact deletion instruction', async ({ page }) => {
+  const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عمرو";\n    "":\n    return 0;\n}\n';
+  await page.route('**/api/execute', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: false,
+        stdout: '',
+        stderr: '',
+        compileOutput: "main.cpp:6:8: error: expected ';' before ':' token",
+        exitCode: 1,
+        timedOut: false,
+        durationMs: 1,
+      }),
+    });
+  });
+  await openScene(page, 'task-name', code);
+  await expect(page.locator('.run-button')).toBeEnabled();
+  await page.locator('.run-button').click();
+
+  const message = page.locator('.coach-message');
+  const terminal = page.locator('.compile-error-content');
+  await expect(message).toContainText('احذف السطر 6 كاملاً');
+  await expect(message).toContainText('السطر السابق مكتمل');
+  await expect(message).not.toContainText('راجع النص أو الرمز المستقل');
+  await expect(terminal).toContainText('احذف السطر 6 كاملاً');
+  await expect(terminal).not.toContainText('يبدو أن فاصلة منقوطة');
 });

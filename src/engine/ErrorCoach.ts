@@ -34,6 +34,11 @@ export interface StaticFinding {
   column: number;
   message: string;
   severity: 'info' | 'warning';
+  /** Optional v2 evidence; legacy consumers may ignore these fields. */
+  confidence?: 'high' | 'medium' | 'low';
+  range?: CodeRange;
+  candidateFix?: { range: CodeRange; replacement: string };
+  params?: Record<string, string>;
 }
 
 export interface CoachFeedback {
@@ -452,9 +457,10 @@ function codeFromCompilerExcerpt(block: string, line: number): string {
 }
 
 const misspelledIdentifiers: Record<string, string> = {
-  cout_not_declared: 'Cout',
-  endl_not_declared: 'Endl',
-  cin_not_declared: 'Cin',
+  cout_not_declared: '(?:Cout)',
+  endl_not_declared: '(?:Endl)',
+  cin_not_declared: '(?:Cin)',
+  misspelled_std_name: '(?:cot|coutt|cuot)',
 };
 
 function misspelledIdentifierInCode(errorId: string, code: string): string | null {
@@ -518,7 +524,8 @@ function coutColonRepair(code: string, preferredLine?: number): CoutColonRepair 
 function strayStringLiteralAtLine(lines: string[], index: number): SourceRepair | null {
   if (index < 1 || index >= lines.length) return null;
   const source = codeWithCommentsBlanked(lines[index] ?? '');
-  if (!/^\s*(?:"(?:[^"\\]|\\.)*"\s*)+;?\s*$/.test(source)) return null;
+  const match = /^\s*((?:"(?:[^"\\]|\\.)*"\s*)+)(?:([:;])\s*)?$/.exec(source);
+  if (!match) return null;
   const previous = codeWithCommentsBlanked(lines[index - 1] ?? '').trim();
   if (!/\b(?:std::\s*)?cout\b.*;\s*$/.test(previous)) return null;
 
@@ -531,13 +538,14 @@ function strayStringLiteralAtLine(lines: string[], index: number): SourceRepair 
     endLine: nextLine,
     style: 'error',
   };
-  const literal = (source.trim().replace(/;\s*$/, '').trim() || 'النص المستقل').slice(0, 60);
+  const literal = (match[1].trim() || 'النص المستقل').slice(0, 60);
+  const punctuation = match[2] === ':' ? ' وبعده نقطتين «:»' : match[2] === ';' ? ' وبعده فاصلة منقوطة «;»' : '';
   return {
     id: 'stray_string_literal',
     fix: '',
     highlight,
-    message: `السطر ${line} يحتوي ${literal} مستقلاً بعد انتهاء أمر cout، وهو زائد ولا يطبع شيئاً. احذف السطر كاملاً بدلاً من إضافة «;» إليه، ثم شغّل.`,
-    instruction: `حذف السطر ${line} كاملاً، بما فيه النص المستقل والفاصلة المنقوطة إن وجدت، دون تغيير أمر cout في السطر السابق.`,
+    message: `السطر ${line} يحتوي ${literal} مستقلاً${punctuation} بعد اكتمال أمر cout في السطر ${index}. السطر السابق مكتمل؛ احذف السطر ${line} كاملاً ولا تضف «;»، ثم شغّل.`,
+    instruction: `حذف السطر ${line} كاملاً، بما فيه النص المستقل وأي رمز «;» أو «:» زائد، دون تغيير أمر cout في السطر السابق.`,
     label: 'أزلت النص المستقل الزائد دون تغيير أمر الطباعة',
   };
 }
@@ -734,7 +742,7 @@ function findingAsStructuredError(code: string, finding: StaticFinding): Structu
 /** A deterministic fallback that covers every visible finding, not only the first. */
 export function reviewWholeCode(code: string, result?: ExecutionResult | null): string {
   const recovery = recoverBrokenCoutProgram(code);
-  if (recovery) return `قرأت الكود كاملاً. ${recovery.explanation} ${recovery.required}`;
+  if (recovery) return `${recovery.explanation} ${recovery.required}`;
 
   const answers: string[] = [];
   const covered = new Set<string>();
@@ -754,12 +762,12 @@ export function reviewWholeCode(code: string, result?: ExecutionResult | null): 
     }
   });
   const unique = [...new Set(answers)];
-  if (unique.length) return `قرأت الكود كاملاً، وهذه كل المواضع التي تحتاج إصلاحاً: ${unique.join(' ')}`;
+  if (unique.length) return `**المواضع التي تحتاج إصلاحاً:**\n\n${unique.map((answer) => `- ${answer}`).join('\n')}\n\nأصلح هذه المواضع ثم شغّل البرنامج للتحقق منها معاً.`;
   if (result && !result.ok) {
-    return 'قرأت الكود كاملاً ورسالة المترجم، لكن الرسالة لا تحدد إصلاحاً محلياً مؤكداً. راجع آخر رسالة خطأ والسطر الذي تشير إليه قبل تغيير بقية البرنامج.';
+    return 'رسالة المترجم لا تحدد إصلاحاً محلياً مؤكداً. راجع آخر رسالة خطأ والسطر الذي تشير إليه قبل تغيير بقية البرنامج.';
   }
-  if (result?.ok) return 'قرأت الكود كاملاً وراجعت نتيجة تنفيذه. لا توجد رسالة خطأ من المترجم؛ قارن الناتج بشرط المهمة الحالية قبل التعديل.';
-  return 'قرأت الكود كاملاً من أول سطر إلى آخر سطر، ولم يظهر في الفحص الساكن خطأ محدد. أكمل وفق خطوة المشهد الحالية.';
+  if (result?.ok) return 'قارن الناتج بشرط المهمة الحالية قبل التعديل.';
+  return 'أكمل وفق خطوة المشهد الحالية.';
 }
 
 export function parseCompilerErrors(result: ExecutionResult, code = ''): StructuredError[] {
@@ -768,7 +776,7 @@ export function parseCompilerErrors(result: ExecutionResult, code = ''): Structu
   if (!raw) return [];
   const blocks = raw.split(/\n(?=[^\n]*(?:error:|fatal error:))/i).filter((block) => /error:/i.test(block));
   const selected = blocks.length ? blocks : [raw];
-  const parsed = selected.slice(0, 6).map((block) => {
+  const parsed = selected.map((block) => {
     const location = block.match(compilerLocationPattern);
     const line = Number(location?.[1] ?? 1);
     const column = Number(location?.[2] ?? 1);
@@ -805,8 +813,7 @@ export function parseCompilerErrors(result: ExecutionResult, code = ''): Structu
         : error.error_id === 'unclassified_error' ? 30 : 20;
   return parsed.sort((a, b) => rank(a) - rank(b))
     .filter((error, index, all) => all.findIndex((candidate) => candidate.error_id === error.error_id
-      && candidate.highlight.line === error.highlight.line && candidate.highlight.from === error.highlight.from) === index)
-    .slice(0, 3);
+      && candidate.highlight.line === error.highlight.line && candidate.highlight.from === error.highlight.from) === index);
 }
 
 export function coachError(error: StructuredError, sameErrorStreak: number): CoachFeedback {
@@ -909,7 +916,7 @@ export function inspectCode(code: string): StaticFinding[] {
   const priority = (finding: StaticFinding) => finding.id === 'unterminated_string' ? 0
     : finding.id.startsWith('missing_closing') || finding.id.startsWith('missing_opening') ? 10
       : ['missing_semicolon', 'single_stream_operator', 'missing_stream_operator', 'stray_stream_operator', 'stream_without_value'].includes(finding.id) ? 20 : 30;
-  return findings.sort((a, b) => priority(a) - priority(b) || a.line - b.line).slice(0, 12);
+  return findings.sort((a, b) => priority(a) - priority(b) || a.line - b.line);
 }
 
 function firstCoutMissingEndl(code: string): { line: number; column: number; text: string } | null {

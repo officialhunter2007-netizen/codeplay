@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { AlertCircle, Check, ChevronLeft, Circle, Eraser, Keyboard, LoaderCircle, Play, RotateCcw, TerminalSquare } from 'lucide-react';
 import { ar } from '../i18n/ar';
-import type { ExecutionResult } from '../types/scene';
+import type { ExecutionResult, ProgrammingLanguage } from '../types/scene';
+import { parseCompilerErrors } from '../engine/ErrorCoach';
 import InteractiveTerminal from './InteractiveTerminal';
 
 const OUTPUT_LINE_LIMIT = 200;
@@ -9,6 +10,8 @@ const OUTPUT_LINE_LIMIT = 200;
 export interface OutputPanelProps {
   result: ExecutionResult | null;
   running: boolean;
+  code?: string;
+  language?: ProgrammingLanguage;
   title?: string;
   reference?: boolean;
   stdin: string;
@@ -24,14 +27,19 @@ export interface OutputPanelProps {
   onUnblur: () => void;
 }
 
-function friendlyCompileError(result: ExecutionResult): { line?: string; message: string } {
+function friendlyCompileError(result: ExecutionResult, code: string, language: ProgrammingLanguage): { line?: string; message: string } {
   const raw = `${result.compileOutput}\n${result.stderr}`;
   const line = raw.match(/(?:main\.cpp|\.cpp):(\d+):/)?.[1];
   if (result.signal) {
     return { message: 'البرنامج توقف قبل إكمال بقية الأوامر. جرّب مدخلاً مختلفاً أو أضف خطة بديلة.' };
   }
+  if (language === 'cpp' && code) {
+    if (/missing terminating|unterminated/i.test(raw)) return { line, message: 'علامة تنصيص واحدة على الأقل ناقصة في هذا السطر. راجع بدايته ونهايته.' };
+    const structured = parseCompilerErrors(result, code).find((error) => error.guidance);
+    if (structured?.guidance) return { message: structured.guidance };
+  }
   let message = 'هناك تفصيل صغير يحتاج إلى مراجعة في الكود. اقرأ السطر المشار إليه بهدوء.';
-  if (/missing terminating|unterminated/.test(raw)) message = 'إحدى علامتي التنصيص حول النص ناقصة في هذا السطر. راجع بدايته ونهايته.';
+  if (/missing terminating|unterminated/i.test(raw)) message = 'علامة تنصيص واحدة على الأقل ناقصة في هذا السطر. راجع بدايته ونهايته.';
   else if (/expected\s+["“”]/.test(raw)) message = 'راجع علامات التنصيص والأقواس في بداية النص ونهايته.';
   else if (/expected\s+['‘]?;|expected.*before/.test(raw)) message = 'يبدو أن فاصلة منقوطة ; ناقصة. ابحث في نهاية السطر السابق للموضع المشار إليه.';
   else if (/cout.*was not declared|was not declared.*cout/.test(raw)) message = 'الكمبيوتر لم يتعرف إلى cout. راجع كتابتها والسطرين التجهيزيين أعلى البرنامج.';
@@ -56,6 +64,8 @@ function cleanTechnicalDetails(text: string): string {
 export default function OutputPanel({
   result,
   running,
+  code = '',
+  language = 'cpp',
   title,
   reference = false,
   stdin,
@@ -74,7 +84,7 @@ export default function OutputPanel({
   const outputId = useId();
   const runtimeCrash = Boolean(result && !result.ok && result.signal);
   const compileError = result && !result.ok && (runtimeCrash || (!result.timedOut && (result.compileOutput || result.stderr)))
-    ? friendlyCompileError(result)
+    ? friendlyCompileError(result, code, language)
     : null;
   const outputText = result?.stdout ?? '';
   const fullOutputText = result?.fullStdout ?? outputText;
@@ -126,6 +136,7 @@ export default function OutputPanel({
             {compileError && (
               <div className="compile-error-content" role="status" aria-live="polite">
                 <div className="friendly-output-error"><AlertCircle size={20} aria-hidden="true" /><p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p></div>
+                {!reference && !runtimeCrash && <pre className={`compile-output${outputText ? '' : ' program-output'}`} dir="ltr" role="document" aria-label="رسالة المترجم">{technicalText}</pre>}
               </div>
             )}
             {((interactive && (!compileError || Boolean(outputText))) || outputText) && (

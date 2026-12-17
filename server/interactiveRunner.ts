@@ -685,6 +685,7 @@ export class InteractiveRunner {
     language: ProgrammingLanguage = 'cpp',
   ): Promise<void> {
     if (Buffer.byteLength(code, "utf8") > 50 * 1024) throw new Error("Source code is too large");
+    await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, language === 'python' ? "main.py" : "main.cpp"), code, { mode: 0o600 });
     if (withRuntimeShim && language === 'cpp') {
       await writeFile(path.join(directory, ".codeplay-runtime.cpp"), runtimeSource(randomValues, timeValue), { mode: 0o600 });
@@ -1054,6 +1055,9 @@ export class InteractiveRunner {
     session.listeners.forEach((listener) => listener());
     session.cleanupTimer = setTimeout(() => {
       void this.removeDirectory(session.directory).finally(() => {
+        for (const [key, workspace] of this.workspaces) {
+          if (workspace.directory === session.directory) this.workspaces.delete(key);
+        }
         this.sessions.delete(session.id);
         this.emitter.removeAllListeners(`event:${session.id}`);
       });

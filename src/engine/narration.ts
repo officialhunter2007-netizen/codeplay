@@ -1,4 +1,3 @@
-import type { ExecutionResult } from '../types/scene';
 import { logEvent, telemetrySessionId } from './telemetry';
 
 export interface NarrationBeat {
@@ -14,15 +13,10 @@ export interface NarrationContext {
   phase?: string;
   studentName?: string;
   code?: string;
-  output?: string;
-  lastRunOk?: boolean;
-  last_run?: ExecutionResult | null;
-  errors?: unknown[];
+  source_findings?: unknown[];
   recentSayings?: string[];
   teacherNotes?: string[];
   capabilities?: string;
-  teacher_action?: 'next' | 'run';
-  action_id?: string;
 }
 
 export interface NarrationResult {

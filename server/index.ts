@@ -12,8 +12,12 @@ import { executeIsolated, parseCompilerDiagnostics, type RunnerResult } from './
 import { executeSandbox, interactiveRunner, type InteractiveEvent, type SandboxExecuteOptions } from './interactiveRunner';
 import { registerDirector } from './director';
 import { registerNarration } from './narrate';
+import { flagsStore } from './flags';
+import { registerQuality } from './quality';
+import { registerTeacherRoutes } from './teacherRoutes';
 import { registerSnapshot } from './snapshot';
 import { guestAllowed, registerReviewerAccess, reviewerFromRequest } from './reviewers';
+import { registerSessionRecordings } from './recordings';
 import {
   createSnapshotRateLimiter,
   diagnosticSnapshotsAllowed,
@@ -60,7 +64,7 @@ await app.register(helmet, {
 await app.register(cors, {
   origin: allowedOrigin.split(',').map((origin) => origin.trim()),
   methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type', 'x-codeplay-session'],
+  allowedHeaders: ['Content-Type', 'x-codeplay-session', 'x-codeplay-recording-token'],
   maxAge: 600,
 });
 await app.register(rateLimit, {
@@ -76,6 +80,7 @@ app.addHook('preHandler', async (request, reply) => {
   const pathName = request.url.split('?')[0] ?? '';
   if (!pathName.startsWith('/api/') || pathName === '/api/health' || pathName === '/api/log'
     || pathName.startsWith('/api/auth/') || request.method === 'OPTIONS') return;
+  if (request.method === 'POST' && /^\/api\/recordings\/[^/]+\/complete$/.test(pathName)) return;
   if (reviewerFromRequest(request) || guestAllowed()) return;
   return reply.code(401).header('cache-control', 'no-store').send({ error: 'auth_required' });
 });
@@ -245,6 +250,10 @@ function sandboxExecutionResult(result: Awaited<ReturnType<typeof executeSandbox
 }
 
 app.get('/api/health', async () => ({ status: 'ok' }));
+app.get('/api/flags', async (request) => {
+  const session = validatedSessionId(request.headers['x-codeplay-session']) ?? 'anonymous';
+  return flagsStore.evaluate(session);
+});
 
 app.post('/api/execute', {
   config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
@@ -560,9 +569,12 @@ app.post('/api/predict/reveal', {
 });
 
 await registerReviewerAccess(app);
+await registerSessionRecordings(app);
 await registerDirector(app, () => predictionSessions.size);
 await registerNarration(app);
 await registerSessionLog(app, (request) => reviewerFromRequest(request)?.id);
+await registerQuality(app);
+await registerTeacherRoutes(app);
 if (snapshotsEnabled) {
   await registerSnapshot(app);
 } else {

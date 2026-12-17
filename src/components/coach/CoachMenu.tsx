@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { EyeOff, History, MoreHorizontal, RotateCcw, ShieldQuestion, Volume2, VolumeX, X } from 'lucide-react';
+import { TeacherRichText } from '../TeacherRichText';
 
 interface CoachMenuProps {
   messages: string[];
@@ -90,7 +91,7 @@ export function CoachMenu({ messages, speaking, onReplay, onToggleSpeech, onHide
             </header>
             {dialog === 'history' ? (
               <ol className="coach-history-dialog">
-                {messages.length ? messages.slice(-10).map((message, index) => <li key={`${index}-${message.slice(0, 16)}`}><span>{index + 1}</span><p>{message}</p></li>) : <li><p>لا توجد رسائل سابقة في هذه الجلسة.</p></li>}
+                {messages.length ? messages.slice(-10).map((message, index) => <li key={`${index}-${message.slice(0, 16)}`}><span>{index + 1}</span><div className="coach-history-message"><TeacherRichText text={message} /></div></li>) : <li><p>لا توجد رسائل سابقة في هذه الجلسة.</p></li>}
               </ol>
             ) : (
               <div className="coach-dialog-copy">

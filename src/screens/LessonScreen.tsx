@@ -40,8 +40,11 @@ import { applyCodeReplacements, behavioralConditionKey, evaluateCheck } from '..
 import { createLiveSnapshot, verifySnapshotAnchor, type EditorSelection, type LiveSnapshot } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets } from '../engine/ranges';
 import { answerCodeQuestion, coachError, confirmedFixInstruction, detectTriangleMistake, inspectCode, parseCompilerErrors, recoverBrokenCoutProgram, reviewWholeCode, type StructuredError } from '../engine/ErrorCoach';
+import type { TeacherSource } from '../teacher/types';
+import { decideTeacher } from '../teacher/TeacherDecision';
+import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
-import { alternativeExplanations, InteractionScheduler, triangleMistakeCopy, triangleVariants, variantForLevel, type Difficulty, type TriangleVariant } from '../engine/AdaptiveLearning';
+import { alternativeExplanations, InteractionScheduler, triangleVariants, variantForLevel, type Difficulty, type TriangleVariant } from '../engine/AdaptiveLearning';
 import { startPrediction, revealPrediction, type PredictionSession } from '../engine/prediction';
 import { streamDirector, type DirectorAction } from '../engine/director';
 import { PredictionCard, BugHuntCard, DirectorChat, TapLineCard, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
@@ -114,6 +117,8 @@ const SAFE_AUTO_FIX_ERRORS = new Set([
   'missing_semicolon', 'stray_string_literal', 'unterminated_string',
   'cout_not_declared', 'endl_not_declared', 'cin_not_declared',
   'single_stream_operator', 'stray_stream_operator', 'missing_stream_operator',
+  'stray_quote_inside_string', 'misspelled_std_name', 'wrong_stream_direction',
+  'arabic_semicolon', 'arabic_comma', 'smart_quote', 'arabic_digit', 'invisible_char',
 ]);
 
 export type BehavioralCheck = Extract<CheckCondition, { type: 'custom_tests' | 'behaves_like' | 'mutate_and_run' }>;
@@ -344,6 +349,17 @@ export async function runBehavioralCheck(
       const primaryReference = await execute(unmodifiedReferenceCode, snapshot.stdin, signal, primaryReferenceOptions);
       primaryRunPassed = primaryReference.ok
         && comparableOutput(primaryResult.stdout) === comparableOutput(primaryReference.stdout);
+      if (!primaryRunPassed && (snapshot.testSupport?.runs?.length ?? 0) > 1) {
+        const singleRunSupport = { ...snapshot.testSupport, runs: undefined };
+        const singleRunReference = await execute(
+          unmodifiedReferenceCode,
+          snapshot.stdin,
+          signal,
+          optionsForTest(executionOptions, singleRunSupport),
+        );
+        primaryRunPassed = singleRunReference.ok
+          && comparableOutput(primaryResult.stdout) === comparableOutput(singleRunReference.stdout);
+      }
     } catch {
       primaryRunPassed = false;
     }
@@ -466,6 +482,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setHydrated(useProgressStore.persist.hasHydrated());
     return unsubscribe;
   }, [hydrated]);
+  useEffect(() => { void loadTeacherFlags(); }, []);
   const resumeSession = savedSessions?.[activeChallenge.id]
     ?? (savedSession?.challengeId === activeChallenge.id ? savedSession : undefined);
   const shouldShowWelcome = localStorage.getItem(scopedStorageKey('codeplay-welcome-seen')) !== 'true';
@@ -595,7 +612,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const studentEditSeqRef = useRef(0);
   const sceneNarrationRef = useRef<{ key: string; promise: Promise<Map<string, string>> } | null>(null);
   const dynamicNarrationRef = useRef(new Map<string, string>());
-  const teacherActionRequestRef = useRef(0);
   const autoFixedErrorsRef = useRef(new Set<string>());
   const teacherInterventionRef = useRef(0);
   const [availableHint, setAvailableHint] = useState<{ text: string; kind: 'engine' | 'idle' } | null>(null);
@@ -644,15 +660,17 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const hint = availableHint;
     if (!hint || teacherReadingRef.current) return;
     setAvailableHint(null);
-    if (hint.kind === 'idle') requestSimplerHelp();
-    else {
-      hintsRef.current += 1;
-      observerRef.current?.recordHint();
-      syncObserver();
-      setMessage(hint.text);
-      setEmotion('encouraging');
-      useProgressStore.getState().recordLearningEvent('hint_opened');
+    if (hint.kind === 'idle' || hasCurrentCodeProblem()) {
+      // A current compiler/source problem is more specific than a scene hint.
+      requestSimplerHelp();
+      return;
     }
+    hintsRef.current += 1;
+    observerRef.current?.recordHint();
+    syncObserver();
+    setMessage(hint.text);
+    setEmotion('encouraging');
+    useProgressStore.getState().recordLearningEvent('hint_opened');
   }, [availableHint]);
 
   function handleNext(): void {
@@ -660,12 +678,18 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const scene = currentSceneRef.current.id;
     const event = wait?.event ?? 'none';
     logEvent('teacher.next_clicked', { scene, event });
-    void sendCurrentCodeToTeacher('next').catch(() => undefined);
+    // Refresh the normal lesson narration with the current code. It must not
+    // replace the scene's own message with an unsolicited code-review report.
+    refreshTeacherNarration(currentSceneRef.current);
 
     // TeacherLayer reveals the current message first; a second click may advance.
     if (teacherReadingRef.current) return;
     if (wait?.event === 'next') {
       engineRef.current?.next();
+      return;
+    }
+    if (hasCurrentCodeProblem()) {
+      requestSimplerHelp();
       return;
     }
 
@@ -699,7 +723,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   function runPermitted(automatic = false): boolean {
     if (automatic) return true;
     const bugFix = activeBugRef.current?.phase === 'fix';
-    return (waitingRef.current?.event === 'run' || bugFix) && !teacherReadingRef.current;
+    return (waitingRef.current?.event === 'run' || bugFix || currentSceneRef.current.predict === true) && !teacherReadingRef.current;
   }
 
   function lessonActionsLockedNow(): boolean {
@@ -803,7 +827,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   function buildSnapshot(): LiveSnapshot {
-    return createLiveSnapshot({
+    const observed = observerRef.current?.getState();
+    const snapshot = createLiveSnapshot({
       challengeId: activeChallenge.id,
       language: worldId,
       sceneId: currentSceneRef.current.id,
@@ -814,8 +839,13 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       result: resultRef.current,
       expectedOutput: expectedOutputRef.current,
       idleSec: (Date.now() - lastActivityRef.current) / 1000,
-      attempts: observerRef.current?.getState().signals.attempts ?? attemptsRef.current,
+      attempts: observed?.signals.attempts ?? attemptsRef.current,
     });
+    return {
+      ...snapshot,
+      level: observed?.level,
+      fix_allowed: !teacherFlag('LEVEL_GATE') || Boolean(observed && (observed.signals.same_error_streak >= 3 || observed.signals.help_requests >= 2)),
+    };
   }
 
   function teachingPlanFor(scene: Scene): string {
@@ -851,14 +881,18 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   function interpolateTeacherText(text: string): string {
-    const output = resultRef.current?.stdout.trim() ?? '';
-    const outputName = output.split('\n')[0]?.trim().slice(0, 45) || 'صديقي';
-    const outputPreview = output.split('\n').filter(Boolean).slice(0, 2).join(' · ').slice(0, 80) || 'مشهدك الجميل';
-    const printText = codeRef.current.match(/\bcout\s*<<\s*"([^"\r\n]*)/)?.[1]?.trim().slice(0, 45) || outputName;
+    // Teacher wording may quote source literals, never execution output. These
+    // interpolated messages are also reused in narration and director history.
+    const sourceTexts = Array.from(
+      codeRef.current.matchAll(/\bcout\s*<<\s*"([^"\r\n]*)"/g),
+      (match) => match[1]?.trim() ?? '',
+    ).filter(Boolean);
+    const sourceName = sourceTexts[0]?.slice(0, 45) || 'صديقي';
+    const sourcePreview = sourceTexts.slice(0, 2).join(' · ').slice(0, 80) || 'مشهدك الجميل';
     return text
-      .replaceAll('{{outputName}}', outputName)
-      .replaceAll('{{outputPreview}}', outputPreview)
-      .replaceAll('{{printText}}', printText);
+      .replaceAll('{{outputName}}', sourceName)
+      .replaceAll('{{outputPreview}}', sourcePreview)
+      .replaceAll('{{printText}}', sourceName);
   }
 
   function lastTeacherText(scene: Scene, stepIndex: number): { text: string; emotion?: Emotion } | null {
@@ -914,6 +948,18 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     extra?: Partial<NarrationContext> & { teacherNotes?: string[] },
   ): NarrationContext {
     const snapshot = buildSnapshot();
+    const lines = codeRef.current.split('\n');
+    // The teacher receives source-derived findings only. Execution results stay
+    // in the student terminal and the task checker, never in narration context.
+    const sourceFindings = snapshot.static_findings.map((finding) => ({
+      error_id: finding.id,
+      line: finding.line,
+      column: finding.column,
+      explanation: finding.message,
+      guidance: finding.message,
+      suggested_fix: '',
+      line_text: lines[finding.line - 1] ?? '',
+    }));
     return {
       teachingPlan: teachingPlanFor(scene),
       challengeTitle: activeChallenge.title,
@@ -921,17 +967,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       phase: waitingRef.current?.event ?? 'explain',
       studentName: useProgressStore.getState().studentName,
       code: codeRef.current,
-      output: resultRef.current?.stdout ?? '',
-      lastRunOk: resultRef.current?.ok === true,
-      last_run: resultRef.current,
-      errors: (snapshot.structured_errors ?? []).map((error) => ({
-        error_id: error.error_id,
-        line: error.highlight.line,
-        column: error.highlight.from,
-        explanation: error.explanation,
-        suggested_fix: error.suggested_fix,
-        line_text: codeRef.current.split('\n')[error.highlight.line - 1] ?? '',
-      })).slice(0, 3),
+      source_findings: sourceFindings,
       recentSayings: recentSayingsRef.current,
       teacherNotes: formatTeacherNotes(memoryRef.current),
       ...extra,
@@ -975,54 +1011,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     return spoken;
   }
 
-  async function sendCurrentCodeToTeacher(
-    action: 'next' | 'run',
-    runResult?: ExecutionResult,
-    runPassed = false,
-  ): Promise<void> {
-    const requestId = ++teacherActionRequestRef.current;
-    const scene = currentSceneRef.current;
-    const currentCode = codeRef.current;
-    const latestMatchingRun = runResult
-      ?? (codeAtLastRunRef.current === currentCode ? resultRef.current : null);
-    const sourceText = reviewWholeCode(currentCode, latestMatchingRun);
-    const context = narrationContext(scene, {
-      phase: action,
-      capabilities: interactionCapabilities(),
-      teacher_action: action,
-      action_id: `${scene.id}:${requestId}:${Date.now()}`,
-    });
-    context.code = currentCode;
-    context.output = latestMatchingRun?.stdout ?? '';
-    context.last_run = latestMatchingRun;
-    context.lastRunOk = latestMatchingRun?.ok === true;
-    const staticErrors = worldId === 'python' ? [] : inspectCode(currentCode).map((finding) => ({
-      error_id: finding.id,
-      line: finding.line,
-      column: finding.column,
-      explanation: finding.message,
-      line_text: currentCode.split('\n')[finding.line - 1] ?? '',
-    }));
-    context.errors = [...(context.errors ?? []), ...staticErrors];
-
-    // A run review starts only after its real result exists. A next review may
-    // cross the scene transition, but never survives a newer action or edit.
-    const result = await requestNarration(
-      [{ id: 'current_code', text: sourceText, kind: 'action_review' }],
-      context,
-    );
-    if (requestId !== teacherActionRequestRef.current || currentCode !== codeRef.current) return;
-    const spoken = result.lines.get('current_code');
-    logEvent('teacher.action_context.response', {
-      action,
-      mode: result.mode,
-      codeLength: currentCode.length,
-      scene: scene.id,
-      displayed: Boolean(spoken) && !(action === 'run' && runPassed),
-    });
-    if (spoken && !(action === 'run' && runPassed)) {
-      await setMessage(spoken, action === 'run' && !runResult?.ok ? 'empathetic' : 'thinking', 'action_review');
-    }
+  function refreshTeacherNarration(scene: Scene): void {
+    sceneNarrationRef.current = null;
+    void sceneNarration(scene).catch(() => undefined);
   }
 
   async function prepareTeacherNarration(text: string): Promise<void> {
@@ -1034,15 +1025,16 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     }
   }
 
-  function setMessage(text: string, nextEmotion?: Emotion, kind = 'feedback'): Promise<void> {
+  function setMessage(text: string, nextEmotion?: Emotion, kind = 'feedback', source?: TeacherSource): Promise<void> {
     if (teacherInterventionRef.current && kind !== 'intervention') return Promise.resolve();
+    const resolvedSource: TeacherSource = source ?? (kind === 'intervention' ? 'intervention' : kind === 'diagnostic' ? 'run_review' : 'scene_script');
     if (!text) {
       messageRef.current = '';
       setRawMessage(text);
       return Promise.resolve();
     }
     const sequence = ++voiceSeqRef.current;
-    const immediate = kind === 'diagnostic' || kind === 'intervention' || kind === 'action_review';
+    const immediate = kind === 'diagnostic' || kind === 'intervention';
     if (immediate) directorGenerationRef.current += 1;
     const scene = currentSceneRef.current;
     const commit = (spoken: string) => {
@@ -1054,6 +1046,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         scene: scene.id,
         kind,
         emotion: nextEmotion ?? emotion,
+        source: resolvedSource,
         original: text,
         spoken,
       });
@@ -1140,11 +1133,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (execution.ok && execution.stdout.replace(/[ \t]+$/gm, '').trimEnd() === bug.expectedOutput.trimEnd()) {
       activeBugRef.current = null;
       setActiveBug(null);
-      setTargetView(undefined, '');
-      setMessage('أصلحنا الخطأ وظهر الهدف تماماً. هذه هي طريقة المحترفين: يقرأون ثم يجربون.');
+      setTargetView(undefined, '', false);
+      setMessage('اكتمل إصلاح السطر المضاء. هذه هي طريقة المحترفين: يقرأون الكود ثم يجربون.');
       setEmotion('proud');
       useProgressStore.getState().recordLearningEvent('bug_fixed', { bug: bug.id });
-      engineRef.current?.notifyBugHunt();
+      const engine = engineRef.current;
+      if (engine) window.setTimeout(() => engine.notifyBugHunt(), 0);
       return true;
     }
     setMessage('البرنامج يعمل الآن، لكن الناتج ما زال مختلفاً عن الهدف. قارن السطور المضاءة في لوحة النتيجة.');
@@ -1167,13 +1161,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
   function isRunSnapshotCurrent(snapshot: RunSnapshot): boolean {
     // stdin may legitimately grow while the program is waiting for cin. The
-    // run identity is code + generation + scene + wait; handleStdinChange
-    // already invalidates a snapshot when the user edits input before a run.
+    // run identity is code + generation + scene + wait. A scene `run` step
+    // may legitimately install its program_input_finished wait after starting.
+    const automaticInputWaitStarted = snapshot.wait?.event !== 'run'
+      && waitingRef.current?.event === 'program_input_finished';
     return snapshot.generation === runGenerationRef.current
       && snapshot.code === codeRef.current
       && snapshot.sceneId === currentSceneRef.current.id
-      && snapshot.wait === waitingRef.current
-      && snapshot.condition === snapshotCondition(waitingRef.current);
+      && (automaticInputWaitStarted || (snapshot.wait === waitingRef.current
+        && snapshot.condition === snapshotCondition(waitingRef.current)));
   }
 
   async function prepareBehavioralResults(snapshot: RunSnapshot, primaryResult: ExecutionResult): Promise<boolean> {
@@ -1355,7 +1351,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const behavioralReady = behavioralChecks.length === 0 || behavioralChecks.every((condition) =>
       behavioralResults?.byCondition[behavioralConditionKey(condition)]?.primaryRunPassed === true);
     const checkPassed = behavioralReady && (wait?.check ? evaluateCheck(wait.check, context) : execution.ok);
-    void sendCurrentCodeToTeacher('run', execution, checkPassed).catch(() => undefined);
+    // The run result and current code refresh the normal narration context;
+    // diagnostics and scene feedback below remain the only visible messages.
+    refreshTeacherNarration(currentSceneRef.current);
     if (wait?.event === 'run' && !checkPassed) attemptsRef.current += 1;
     const observer = observerRef.current!;
     const observed = observer.recordRun({ ranWithoutError: execution.ok, expectedOutputPassed: checkPassed, errorId: errors[0]?.error_id });
@@ -1368,8 +1366,26 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (errors.length && !checkPassed) {
       const error = errors[0];
       const feedback = coachError(error, Math.max(1, observed.signals.same_error_streak));
-      const clearAnswer = worldId === 'python' ? null : answerCodeQuestion('اشرح الخطأ الحالي', executedCode, execution);
-      const clearMessage = error.guidance ?? clearAnswer?.message ?? feedback.message;
+      const sourceFindings = worldId === 'cpp' ? inspectCode(executedCode) : [];
+      const sourceConfirmed = sourceFindings.some((finding) => finding.id === error.error_id);
+      const teacherDecision = worldId === 'cpp' && teacherFlag('TEACHER_V2')
+        ? decideTeacher({
+          code: executedCode,
+          result: execution,
+          attempt: observed.signals.attempts,
+          conceptStreak: observed.signals.same_error_streak,
+          positionStreak: observed.signals.same_error_streak,
+          helpClicks: observed.signals.help_requests,
+          useLexerV2: teacherFlag('LEXER_V2'),
+          useArabicGuard: teacherFlag('ARABIC_GUARD'),
+          useRuntimeClassifier: teacherFlag('RUNTIME_CLASSIFY'),
+          useProgressMessage: teacherFlag('PROGRESS_MSG'),
+          studentLevel: observed.level,
+        })
+        : null;
+      // Use the structured compiler facts for this local diagnostic only. The
+      // execution object is never added to narrationContext or director requests.
+      const clearMessage = teacherDecision?.message ?? (worldId === 'cpp' ? reviewWholeCode(executedCode, execution) : null);
       const autoKey = `${error.error_id}:${error.highlight.line}:${error.highlight.from}`;
       const fix = error.suggested_fix ?? '';
       const fixRange = error.highlight;
@@ -1388,7 +1404,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         && lessonActionsLockedNow() === false
         && editorEditable
         && !autoFixedErrorsRef.current.has(recoveryAutoKey);
-      const shouldOfferFix = feedback.level >= 2
+      const shouldOfferFix = sourceConfirmed
+        && (teacherFlag('LEVEL_GATE') ? (teacherDecision?.level ?? feedback.level) === 3 : feedback.level >= 2)
         && SAFE_AUTO_FIX_ERRORS.has(error.error_id)
         && fixInstruction !== null
         && (Boolean(fix) || isDeletion)
@@ -1423,19 +1440,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           explanation: error.guidance ?? error.explanation,
           required: fixInstruction!,
         });
+        if (clearMessage) void setMessage(clearMessage, 'empathetic', 'diagnostic');
       } else {
-        if (feedback.offerGhost && fixVerified && fixInstruction && error.suggested_fix) offerGhost(error.highlight, error.suggested_fix, error.error_id);
-        setMessage(clearMessage, 'empathetic', 'diagnostic');
+        if (sourceConfirmed && feedback.offerGhost && (!teacherFlag('LEVEL_GATE') || (teacherDecision?.level ?? feedback.level) === 3) && fixVerified && fixInstruction && error.suggested_fix) offerGhost(error.highlight, error.suggested_fix, error.error_id);
+        if (clearMessage) void setMessage(clearMessage, 'empathetic', 'diagnostic');
       }
       setEmotion(shouldOfferFix || shouldOfferRecovery ? 'encouraging' : 'empathetic');
-      editorRef.current?.highlightRange({ ...(shouldOfferRecovery ? wholeProgramRepair.fixRange : errors[0].highlight), style: 'error' });
+      const diagnosticRange = shouldOfferRecovery ? wholeProgramRepair.fixRange : teacherDecision?.highlights[0] ?? errors[0].highlight;
+      editorRef.current?.highlightRange({ ...diagnosticRange, style: 'error' });
       useProgressStore.getState().recordLearningEvent('error_coached', { error: errors[0].error_id, level: feedback.level });
-    } else if (mistake && expected) {
-      setMessage(triangleMistakeCopy[mistake], 'encouraging', 'diagnostic');
-      setEmotion('encouraging');
-      const differingLine = execution.stdout.trimEnd().split('\n').findIndex((line, index) => line !== expected.trimEnd().split('\n')[index]);
-      editorRef.current?.highlightText('cout', Math.max(1, differingLine + 1), 'soft');
-      useProgressStore.getState().recordLearningEvent('triangle_mistake', { mistake });
     } else if (execution.ok && behavioralCheck && !checkPassed && wait?.event === 'run') {
       useProgressStore.getState().recordLearningEvent('behavioral_tests_failed', {
         scene: snapshot.sceneId,
@@ -1443,10 +1456,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         total: behavioralResults?.customTestResults.length ?? behavioralCheck.tests.length,
         primaryRunPassed: behavioralResults?.primaryRunPassed === true,
       });
-      void setMessage('الكود يعمل لقيمة، لكن جرّب قيماً أخرى؛ بعض النتائج لا تطابق المطلوب. راجع التلميح ثم أعد التشغيل.', 'encouraging', 'feedback');
+      void setMessage('راجع الكود الحالي مع كل حالات المهمة؛ بعض شروطها لم تتحقق بعد. استخدم التلميح، وعدّل موضعاً واحداً ثم أعد التشغيل.', 'encouraging', 'feedback');
       setEmotion('encouraging');
     } else if (execution.ok && !checkPassed && wait?.event === 'run' && snapshot.sceneId === 'task-name') {
-      const actual = execution.stdout.trim();
       const lines = executedCode.split('\n');
       const lineIndex = lines.findIndex((line) => line.includes('"مرحبا"'));
       const nameOffset = lineIndex >= 0 ? lines[lineIndex].indexOf('مرحبا') : -1;
@@ -1461,7 +1473,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         : null;
       const autoKey = `unchanged_name:${nameRange?.line ?? 0}:${nameRange?.from ?? 0}`;
       const shouldOfferFix = observed.signals.wrong_output_streak >= 2
-        && actual === 'مرحبا'
         && nameRange !== null
         && fixedCode !== null
         && lessonActionsLockedNow() === false
@@ -1471,27 +1482,18 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         offerTeacherFix({
           executedCode, generation, autoKey, fixRange: nameRange!, fix: name, fixedCode: fixedCode!,
           fixLabel: `استبدلت «مرحبا» باسمك «${name}»`,
-          explanation: 'البرنامج يعمل، لكنه ما زال يطبع «مرحبا» بدلاً من اسمك.',
+          explanation: 'كلمة «مرحبا» ما زالت داخل علامتي التنصيص بدلاً من اسمك.',
           required: `استبدال كلمة «مرحبا» باسمك «${name}» داخل علامتي التنصيص فقط، مع إبقاء بقية السطر كما هو.`,
         });
       } else {
-        void setMessage('الكود يعمل، لكنه ما زال يطبع «مرحبا». احذف كلمة «مرحبا» المضيئة فقط واكتب اسمك مكانها، مع إبقاء علامتي التنصيص، ثم شغّل.', 'thinking', 'diagnostic');
+        void setMessage('كلمة «مرحبا» ما زالت داخل علامتي التنصيص. احذف الكلمة المضيئة فقط واكتب اسمك مكانها، مع إبقاء بقية السطر كما هو، ثم شغّل.', 'thinking', 'diagnostic');
       }
       setEmotion(shouldOfferFix ? 'encouraging' : 'thinking');
       if (nameRange) editorRef.current?.highlightRange(nameRange);
       useProgressStore.getState().recordLearningEvent('run_success_wrong_output', { scene: snapshot.sceneId });
     } else if (execution.ok && !checkPassed && wait?.event === 'run') {
-      const actual = execution.stdout.trim();
-      const wanted = expectedOutputRef.current?.trim();
-      const needsTwoLines = JSON.stringify(wait?.check ?? '').includes('output_lines_at_least')
-        && execution.stdout.trim().split('\n').filter(Boolean).length < 2;
-      const detail = needsTwoLines
-        ? 'ظهر سطر واحد فقط، والمهمة تحتاج سطرين على الأقل. اشرح أن endl تنقل الكتابة إلى سطر جديد، واطلب إضافة endl في نهاية السطر الأول.'
-        : wanted && actual !== wanted
-          ? `الناتج الحالي: ${actual || '(فارغ)'}؛ الناتج المطلوب: ${wanted}`
-          : 'الناتج صحيح شكلاً، لكن شرط المهمة أو الكود المطلوب لم يتحقق بعد.';
       useProgressStore.getState().recordLearningEvent('run_success_wrong_output', { scene: snapshot.sceneId });
-      void setMessage(`شغّل الطالب الكود ونجح التنفيذ، لكن المهمة لم تكتمل. ${detail}. اشرح له الفرق في جملة واحدة واطلب تعديلاً صغيراً واحداً.`, 'thinking', 'feedback');
+      void setMessage('الكود الحالي لا يحقق كل شروط المهمة بعد. راجع التلميح وحدد تعديلاً واحداً في السطر المرتبط بالمطلوب، ثم أعد التشغيل.', 'thinking', 'feedback');
     } else if (execution.ok && checkPassed) {
       useProgressStore.getState().recordLearningEvent('run_success', { scene: snapshot.sceneId, firstTry: observed.signals.first_try_success });
     }
@@ -1501,7 +1503,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       window.setTimeout(() => {
         if (generation === runGenerationRef.current
           && executedCode === codeRef.current
-          && input === stdinRef.current
           && snapshot.sceneId === currentSceneRef.current.id) {
           engineRef.current?.notifyInputFinished();
         }
@@ -1541,7 +1542,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   async function runCode(autoInput?: string, skipPrediction = false, automatic = false): Promise<void> {
-    if (runningRef.current) return;
+    if (runningRef.current) {
+      if (!automatic) return;
+      const deadline = Date.now() + 30_000;
+      while (runningRef.current && Date.now() < deadline) {
+        await new Promise((resolve) => window.setTimeout(resolve, 25));
+      }
+      if (runningRef.current) return;
+    }
     if (!automatic && isFirstWordChallenge && !runUnlockedRef.current) return;
     if (predictionSession && !automatic && !skipPrediction) {
       logEvent('prediction.run_while_hidden', { scene: currentSceneRef.current.id });
@@ -1559,9 +1567,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       earlyRunTimerRef.current = undefined;
     }
     if (runPermitted(automatic) && currentSceneRef.current.id.includes('bug')) {
-      // The sample output belongs to the broken code; once the student runs a
-      // candidate fix it must stop acting like a stale expected target.
-      setTargetView(undefined, '');
+      // Hide the broken sample without discarding the target needed by the
+      // scene's final run check after the bug-hunt phase has finished.
+      setTargetView(undefined, '', false);
     }
     if (!runPermitted(automatic)) {
       if (currentSceneRef.current.id !== 'welcome') {
@@ -1871,6 +1879,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     } else if (action.type === 'show_target') {
       setTargetView(typeof action.output === 'string' ? action.output : expectedOutputRef.current, typeof action.label === 'string' ? action.label : 'الهدف');
     } else if (action.type === 'ghost_code' || action.type === 'suggest_fix') {
+      if (teacherFlag('LEVEL_GATE') && snapshot.fix_allowed !== true) {
+        logEvent('teacher.ghost_dropped_level', { scene: snapshot.scene_id, errorId: action.errorId });
+        return;
+      }
       if (snapshot.code !== codeRef.current || typeof action.text !== 'string') return;
       const range = validCodeRange(action.range);
       if (!range) return;
@@ -1905,6 +1917,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const demoActive = demoBackupRef.current !== null;
     if (demoRequested || demoActive) {
       ['write_code', 'clear_code', 'restore_code', 'run_code', 'blur', 'unblur', 'reveal_output'].forEach((tool) => allowed.add(tool));
+    }
+    if (teacherFlag('LEVEL_GATE') && snapshot.fix_allowed !== true) {
+      allowed.delete('ghost_code');
+      allowed.delete('suggest_fix');
     }
     let directorTextReceived = false;
     let releaseDirectorText!: () => void;
@@ -2292,6 +2308,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         else void mutationQueue.run(() => editorRef.current?.editRange(range, text));
       },
       revealHint: (level) => {
+        if (hasCurrentCodeProblem()) {
+          // Director/scene hints are stale when the editor already has a known
+          // problem. Answer from that source instead; never request another director run here.
+          tryLocalCodeAnswer('اشرح الخطأ الحالي في الكود وحدد موضعه وخطوتي التالية.');
+          return;
+        }
         const hints = waitingRef.current?.hints ?? [];
         const hint = hints[Math.min(level, Math.max(0, hints.length - 1))];
         if (hint) { hintsRef.current += 1; setMessage(hint, 'encouraging', 'diagnostic'); }
@@ -2476,7 +2498,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     codeRef.current = nextCode;
     setCode(nextCode);
     if (changed) {
-      teacherActionRequestRef.current += 1;
       scheduleSessionSave(nextCode);
       if (source === 'student') setHelpOffer(null);
     }
@@ -2488,7 +2509,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       setOutputBlurred(false);
       setPredictionSession(null);
       predictionRunRef.current = null;
-      if (activeBugRef.current || currentSceneRef.current.id.includes('bug')) setTargetView(undefined, '');
+      if (activeBugRef.current || currentSceneRef.current.id.includes('bug')) setTargetView(undefined, '', false);
     }
     if (changed && !keepOutput && runningRef.current) {
       invalidateExecution();
@@ -2590,7 +2611,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
   function tryLocalCodeAnswer(question: string): boolean {
     if (worldId === 'python') return false;
-    const answer = answerCodeQuestion(question, codeRef.current, freshExecutionResult());
+    const answer = answerCodeQuestion(question, codeRef.current);
     editorRef.current?.clearHighlights();
     setOutputHighlighted(false);
     if (!answer) return false;
@@ -2729,7 +2750,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     void mutationQueueRef.current?.run(async () => editorRef.current?.setCode(original, 'instant'));
     activeBugRef.current = null;
     setActiveBug(null);
-    setTargetView(undefined, '');
+    setTargetView(undefined, '', false);
     editorRef.current?.setEditable(true);
     setEditorEditable(true);
     engineRef.current?.notifyBugHunt();
@@ -2795,6 +2816,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       quickCheck: quickCheck?.id ?? null,
       bugHunt: activeBug?.phase ?? null,
       message,
+      expectedOutput: expectedOutputRef.current,
       code,
       spotlight,
     };
@@ -2859,6 +2881,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
               onSelectionChange={handleSelectionChange}
               onGhostDecision={applyGhostDecision}
               onRun={handleRunShortcut}
+              onPasteNotice={(count) => setMessage(`لصقت نصاً فيه ${count === 1 ? 'حرفاً غير مرئياً' : 'أحرفاً غير مرئية'}. راجع موضعها قبل التشغيل.`, 'thinking', 'diagnostic', 'local_template')}
               readOnly={!editorEditable || lessonActionsLocked}
             />
           </div>
@@ -2868,6 +2891,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           <OutputPanel
             result={result}
             running={running}
+            code={code}
+            language={worldId}
             stdin={awaitingInput ? interactiveInput : stdin}
             showInput={showInput}
             interactive={running || result || awaitingInput ? {

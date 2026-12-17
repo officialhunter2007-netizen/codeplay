@@ -161,6 +161,26 @@ describe('المنفذ التفاعلي وصندوق الاختبارات', () =
     expect(output).toContain('Sara');
   });
 
+  it('يعيد إنشاء مساحة العمل بعد انتهاء TTL بدلاً من استخدام مجلد محذوف', async () => {
+    const instance = new InteractiveRunner({ compileTimeoutMs: 20_000, runTimeoutMs: 2_000, maxTimeoutMs: 5_000, sessionTtlMs: 30 });
+    runners.push(instance);
+    const first = await instance.start({
+      code: '#include <iostream>\nint main(){std::cout<<"done\\n";}',
+      workspaceKey: 'workspace:expiry',
+    });
+    await waitForExit(instance, first.id);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    const second = await instance.start({
+      code: '#include <fstream>\n#include <string>\n#include <iostream>\nint main(){std::ifstream in("name.txt");std::string name;in>>name;std::cout<<name<<"\\n";}',
+      workspaceKey: 'workspace:expiry',
+      initialFiles: { 'name.txt': 'Sara\n' },
+    });
+    const finished = await waitForExit(instance, second.id);
+    expect(finished.session.status).toBe('exited');
+    expect(finished.events.filter((event) => event.type === 'output').map((event) => event.data).join('')).toContain('Sara');
+  });
+
   it('يرفض مسارات الملفات الخارجية', async () => {
     const instance = runner();
     await expect(instance.executeSandbox({

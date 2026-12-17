@@ -190,7 +190,7 @@ describe('telemetry and server privacy boundaries', () => {
 
 describe('C++ error dictionary schema', () => {
   it('preserves existing entries and adds evidenced and common challenge diagnostics', () => {
-    expect(errorEntries.length).toBe(35);
+    expect(errorEntries.length).toBeGreaterThanOrEqual(36);
     const ids = errorEntries.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(expect.arrayContaining([

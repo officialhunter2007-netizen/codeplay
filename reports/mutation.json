@@ -1,0 +1,855 @@
+{
+  "seed": 20261216,
+  "generated": 3000,
+  "failedCompiles": 2616,
+  "rootCorrect": 2952,
+  "rootAccuracy": 0.984,
+  "unclassified": 73,
+  "unclassifiedRatio": 0.024333333333333332,
+  "fixOracle": {
+    "checked": 687,
+    "passed": 675,
+    "ratio": 0.982532751091703
+  },
+  "cascadeOracle": {
+    "checked": 687,
+    "passed": 675,
+    "ratio": 0.982532751091703
+  },
+  "durationMs": 366930.741164,
+  "failures": [
+    {
+      "id": "mut_0101",
+      "operation": "duplicate",
+      "root": "undeclared_variable",
+      "line": 7,
+      "compilerLine": 5
+    },
+    {
+      "id": "mut_0154",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 4,
+      "compilerLine": 4
+    },
+    {
+      "id": "mut_0163",
+      "operation": "duplicate",
+      "root": "missing_opening_brace",
+      "line": 15,
+      "compilerLine": 13
+    },
+    {
+      "id": "mut_0164",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 13,
+      "compilerLine": 13
+    },
+    {
+      "id": "mut_0187",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "line": 4,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0220",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 9,
+      "compilerLine": 9
+    },
+    {
+      "id": "mut_0221",
+      "operation": "arabic",
+      "root": "misspelled_std_name",
+      "line": 15,
+      "compilerLine": 13
+    },
+    {
+      "id": "mut_0222",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 18,
+      "compilerLine": 18
+    },
+    {
+      "id": "mut_0239",
+      "operation": "stream",
+      "root": "unclassified_error",
+      "line": 8,
+      "compilerLine": 8
+    },
+    {
+      "id": "mut_0270",
+      "operation": "insert",
+      "root": "multicharacter_literal",
+      "line": 8,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0276",
+      "operation": "arabic",
+      "root": "missing_namespace_std",
+      "line": 5,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_0310",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 8,
+      "compilerLine": 8
+    },
+    {
+      "id": "mut_0318",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_0327",
+      "operation": "duplicate",
+      "root": "unclassified_error",
+      "line": 2,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_0349",
+      "operation": "delete",
+      "root": "unclassified_error",
+      "line": 7,
+      "compilerLine": 7
+    },
+    {
+      "id": "mut_0358",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_0376",
+      "operation": "delete",
+      "root": "misspelled_std_name",
+      "line": 6,
+      "compilerLine": 4
+    },
+    {
+      "id": "mut_0382",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "line": 4,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0392",
+      "operation": "delete",
+      "root": "misspelled_std_name",
+      "line": 6,
+      "compilerLine": 4
+    },
+    {
+      "id": "mut_0405",
+      "operation": "swap",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0467",
+      "operation": "delete",
+      "root": "missing_opening_brace",
+      "line": 7,
+      "compilerLine": 5
+    },
+    {
+      "id": "mut_0469",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 5,
+      "compilerLine": 5
+    },
+    {
+      "id": "mut_0472",
+      "operation": "delete",
+      "root": "missing_opening_brace",
+      "line": 12,
+      "compilerLine": 5
+    },
+    {
+      "id": "mut_0480",
+      "operation": "duplicate",
+      "root": "missing_namespace_std",
+      "line": 12,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_0495",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_0565",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_0656",
+      "operation": "delete",
+      "root": "missing_opening_brace",
+      "line": 7,
+      "compilerLine": 5
+    },
+    {
+      "id": "mut_0675",
+      "operation": "insert",
+      "root": "missing_namespace_std",
+      "line": 6,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_0686",
+      "operation": "insert",
+      "root": "arabic_comma",
+      "line": 4,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0731",
+      "operation": "swap",
+      "root": "missing_opening_brace",
+      "line": 12,
+      "compilerLine": 10
+    },
+    {
+      "id": "mut_0779",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 14,
+      "compilerLine": 14
+    },
+    {
+      "id": "mut_0798",
+      "operation": "duplicate",
+      "root": "unclassified_error",
+      "line": 8,
+      "compilerLine": 8
+    },
+    {
+      "id": "mut_0821",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 9,
+      "compilerLine": 9
+    },
+    {
+      "id": "mut_0830",
+      "operation": "swap",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0848",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_0859",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_0862",
+      "operation": "duplicate",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0868",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 12,
+      "compilerLine": 12
+    },
+    {
+      "id": "mut_0876",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 21,
+      "compilerLine": 21
+    },
+    {
+      "id": "mut_0897",
+      "operation": "insert",
+      "root": "arabic_comma",
+      "line": 4,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0904",
+      "operation": "swap",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_0963",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 6,
+      "compilerLine": 6
+    },
+    {
+      "id": "mut_0985",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 12,
+      "compilerLine": 12
+    },
+    {
+      "id": "mut_0987",
+      "operation": "insert",
+      "root": "undeclared_variable",
+      "line": 7,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1054",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "line": 3,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1063",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 6,
+      "compilerLine": 6
+    },
+    {
+      "id": "mut_1104",
+      "operation": "delete",
+      "root": "unclassified_error",
+      "line": 7,
+      "compilerLine": 7
+    },
+    {
+      "id": "mut_1114",
+      "operation": "duplicate",
+      "root": "unclassified_error",
+      "line": 2,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_1148",
+      "operation": "duplicate",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1156",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1155",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "line": 4,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1164",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 8,
+      "compilerLine": 8
+    },
+    {
+      "id": "mut_1174",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "line": 6,
+      "compilerLine": 9
+    },
+    {
+      "id": "mut_1181",
+      "operation": "swap",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1198",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1204",
+      "operation": "duplicate",
+      "root": "unclassified_error",
+      "line": 7,
+      "compilerLine": 7
+    },
+    {
+      "id": "mut_1220",
+      "operation": "delete",
+      "root": "unclassified_error",
+      "line": 2,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_1295",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 10,
+      "compilerLine": 10
+    },
+    {
+      "id": "mut_1311",
+      "operation": "insert",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1321",
+      "operation": "insert",
+      "root": "unclassified_error",
+      "line": 12,
+      "compilerLine": 12
+    },
+    {
+      "id": "mut_1333",
+      "operation": "duplicate",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1343",
+      "operation": "duplicate",
+      "root": "unclassified_error",
+      "line": 7,
+      "compilerLine": 7
+    },
+    {
+      "id": "mut_1344",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 4,
+      "compilerLine": 4
+    },
+    {
+      "id": "mut_1348",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 2,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_1349",
+      "operation": "swap",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1357",
+      "operation": "insert",
+      "root": "unclassified_error",
+      "line": 6,
+      "compilerLine": 6
+    },
+    {
+      "id": "mut_1391",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 10,
+      "compilerLine": 10
+    },
+    {
+      "id": "mut_1476",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 17,
+      "compilerLine": 17
+    },
+    {
+      "id": "mut_1496",
+      "operation": "insert",
+      "root": "unclassified_error",
+      "line": 10,
+      "compilerLine": 10
+    },
+    {
+      "id": "mut_1507",
+      "operation": "delete",
+      "root": "unclassified_error",
+      "line": 12,
+      "compilerLine": 12
+    },
+    {
+      "id": "mut_1557",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "line": 6,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1598",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 10,
+      "compilerLine": 10
+    },
+    {
+      "id": "mut_1601",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1652",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "line": 4,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1669",
+      "operation": "insert",
+      "root": "undeclared_variable",
+      "line": 7,
+      "compilerLine": 5
+    },
+    {
+      "id": "mut_1671",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 2,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_1688",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 21,
+      "compilerLine": 21
+    },
+    {
+      "id": "mut_1716",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1743",
+      "operation": "swap",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1816",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1829",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "line": 4,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1849",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1852",
+      "operation": "duplicate",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1887",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 6,
+      "compilerLine": 6
+    },
+    {
+      "id": "mut_1893",
+      "operation": "duplicate",
+      "root": "unclassified_error",
+      "line": 2,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_1894",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1904",
+      "operation": "duplicate",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_1929",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 3,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_1973",
+      "operation": "arabic",
+      "root": "unclassified_error",
+      "line": 12,
+      "compilerLine": 12
+    },
+    {
+      "id": "mut_1980",
+      "operation": "delete",
+      "root": "unclassified_error",
+      "line": 9,
+      "compilerLine": 9
+    },
+    {
+      "id": "mut_1997",
+      "operation": "stream",
+      "root": "unclassified_error",
+      "line": 8,
+      "compilerLine": 8
+    },
+    {
+      "id": "mut_2025",
+      "operation": "insert",
+      "root": "unclassified_error",
+      "line": 2,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_2054",
+      "operation": "duplicate",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_2094",
+      "operation": "stream",
+      "root": "unclassified_error",
+      "line": 8,
+      "compilerLine": 8
+    },
+    {
+      "id": "mut_2164",
+      "operation": "delete",
+      "root": "missing_namespace_std",
+      "line": 5,
+      "compilerLine": 2
+    },
+    {
+      "id": "mut_2165",
+      "operation": "delete",
+      "root": "undeclared_variable",
+      "line": 12,
+      "compilerLine": 10
+    },
+    {
+      "id": "mut_2201",
+      "operation": "swap",
+      "root": "missing_main",
+      "line": 1,
+      "compilerLine": null
+    },
+    {
+      "id": "mut_2209",
+      "operation": "delete",
+      "root": "undeclared_variable",
+      "line": 7,
+      "compilerLine": 3
+    },
+    {
+      "id": "mut_2221",
+      "operation": "swap",
+      "root": "unclassified_error",
+      "line": 16,
+      "compilerLine": 16
+    },
+    {
+      "id": "mut_2219",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "line": 5,
+      "compilerLine": null
+    }
+  ],
+  "fixFailures": [
+    {
+      "id": "mut_0481",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "before": 1,
+      "after": [
+        "missing_semicolon@5",
+        "missing_semicolon@5",
+        "expected_unqualified_id@6",
+        "misspelled_std_name@6",
+        "misspelled_std_name@6",
+        "expected_unqualified_id@7",
+        "unclassified_error@8"
+      ]
+    },
+    {
+      "id": "mut_0778",
+      "operation": "insert",
+      "root": "arabic_comma",
+      "before": 1,
+      "after": [
+        "expected_primary_expression@6",
+        "expected_primary_expression@6"
+      ]
+    },
+    {
+      "id": "mut_0891",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "before": 2,
+      "after": [
+        "unclassified_error@3",
+        "expected_primary_expression@3",
+        "expected_unqualified_id@3"
+      ]
+    },
+    {
+      "id": "mut_1525",
+      "operation": "insert",
+      "root": "arabic_comma",
+      "before": 1,
+      "after": [
+        "expected_primary_expression@11",
+        "expected_primary_expression@11"
+      ]
+    },
+    {
+      "id": "mut_1647",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "before": 2,
+      "after": [
+        "unclassified_error@4",
+        "expected_primary_expression@4",
+        "expected_unqualified_id@4"
+      ]
+    },
+    {
+      "id": "mut_1869",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "before": 1,
+      "after": [
+        "expected_primary_expression@6",
+        "expected_primary_expression@6"
+      ]
+    },
+    {
+      "id": "mut_1946",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "before": 2,
+      "after": [
+        "expected_primary_expression@4",
+        "expected_primary_expression@4",
+        "misspelled_std_name@5"
+      ]
+    },
+    {
+      "id": "mut_2015",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "before": 1,
+      "after": [
+        "expected_primary_expression@6",
+        "expected_primary_expression@6"
+      ]
+    },
+    {
+      "id": "mut_2148",
+      "operation": "insert",
+      "root": "arabic_comma",
+      "before": 2,
+      "after": [
+        "expected_primary_expression@11",
+        "expected_primary_expression@11",
+        "undeclared_variable@12"
+      ]
+    },
+    {
+      "id": "mut_2349",
+      "operation": "arabic",
+      "root": "arabic_semicolon",
+      "before": 1,
+      "after": [
+        "expected_primary_expression@4",
+        "missing_semicolon@4"
+      ]
+    },
+    {
+      "id": "mut_2560",
+      "operation": "arabic",
+      "root": "arabic_comma",
+      "before": 2,
+      "after": [
+        "expected_primary_expression@4",
+        "expected_primary_expression@4",
+        "misspelled_std_name@5"
+      ]
+    },
+    {
+      "id": "mut_2680",
+      "operation": "insert",
+      "root": "arabic_comma",
+      "before": 2,
+      "after": [
+        "unclassified_error@4",
+        "expected_primary_expression@4",
+        "expected_unqualified_id@4"
+      ]
+    }
+  ]
+}

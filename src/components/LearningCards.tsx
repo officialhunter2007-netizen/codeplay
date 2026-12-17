@@ -36,6 +36,7 @@ export interface QuickCheckOption {
   misconception_id?: string;
   explanation?: string;
   actualOutput?: string;
+  output?: string;
 }
 export interface QuickCheckQuestion {
   id: string;

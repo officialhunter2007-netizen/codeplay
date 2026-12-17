@@ -60,42 +60,30 @@ test('the first challenge run button stays locked until the teacher requests a r
   await expect(run).toBeDisabled();
   await expect(run).toHaveAttribute('title', 'انتظر حتى يطلب المعلم التشغيل');
 
-  await page.evaluate(({ code }) => {
-    localStorage.setItem('codeplay-progress-v1', JSON.stringify({
-      state: {
-        session: {
-          challengeId: 'first-word', sceneId: 'tour', stepIndex: 6, code,
-          updatedAt: new Date().toISOString(),
-        },
-      },
-      version: 3,
-    }));
-  }, { code: starter });
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => (
+  const browser = page.context().browser();
+  if (!browser) throw new Error('Browser is unavailable');
+  const tourContext = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const tourPage = await tourContext.newPage();
+  await openScene(tourPage, 'tour');
+  const tourRun = tourPage.locator('.run-button');
+  await expect(tourRun).toBeDisabled();
+  await tourPage.locator('.teacher-next').click();
+  await expect.poll(() => tourPage.evaluate(() => (
     window as unknown as { __CODEPLAY_CONTEXT__?: { scene?: string; waiting?: string | null } }
   ).__CODEPLAY_CONTEXT__)).toMatchObject({ scene: 'tour', waiting: 'next' });
-  await expect(run).toBeDisabled();
-  await expect(page.locator('.teacher-message')).toContainText('لا تضغطه الآن؛ سيأتي وقته');
-  await expect(page.locator('.teacher-next')).toBeEnabled();
+  await expect(tourRun).toBeDisabled();
+  await expect(tourPage.locator('.teacher-message')).toContainText('لا تضغطه الآن؛ سيأتي وقته');
+  await expect(tourPage.locator('.teacher-next')).toBeEnabled();
+  await tourContext.close();
 
-  await page.evaluate(({ code }) => {
-    localStorage.setItem('codeplay-progress-v1', JSON.stringify({
-      state: {
-        session: {
-          challengeId: 'first-word', sceneId: 'task-name', stepIndex: 0, code,
-          updatedAt: new Date().toISOString(),
-        },
-      },
-      version: 3,
-    }));
-    localStorage.setItem('codeplay-welcome-seen', 'true');
-  }, { code: starter });
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => (
+  const taskContext = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const taskPage = await taskContext.newPage();
+  await openScene(taskPage, 'task-name');
+  await expect.poll(() => taskPage.evaluate(() => (
     window as unknown as { __CODEPLAY_CONTEXT__?: { scene?: string; waiting?: string | null } }
   ).__CODEPLAY_CONTEXT__?.waiting)).toBe('run');
-  await expect(page.locator('.run-button')).toBeEnabled();
+  await expect(taskPage.locator('.run-button')).toBeEnabled();
+  await taskContext.close();
 });
 
 test('next is disabled during a run wait so the student focuses on running the code', async ({ page }) => {
@@ -134,50 +122,35 @@ test('next advances normally when the scene is waiting for next', async ({ page 
   await expect(page.locator('[data-learning-card="quick-check"]')).toBeVisible();
 });
 
-test('task-endl has a short question, collapsed example, and highlights both stream tokens', async ({ page }) => {
+test('task-endl has a short prediction question and a visible code example', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openScene(page, 'task-endl');
   const card = page.locator('[data-learning-card="quick-check"]');
   await expect(card).toBeVisible();
-  await expect(card).toHaveAttribute('data-question-id', 'endl-print');
-  await expect(card.locator('.quick-check-heading')).toHaveText('سؤال واحد');
+  await expect(card).toHaveAttribute('data-question-id', 'output-joined');
+  await expect(card.locator('.quick-check-overlay__header')).toContainText('سؤال سريع');
   await expect(card.locator('.learning-card-actions')).toHaveCount(0);
-  const inlineToken = card.locator('.teacher-code-token').first();
-  await expect(inlineToken).toHaveCSS('display', 'inline');
-  await expect(inlineToken.locator('code')).toHaveCSS('border-top-width', '0px');
-  await expect(inlineToken.locator('code')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
-  const prompt = (await card.locator('.quick-check-prompt').innerText()).trim();
-  expect(prompt).toContain('endl');
+  const prompt = (await card.locator('.quick-check-overlay__prompt').innerText()).trim();
+  expect(prompt).toContain('تتوقع');
   expect(Array.from(prompt).length).toBeLessThanOrEqual(100);
-  const example = card.locator('details.quick-check-example');
+  const example = card.locator('.quick-check-overlay__code');
   await expect(example).toBeVisible();
-  expect(await example.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
-  await expect(example.locator('pre')).toBeHidden();
-  await expect(example.locator('pre')).toContainText('cout');
-  await expect(example.locator('pre')).toContainText('<<');
-  await expect(example.locator('pre')).toContainText('endl');
+  await expect(example).toContainText('cout');
+  await expect(example).toContainText('<<');
+  await expect(card.locator('.quick-check-overlay__option')).toHaveCount(2);
 
-  await card.getByRole('button', { name: 'خطأ', exact: true }).click();
+  await card.getByRole('button', { name: 'النصان ملتصقان في السطر نفسه' }).click();
   await expect(card).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (
     window as unknown as { __CODEPLAY_CONTEXT__?: { waiting?: string | null } }
   ).__CODEPLAY_CONTEXT__?.waiting)).toBe('next');
   await page.locator('.teacher-next').click();
-  const choices = page.locator('.coach-choices button');
-  await expect(choices).toHaveCount(3);
-  const labels = await choices.allTextContents();
-  expect(labels).toEqual(['";"', '"<<"', '"<< endl;"']);
-  await choices.first().click();
-
-  await expect(page.locator('.cm-teacher-highlight').first()).toBeVisible();
-  await expect.poll(async () => {
-    const text = (await page.locator('.cm-teacher-highlight').allTextContents()).join(' ');
-    return text.includes('<<') && text.includes('endl') && !text.includes(';') && !text.includes('cout');
-  }).toBe(true);
-  expect(await page.locator('.cm-teacher-highlight.cm-teacher-soft')).toHaveCount(
-    await page.locator('.cm-teacher-highlight').count(),
-  );
+  await page.locator('.teacher-next').click();
+  await expect.poll(() => page.evaluate(() => (
+    window as unknown as { __CODEPLAY_CONTEXT__?: { scene?: string } }
+  ).__CODEPLAY_CONTEXT__?.scene)).toBe('no-endl');
+  await expect(page.locator('.teacher-message')).toContainText('endl');
 });
 
 test('teacher memory keeps two complete questions across reload in the director request', async ({ page }) => {

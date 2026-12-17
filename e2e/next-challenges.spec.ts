@@ -173,6 +173,7 @@ const mapCases = challengesByNumber.map((challenge) => ({
 }));
 
 test('map exposes nineteen playable challenges and every welcome is reachable', async ({ page }) => {
+  test.setTimeout(180_000);
   await page.goto('/#map');
   await expect(page.locator('.challenge-node')).toHaveCount(19);
   for (const item of mapCases) {
@@ -181,6 +182,8 @@ test('map exposes nineteen playable challenges and every welcome is reachable', 
     await page.locator('.preview-start').click();
     await expect(page.locator('h1')).toHaveText(item.fullTitle);
     await expect(page.locator('[data-question-id="welcome-name"]')).toHaveCount(0);
+    const pendingQuestion = page.locator('.quick-check-overlay__option').first();
+    if (await pendingQuestion.isVisible()) await pendingQuestion.click();
     await page.getByRole('button', { name: 'رجوع', exact: true }).click();
     await expect(page.locator('.map-screen')).toBeVisible();
   }

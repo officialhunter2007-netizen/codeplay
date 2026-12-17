@@ -32,7 +32,9 @@ const SAFE_KEYS = new Set([
   'bugId', 'bug_id', 'button', 'bytes', 'captured', 'capturedAt', 'challenge', 'codeFingerprint', 'codeLength', 'column',
   'compileOutputLength', 'concept', 'conceptCount', 'conceptMastery', 'concepts', 'consecutiveFirstTry', 'context', 'correct',
   'count', 'ctrl', 'data', 'deleted', 'devicePixelRatio', 'disabled', 'duration', 'durationMs', 'element',
-  'emotion', 'error', 'errorId', 'errorStats', 'error_id', 'errors', 'event', 'exitCode', 'failures', 'firstTrySuccess',
+  'emotion', 'error', 'errorId', 'errorStats', 'error_id', 'error_ids', 'errors', 'event', 'exitCode', 'failures', 'firstTrySuccess',
+  'source', 'attempt_number', 'concept_streak', 'position_streak', 'level', 'unclassified_count',
+  'compiler_error_count', 'remaining_hint', 'fix_offered', 'fix_accepted', 'fix_declined_count', 'recovered_after',
   'from', 'height', 'hintUsed', 'hints', 'hintsUsed', 'hit', 'htmlLength', 'id', 'inserted', 'insertedLength',
   'interests', 'key', 'keyCode', 'kind', 'language', 'lastWarmup', 'learningCard', 'length', 'level', 'limit',
   'line', 'max', 'meta', 'metaKey', 'misconception', 'misconceptionId', 'misconceptionStats', 'misconception_id',
@@ -134,7 +136,7 @@ function redactValue(value: unknown, key: string, depth: number): unknown {
     }
     if (isSensitiveCodeKey(childKey) || DROP_KEYS.has(normalized) || !SAFE_KEYS.has(childKey)) continue;
     if (typeof child === 'object' && child !== null && !CONTAINER_KEYS.has(childKey)
-      && !['errors', 'scrollPositions', 'recentChallenges', 'concepts', 'strengths', 'recurringErrors', 'misconceptions', 'interests', 'predictionAccuracy', 'errorStats', 'misconceptionStats'].includes(childKey)) {
+      && !['errors', 'error_ids', 'scrollPositions', 'recentChallenges', 'concepts', 'strengths', 'recurringErrors', 'misconceptions', 'interests', 'predictionAccuracy', 'errorStats', 'misconceptionStats'].includes(childKey)) {
       continue;
     }
     const redacted = redactValue(child, childKey, depth + 1);
