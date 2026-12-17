@@ -22,8 +22,14 @@ export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): 
     if (existing) {
       if (range) {
         const sameRange = existing.ranges.some((current) => current.line === range.line && current.from === range.from && current.to === range.to);
-        const sameLine = existing.ranges.some((current) => current.line === range.line);
-        if (!sameRange && (!sameLine || existing.id === 'smart_quote')) existing.ranges.push(range);
+        const sameIndex = existing.ranges.findIndex((current) => current.line === range.line);
+        if (!sameRange) {
+          if (sameIndex < 0 || existing.id === 'smart_quote') existing.ranges.push(range);
+          else {
+            const current = existing.ranges[sameIndex];
+            if ((range.to - range.from) > (current.to - current.from)) existing.ranges[sameIndex] = range;
+          }
+        }
       }
       existing.hasFix ||= Boolean(diagnostic.candidateFix);
       continue;

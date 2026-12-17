@@ -40,10 +40,17 @@ for (const provider of providers) {
   for (const item of cases.slice(0, limit)) {
     const result = resultOf(await executeSandbox({ code: item.code, language: 'cpp', timeoutMs: 1000, maxFiles: 1 }));
     const local = decideTeacher({ code: item.code, result });
-    const response = await explainWithModel({
+    let response = await explainWithModel({
       code: item.code, result, level: 2, fixAllowed: false,
       localCandidate: local.root ? { id: local.root.id, line: local.root.line, range: local.root.range } : undefined,
     }, undefined, modelProfiles[provider]);
+    for (let retry = 0; retry < 2 && response.source === 'fallback' && response.reasons.includes('provider_unavailable'); retry += 1) {
+      await sleep(12_000);
+      response = await explainWithModel({
+        code: item.code, result, level: 2, fixAllowed: false,
+        localCandidate: local.root ? { id: local.root.id, line: local.root.line, range: local.root.range } : undefined,
+      }, undefined, modelProfiles[provider]);
+    }
     const isAccepted = response.source === 'model_verified';
     if (isAccepted) accepted += 1;
     if (response.source === 'fallback') fallback += 1;
