@@ -34,9 +34,14 @@ async function ensureTeacherVisible(page: Page) {
   if (await toggle.isVisible()) await toggle.click();
 }
 
-async function runCode(page: Page) {
+async function runCode(page: Page, assertLevelOne = true) {
   await page.locator('.run-button').click();
-  await expect(page.locator('.teacher-message')).toContainText('تنصيص', { timeout: 20_000 });
+  const message = page.locator('.teacher-message');
+  await expect(message).toContainText('تنصيص', { timeout: 20_000 });
+  await expect(message).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
+  await expect(message).not.toContainText('المواضع التي تحتاج إصلاحاً');
+  if (assertLevelOne) await expect(message).toContainText('كم علامة تنصيص');
+  expect((await page.locator('.cm-teacher-error').allTextContents()).join('')).toBe('"عم"رو"');
   await ensureTeacherVisible(page);
 }
 
@@ -64,7 +69,7 @@ test('three failed runs never offer an early ghost on mobile', async ({ page }) 
   await page.setViewportSize({ width: 390, height: 844 });
   await openReference(page);
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    await runCode(page);
+    await runCode(page, attempt === 0);
     await expect(page.locator('[data-teacher-fix-offer]')).toHaveCount(0);
   }
   await expect(page).toHaveScreenshot('teacher-level-three-mobile.png', { maxDiffPixelRatio: 0.001 });
