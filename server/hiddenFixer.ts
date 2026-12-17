@@ -226,9 +226,26 @@ export function normalizeHiddenEdits(code: string, diagnostics: Diagnostic[], ed
   });
 }
 
+async function eliminateRedundantEdits(code: string, edits: HiddenEdit[]): Promise<HiddenEdit[]> {
+  if (edits.length <= 1) return edits;
+  const removable = new Set<number>();
+  for (let index = 0; index < edits.length; index += 1) {
+    const subset = edits.filter((_, candidate) => candidate !== index);
+    const applied = applyEdits(code, subset);
+    if (!applied.code) continue;
+    try {
+      if ((await compileWithBwrap(applied.code)).ok) removable.add(index);
+    } catch {
+      // Keep the edit when verification is unavailable.
+    }
+  }
+  return edits.filter((_, index) => !removable.has(index));
+}
+
 export async function buildHiddenPlan(input: HiddenFixInput, proposedEdits?: HiddenEdit[]): Promise<HiddenPlanResponse> {
   const diagnostics = collectTeacherDiagnostics({ code: input.code, result: input.result });
   const issues = issuesFromDiagnostics(diagnostics, input.code);
+  const allIssues = [...issues];
   const plan = createTeachingPlan(issues, input.studentLevel ?? 'steady', input.round ?? 1);
   const allEdits = proposedEdits
     ? normalizeHiddenEdits(input.code, diagnostics, proposedEdits)
@@ -243,10 +260,35 @@ export async function buildHiddenPlan(input: HiddenFixInput, proposedEdits?: Hid
     try {
       const compiled = await compileWithBwrap(current);
       if (compiled.ok) {
+        const minimalEdits = await eliminateRedundantEdits(input.code, allEdits);
+        const keptErrorIds = new Set(minimalEdits.map((edit) => edit.errorId).filter(Boolean));
+        const keptLinesById = new Map<string, Set<number>>();
+        for (const edit of minimalEdits) {
+          if (!edit.errorId) continue;
+          const lines = keptLinesById.get(edit.errorId) ?? new Set<number>();
+          lines.add(edit.line);
+          keptLinesById.set(edit.errorId, lines);
+        }
+        const countsById = new Map<string, number>();
+        for (const issue of allIssues) countsById.set(issue.id, (countsById.get(issue.id) ?? 0) + 1);
+        const minimalIssues = allIssues.filter((issue) => {
+          if (!keptErrorIds.has(issue.id)) return false;
+          if ((countsById.get(issue.id) ?? 0) <= 1) return true;
+          const issueLine = issue.ranges[0]?.line;
+          return issueLine != null && keptLinesById.get(issue.id)?.has(issueLine) === true;
+        });
+        const knownKeys = new Set(minimalIssues.map((issue) => `${issue.id}:${issue.ranges[0]?.line ?? 0}`));
+        const missingFromLaterRounds = allIssues.filter((issue) => keptErrorIds.has(issue.id)
+          && !knownKeys.has(`${issue.id}:${issue.ranges[0]?.line ?? 0}`));
+        const finalPlan = createTeachingPlan(
+          minimalIssues.length || missingFromLaterRounds.length ? [...minimalIssues, ...missingFromLaterRounds] : allIssues,
+          input.studentLevel ?? 'steady',
+          input.round ?? 1,
+        );
         const planToken = randomUUID();
         plans.set(planToken, {
-          edits: allEdits,
-          issues: plan.issues,
+          edits: minimalEdits,
+          issues: finalPlan.issues,
           expiresAt: Date.now() + 30 * 60_000,
           codeHash: current,
         });
@@ -254,7 +296,7 @@ export async function buildHiddenPlan(input: HiddenFixInput, proposedEdits?: Hid
           accepted: true,
           source: proposedEdits ? 'model_verified' : 'local_template',
           planToken,
-          plan,
+          plan: finalPlan,
           rounds: round,
           reasons: [],
         };
@@ -263,7 +305,17 @@ export async function buildHiddenPlan(input: HiddenFixInput, proposedEdits?: Hid
       const nextResult: ExecutionResult = {
         ok: false, stdout: '', stderr: '', compileOutput: compiled.diagnostics.map((item) => `main.cpp:${item.line ?? 1}:${item.column ?? 1}: error: ${item.rawMessage ?? ''}`).join('\n'), exitCode: 1, timedOut: false, durationMs: 0,
       };
-      const nextEdits = candidateHiddenEdits(current, collectTeacherDiagnostics({ code: current, result: nextResult }));
+      const nextDiagnostics = collectTeacherDiagnostics({ code: current, result: nextResult });
+      const nextIssues = issuesFromDiagnostics(nextDiagnostics, current);
+      const issueKeys = new Set(allIssues.map((issue) => `${issue.id}:${issue.ranges[0]?.line ?? 0}:${issue.ranges[0]?.from ?? 0}:${issue.ranges[0]?.to ?? 0}`));
+      for (const issue of nextIssues) {
+        const key = `${issue.id}:${issue.ranges[0]?.line ?? 0}:${issue.ranges[0]?.from ?? 0}:${issue.ranges[0]?.to ?? 0}`;
+        if (!issueKeys.has(key)) {
+          allIssues.push(issue);
+          issueKeys.add(key);
+        }
+      }
+      const nextEdits = candidateHiddenEdits(current, nextDiagnostics);
       const known = new Set(allEdits.map((edit) => `${edit.line}:${edit.from}:${edit.to}:${edit.replacement}`));
       pendingEdits = nextEdits.filter((edit) => {
         const key = `${edit.line}:${edit.from}:${edit.to}:${edit.replacement}`;

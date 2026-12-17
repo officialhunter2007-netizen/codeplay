@@ -1,3 +1,5 @@
+import { deepSeekApiKey, deepSeekBaseUrl, deepSeekModel } from './providerConfig';
+
 export type TeacherModelId = 'haiku' | 'sonnet' | 'deepseek';
 
 export interface ModelProfile {
@@ -19,7 +21,7 @@ export const modelProfiles: Record<TeacherModelId, ModelProfile> = {
     maxTokens: 1800, temperature: 0, thinking: { type: 'enabled', budget_tokens: 768 },
   },
   deepseek: {
-    provider: 'deepseek', model: process.env.DEEPSEEK_MODEL ?? 'deepseek-chat',
+    provider: 'deepseek', model: deepSeekModel(),
     maxTokens: 700, temperature: 0, jsonObject: true,
   },
 };
@@ -37,9 +39,9 @@ export const requestTeacherModel: ModelRequester = async (system, user, profile 
   const started = Date.now();
   const timeout = AbortSignal.timeout(6_000);
   if (profile.provider === 'deepseek') {
-    const key = process.env.DEEPSEEK_API_KEY;
+    const key = deepSeekApiKey();
     if (!key) throw new Error('model_unavailable');
-    const base = (process.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com').replace(/\/$/, '');
+    const base = deepSeekBaseUrl();
     const response = await fetch(`${base}/chat/completions`, {
       method: 'POST',
       signal: timeout,

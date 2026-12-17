@@ -58,11 +58,38 @@ export function planHighlightRanges(plan: TeachingPlan): CodeRange[] {
   })));
 }
 
+function countNoun(count: number, form: 'found' | 'remaining' | 'existing'): string {
+  if (count === 1) {
+    if (form === 'remaining') return 'بقي موضع واحد';
+    if (form === 'existing') return 'ما زال موضع واحد يحتاج';
+    return 'وجدت موضعاً واحداً يحتاج';
+  }
+  if (count === 2) {
+    if (form === 'remaining') return 'بقي موضعان';
+    if (form === 'existing') return 'ما زال موضعان يحتاجان';
+    return 'وجدت موضعين يحتاجان';
+  }
+  if (count <= 10) {
+    if (form === 'remaining') return `بقي ${count} مواضع`;
+    if (form === 'existing') return `ما زالت ${count} مواضع تحتاج`;
+    return `وجدت ${count} مواضع تحتاج`;
+  }
+  if (form === 'remaining') return `بقي ${count} موضعاً`;
+  if (form === 'existing') return `ما زالت ${count} موضعاً تحتاج`;
+  return `وجدت ${count} موضعاً تحتاج`;
+}
+
+function fixVerb(count: number): string {
+  return count === 1 ? 'أصلحه' : count === 2 ? 'أصلحهما' : 'أصلحها';
+}
+
 export function formatHiddenPlanMessage(plan: TeachingPlan, previousIssues?: TeachingIssue[]): string {
   const currentKeys = new Set(plan.issues.map(issueKey));
   const fixed = previousIssues?.filter((issue) => !currentKeys.has(issueKey(issue))) ?? [];
   const batchIssues = plan.batch.map((index) => plan.issues[index]).filter((issue): issue is TeachingIssue => Boolean(issue));
-  const chosen = batchIssues.length ? batchIssues : plan.issues.slice(0, 2);
+  const chosen = (batchIssues.length ? batchIssues : plan.issues.slice(0, 2))
+    .slice()
+    .sort((left, right) => (issueLine(left) ?? Number.MAX_SAFE_INTEGER) - (issueLine(right) ?? Number.MAX_SAFE_INTEGER));
 
   let prefix = '';
   if (previousIssues?.length) {
@@ -70,12 +97,12 @@ export function formatHiddenPlanMessage(plan: TeachingPlan, previousIssues?: Tea
     if (fixed.length) {
       const issue = fixed[0];
       const line = issueLine(issue);
-      prefix = `أصلحت ${fixedLabel(issue)}${line ? ` في السطر ${line}` : ''}. بقي ${plan.totalCount} ${plan.totalCount === 1 ? 'موضع' : 'مواضع'}؛ `;
+      prefix = `أصلحت ${fixedLabel(issue)}${line ? ` في السطر ${line}` : ''}. ${countNoun(plan.totalCount, 'remaining')}؛ `;
     } else {
-      prefix = `ما زالت ${plan.totalCount} ${plan.totalCount === 1 ? 'موضع يحتاج' : 'مواضع تحتاج'} مراجعة؛ `;
+      prefix = `${countNoun(plan.totalCount, 'existing')} مراجعة؛ `;
     }
   } else {
-    prefix = `قرأت كودك كله؛ وجدت ${plan.totalCount} ${plan.totalCount === 1 ? 'موضعاً يحتاج' : 'مواضع تحتاج'} مراجعة. `;
+    prefix = `قرأت كودك كله؛ ${countNoun(plan.totalCount, 'found')} مراجعة. `;
   }
 
   let batchText: string;
@@ -83,5 +110,5 @@ export function formatHiddenPlanMessage(plan: TeachingPlan, previousIssues?: Tea
   else if (chosen.length === 2) batchText = `لنبدأ بموضعين: ${describe(chosen[0])}؛ و${describe(chosen[1])}.`;
   else batchText = `لنبدأ بهذه المواضع: ${chosen.map(describe).join('؛ ')}.`;
 
-  return `${prefix}${batchText} أصلحه ثم شغّل.`;
+  return `${prefix}${batchText} ${fixVerb(chosen.length)} ثم شغّل.`;
 }

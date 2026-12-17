@@ -1408,7 +1408,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            signal: AbortSignal.timeout(6_500),
+            signal: AbortSignal.timeout(12_000),
             body: JSON.stringify({
               code: executedCode,
               result: {

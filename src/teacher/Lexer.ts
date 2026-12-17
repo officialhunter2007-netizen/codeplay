@@ -264,6 +264,9 @@ export function lexicalFindings(code: string, tokens = lexCpp(code)): StaticFind
 
 export function literalContents(code: string, tokens = lexCpp(code)): string[] {
   return tokens.filter((token) => (token.kind === 'string' || token.kind === 'char') && token.value.length >= 2)
-    .map((token) => token.value.slice(1, token.closed ? -1 : undefined))
+    .map((token) => {
+      const value = token.value.slice(1, token.closed ? -1 : undefined);
+      return token.closed ? value : value.replace(/[;,\s)\]}]+$/u, '');
+    })
     .filter((value) => /[\p{L}\p{N}]/u.test(value));
 }

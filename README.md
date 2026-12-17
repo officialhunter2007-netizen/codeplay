@@ -157,7 +157,7 @@ npm run check:tokens
 يعمل `/api/director` بمحاكي محلي عند غياب المفتاح، ويستخدم SSE فعلياً. للحي:
 
 ```bash
-AI_PROVIDER=anthropic ANTHROPIC_MODEL=anthropic/claude-haiku-5.5 ANTHROPIC_BASE_URL=https://api.tokenrouter.com/v1/messages ANTHROPIC_API_KEY=... npm start
+AI_PROVIDER=deepseek DEEPSEEK_MODEL=deepseek/deepseek-v4.1-flash-1214 DEEPSEEK_BASE_URL=https://api.tokenrouter.com/v1 ANTHROPIC_API_KEY=... npm start
 ```
 
-المعلم مضبوط على TokenRouter والنموذج `anthropic/claude-haiku-5.5` عبر مسار Anthropic `/v1/messages`. يلزم أن يكون للمفتاح رصيد يسمح بهذا النموذج؛ عند رفض المزود يعود المعلم تلقائياً إلى الرد المحلي الآمن بدلاً من تعطيل الدرس. راجع `src/packs/cpp/persona.md` و`prompt.md`. لا تضع المفتاح في أي متغير `VITE_*` أو في العميل، ولا في المستودع. يمكن ضبط `AI_TIMEOUT_MS`، و`ANTHROPIC_THINKING_MODE` اختياري ولا يُرسل افتراضياً.
+المعلم مضبوط على TokenRouter والنموذج `deepseek/deepseek-v4.1-flash-1214` عبر مسار OpenAI-compatible `/v1/chat/completions`. يلزم أن يكون للمفتاح رصيد يسمح بهذا النموذج؛ عند رفض المزود يعود المعلم تلقائياً إلى الرد المحلي الآمن بدلاً من تعطيل الدرس. راجع `src/packs/cpp/persona.md` و`prompt.md`. لا تضع المفتاح في أي متغير `VITE_*` أو في العميل، ولا في المستودع. يمكن ضبط `AI_TIMEOUT_MS`، ويُقرأ مفتاح TokenRouter من `ANTHROPIC_API_KEY` عندما يكون `DEEPSEEK_BASE_URL` على `tokenrouter.com`.

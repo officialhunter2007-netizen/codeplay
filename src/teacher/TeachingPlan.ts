@@ -14,8 +14,9 @@ export function rangeToken(code: string, range?: CodeRange): string {
 
 export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): TeachingIssue[] {
   const groups = new Map<string, TeachingIssue>();
+  const keyFor = (diagnostic: Diagnostic) => `${diagnostic.id}:${diagnostic.line ?? 'runtime'}`;
   for (const diagnostic of diagnostics) {
-    const key = diagnostic.id;
+    const key = keyFor(diagnostic);
     const existing = groups.get(key);
     const range = diagnostic.range ?? (diagnostic.line ? { line: diagnostic.line, from: diagnostic.column ?? 1, to: (diagnostic.column ?? 1) + 1 } : undefined);
     if (existing) {
@@ -47,9 +48,11 @@ export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): 
   const { root, remaining } = selectRoot(diagnostics);
   const ordered = root ? [root, ...remaining] : remaining;
   const seen = new Set<string>();
-  return ordered.map((diagnostic) => groups.get(diagnostic.id)!).filter((issue) => {
-    if (!issue || seen.has(issue.id)) return false;
-    seen.add(issue.id);
+  return ordered.map((diagnostic) => groups.get(keyFor(diagnostic))).filter((issue): issue is TeachingIssue => {
+    if (!issue) return false;
+    const key = issue.group;
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
   });
 }

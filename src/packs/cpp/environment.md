@@ -36,7 +36,7 @@
 
 ## دقة الحالة
 
-- اعتمد على `last_run` و`structured_errors` و`static_findings` فقط.
+- اعتمد على `snapshot.code` و`static_findings` و`source_findings` فقط؛ لا تتاح لك `last_run` أو `structured_errors` أو مخرجات التشغيل، فلا تدّعِ رؤيتها.
 - إذا وجد `stream_without_value` فالمشكلة أن `<<` لا يتبعها نص أو `endl`، وليست فاصلة منقوطة ناقصة.
 - إن لم يوجد تشغيل بعد، قل «لم نشغّل الكود بعد» ولا تقل إنه نجح أو فشل.
 - إن كان الكود سليماً ولم يُشغّل، وجّه الطالب إلى زر التشغيل وأضف `spotlight` على `run_button`.

@@ -116,7 +116,13 @@ export function collectTeacherDiagnostics(input: TeacherDecisionInput): Diagnost
   }
   const combined = [...staticFindings, ...compiler, ...runtime, ...logic];
   const strayLines = new Set(combined.filter((item) => item.id === 'stray_quote_inside_string' && item.line !== null).map((item) => item.line));
-  return combined.filter((item) => !(item.id === 'unterminated_string' && item.line !== null && strayLines.has(item.line)));
+  const lexicalLines = new Set(combined.filter((item) => item.cls === 'lexical' && item.line !== null && item.line !== undefined).map((item) => item.line));
+  return combined.filter((item) => {
+    if (item.id === 'unterminated_string' && item.line !== null && strayLines.has(item.line)) return false;
+    if (item.line !== null && item.line !== undefined && lexicalLines.has(item.line)
+      && (item.id === 'missing_semicolon' || item.id.startsWith('expected_'))) return false;
+    return true;
+  });
 }
 
 export function safeDecideTeacher(input: TeacherDecisionInput, decider: (value: TeacherDecisionInput) => TeacherDecision = decideTeacher): TeacherDecision | null {

@@ -9,6 +9,7 @@ import { classifyRuntime } from './RuntimeClassifier';
 import { levelFor } from './LevelPolicy';
 import { literalGuard, validateModelExplanation } from './ModelExplainer';
 import { formatHiddenPlanMessage, planHighlightRanges } from './HiddenPlanMessage';
+import { createTeachingPlan } from './TeachingPlan';
 import { applyCodeFix, literalsPreserved, validateFixShape } from './FixValidation';
 import { WorkQueue } from '../../server/WorkQueue';
 import { redactTelemetryEvent } from '../engine/telemetry';
@@ -150,10 +151,9 @@ describe('hidden plan messaging', () => {
     const message = formatHiddenPlanMessage(plan);
     expect(message).toContain('وجدت 5 مواضع');
     expect(message).toContain('لنبدأ بموضعين');
-    expect(message).toContain('السطر 9');
-    expect(message).toContain('السطر 5');
+    expect(message.indexOf('السطر 5')).toBeLessThan(message.indexOf('السطر 9'));
     expect(message).not.toContain('السطر 6');
-    expect(message.endsWith('أصلحه ثم شغّل.')).toBe(true);
+    expect(message.endsWith('أصلحهما ثم شغّل.')).toBe(true);
     const ranges = planHighlightRanges(plan);
     expect(ranges).toHaveLength(5);
     expect(ranges.filter((range) => range.style === 'glow')).toHaveLength(2);
@@ -162,6 +162,36 @@ describe('hidden plan messaging', () => {
     const progress = formatHiddenPlanMessage(next, baseIssues);
     expect(progress).toContain('أصلحت كلمة Cout في السطر 5');
     expect(progress).toContain('بقي 4 مواضع');
+    expect(progress).toContain('السطر 6');
+    expect(progress.endsWith('أصلحهما ثم شغّل.')).toBe(true);
+  });
+
+  it.each(Array.from({ length: 20 }, (_, index) => index + 1))('formats counts and action verb consistently for %i issues', (count) => {
+    const issues = Array.from({ length: count }, (_, index) => ({
+      id: `issue_${index}`,
+      group: `issue_${index}`,
+      cls: 'types' as const,
+      ranges: [{ line: count - index, from: 1, to: 2 }],
+      token: '',
+      hasFix: true,
+    }));
+    const expectedCount = count === 1 ? 'موضعاً واحداً يحتاج'
+      : count === 2 ? 'موضعين يحتاجان'
+        : count <= 10 ? `${count} مواضع تحتاج`
+          : `${count} موضعاً تحتاج`;
+    for (const level of ['struggling', 'steady', 'flying'] as const) {
+      const batchSize = count > 8 ? 1 : level === 'struggling' ? 1 : level === 'steady' ? Math.min(2, count) : Math.min(4, count);
+      const verb = batchSize === 1 ? 'أصلحه' : batchSize === 2 ? 'أصلحهما' : 'أصلحها';
+      const plan = createTeachingPlan(issues, level);
+      const message = formatHiddenPlanMessage(plan);
+      expect(plan.totalCount).toBe(count);
+      expect(message).toContain(`وجدت ${expectedCount} مراجعة`);
+      expect(message.endsWith(`${verb} ثم شغّل.`)).toBe(true);
+      if (count > 1) {
+        const match = /في السطر (\d+)/g.exec(message);
+        expect(match?.[1]).toBe(String(count - batchSize + 1));
+      }
+    }
   });
 });
 

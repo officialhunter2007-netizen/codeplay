@@ -5,6 +5,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { answerCodeQuestion, answerConceptQuestion } from '../src/engine/ErrorCoach';
 import { logSessionEvent, sessionIdFromRequest } from './sessionLog';
 import { flagsStore } from './flags';
+import { deepSeekApiKey, deepSeekBaseUrl, deepSeekModel } from './providerConfig';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const persona = readFileSync(path.resolve(directory, '../src/packs/cpp/persona.md'), 'utf8');
@@ -15,8 +16,8 @@ const DEFAULT_MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5';
 const MESSAGES_URL = process.env.ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com/v1/messages';
 const THINKING_MODE = process.env.ANTHROPIC_THINKING_MODE?.trim();
 const AI_PROVIDER = (process.env.AI_PROVIDER ?? (process.env.DEEPSEEK_API_KEY ? 'deepseek' : 'anthropic')).toLowerCase();
-const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL ?? 'deepseek-chat';
-const DEEPSEEK_URL = `${(process.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com').replace(/\/$/, '')}/chat/completions`;
+const DEEPSEEK_MODEL = deepSeekModel();
+const DEEPSEEK_URL = `${deepSeekBaseUrl()}/chat/completions`;
 const DEFAULT_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS ?? (AI_PROVIDER === 'deepseek' ? 25_000 : 4_000));
 const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 80);
 const ALLOWED_ACTIONS = new Set([
@@ -252,7 +253,7 @@ export async function registerDirector(app: FastifyInstance, getPredictionCount:
     }
 
     const apiKey = AI_PROVIDER === 'deepseek'
-      ? process.env.DEEPSEEK_API_KEY
+      ? deepSeekApiKey()
       : process.env.ANTHROPIC_API_KEY;
     if (!apiKey || process.env.AI_MOCK === 'true') {
       const actions = mockActions(body, allowed);
@@ -325,7 +326,6 @@ export async function registerDirector(app: FastifyInstance, getPredictionCount:
       }
       let jsonLines = '';
       let rawOutput = '';
-      let parseFailure = '';
       const actions: Action[] = [];
       const usage: Usage = { input: 0, output: 0, cachedInput: 0 };
       const visualActions = new Set(['spotlight', 'highlight_range', 'highlight_text', 'highlight_output', 'blur', 'unblur', 'diff_output']);
@@ -369,9 +369,8 @@ export async function registerDirector(app: FastifyInstance, getPredictionCount:
           } else {
             send(reply, 'tool', { action });
           }
-        } catch (error) {
+        } catch {
           // The final unterminated JSON line is retried after the stream.
-          parseFailure = error instanceof Error ? `${error.message}:${clean.slice(0, 120)}` : 'parse_error';
         }
       };
 
@@ -456,9 +455,7 @@ export async function registerDirector(app: FastifyInstance, getPredictionCount:
           provider: AI_PROVIDER,
           contentType: response.headers.get('content-type'),
           rawLength: rawOutput.length,
-          partialLine: jsonLines.slice(0, 500),
-          parsedActions: actions,
-          parseFailure,
+          actionCount: actions.length,
         }, 'Director invalid output received');
         throw new Error('invalid_director_actions');
       }

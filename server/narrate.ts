@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FastifyInstance } from 'fastify';
 import { logSessionEvent, sessionIdFromRequest } from './sessionLog';
+import { deepSeekApiKey, deepSeekBaseUrl, deepSeekModel } from './providerConfig';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const persona = readFileSync(path.resolve(directory, '../src/packs/cpp/persona.md'), 'utf8');
@@ -10,8 +11,8 @@ const environmentMap = readFileSync(path.resolve(directory, '../src/packs/cpp/en
 const humanity = readFileSync(path.resolve(directory, '../src/packs/cpp/humanity.md'), 'utf8');
 
 const AI_PROVIDER = (process.env.AI_PROVIDER ?? (process.env.DEEPSEEK_API_KEY ? 'deepseek' : 'anthropic')).toLowerCase();
-const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL ?? 'deepseek-chat';
-const DEEPSEEK_URL = `${(process.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com').replace(/\/$/, '')}/chat/completions`;
+const DEEPSEEK_MODEL = deepSeekModel();
+const DEEPSEEK_URL = `${deepSeekBaseUrl()}/chat/completions`;
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5';
 const ANTHROPIC_URL = process.env.ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com/v1/messages';
 const TIMEOUT_MS = Number(process.env.AI_NARRATE_TIMEOUT_MS ?? 12_000);
@@ -127,7 +128,7 @@ function enforceInterfaceNames(beat: Beat, value: string): string {
 }
 
 async function callDeepSeek(system: string, user: string): Promise<string> {
-  const apiKey = process.env.DEEPSEEK_API_KEY;
+  const apiKey = deepSeekApiKey();
   if (!apiKey) throw new Error('missing_deepseek_key');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -222,7 +223,7 @@ export async function registerNarration(app: FastifyInstance): Promise<void> {
     if (!beats.length) return reply.code(400).send({ error: 'beats_required' });
     const context = record(body.context);
     const mock = process.env.AI_MOCK === 'true'
-      || (AI_PROVIDER === 'deepseek' ? !process.env.DEEPSEEK_API_KEY : !process.env.ANTHROPIC_API_KEY);
+      || (AI_PROVIDER === 'deepseek' ? !deepSeekApiKey() : !process.env.ANTHROPIC_API_KEY);
     if (mock) {
       logSessionEvent(session, 'teacher.narration.response', { mode: 'mock', lines: beats.map((beat) => ({ id: beat.id, text: beat.text })) });
       return reply.send({ mode: 'mock', lines: beats.map((beat) => ({ id: beat.id, text: beat.text })) });
