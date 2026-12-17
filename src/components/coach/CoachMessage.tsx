@@ -24,7 +24,7 @@ export function CoachMessage({ text, revealing, emotion = 'welcome', status = 'i
           {coachStatusLabel[status]}
         </span>
       </div>
-      <div className="coach-message teacher-message" aria-busy={revealing} aria-live="off">
+      <div className="coach-message teacher-message" aria-busy={revealing} aria-live="off" data-decision-message={text}>
         <TeacherRichText text={text} revealing={revealing} />
         {revealing && <span className="coach-caret" aria-hidden="true" />}
       </div>

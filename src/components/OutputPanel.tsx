@@ -3,6 +3,7 @@ import { AlertCircle, Check, ChevronLeft, Circle, Eraser, Keyboard, LoaderCircle
 import { ar } from '../i18n/ar';
 import type { ExecutionResult, ProgrammingLanguage } from '../types/scene';
 import { parseCompilerErrors } from '../engine/ErrorCoach';
+import { decodeCompilerUnicode, sanitizeCompilerOutput } from '../teacher/DiagnosticsCollector';
 import InteractiveTerminal from './InteractiveTerminal';
 
 const OUTPUT_LINE_LIMIT = 200;
@@ -18,6 +19,7 @@ export interface OutputPanelProps {
   showInput: boolean;
   blurred: boolean;
   highlighted: boolean;
+  diagnostic?: { message: string; line?: number | null } | null;
   actionsLocked?: boolean;
   /** onSubmit sends stdin to the active run; onRun below always starts a new run. */
   interactive?: { awaitingInput: boolean; onSubmit: () => void; onCancel?: () => void };
@@ -72,6 +74,7 @@ export default function OutputPanel({
   showInput,
   blurred,
   highlighted,
+  diagnostic = null,
   actionsLocked = false,
   interactive,
   onStdin,
@@ -83,9 +86,11 @@ export default function OutputPanel({
   const [expandedResult, setExpandedResult] = useState<ExecutionResult | null>(null);
   const outputId = useId();
   const runtimeCrash = Boolean(result && !result.ok && result.signal);
-  const compileError = result && !result.ok && (runtimeCrash || (!result.timedOut && (result.compileOutput || result.stderr)))
-    ? friendlyCompileError(result, code, language)
-    : null;
+  const compileError = diagnostic
+    ? { line: diagnostic.line != null ? String(diagnostic.line) : undefined, message: diagnostic.message }
+    : result && !result.ok && (runtimeCrash || (!result.timedOut && (result.compileOutput || result.stderr)))
+      ? friendlyCompileError(result, code, language)
+      : null;
   const outputText = result?.stdout ?? '';
   const fullOutputText = result?.fullStdout ?? outputText;
   const { lines, count: availableLineCount } = outputLines(fullOutputText);
@@ -94,9 +99,13 @@ export default function OutputPanel({
   const showAllLines = expandedResult === result;
   const visibleOutput = hasHiddenLines && expandedResult === null ? lines.slice(0, OUTPUT_LINE_LIMIT).join('\n') : fullOutputText;
   const hiddenLineCount = Math.max(0, count - OUTPUT_LINE_LIMIT);
+  const rawTechnical = result?.compileOutput?.trim() ? result.compileOutput : result?.stderr ?? '';
+  const cleanedTechnical = decodeCompilerUnicode(cleanTechnicalDetails(rawTechnical));
   const technicalText = runtimeCrash
     ? ''
-    : cleanTechnicalDetails(result?.compileOutput?.trim() ? result.compileOutput : result?.stderr ?? '');
+    : language === 'cpp'
+      ? sanitizeCompilerOutput(rawTechnical).text || cleanedTechnical
+      : cleanedTechnical;
   const showTechnicalDetails = !reference && Boolean(technicalText) && Boolean(result?.timedOut || result?.error || compileError);
 
   return (
@@ -134,9 +143,14 @@ export default function OutputPanel({
               <div className="friendly-output-error" role="status"><AlertCircle size={20} aria-hidden="true" /><p>{result.error || ar.connectionError}</p></div>
             )}
             {compileError && (
-              <div className="compile-error-content" role="status" aria-live="polite">
-                <div className="friendly-output-error"><AlertCircle size={20} aria-hidden="true" /><p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p></div>
-                {!reference && !runtimeCrash && <pre className={`compile-output${outputText ? '' : ' program-output'}`} dir="ltr" role="document" aria-label="رسالة المترجم">{technicalText}</pre>}
+              <div
+                className="compile-error-content"
+                role="status"
+                aria-live="polite"
+                data-diagnostic-source={diagnostic ? 'teacher-decision' : 'legacy'}
+                data-diagnostic-message={diagnostic?.message ?? ''}
+              >
+                <div className="friendly-output-error"><AlertCircle size={20} aria-hidden="true" /><p>{diagnostic ? compileError.message : <>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</>}</p></div>
               </div>
             )}
             {((interactive && (!compileError || Boolean(outputText))) || outputText) && (
@@ -195,7 +209,7 @@ export default function OutputPanel({
             {!interactive && result?.ok && !outputText && !result.timedOut && <pre className="program-output is-empty" dir="rtl">البرنامج انتهى دون أن يطبع شيئاً.</pre>}
             {showTechnicalDetails && (
               <details className="raw-error" data-technical-details>
-                <summary>تفاصيل المترجم والتنفيذ <ChevronLeft size={13} aria-hidden="true" /></summary>
+                <summary>تفاصيل تقنية <ChevronLeft size={13} aria-hidden="true" /></summary>
                 <pre className="technical-output" dir="ltr">{technicalText}</pre>
               </details>
             )}

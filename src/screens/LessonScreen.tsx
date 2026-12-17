@@ -40,8 +40,9 @@ import { applyCodeReplacements, behavioralConditionKey, evaluateCheck } from '..
 import { createLiveSnapshot, verifySnapshotAnchor, type EditorSelection, type LiveSnapshot } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets } from '../engine/ranges';
 import { answerCodeQuestion, coachError, confirmedFixInstruction, detectTriangleMistake, inspectCode, parseCompilerErrors, recoverBrokenCoutProgram, reviewWholeCode, type StructuredError } from '../engine/ErrorCoach';
-import type { TeacherSource } from '../teacher/types';
+import type { TeacherSource, TeachingIssue, TeachingPlan } from '../teacher/types';
 import { safeDecideTeacher } from '../teacher/TeacherDecision';
+import { formatHiddenPlanMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
 import { alternativeExplanations, InteractionScheduler, triangleVariants, variantForLevel, type Difficulty, type TriangleVariant } from '../engine/AdaptiveLearning';
@@ -569,6 +570,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   observerRef.current ??= new StudentObserver(useProgressStore.getState().studentCard);
   const [code, setCode] = useState(codeRef.current);
   const [result, setResult] = useState<ExecutionResult | null>(null);
+  const [outputDiagnostic, setOutputDiagnostic] = useState<{ message: string; line?: number | null } | null>(null);
+  const hiddenPlanRef = useRef<{ issues: TeachingIssue[] } | null>(null);
   const [referenceOutput, setReferenceOutput] = useState<ReferenceOutputRequest | null>(null);
   const [running, setRunning] = useState(false);
   const [runUnlocked, setRunUnlocked] = useState(initialRunUnlocked);
@@ -1293,19 +1296,20 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     });
   }
 
-  function completeExecution(
+  async function completeExecution(
     execution: ExecutionResult,
     input: string,
     executedCode: string,
     generation: number,
     snapshot: RunSnapshot,
     automatic = false,
-  ): void {
+  ): Promise<void> {
     if (!isRunSnapshotCurrent(snapshot)) return;
     codeAtLastRunRef.current = executedCode;
     stdinAtLastRunRef.current = input;
     resultRef.current = execution;
     setResult(execution);
+    setOutputDiagnostic(null);
     runningRef.current = false;
     setRunning(false);
     lastActivityRef.current = Date.now();
@@ -1368,7 +1372,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const feedback = coachError(error, Math.max(1, observed.signals.same_error_streak));
       const sourceFindings = worldId === 'cpp' ? inspectCode(executedCode) : [];
       const sourceConfirmed = sourceFindings.some((finding) => finding.id === error.error_id);
-      const teacherDecision = worldId === 'cpp' && teacherFlag('TEACHER_V2')
+      let teacherDecision = worldId === 'cpp' && teacherFlag('TEACHER_V2')
         ? safeDecideTeacher({
           code: executedCode,
           result: execution,
@@ -1383,9 +1387,56 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           studentLevel: observed.level,
         })
         : null;
+      let hiddenPlan: TeachingPlan | null = null;
+      let hiddenPlanMessage: string | null = null;
+      let hiddenHighlightRanges: CodeRange[] | null = null;
+      const shouldTryHiddenPlan = Boolean(
+        teacherDecision
+        && teacherFlag('HIDDEN_FIX')
+        && (errors.length > 1
+          || inspectCode(executedCode).length > 1
+          || teacherDecision.root?.confidence !== 'high'
+          || teacherDecision.root?.id === 'unclassified_error'
+          || teacherDecision.root?.id === 'logic_wrong_output'),
+      );
+      if (shouldTryHiddenPlan) {
+        try {
+          const hiddenResponse = await fetch('/api/teacher/hidden-fix', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(6_500),
+            body: JSON.stringify({
+              code: executedCode,
+              result: {
+                ok: execution.ok,
+                stdout: execution.stdout.slice(0, 12_000),
+                stderr: execution.stderr.slice(0, 12_000),
+                compileOutput: execution.compileOutput.slice(0, 12_000),
+                exitCode: execution.exitCode,
+                timedOut: execution.timedOut,
+                durationMs: execution.durationMs,
+              },
+              goal: currentSceneRef.current.goal ?? currentSceneRef.current.title ?? activeChallenge.title,
+              studentLevel: observed.level,
+            }),
+          });
+          if (hiddenResponse.ok) {
+            const payload = await hiddenResponse.json() as { accepted?: boolean; plan?: TeachingPlan };
+            if (payload.accepted && payload.plan && payload.plan.issues.length > 1) {
+              hiddenPlan = payload.plan;
+              hiddenPlanMessage = formatHiddenPlanMessage(payload.plan, hiddenPlanRef.current?.issues);
+              hiddenPlanRef.current = { issues: payload.plan.issues };
+              hiddenHighlightRanges = planHighlightRanges(payload.plan);
+            }
+          }
+        } catch {
+          // Fail closed to the single-root TeacherDecision/local message.
+        }
+      }
       // Use the structured compiler facts for this local diagnostic only. The
       // execution object is never added to narrationContext or director requests.
-      const clearMessage = teacherDecision?.message ?? (worldId === 'cpp' ? reviewWholeCode(executedCode, execution) : null);
+      const clearMessage = hiddenPlanMessage ?? teacherDecision?.message ?? (worldId === 'cpp' ? reviewWholeCode(executedCode, execution) : null);
       const autoKey = `${error.error_id}:${error.highlight.line}:${error.highlight.from}`;
       const fix = error.suggested_fix ?? '';
       const fixRange = error.highlight;
@@ -1446,14 +1497,25 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         if (clearMessage) void setMessage(clearMessage, 'empathetic', 'diagnostic');
       }
       setEmotion(shouldOfferFix || shouldOfferRecovery ? 'encouraging' : 'empathetic');
-      const diagnosticRange = shouldOfferRecovery
-        ? wholeProgramRepair.fixRange
-        : teacherDecision
-          ? teacherDecision.highlights[0]
-          : errors[0].highlight;
-      if (diagnosticRange) editorRef.current?.highlightRange({ ...diagnosticRange, style: 'error' });
-      else editorRef.current?.clearHighlights();
-      useProgressStore.getState().recordLearningEvent('error_coached', { error: teacherDecision?.root?.id ?? errors[0].error_id, level: teacherDecision?.level ?? feedback.level });
+      setOutputDiagnostic(teacherDecision && clearMessage
+        ? { message: clearMessage, line: hiddenPlan ? null : teacherDecision.root?.line ?? null }
+        : null);
+      if (hiddenHighlightRanges) {
+        editorRef.current?.highlightRanges(hiddenHighlightRanges);
+      } else {
+        const diagnosticRange = shouldOfferRecovery
+          ? wholeProgramRepair.fixRange
+          : teacherDecision
+            ? teacherDecision.highlights[0]
+            : errors[0].highlight;
+        if (diagnosticRange) editorRef.current?.highlightRange({ ...diagnosticRange, style: 'error' });
+        else editorRef.current?.clearHighlights();
+      }
+      useProgressStore.getState().recordLearningEvent('error_coached', {
+        error: teacherDecision?.root?.id ?? errors[0].error_id,
+        level: teacherDecision?.level ?? feedback.level,
+        ...(hiddenPlan ? { hidden_count: hiddenPlan.totalCount, remaining_hint: hiddenPlan.totalCount > 1 } : {}),
+      });
     } else if (execution.ok && behavioralCheck && !checkPassed && wait?.event === 'run') {
       useProgressStore.getState().recordLearningEvent('behavioral_tests_failed', {
         scene: snapshot.sceneId,
@@ -2896,6 +2958,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           <OutputPanel
             result={result}
             running={running}
+            diagnostic={result && !result.ok ? outputDiagnostic : null}
             code={code}
             language={worldId}
             stdin={awaitingInput ? interactiveInput : stdin}

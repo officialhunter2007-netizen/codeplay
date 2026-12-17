@@ -84,6 +84,8 @@ export async function registerTeacherRoutes(app: FastifyInstance): Promise<void>
       goal: text(body.goal, 400),
       studentLevel: ['struggling', 'steady', 'flying'].includes(String(body.studentLevel)) ? body.studentLevel as 'struggling' | 'steady' | 'flying' : 'steady' as const,
     };
+    const deterministic = await buildHiddenPlan(input);
+    if (deterministic.accepted) return deterministic;
     let edits: HiddenEdit[] | undefined;
     if (process.env.AI_MOCK !== 'true' && process.env.DEEPSEEK_API_KEY) {
       try {
@@ -97,7 +99,7 @@ export async function registerTeacherRoutes(app: FastifyInstance): Promise<void>
         edits = undefined;
       }
     }
-    return buildHiddenPlan(input, edits);
+    return edits ? buildHiddenPlan(input, edits) : deterministic;
   });
 
   app.post('/api/teacher/hidden-fix/reveal', async (request, reply) => {

@@ -8,6 +8,7 @@ import { reviewWholeCode } from '../engine/ErrorCoach';
 import { classifyRuntime } from './RuntimeClassifier';
 import { levelFor } from './LevelPolicy';
 import { literalGuard, validateModelExplanation } from './ModelExplainer';
+import { formatHiddenPlanMessage, planHighlightRanges } from './HiddenPlanMessage';
 import { applyCodeFix, literalsPreserved, validateFixShape } from './FixValidation';
 import { WorkQueue } from '../../server/WorkQueue';
 import { redactTelemetryEvent } from '../engine/telemetry';
@@ -99,7 +100,7 @@ describe('TeacherDecision', () => {
     expect(decision.root?.id).toBe('stray_quote_inside_string');
     expect(decision.highlights[0]).toEqual({ line: 5, from: 13, to: 20 });
     expect(decision.telemetry.error_ids).toContain('stray_quote_inside_string');
-    expect(decision.othersMayExist).toBe(true);
+    expect(decision.othersMayExist).toBe(false);
   });
 
   it('classifies runtime failures without inventing a source line 1', () => {
@@ -132,6 +133,35 @@ describe('TeacherDecision', () => {
     expect(levelFor({ positionStreak: 2 })).toBe(2);
     expect(levelFor({ positionStreak: 3 })).toBe(3);
     expect(levelFor({ positionStreak: 1, helpClicks: 2, previousLevel: 1 })).toBe(2);
+  });
+});
+
+describe('hidden plan messaging', () => {
+  const baseIssues = [
+    { id: 'stray_quote_inside_string', group: 'stray_quote_inside_string', cls: 'lexical' as const, ranges: [{ line: 9, from: 13, to: 20 }], token: 'رو', hasFix: true },
+    { id: 'cout_not_declared', group: 'cout_not_declared', cls: 'names' as const, ranges: [{ line: 5, from: 5, to: 9 }], token: 'Cout', hasFix: true },
+    { id: 'misspelled_std_name', group: 'misspelled_std_name', cls: 'names' as const, ranges: [{ line: 6, from: 5, to: 8 }], token: 'cot', hasFix: true },
+    { id: 'wrong_stream_direction', group: 'wrong_stream_direction', cls: 'stream' as const, ranges: [{ line: 7, from: 10, to: 12 }], token: '>>', hasFix: true },
+    { id: 'missing_semicolon', group: 'missing_semicolon', cls: 'stream' as const, ranges: [{ line: 8, from: 19, to: 19 }], token: '', hasFix: true },
+  ];
+
+  it('reports the real count, one/two-batch explanation, all highlights, and progress after a fix', () => {
+    const plan = { issues: baseIssues, batch: [0, 1], totalCount: 5, round: 1 };
+    const message = formatHiddenPlanMessage(plan);
+    expect(message).toContain('وجدت 5 مواضع');
+    expect(message).toContain('لنبدأ بموضعين');
+    expect(message).toContain('السطر 9');
+    expect(message).toContain('السطر 5');
+    expect(message).not.toContain('السطر 6');
+    expect(message.endsWith('أصلحه ثم شغّل.')).toBe(true);
+    const ranges = planHighlightRanges(plan);
+    expect(ranges).toHaveLength(5);
+    expect(ranges.filter((range) => range.style === 'glow')).toHaveLength(2);
+    expect(ranges.filter((range) => range.style === 'soft')).toHaveLength(3);
+    const next = { issues: baseIssues.filter((issue) => issue.id !== 'cout_not_declared'), batch: [0, 1], totalCount: 4, round: 2 };
+    const progress = formatHiddenPlanMessage(next, baseIssues);
+    expect(progress).toContain('أصلحت كلمة Cout في السطر 5');
+    expect(progress).toContain('بقي 4 مواضع');
   });
 });
 

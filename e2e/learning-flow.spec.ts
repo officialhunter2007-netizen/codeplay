@@ -516,10 +516,13 @@ test('quote errors and code questions replace the coach message automatically wi
   await page.keyboard.insertText(openQuoteCode);
   await page.locator('.run-button').click();
 
-  const outputError = page.locator('.output-panel .program-output');
-  await expect(outputError).toContainText(/missing terminating|unterminated|error/i, { timeout: 20_000 });
-  await expect(outputError).toContainText(/مرحبا|<<|main\.cpp|السطر 5/);
+  const outputError = page.locator('.output-panel .compile-error-content');
+  await expect(outputError).toContainText(/علامة (?:التنصيص|تنصيص)/, { timeout: 20_000 });
   await expect(outputError).not.toContainText(/فاصلة منقوطة/);
+  const technical = page.locator('.output-panel [data-technical-details]');
+  await expect(technical).not.toHaveAttribute('open', '');
+  await expect(technical.locator('.technical-output')).toContainText(/missing terminating|unterminated|error/i);
+  await expect(technical.locator('.technical-output')).not.toContainText('main.cpp.cpp');
   await expect(message).toContainText(/علامة (?:التنصيص|تنصيص)/);
   await expect(message).toContainText(/مرحبا|<< endl|السطر 5/);
   await expect(message).not.toContainText(/فاصلة منقوطة/);

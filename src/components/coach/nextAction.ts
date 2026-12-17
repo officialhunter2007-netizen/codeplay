@@ -17,7 +17,7 @@ export function nextActionSentence(waiting?: WaitSpec | null): string {
     case 'interests':
       return 'اختر اهتماماً أو أكمل بأمثلة محايدة.';
     case 'run':
-      return 'شغّل البرنامج بعد إكمال المهمة.';
+      return 'أصلحه ثم شغّل.';
     default:
       return '';
   }
@@ -44,7 +44,7 @@ function correctionSentence(waiting?: WaitSpec | null): string {
     case 'bug_hunt': return 'المطلوب الآن تحديد موضع الخطأ.';
     case 'prediction': return 'المطلوب الآن اختيار توقع.';
     case 'interests': return 'المطلوب الآن اختيار اهتمام.';
-    case 'run': return 'المطلوب الآن تشغيل البرنامج.';
+    case 'run': return 'أصلحه ثم شغّل.';
     default: return '';
   }
 }

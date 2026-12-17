@@ -19,7 +19,9 @@ export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): 
     const existing = groups.get(key);
     const range = diagnostic.range ?? (diagnostic.line ? { line: diagnostic.line, from: diagnostic.column ?? 1, to: (diagnostic.column ?? 1) + 1 } : undefined);
     if (existing) {
-      if (range) existing.ranges.push(range);
+      if (range && !existing.ranges.some((current) => current.line === range.line && current.from === range.from && current.to === range.to)) {
+        existing.ranges.push(range);
+      }
       existing.hasFix ||= Boolean(diagnostic.candidateFix);
       continue;
     }
@@ -32,9 +34,24 @@ export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): 
       hasFix: Boolean(diagnostic.candidateFix),
     });
   }
+  for (const issue of groups.values()) {
+    issue.ranges = issue.ranges.filter((range, index, all) => !all.some((other, otherIndex) =>
+      otherIndex !== index && other.line === range.line && other.from <= range.from && other.to >= range.to
+      && (other.to - other.from) > (range.to - range.from)));
+    const best = [...issue.ranges].sort((left, right) => (right.to - right.from) - (left.to - left.from))[0];
+    if (best && (issue.id === 'misspelled_std_name' || issue.id === 'cout_not_declared' || issue.id === 'wrong_stream_direction' || issue.token.length <= 1)) {
+      const token = rangeToken(code, best);
+      if (token) issue.token = token;
+    }
+  }
   const { root, remaining } = selectRoot(diagnostics);
   const ordered = root ? [root, ...remaining] : remaining;
-  return ordered.map((diagnostic) => groups.get(diagnostic.id)!).filter(Boolean);
+  const seen = new Set<string>();
+  return ordered.map((diagnostic) => groups.get(diagnostic.id)!).filter((issue) => {
+    if (!issue || seen.has(issue.id)) return false;
+    seen.add(issue.id);
+    return true;
+  });
 }
 
 export function createTeachingPlan(issues: TeachingIssue[], studentLevel: 'struggling' | 'steady' | 'flying', round = 1): TeachingPlan {

@@ -35,12 +35,28 @@ async function ensureTeacherVisible(page: Page) {
 }
 
 async function runCode(page: Page, assertLevelOne = true) {
-  await page.locator('.run-button').click();
   const message = page.locator('.teacher-message');
+  const before = await message.getAttribute('data-decision-message').catch(() => null);
+  await page.locator('.run-button').click();
+  if (before) {
+    await expect.poll(async () => await message.getAttribute('data-decision-message'), { timeout: 20_000 }).not.toBe(before);
+  }
   await expect(message).toContainText('تنصيص', { timeout: 20_000 });
   await expect(message).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
   await expect(message).not.toContainText('المواضع التي تحتاج إصلاحاً');
+  await expect(message).not.toContainText('شغّل البرنامج بعد إكمال المهمة');
   if (assertLevelOne) await expect(message).toContainText('كم علامة تنصيص');
+  const teacherMessage = await message.getAttribute('data-decision-message');
+  expect(teacherMessage).toBeTruthy();
+  const panelError = page.locator('.compile-error-content');
+  await expect(panelError).toHaveAttribute('data-diagnostic-source', 'teacher-decision');
+  await expect(panelError).toHaveAttribute('data-diagnostic-message', teacherMessage!, { timeout: 5_000 });
+  expect(await panelError.getAttribute('data-diagnostic-message')).toBe(teacherMessage);
+  const technical = page.locator('[data-technical-details]');
+  await expect(technical).toBeVisible();
+  expect(await technical.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  await expect(technical.locator('.technical-output')).toContainText('missing terminating');
+  await expect(panelError).not.toContainText('missing terminating');
   expect((await page.locator('.cm-teacher-error').allTextContents()).join('')).toBe('"عم"رو"');
   await ensureTeacherVisible(page);
 }
@@ -58,7 +74,8 @@ for (const viewport of [
     await runCode(page);
     await expect(page.locator('.teacher-message')).toBeVisible();
     await expect(page.locator('.cm-teacher-error').first()).toBeVisible();
-    await expect(page.locator('.output-panel')).toContainText('missing terminating');
+    await expect(page.locator('.compile-error-content')).toContainText('تنصيص');
+    await expect(page.locator('.compile-error-content')).not.toContainText('missing terminating');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await expect(page).toHaveScreenshot(`teacher-reference-${viewport.width}x${viewport.height}.png`, { maxDiffPixelRatio: 0.001 });

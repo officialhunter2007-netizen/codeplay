@@ -114,7 +114,9 @@ export function collectTeacherDiagnostics(input: TeacherDecisionInput): Diagnost
       confidence: 'high', cls: 'logic', params: { message },
     });
   }
-  return [...staticFindings, ...compiler, ...runtime, ...logic];
+  const combined = [...staticFindings, ...compiler, ...runtime, ...logic];
+  const strayLines = new Set(combined.filter((item) => item.id === 'stray_quote_inside_string' && item.line !== null).map((item) => item.line));
+  return combined.filter((item) => !(item.id === 'unterminated_string' && item.line !== null && strayLines.has(item.line)));
 }
 
 export function safeDecideTeacher(input: TeacherDecisionInput, decider: (value: TeacherDecisionInput) => TeacherDecision = decideTeacher): TeacherDecision | null {
@@ -147,6 +149,7 @@ export function decideTeacher(input: TeacherDecisionInput): TeacherDecision {
     message = `أصلحت خطأً سابقاً، وبقي خطأ آخر. ${message}`;
   }
   if (othersMayExist) message = appendOthersHint(message);
+  if (root && !/شغّل|تشغيل/.test(message)) message = `${message} أصلحه ثم شغّل.`;
   const highlights: CodeRange[] = root?.range ? [root.range] : [];
   return {
     schema: 1,

@@ -8,7 +8,8 @@
     "client": "vite --host 0.0.0.0",
     "server": "tsx watch server/index.ts",
     "check:tokens": "node scripts/check-design-tokens.mjs",
-    "build": "npm run check:tokens && tsc --noEmit && vite build",
+    "lint:messages": "node scripts/check-message-lint.mjs",
+    "build": "npm run check:tokens && npm run lint:messages && tsc --noEmit && vite build",
     "start": "NODE_ENV=production tsx server/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -22,7 +23,7 @@
     "mutate": "tsx scripts/mutate.ts",
     "hidden-eval": "tsx scripts/hidden-eval.ts",
     "model-eval": "tsx scripts/model-eval.ts",
-    "verify": "npm run check:tokens && npm run lint:css && npm test && npm run golden -- --gate && npx tsc --noEmit && vite build",
+    "verify": "npm run check:tokens && npm run lint:css && npm run lint:messages && npm test && npm run golden -- --gate && npx tsc --noEmit && vite build",
     "verify:visual": "playwright test e2e/teacher-visual.spec.ts"
   },
   "dependencies": {

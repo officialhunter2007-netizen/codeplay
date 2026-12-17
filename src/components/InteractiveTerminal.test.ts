@@ -279,10 +279,28 @@ describe('InteractiveTerminal', () => {
     render(panel({ result: execution }));
 
     const output = host.querySelectorAll('.output-panel .program-output');
-    expect(output).toHaveLength(1);
-    expect(output[0]?.textContent).toContain('missing terminating');
-    expect(host.querySelector('.compile-error-content')?.textContent).toContain('علامة تنصيص');
-    expect(host.querySelector('.compile-error-content')?.textContent).not.toContain('فاصلة منقوطة');
+    expect(output).toHaveLength(0);
+    const errorContent = host.querySelector('.compile-error-content');
+    expect(errorContent?.textContent).toContain('علامة تنصيص');
+    expect(errorContent?.textContent).not.toContain('فاصلة منقوطة');
+    expect(errorContent?.textContent).not.toContain('missing terminating');
+    const details = host.querySelector<HTMLDetailsElement>('[data-technical-details]');
+    expect(details).not.toBeNull();
+    expect(details?.open).toBe(false);
+    expect(details?.querySelector('summary')?.textContent).toContain('تفاصيل تقنية');
+    expect(details?.querySelector('.technical-output')?.textContent).toContain('main.cpp:5:13: error: missing terminating " character');
+    expect(details?.textContent).not.toContain('main.cpp.cpp');
+  });
+
+  it('uses the exact TeacherDecision diagnostic when provided instead of friendlyCompileError', () => {
+    const execution = result({ ok: false, compileOutput: 'main.cpp:5:13: error: missing terminating " character', stderr: '', exitCode: 1 });
+    const message = 'رسالة موحدة من قرار المعلم. أصلحه ثم شغّل.';
+    render(panel({ result: execution, diagnostic: { line: 5, message } }));
+    const errorContent = host.querySelector('.compile-error-content');
+    expect(errorContent?.getAttribute('data-diagnostic-source')).toBe('teacher-decision');
+    expect(errorContent?.getAttribute('data-diagnostic-message')).toBe(message);
+    expect(errorContent?.textContent).toBe(message);
+    expect(errorContent?.textContent).not.toContain('علامة تنصيص واحدة');
   });
 
   it('translates a real crash signal without exposing system terminology', () => {

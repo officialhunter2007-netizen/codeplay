@@ -187,13 +187,20 @@ export function collectCompilerDiagnostics(result: ExecutionResult, code: string
     const finding = staticFindings.find((candidate) => candidate.id === classified.id && candidate.line === item.line);
     const old = legacy[index] ?? legacy.find((candidate) => candidate.line === item.line);
     const line = classified.id === 'missing_semicolon' && finding?.line ? finding.line : item.line;
+    let range = rangeFor(line, item.column, finding, old);
+    const wrongToken = classified.params?.wrong;
+    if ((classified.id === 'misspelled_std_name' || classified.id === 'wrong_stream_direction') && wrongToken) {
+      const lineText = code.split('\n')[line - 1] ?? '';
+      const index = lineText.indexOf(wrongToken);
+      if (index >= 0) range = { line, from: index + 1, to: index + wrongToken.length + 1 };
+    }
     return {
       id: classified.id,
       language: 'cpp',
       origin: 'compiler',
       line,
       column: item.column,
-      range: rangeFor(line, item.column, finding, old),
+      range,
       rawMessage: item.message,
       confidence: finding?.confidence ?? 'high',
       cls: errorClass(classified.id),

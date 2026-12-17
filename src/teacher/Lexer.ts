@@ -258,7 +258,8 @@ export function lexicalFindings(code: string, tokens = lexCpp(code)): StaticFind
       }
     }
   }
-  return findings;
+  const strayLines = new Set(findings.filter((item) => item.id === 'stray_quote_inside_string').map((item) => item.line));
+  return findings.filter((item) => !(item.id === 'unterminated_string' && strayLines.has(item.line)));
 }
 
 export function literalContents(code: string, tokens = lexCpp(code)): string[] {

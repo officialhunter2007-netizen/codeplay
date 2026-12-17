@@ -147,9 +147,9 @@ export function candidateHiddenEdits(code: string, diagnostics: Diagnostic[]): H
       });
     }
   }
-  const hasStrayQuote = diagnostics.some((diagnostic) => diagnostic.id === 'stray_quote_inside_string');
+  const strayLines = new Set(diagnostics.filter((diagnostic) => diagnostic.id === 'stray_quote_inside_string').map((diagnostic) => diagnostic.line));
   const edits = [...uniqueBySource.values()].filter((diagnostic) => {
-    if (hasStrayQuote && ['unterminated_string', 'missing_semicolon'].includes(diagnostic.id)) return false;
+    if (diagnostic.line !== null && strayLines.has(diagnostic.line) && ['unterminated_string', 'missing_semicolon'].includes(diagnostic.id)) return false;
     return true;
   }).map((diagnostic) => {
     const edit = candidateEdit(diagnostic, code);
