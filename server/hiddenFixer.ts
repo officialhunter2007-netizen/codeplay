@@ -4,7 +4,7 @@ import { collectTeacherDiagnostics } from '../src/teacher/TeacherDecision';
 import { issuesFromDiagnostics, createTeachingPlan } from '../src/teacher/TeachingPlan';
 import { applyCodeFix, literalsPreserved, validateFixShape } from '../src/teacher/FixValidation';
 import { compileWithBwrap } from './fixVerifier';
-import type { Diagnostic, TeachingPlan } from '../src/teacher/types';
+import type { Diagnostic, TeachingIssue, TeachingPlan } from '../src/teacher/types';
 
 export interface HiddenEdit {
   line: number;
@@ -29,6 +29,8 @@ export interface HiddenPlanResponse {
   source: 'local_template' | 'model_verified' | 'fallback';
   planToken?: string;
   plan?: TeachingPlan;
+  correctedCode?: string;
+  corrections?: string[];
   rounds: number;
   reasons: string[];
 }
@@ -226,6 +228,40 @@ export function normalizeHiddenEdits(code: string, diagnostics: Diagnostic[], ed
   });
 }
 
+function describeCorrection(issue: TeachingIssue, edit: HiddenEdit | undefined, originalCode: string): string {
+  const line = issue.ranges[0]?.line ?? edit?.line ?? 1;
+  const text = originalCode.split('\n')[line - 1] ?? '';
+  const replacement = edit?.replacement ?? '';
+  switch (issue.id) {
+    case 'cout_not_declared':
+      return `\`${issue.token || 'Cout'}\` ← اكتبها \`cout\` (بحروف صغيرة).`;
+    case 'misspelled_std_name': {
+      const right = replacement || 'cout';
+      const wrong = issue.token || 'الكلمة';
+      const hint = wrong === 'cot' && right === 'cout' ? ' (ينقصها حرف u)' : '';
+      return `\`${wrong}\` ← الصحيح \`${right}\`${hint}.`;
+    }
+    case 'wrong_stream_direction':
+      return `\`cout ${issue.token || '>>'}\` ← الصحيح \`cout ${replacement || '<<'}\` (السهمان يتجهان نحو cout).`;
+    case 'missing_semicolon':
+      return `\`${text.trim()}\` ← ينقصها \`;\` في آخر السطر.`;
+    case 'stray_quote_inside_string': {
+      const range = issue.ranges[0];
+      const original = range ? text.slice(range.from - 1, range.to - 1) : issue.token;
+      const fixed = replacement || '"عمرو"';
+      return `\`${original || issue.token}\` ← علامة " زائدة في المنتصف، اجعلها \`${fixed}\`.`;
+    }
+    case 'unterminated_string':
+      return `\`${text.trim()}\` ← النص لم يُغلق؛ أضف علامة التنصيص الناقصة.`;
+    case 'single_stream_operator':
+      return `\`${issue.token || '<'}\` ← الصحيح \`<<\`.`;
+    case 'missing_stream_operator':
+      return `\`${text.trim()}\` ← ينقصها \`<<\` قبل \`endl\`.`;
+    default:
+      return `\`${issue.token || issue.id}\` في السطر ${line} ← راجع الموضع وطبّق الإصلاح المناسب.`;
+  }
+}
+
 async function eliminateRedundantEdits(code: string, edits: HiddenEdit[]): Promise<HiddenEdit[]> {
   if (edits.length <= 1) return edits;
   const removable = new Set<number>();
@@ -285,18 +321,28 @@ export async function buildHiddenPlan(input: HiddenFixInput, proposedEdits?: Hid
           input.studentLevel ?? 'steady',
           input.round ?? 1,
         );
+        const minimalCode = applyEdits(input.code, minimalEdits).code ?? current;
+        const orderedIssues = [...finalPlan.issues].sort((left, right) =>
+          (left.ranges[0]?.line ?? Number.MAX_SAFE_INTEGER) - (right.ranges[0]?.line ?? Number.MAX_SAFE_INTEGER));
+        const corrections = orderedIssues.map((issue) => {
+          const edit = minimalEdits.find((item) => item.errorId === issue.id
+            && (item.line === issue.ranges[0]?.line || !issue.ranges[0]?.line));
+          return describeCorrection(issue, edit, input.code);
+        });
         const planToken = randomUUID();
         plans.set(planToken, {
           edits: minimalEdits,
           issues: finalPlan.issues,
           expiresAt: Date.now() + 30 * 60_000,
-          codeHash: current,
+          codeHash: minimalCode,
         });
         return {
           accepted: true,
           source: proposedEdits ? 'model_verified' : 'local_template',
           planToken,
           plan: finalPlan,
+          correctedCode: minimalCode,
+          corrections,
           rounds: round,
           reasons: [],
         };

@@ -5,6 +5,7 @@ import type { ExecutionResult, ProgrammingLanguage } from '../types/scene';
 import { parseCompilerErrors } from '../engine/ErrorCoach';
 import { decodeCompilerUnicode, sanitizeCompilerOutput } from '../teacher/DiagnosticsCollector';
 import InteractiveTerminal from './InteractiveTerminal';
+import { TeacherRichText } from './TeacherRichText';
 
 const OUTPUT_LINE_LIMIT = 200;
 
@@ -150,7 +151,12 @@ export default function OutputPanel({
                 data-diagnostic-source={diagnostic ? 'teacher-decision' : 'legacy'}
                 data-diagnostic-message={diagnostic?.message ?? ''}
               >
-                <div className="friendly-output-error"><AlertCircle size={20} aria-hidden="true" /><p>{diagnostic ? compileError.message : <>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</>}</p></div>
+                <div className="friendly-output-error">
+                  <AlertCircle size={20} aria-hidden="true" />
+                  {diagnostic
+                    ? <TeacherRichText text={compileError.message} revealing={false} />
+                    : <p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p>}
+                </div>
               </div>
             )}
             {((interactive && (!compileError || Boolean(outputText))) || outputText) && (

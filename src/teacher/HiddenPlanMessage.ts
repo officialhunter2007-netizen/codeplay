@@ -50,6 +50,14 @@ function describe(issue: TeachingIssue): string {
   return line ? `في السطر ${line} ${labelFor(issue)}` : labelFor(issue);
 }
 
+export function formatFullDiagnosisMessage(plan: TeachingPlan, correctedCode: string, corrections: string[]): string {
+  const count = plan.totalCount;
+  const what = count === 1 ? 'خطأ صغير واحد' : count === 2 ? 'خطآن صغيران' : `${count} أخطاء صغيرة`;
+  const invite = count === 1 ? 'تعال نصلحه:' : count === 2 ? 'تعال نصلحهما:' : 'تعال نصلحها:';
+  const lines = corrections.map((correction) => `- ${correction}`).join('\n');
+  return `الكود فيه ${what}، ${invite}\n\n${lines}\n\nالكود بعد التصحيح:\n\n\`\`\`cpp\n${correctedCode.trimEnd()}\n\`\`\`\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;`;
+}
+
 export function planHighlightRanges(plan: TeachingPlan): CodeRange[] {
   const batch = new Set(plan.batch);
   return plan.issues.flatMap((issue, index) => issue.ranges.map((range) => ({

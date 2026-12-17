@@ -42,7 +42,7 @@ import { codeRangeToOffsets } from '../engine/ranges';
 import { answerCodeQuestion, coachError, confirmedFixInstruction, detectTriangleMistake, inspectCode, parseCompilerErrors, recoverBrokenCoutProgram, reviewWholeCode, type StructuredError } from '../engine/ErrorCoach';
 import type { TeacherSource, TeachingIssue, TeachingPlan } from '../teacher/types';
 import { safeDecideTeacher } from '../teacher/TeacherDecision';
-import { formatHiddenPlanMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
+import { formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
 import { alternativeExplanations, InteractionScheduler, triangleVariants, variantForLevel, type Difficulty, type TriangleVariant } from '../engine/AdaptiveLearning';
@@ -1392,15 +1392,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       }
       let hiddenPlan: TeachingPlan | null = null;
       let hiddenPlanMessage: string | null = null;
+      let hiddenCorrectedCode: string | null = null;
       let hiddenHighlightRanges: CodeRange[] | null = null;
+      let hiddenShouldOfferIntervention = false;
+      const previousHiddenIssues = hiddenPlanRef.current?.issues ?? null;
       const shouldTryHiddenPlan = Boolean(
-        teacherDecision
-        && teacherFlag('HIDDEN_FIX')
-        && (errors.length > 1
-          || inspectCode(executedCode).length > 1
-          || teacherDecision.root?.confidence !== 'high'
-          || teacherDecision.root?.id === 'unclassified_error'
-          || teacherDecision.root?.id === 'logic_wrong_output'),
+        worldId === 'cpp'
+        && teacherDecision
+        && teacherFlag('TEACHER_V2')
+        && teacherFlag('HIDDEN_FIX'),
       );
       if (shouldTryHiddenPlan) {
         try {
@@ -1425,10 +1425,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             }),
           });
           if (hiddenResponse.ok) {
-            const payload = await hiddenResponse.json() as { accepted?: boolean; plan?: TeachingPlan };
-            if (payload.accepted && payload.plan && payload.plan.issues.length > 1) {
+            const payload = await hiddenResponse.json() as {
+              accepted?: boolean; plan?: TeachingPlan; correctedCode?: string; corrections?: string[];
+            };
+            if (payload.accepted && payload.plan && payload.correctedCode && payload.plan.issues.length > 0) {
               hiddenPlan = payload.plan;
-              hiddenPlanMessage = formatHiddenPlanMessage(payload.plan, hiddenPlanRef.current?.issues);
+              hiddenCorrectedCode = payload.correctedCode;
+              hiddenPlanMessage = formatFullDiagnosisMessage(payload.plan, payload.correctedCode, payload.corrections ?? []);
+              hiddenShouldOfferIntervention = Boolean(previousHiddenIssues?.length);
               hiddenPlanRef.current = { issues: payload.plan.issues };
               hiddenHighlightRanges = planHighlightRanges(payload.plan);
             }
@@ -1469,7 +1473,29 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         && lessonActionsLockedNow() === false
         && editorEditable
         && !autoFixedErrorsRef.current.has(autoKey);
-      if (shouldOfferRecovery) {
+      const hiddenLines = executedCode.split('\n');
+      const hiddenInterventionKey = `hidden_intervention:${currentSceneRef.current.id}`;
+      const shouldOfferHiddenIntervention = Boolean(
+        hiddenShouldOfferIntervention
+        && hiddenPlan
+        && hiddenCorrectedCode
+        && !autoFixedErrorsRef.current.has(hiddenInterventionKey)
+        && lessonActionsLockedNow() === false
+        && editorEditable,
+      );
+      if (shouldOfferHiddenIntervention && hiddenPlan && hiddenCorrectedCode) {
+        offerTeacherFix({
+          executedCode,
+          generation,
+          autoKey: hiddenInterventionKey,
+          fixRange: { line: 1, from: 1, to: (hiddenLines[hiddenLines.length - 1]?.length ?? 0) + 1, endLine: hiddenLines.length },
+          fix: hiddenCorrectedCode,
+          fixedCode: hiddenCorrectedCode,
+          fixLabel: `أصلحت الأخطاء (${hiddenPlan.totalCount})`,
+          explanation: 'فشلت المحاولة الثانية، لذلك أعرض التدخل بموافقتك لإصلاح الكود كاملاً.',
+          required: 'راجع الكود المصحح ثم شغّله',
+        });
+      } else if (shouldOfferRecovery) {
         offerTeacherFix({
           executedCode,
           generation,

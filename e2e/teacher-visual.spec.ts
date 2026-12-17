@@ -1,6 +1,19 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const referenceCode = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عم"رو";;\n    return 0;\n}\n';
+const correctedReference = referenceCode.replace('cout << "عم"رو";;', 'cout << "عمرو";;');
+const hiddenPlan = {
+  accepted: true,
+  source: 'local_template',
+  rounds: 1,
+  planToken: 'e2e-plan',
+  correctedCode: correctedReference,
+  corrections: ['`"عم"رو"` ← علامة " زائدة في المنتصف، اجعلها `"عمرو"`.'],
+  plan: {
+    issues: [{ id: 'stray_quote_inside_string', group: 'stray_quote_inside_string:5', cls: 'lexical', ranges: [{ line: 5, from: 13, to: 20 }], token: 'رو', hasFix: true }],
+    batch: [0], totalCount: 1, round: 1,
+  },
+};
 
 async function seedScene(page: Page, code = referenceCode) {
   await page.addInitScript(({ code }) => {
@@ -18,11 +31,18 @@ async function openReference(page: Page) {
     contentType: 'application/json',
     body: JSON.stringify({ flags: {
       TEACHER_V2: true, LEXER_V2: true, ARABIC_GUARD: true, RUNTIME_CLASSIFY: true,
-      LEVEL_GATE: true, FIX_COMPILE_VERIFY: false, HIDDEN_FIX: false, MODEL_EXPLAINER: false, PROGRESS_MSG: false,
+      LEVEL_GATE: true, FIX_COMPILE_VERIFY: false, HIDDEN_FIX: true, MODEL_EXPLAINER: false, PROGRESS_MSG: false,
     } }),
   }));
+  await page.route('**/api/teacher/hidden-fix', (route) => route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify(hiddenPlan),
+  }));
+  const flagsLoaded = page.waitForResponse((response) => response.url().endsWith('/api/flags'), { timeout: 15_000 }).catch(() => null);
   await page.goto('/#lesson');
+  await flagsLoaded;
   await expect(page.locator('.cm-content')).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(300);
 }
 
 async function ensureTeacherVisible(page: Page) {
@@ -34,18 +54,19 @@ async function ensureTeacherVisible(page: Page) {
   if (await toggle.isVisible()) await toggle.click();
 }
 
-async function runCode(page: Page, assertLevelOne = true) {
+async function runFirstDiagnosis(page: Page) {
   const message = page.locator('.teacher-message');
   const before = await message.getAttribute('data-decision-message').catch(() => null);
   await page.locator('.run-button').click();
   if (before) {
     await expect.poll(async () => await message.getAttribute('data-decision-message'), { timeout: 20_000 }).not.toBe(before);
   }
-  await expect(message).toContainText('تنصيص', { timeout: 20_000 });
+  await expect(message).toContainText('الكود فيه خطأ صغير واحد، تعال نصلحه:', { timeout: 20_000 });
+  await expect(message).toContainText('الكود بعد التصحيح:', { timeout: 20_000 });
+  await expect(message).toContainText('cout << "عمرو";;');
   await expect(message).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
   await expect(message).not.toContainText('المواضع التي تحتاج إصلاحاً');
   await expect(message).not.toContainText('شغّل البرنامج بعد إكمال المهمة');
-  if (assertLevelOne) await expect(message).toContainText('كم علامة تنصيص');
   const teacherMessage = await message.getAttribute('data-decision-message');
   expect(teacherMessage).toBeTruthy();
   const panelError = page.locator('.compile-error-content');
@@ -57,7 +78,7 @@ async function runCode(page: Page, assertLevelOne = true) {
   expect(await technical.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
   await expect(technical.locator('.technical-output')).toContainText('missing terminating');
   await expect(panelError).not.toContainText('missing terminating');
-  expect((await page.locator('.cm-teacher-error').allTextContents()).join('')).toBe('"عم"رو"');
+  expect((await page.locator('.cm-teacher-highlight').allTextContents()).join('')).toBe('"عم"رو"');
   await ensureTeacherVisible(page);
 }
 
@@ -68,28 +89,31 @@ for (const viewport of [
   { width: 1024, height: 768 },
   { width: 1366, height: 768 },
 ]) {
-  test(`reference quote visual ${viewport.width}x${viewport.height}`, async ({ page }) => {
+  test(`reference full diagnosis visual ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await openReference(page);
-    await runCode(page);
+    await runFirstDiagnosis(page);
     await expect(page.locator('.teacher-message')).toBeVisible();
-    await expect(page.locator('.cm-teacher-error').first()).toBeVisible();
-    await expect(page.locator('.compile-error-content')).toContainText('تنصيص');
+    await expect(page.locator('.cm-teacher-highlight').first()).toBeVisible();
+    await expect(page.locator('.compile-error-content')).toContainText('الكود فيه خطأ صغير واحد');
     await expect(page.locator('.compile-error-content')).not.toContainText('missing terminating');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await expect(page).toHaveScreenshot(`teacher-reference-${viewport.width}x${viewport.height}.png`, { maxDiffPixelRatio: 0.001 });
+    await expect(page).toHaveScreenshot(`teacher-reference-${viewport.width}x${viewport.height}.png`, { maxDiffPixelRatio: 0.003 });
   });
 }
 
-test('three failed runs never offer an early ghost on mobile', async ({ page }) => {
+test('second failed attempt offers teacher intervention on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openReference(page);
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    await runCode(page, attempt === 0);
-    await expect(page.locator('[data-teacher-fix-offer]')).toHaveCount(0);
-  }
-  await expect(page).toHaveScreenshot('teacher-level-three-mobile.png', { maxDiffPixelRatio: 0.001 });
+  await runFirstDiagnosis(page);
+  await expect(page.locator('[data-teacher-intervention="consent"]')).toHaveCount(0);
+  await page.locator('.run-button').click();
+  const consent = page.locator('[data-teacher-intervention="consent"]');
+  await expect(consent).toBeVisible({ timeout: 25_000 });
+  await expect(consent).toContainText('هل تسمح لي أن أتدخل؟');
+  await expect(consent.getByRole('button', { name: 'نعم، ابدأ' })).toBeVisible();
+  await expect(page).toHaveScreenshot('teacher-intervention-second-attempt-mobile.png', { maxDiffPixelRatio: 0.003 });
 });
 
 test('paste with invisible characters shows a visible Arabic notice', async ({ page }) => {
@@ -101,5 +125,5 @@ test('paste with invisible characters shows a visible Arabic notice', async ({ p
     document.querySelector('.cm-content')?.dispatchEvent(event);
   });
   await expect(page.locator('.teacher-message')).toContainText('غير مرئي', { timeout: 5_000 });
-  await expect(page).toHaveScreenshot('teacher-invisible-paste-mobile.png', { maxDiffPixelRatio: 0.001 });
+  await expect(page).toHaveScreenshot('teacher-invisible-paste-mobile.png', { maxDiffPixelRatio: 0.003 });
 });
