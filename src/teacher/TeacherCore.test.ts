@@ -113,6 +113,13 @@ describe('TeacherDecision', () => {
     expect(classifyRuntime(failed('', { timedOut: true, signal: 'SIGKILL', exitCode: null }))[0].id).toBe('runtime_infinite_loop');
   });
 
+  it('highlights the misspelled Cout token in the v2 root diagnostic', () => {
+    const code = wrap('Cout << "مرحبا";');
+    const decision = decideTeacher({ code, result: failed('main.cpp:5:5: error: Cout was not declared in this scope') });
+    expect(decision.root?.id).toBe('cout_not_declared');
+    expect(decision.highlights[0]).toEqual({ line: 5, from: 5, to: 9 });
+  });
+
   it('falls back to a non-empty legacy diagnostic if the new path throws', () => {
     const code = wrap('cout << "عم"رو";;');
     const result = failed('main.cpp:5:23: error: missing terminating " character');

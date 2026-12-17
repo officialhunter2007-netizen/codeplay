@@ -58,19 +58,28 @@ function staticDiagnostics(code: string, input: TeacherDecisionInput): Diagnosti
   return inspectCodeV2(code, {
     lexerV2: input.useLexerV2 !== false,
     arabicGuard: input.useArabicGuard !== false,
-  }).map((finding) => ({
-    id: finding.id,
-    language: 'cpp',
-    origin: finding.id.startsWith('arabic_') || ['smart_quote', 'invisible_char', 'tatweel'].includes(finding.id) ? 'arabic_guard' as const : 'lexer' as const,
-    line: finding.line,
-    column: finding.column,
-    range: finding.range,
-    rawMessage: finding.message,
-    confidence: finding.confidence ?? 'high',
-    cls: errorClass(finding.id),
-    ...(finding.candidateFix ? { candidateFix: finding.candidateFix } : {}),
-    ...(finding.params ? { params: finding.params } : {}),
-  }));
+  }).map((finding) => {
+    let range = finding.range;
+    if (!range && ['cout_not_declared', 'endl_not_declared', 'cin_not_declared'].includes(finding.id)) {
+      const lineText = code.split('\n')[finding.line - 1] ?? '';
+      const token = finding.id === 'cout_not_declared' ? /Cout/i : finding.id === 'endl_not_declared' ? /Endl/i : /Cin/i;
+      const match = token.exec(lineText);
+      if (match) range = { line: finding.line, from: match.index + 1, to: match.index + match[0].length + 1 };
+    }
+    return {
+      id: finding.id,
+      language: 'cpp' as const,
+      origin: finding.id.startsWith('arabic_') || ['smart_quote', 'invisible_char', 'tatweel'].includes(finding.id) ? 'arabic_guard' as const : 'lexer' as const,
+      line: finding.line,
+      column: finding.column,
+      range,
+      rawMessage: finding.message,
+      confidence: finding.confidence ?? 'high',
+      cls: errorClass(finding.id),
+      ...(finding.candidateFix ? { candidateFix: finding.candidateFix } : {}),
+      ...(finding.params ? { params: finding.params } : {}),
+    };
+  });
 }
 
 export function collectTeacherDiagnostics(input: TeacherDecisionInput): Diagnostic[] {
