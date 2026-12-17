@@ -3,7 +3,8 @@ import { lexicalFindings, lexCpp } from './Lexer';
 import { inspectArabicSource } from './ArabicGuard';
 import { inspectCodeV2 } from './StaticAnalysis';
 import { classifyCompilerMessage, collectCompilerDiagnostics, sanitizeCompilerOutput } from './DiagnosticsCollector';
-import { decideTeacher } from './TeacherDecision';
+import { decideTeacher, safeDecideTeacher } from './TeacherDecision';
+import { reviewWholeCode } from '../engine/ErrorCoach';
 import { classifyRuntime } from './RuntimeClassifier';
 import { levelFor } from './LevelPolicy';
 import { literalGuard, validateModelExplanation } from './ModelExplainer';
@@ -110,6 +111,13 @@ describe('TeacherDecision', () => {
 
   it('uses runtime classification only after real execution failure', () => {
     expect(classifyRuntime(failed('', { timedOut: true, signal: 'SIGKILL', exitCode: null }))[0].id).toBe('runtime_infinite_loop');
+  });
+
+  it('falls back to a non-empty legacy diagnostic if the new path throws', () => {
+    const code = wrap('cout << "عم"رو";;');
+    const result = failed('main.cpp:5:23: error: missing terminating " character');
+    expect(safeDecideTeacher({ code, result }, () => { throw new Error('simulated v2 failure'); })).toBeNull();
+    expect(reviewWholeCode(code, result).trim().length).toBeGreaterThan(0);
   });
 
   it('applies level policy and does not skip more than one level with history', () => {

@@ -41,7 +41,7 @@ import { createLiveSnapshot, verifySnapshotAnchor, type EditorSelection, type Li
 import { codeRangeToOffsets } from '../engine/ranges';
 import { answerCodeQuestion, coachError, confirmedFixInstruction, detectTriangleMistake, inspectCode, parseCompilerErrors, recoverBrokenCoutProgram, reviewWholeCode, type StructuredError } from '../engine/ErrorCoach';
 import type { TeacherSource } from '../teacher/types';
-import { decideTeacher } from '../teacher/TeacherDecision';
+import { safeDecideTeacher } from '../teacher/TeacherDecision';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
 import { alternativeExplanations, InteractionScheduler, triangleVariants, variantForLevel, type Difficulty, type TriangleVariant } from '../engine/AdaptiveLearning';
@@ -1369,7 +1369,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const sourceFindings = worldId === 'cpp' ? inspectCode(executedCode) : [];
       const sourceConfirmed = sourceFindings.some((finding) => finding.id === error.error_id);
       const teacherDecision = worldId === 'cpp' && teacherFlag('TEACHER_V2')
-        ? decideTeacher({
+        ? safeDecideTeacher({
           code: executedCode,
           result: execution,
           attempt: observed.signals.attempts,

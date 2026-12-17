@@ -108,6 +108,14 @@ export function collectTeacherDiagnostics(input: TeacherDecisionInput): Diagnost
   return [...staticFindings, ...compiler, ...runtime, ...logic];
 }
 
+export function safeDecideTeacher(input: TeacherDecisionInput, decider: (value: TeacherDecisionInput) => TeacherDecision = decideTeacher): TeacherDecision | null {
+  try {
+    return decider(input);
+  } catch {
+    return null;
+  }
+}
+
 export function decideTeacher(input: TeacherDecisionInput): TeacherDecision {
   const code = input.code;
   const attempt = Math.max(1, input.attempt ?? 1);

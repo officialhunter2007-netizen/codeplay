@@ -1,12 +1,12 @@
 {
-  "TEACHER_V2": "off",
-  "ARABIC_GUARD": "off",
-  "LEXER_V2": "off",
-  "DIAG_JSON": "off",
-  "MODEL_EXPLAINER": "off",
-  "FIX_COMPILE_VERIFY": "off",
-  "LEVEL_GATE": "off",
-  "RUNTIME_CLASSIFY": "off",
-  "PROGRESS_MSG": "off",
-  "HIDDEN_FIX": "off"
+  "TEACHER_V2": "on",
+  "ARABIC_GUARD": "on",
+  "LEXER_V2": "on",
+  "DIAG_JSON": "on",
+  "MODEL_EXPLAINER": "on",
+  "FIX_COMPILE_VERIFY": "on",
+  "LEVEL_GATE": "on",
+  "RUNTIME_CLASSIFY": "on",
+  "PROGRESS_MSG": "on",
+  "HIDDEN_FIX": "on"
 }
