@@ -776,8 +776,11 @@
     .reviewer-login-card { padding: 18px; border-radius: var(--radius-lg); }
     .reviewer-login-header,
     .reviewer-login-footer { align-items: flex-start; flex-direction: column; }
-    .reviewer-session-bar { top: calc(8px + env(safe-area-inset-top)); right: 8px; bottom: auto; left: auto; justify-content: flex-end; flex-wrap: wrap; }
+    .reviewer-session-bar { top: calc(4px + env(safe-area-inset-top)); right: 4px; bottom: auto; left: auto; justify-content: flex-end; flex-wrap: nowrap; gap: 2px; max-width: calc(100vw - 8px); padding: 3px; }
+    .reviewer-session-name { max-width: 92px; min-width: 0; overflow: hidden; padding: 0 5px; }
+    .reviewer-session-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .reviewer-session-name small { display: none; }
+    .reviewer-session-bar button { min-height: 26px; padding: 0 5px; }
     .reviewer-session-bar button span { display: none; }
     .review-admin-header { align-items: flex-start; flex-direction: column; }
     .review-admin-header-actions { width: 100%; flex-wrap: wrap; }
