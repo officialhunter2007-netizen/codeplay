@@ -1387,6 +1387,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           studentLevel: observed.level,
         })
         : null;
+      if (teacherDecision && teacherDecision.message) {
+        setOutputDiagnostic({ message: teacherDecision.message, line: teacherDecision.root?.line ?? null });
+      }
       let hiddenPlan: TeachingPlan | null = null;
       let hiddenPlanMessage: string | null = null;
       let hiddenHighlightRanges: CodeRange[] | null = null;
