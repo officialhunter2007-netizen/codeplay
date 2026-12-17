@@ -55,3 +55,26 @@
   - `cin.png`: interactive terminal accepted input and printed `14`.
   - `mobile-390-reference.png`: mobile 390px reference case with level-1 message and full highlight.
 - Log monitoring: 2026-12-17 00:56:13–01:06:13 UTC (600 seconds): `newLines=0`, `matchedErrors=0`, `clean=true`. No server errors appeared during the monitoring window.
+
+## Deployment 5 — single-voice diagnostics, hidden-plan UI, message lint
+
+- Time: 2026-12-17 03:31:37+01:00
+- Commit: `0232d46` (`Unify result diagnostics and wire hidden fix plans into production UI`)
+- Flags: all ten `on`
+- Build: passed including `lint:messages` and design tokens
+- PM2: restarted `codeplay-app`; health `{"status":"ok"}`; served bundle `assets/index-DBFUuv5E.js`
+- Verification: unit tests 506+ passed in affected suites, golden 150/150, visual 7/7. Five-error production smoke detected brief legacy panel text while hidden plan was pending.
+
+## Deployment 6 — provisional TeacherDecision message during hidden-plan wait (current)
+
+- Time: 2026-12-17 03:37:50+01:00
+- Commit: `96970eb` (`Show TeacherDecision message while hidden plan is pending`)
+- Flags: all ten `on`
+- Build: passed including `lint:messages`
+- PM2: restarted `codeplay-app`; health `{"status":"ok"}`; served bundle `assets/index-C7toP-w7.js`
+- Production multi-error smoke (public Tailscale URL):
+  - Round 1 screenshot: `test-results/production-smoke/multi-round1.png`
+  - Round 2 screenshot: `test-results/production-smoke/multi-round2.png`
+  - Round 1: count **5**, 5 highlights (2 glow, 3 soft), panel message equals teacher message, raw compiler hidden and sanitized in collapsed details.
+  - Round 2 after fixing Cout: “أصلحت كلمة Cout في السطر 5. بقي 4 مواضع…” with 4 highlights (2 glow, 2 soft), panel/teacher identical.
+  - All ten flags returned `true`.
