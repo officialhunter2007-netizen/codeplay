@@ -22,7 +22,7 @@ export const modelProfiles: Record<TeacherModelId, ModelProfile> = {
   },
   deepseek: {
     provider: 'deepseek', model: deepSeekModel(),
-    maxTokens: 700, temperature: 0, jsonObject: true,
+    maxTokens: 1400, temperature: 0, jsonObject: true,
   },
 };
 
@@ -37,7 +37,7 @@ export type ModelRequester = (system: string, user: string, profile?: ModelProfi
 
 export const requestTeacherModel: ModelRequester = async (system, user, profile = modelProfiles.deepseek) => {
   const started = Date.now();
-  const timeout = AbortSignal.timeout(6_000);
+  const timeout = AbortSignal.timeout(20_000);
   if (profile.provider === 'deepseek') {
     const key = deepSeekApiKey();
     if (!key) throw new Error('model_unavailable');
@@ -51,6 +51,8 @@ export const requestTeacherModel: ModelRequester = async (system, user, profile 
         max_tokens: profile.maxTokens,
         temperature: profile.temperature,
         stream: false,
+        enable_thinking: process.env.DEEPSEEK_ENABLE_THINKING === 'true',
+        ...(process.env.DEEPSEEK_ENABLE_THINKING === 'true' ? {} : { thinking: { type: 'disabled' } }),
         ...(profile.jsonObject ? { response_format: { type: 'json_object' } } : {}),
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       }),

@@ -82,7 +82,7 @@ function staticDiagnostics(code: string, input: TeacherDecisionInput): Diagnosti
   });
 }
 
-export function collectTeacherDiagnostics(input: TeacherDecisionInput): Diagnostic[] {
+export function collectRawTeacherDiagnostics(input: TeacherDecisionInput): Diagnostic[] {
   const code = input.code;
   const staticFindings = staticDiagnostics(code, input);
   let compiler: Diagnostic[] = [];
@@ -115,6 +115,11 @@ export function collectTeacherDiagnostics(input: TeacherDecisionInput): Diagnost
     });
   }
   const combined = [...staticFindings, ...compiler, ...runtime, ...logic];
+  return combined;
+}
+
+export function collectTeacherDiagnostics(input: TeacherDecisionInput): Diagnostic[] {
+  const combined = collectRawTeacherDiagnostics(input);
   const strayLines = new Set(combined.filter((item) => item.id === 'stray_quote_inside_string' && item.line !== null).map((item) => item.line));
   const lexicalLines = new Set(combined.filter((item) => item.cls === 'lexical' && item.line !== null && item.line !== undefined).map((item) => item.line));
   return combined.filter((item) => {

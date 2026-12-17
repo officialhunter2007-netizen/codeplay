@@ -141,6 +141,8 @@ async function callDeepSeek(system: string, user: string): Promise<string> {
         max_tokens: 1400,
         temperature: 0.55,
         response_format: { type: 'json_object' },
+        enable_thinking: process.env.DEEPSEEK_ENABLE_THINKING === 'true',
+        ...(process.env.DEEPSEEK_ENABLE_THINKING === 'true' ? {} : { thinking: { type: 'disabled' } }),
         messages: [
           { role: 'system', content: `${system}\n${humanity}` },
           { role: 'user', content: user },

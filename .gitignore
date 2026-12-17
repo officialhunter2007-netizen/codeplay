@@ -15,5 +15,6 @@ reports/*
 !reports/model-eval.json
 !reports/hidden-fix.json
 !reports/live-hidden.json
+!reports/mutation-quality.json
 logs/
 recordings/

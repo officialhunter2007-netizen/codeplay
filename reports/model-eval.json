@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T15:37:38.689Z",
+  "generatedAt": "2026-12-17T04:30:04.617Z",
   "limit": 20,
   "summaries": [
     {
@@ -7,31 +7,29 @@
       "total": 20,
       "modelVerified": 19,
       "modelVerifiedRatio": 0.95,
-      "rootCorrect": 19,
-      "rootAccuracy": 0.95,
-      "literalPreserved": 1,
+      "rootCorrect": 17,
+      "rootAccuracy": 0.85,
+      "literalPreserved": 0.95,
       "noHallucination": 1,
       "lengthOkay": 1,
       "fallbackRatio": 0.05,
-      "p95Ms": 1462,
-      "inputTokens": 6362,
-      "outputTokens": 2356,
+      "p95Ms": 8647,
+      "inputTokens": 6856,
+      "outputTokens": 11511,
       "rows": [
         {
           "id": "common_01",
-          "source": "fallback",
-          "rootCorrect": false,
+          "source": "model_verified",
+          "rootCorrect": true,
           "literalOkay": true,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 0,
-            "output": 0,
-            "durationMs": 0
+            "input": 420,
+            "output": 1086,
+            "durationMs": 5680
           },
-          "reasons": [
-            "literal_changed:، فتُنهي النص مبكراً وتسبب أخطاء"
-          ]
+          "reasons": []
         },
         {
           "id": "common_02",
@@ -41,23 +39,23 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 410,
-            "output": 167,
-            "durationMs": 1184
+            "input": 435,
+            "output": 873,
+            "durationMs": 4186
           },
           "reasons": []
         },
         {
           "id": "common_03",
           "source": "model_verified",
-          "rootCorrect": true,
+          "rootCorrect": false,
           "literalOkay": true,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 420,
-            "output": 135,
-            "durationMs": 912
+            "input": 423,
+            "output": 1387,
+            "durationMs": 6451
           },
           "reasons": []
         },
@@ -69,9 +67,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 312,
-            "output": 106,
-            "durationMs": 855
+            "input": 315,
+            "output": 400,
+            "durationMs": 2171
           },
           "reasons": []
         },
@@ -83,9 +81,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 306,
-            "output": 124,
-            "durationMs": 930
+            "input": 309,
+            "output": 403,
+            "durationMs": 2475
           },
           "reasons": []
         },
@@ -97,9 +95,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 404,
-            "output": 123,
-            "durationMs": 971
+            "input": 402,
+            "output": 547,
+            "durationMs": 8647
           },
           "reasons": []
         },
@@ -111,9 +109,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 309,
-            "output": 141,
-            "durationMs": 866
+            "input": 326,
+            "output": 513,
+            "durationMs": 2610
           },
           "reasons": []
         },
@@ -125,9 +123,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 310,
-            "output": 126,
-            "durationMs": 1119
+            "input": 349,
+            "output": 512,
+            "durationMs": 2623
           },
           "reasons": []
         },
@@ -139,9 +137,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 303,
-            "output": 107,
-            "durationMs": 1462
+            "input": 342,
+            "output": 281,
+            "durationMs": 1815
           },
           "reasons": []
         },
@@ -153,9 +151,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 298,
-            "output": 114,
-            "durationMs": 869
+            "input": 323,
+            "output": 375,
+            "durationMs": 2118
           },
           "reasons": []
         },
@@ -167,9 +165,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 329,
-            "output": 120,
-            "durationMs": 916
+            "input": 354,
+            "output": 1093,
+            "durationMs": 5781
           },
           "reasons": []
         },
@@ -181,23 +179,23 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 298,
-            "output": 118,
-            "durationMs": 950
+            "input": 323,
+            "output": 345,
+            "durationMs": 2261
           },
           "reasons": []
         },
         {
           "id": "common_13",
           "source": "model_verified",
-          "rootCorrect": true,
+          "rootCorrect": false,
           "literalOkay": true,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 416,
-            "output": 139,
-            "durationMs": 1162
+            "input": 441,
+            "output": 693,
+            "durationMs": 3397
           },
           "reasons": []
         },
@@ -205,13 +203,13 @@
           "id": "common_14",
           "source": "model_verified",
           "rootCorrect": true,
-          "literalOkay": true,
+          "literalOkay": false,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 431,
-            "output": 117,
-            "durationMs": 1018
+            "input": 456,
+            "output": 950,
+            "durationMs": 3967
           },
           "reasons": []
         },
@@ -223,9 +221,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 300,
-            "output": 105,
-            "durationMs": 839
+            "input": 303,
+            "output": 512,
+            "durationMs": 4670
           },
           "reasons": []
         },
@@ -237,9 +235,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 382,
-            "output": 136,
-            "durationMs": 850
+            "input": 385,
+            "output": 517,
+            "durationMs": 2604
           },
           "reasons": []
         },
@@ -251,9 +249,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 302,
-            "output": 131,
-            "durationMs": 903
+            "input": 327,
+            "output": 312,
+            "durationMs": 2196
           },
           "reasons": []
         },
@@ -265,9 +263,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 296,
-            "output": 112,
-            "durationMs": 1012
+            "input": 321,
+            "output": 306,
+            "durationMs": 1988
           },
           "reasons": []
         },
@@ -279,25 +277,27 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 299,
-            "output": 108,
-            "durationMs": 1023
+            "input": 302,
+            "output": 406,
+            "durationMs": 2481
           },
           "reasons": []
         },
         {
           "id": "common_20",
-          "source": "model_verified",
-          "rootCorrect": true,
+          "source": "fallback",
+          "rootCorrect": false,
           "literalOkay": true,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 237,
-            "output": 127,
-            "durationMs": 1038
+            "input": 0,
+            "output": 0,
+            "durationMs": 0
           },
-          "reasons": []
+          "reasons": [
+            "provider_unavailable"
+          ]
         }
       ]
     }

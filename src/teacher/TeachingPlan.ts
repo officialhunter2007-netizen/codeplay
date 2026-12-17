@@ -20,8 +20,10 @@ export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): 
     const existing = groups.get(key);
     const range = diagnostic.range ?? (diagnostic.line ? { line: diagnostic.line, from: diagnostic.column ?? 1, to: (diagnostic.column ?? 1) + 1 } : undefined);
     if (existing) {
-      if (range && !existing.ranges.some((current) => current.line === range.line && current.from === range.from && current.to === range.to)) {
-        existing.ranges.push(range);
+      if (range) {
+        const sameRange = existing.ranges.some((current) => current.line === range.line && current.from === range.from && current.to === range.to);
+        const sameLine = existing.ranges.some((current) => current.line === range.line);
+        if (!sameRange && (!sameLine || existing.id === 'smart_quote')) existing.ranges.push(range);
       }
       existing.hasFix ||= Boolean(diagnostic.candidateFix);
       continue;

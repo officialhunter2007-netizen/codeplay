@@ -112,7 +112,9 @@ export class FixVerifier {
     const cached = this.cache.get(key);
     if (cached) return { ...cached, cache: 'hit' };
     const started = Date.now();
-    const result = await this.queue.run(async (): Promise<VerifyFixResult> => {
+    let result: VerifyFixResult;
+    try {
+      result = await this.queue.run(async (): Promise<VerifyFixResult> => {
       const shape = validateFixShape(input);
       if (!shape.ok || !shape.fixedCode) return { accepted: false, progress: 'rejected', reasons: shape.reasons, durationMs: Date.now() - started, cache: 'miss' };
       try {
@@ -142,7 +144,17 @@ export class FixVerifier {
           queue: this.queue.stats,
         };
       }
-    });
+      });
+    } catch (error) {
+      return {
+        accepted: false,
+        progress: 'rejected',
+        reasons: [error instanceof Error && error.message === 'queue_full' ? 'queue_full' : 'compile_unavailable'],
+        durationMs: Date.now() - started,
+        cache: 'miss',
+        queue: this.queue.stats,
+      };
+    }
     if (result.accepted || !result.reasons.includes('compile_unavailable')) this.cache.set(key, result);
     return result;
   }

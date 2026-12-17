@@ -64,4 +64,43 @@ describe('compile-only fix verification', () => {
     expect(result.progress).toBe('complete');
     expect((await verifier.verify(input)).cache).toBe('hit');
   }, 20_000);
+
+  it('bounds a 100-request burst with fail-closed queue rejection', async () => {
+    const compile = async (): Promise<CompilerOutput> => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return { ok: true, raw: '', diagnostics: [] };
+    };
+    const verifier = new FixVerifier(compile, 2);
+    const code = 'int main(){return 0;}';
+    const requests = Array.from({ length: 100 }, (_, index) => verifier.verify({
+      code, range: { line: 1, from: 20, to: 20 }, replacement: ' '.repeat((index % 4) + 1),
+      rootErrorId: 'synthetic', rootErrorLine: 1,
+    }));
+    const results = await Promise.all(requests);
+    const accepted = results.filter((result) => result.accepted).length;
+    const queueRejected = results.filter((result) => result.reasons.includes('queue_full')).length;
+    expect(accepted + queueRejected).toBe(100);
+    expect(accepted).toBeLessThanOrEqual(22);
+    expect(queueRejected).toBeGreaterThanOrEqual(78);
+  });
+
+  it('finishes 20 concurrent verifications within three seconds and fails closed on compiler errors', async () => {
+    const compile = async (): Promise<CompilerOutput> => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return { ok: true, raw: '', diagnostics: [] };
+    };
+    const verifier = new FixVerifier(compile, 2);
+    const code = 'int main(){return 0;}';
+    const started = Date.now();
+    const results = await Promise.all(Array.from({ length: 20 }, (_, index) => verifier.verify({
+      code, range: { line: 1, from: 20, to: 20 }, replacement: ' '.repeat((index % 4) + 1),
+      rootErrorId: 'synthetic', rootErrorLine: 1,
+    })));
+    expect(Date.now() - started).toBeLessThan(3_000);
+    expect(results.every((result) => result.accepted)).toBe(true);
+    const failing = new FixVerifier(async () => { throw new Error('compile_timeout'); });
+    const failed = await failing.verify({ code, range: { line: 1, from: 20, to: 20 }, replacement: ' ', rootErrorId: 'x', rootErrorLine: 1 });
+    expect(failed.accepted).toBe(false);
+    expect(failed.reasons).toContain('compile_unavailable');
+  });
 });

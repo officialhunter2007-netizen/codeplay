@@ -25,6 +25,8 @@ function resultOf(sandbox: Awaited<ReturnType<typeof executeSandbox>>): Executio
 }
 
 const summaries: Array<Record<string, unknown>> = [];
+const delayMs = Number(process.env.MODEL_EVAL_DELAY_MS ?? 4000);
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 for (const provider of providers) {
   const rows: Array<Record<string, unknown>> = [];
   let accepted = 0;
@@ -60,6 +62,7 @@ for (const provider of providers) {
     inputTokens += response.usage.input;
     outputTokens += response.usage.output;
     rows.push({ id: item.id, source: response.source, rootCorrect, literalOkay, lineOkay, lengthOkay: response.message.length <= 220, usage: response.usage, reasons: response.reasons });
+    await sleep(delayMs);
   }
   const durations = rows.map((row) => Number((row.usage as { durationMs?: number }).durationMs ?? 0)).sort((a, b) => a - b);
   summaries.push({

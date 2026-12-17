@@ -296,9 +296,11 @@ export async function registerDirector(app: FastifyInstance, getPredictionCount:
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
           body: JSON.stringify({
             model: DEEPSEEK_MODEL,
-            max_tokens: body.explanation === true ? 900 : 500,
+            max_tokens: body.explanation === true ? 1400 : 1000,
             temperature: 0.4,
             stream: true,
+            enable_thinking: process.env.DEEPSEEK_ENABLE_THINKING === 'true',
+            ...(process.env.DEEPSEEK_ENABLE_THINKING === 'true' ? {} : { thinking: { type: 'disabled' } }),
             messages: [
               { role: 'system', content: `${instructions}\n${security}` },
               { role: 'user', content: studentData },

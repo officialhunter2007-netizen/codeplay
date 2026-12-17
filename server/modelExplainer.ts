@@ -41,25 +41,31 @@ export async function explainWithModel(input: ExplainerInput, requester: ModelRe
     fix_allowed: input.fixAllowed === true,
   };
   const system = 'أنت معلم C++ عربي. راجع المرشح المحلي والتشخيص المنقّى، وأعد JSON فقط بالمخطط {"schema_version":1,"decision":"accept_local|correct_local|reject_local","root":{"id":"...","line":5},"message":"نص عربي ≤220 حرفاً","evidence":["..."],"confidence":0.9}. لا تغيّر نصاً حرفياً من كود الطالب، ولا تخترع مواضع، ولا تعط حلاً قبل المستوى 3.';
-  try {
-    const response = await requester(system, `<student_data>${JSON.stringify(payload)}</student_data>`, profile);
-    const candidateRepairs = candidateHiddenEdits(input.code, collectTeacherDiagnostics({ code: input.code, result: input.result })).map((edit) => edit.replacement);
-    const guarded = validateModelExplanation(response.text, {
-      code: input.code,
-      level,
-      localCandidate: input.localCandidate ?? (local.root ? { id: local.root.id, line: local.root.line } : undefined),
-      allowedRepairs: [...candidateRepairs, 'int main()', 'int main() {', '#include <iostream>', 'using namespace std;', '}', ')', '<<', ';'],
-      allowedText: diagnostics.map((diagnostic) => diagnostic.message),
-    });
-    if (!guarded.ok || !guarded.value) return fallback(guarded.reasons);
-    return {
-      source: 'model_verified',
-      message: guarded.value.message,
-      root: guarded.value.root,
-      usage: { input: response.inputTokens, output: response.outputTokens, durationMs: response.durationMs },
-      reasons: [],
-    };
-  } catch {
-    return fallback(['provider_unavailable']);
+  let lastReasons = ['provider_unavailable'];
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await requester(system, `<student_data>${JSON.stringify(payload)}</student_data>`, profile);
+      const candidateRepairs = candidateHiddenEdits(input.code, collectTeacherDiagnostics({ code: input.code, result: input.result })).map((edit) => edit.replacement);
+      const guarded = validateModelExplanation(response.text, {
+        code: input.code,
+        level,
+        localCandidate: input.localCandidate ?? (local.root ? { id: local.root.id, line: local.root.line } : undefined),
+        allowedRepairs: [...candidateRepairs, 'int main()', 'int main() {', '#include <iostream>', 'using namespace std;', '}', ')', '<<', ';'],
+        allowedText: diagnostics.map((diagnostic) => diagnostic.message),
+      });
+      if (guarded.ok && guarded.value) {
+        return {
+          source: 'model_verified',
+          message: guarded.value.message,
+          root: guarded.value.root,
+          usage: { input: response.inputTokens, output: response.outputTokens, durationMs: response.durationMs },
+          reasons: [],
+        };
+      }
+      lastReasons = guarded.reasons;
+    } catch {
+      lastReasons = ['provider_unavailable'];
+    }
   }
+  return fallback(lastReasons);
 }

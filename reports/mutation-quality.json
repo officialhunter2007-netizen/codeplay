@@ -1,0 +1,99 @@
+{
+  "generated": 2000,
+  "byK": {
+    "before": {
+      "2": {
+        "mutants": 400,
+        "recall": 0.48875,
+        "precision": 0.5290933694181326,
+        "expectedSpans": 800,
+        "coveredSpans": 391,
+        "issues": 739,
+        "matchedIssues": 391
+      },
+      "3": {
+        "mutants": 400,
+        "recall": 0.4716666666666667,
+        "precision": 0.5447545717035611,
+        "expectedSpans": 1200,
+        "coveredSpans": 566,
+        "issues": 1039,
+        "matchedIssues": 566
+      },
+      "4": {
+        "mutants": 400,
+        "recall": 0.485,
+        "precision": 0.5453267744202389,
+        "expectedSpans": 1600,
+        "coveredSpans": 776,
+        "issues": 1423,
+        "matchedIssues": 776
+      },
+      "5": {
+        "mutants": 400,
+        "recall": 0.461,
+        "precision": 0.543952802359882,
+        "expectedSpans": 2000,
+        "coveredSpans": 922,
+        "issues": 1695,
+        "matchedIssues": 922
+      },
+      "6": {
+        "mutants": 400,
+        "recall": 0.45666666666666667,
+        "precision": 0.5583290881304126,
+        "expectedSpans": 2400,
+        "coveredSpans": 1096,
+        "issues": 1963,
+        "matchedIssues": 1096
+      }
+    },
+    "after": {
+      "2": {
+        "mutants": 400,
+        "recall": 0.36625,
+        "precision": 0.8010752688172043,
+        "expectedSpans": 800,
+        "coveredSpans": 293,
+        "issues": 372,
+        "matchedIssues": 298
+      },
+      "3": {
+        "mutants": 400,
+        "recall": 0.3625,
+        "precision": 0.8261682242990654,
+        "expectedSpans": 1200,
+        "coveredSpans": 435,
+        "issues": 535,
+        "matchedIssues": 442
+      },
+      "4": {
+        "mutants": 400,
+        "recall": 0.383125,
+        "precision": 0.7866161616161617,
+        "expectedSpans": 1600,
+        "coveredSpans": 613,
+        "issues": 792,
+        "matchedIssues": 623
+      },
+      "5": {
+        "mutants": 400,
+        "recall": 0.381,
+        "precision": 0.7596059113300493,
+        "expectedSpans": 2000,
+        "coveredSpans": 762,
+        "issues": 1015,
+        "matchedIssues": 771
+      },
+      "6": {
+        "mutants": 400,
+        "recall": 0.38166666666666665,
+        "precision": 0.7619047619047619,
+        "expectedSpans": 2400,
+        "coveredSpans": 916,
+        "issues": 1218,
+        "matchedIssues": 928
+      }
+    }
+  }
+}
