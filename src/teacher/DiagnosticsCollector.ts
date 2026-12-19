@@ -1,8 +1,11 @@
 import errorEntries from '../packs/cpp/errors.json';
 import type { CodeRange, ExecutionResult } from '../types/scene';
-import { parseCompilerErrors, type ErrorEntry } from '../engine/ErrorCoach';
+import type { ErrorEntry } from '../engine/ErrorCoach';
 import type { Diagnostic, DiagnosticClass } from './types';
 import { inspectCodeV2 } from './StaticAnalysis';
+
+/** Hard safety ceiling; overflow is always reported explicitly, never dropped silently. */
+export const MAX_COMPILER_DIAGNOSTICS = 50;
 
 export interface CompilerDiagnostic {
   line: number;
@@ -57,9 +60,32 @@ export function sanitizeCompilerOutput(raw: string): SanitizedCompilerOutput {
     if (/undefined reference|collect2:|ld returned|No such file or directory|must return.*int/i.test(line)) fallback.push(line);
   }
   if (!diagnostics.length && fallback.length) {
-    diagnostics.push({ line: 1, column: 1, severity: 'error', message: fallback.slice(0, 3).join(' ').slice(0, 240) });
+    const seenFallback = new Set<string>();
+    for (const line of fallback) {
+      const message = line.trim().slice(0, 240);
+      if (!message || seenFallback.has(message)) continue;
+      seenFallback.add(message);
+      diagnostics.push({ line: 1, column: 1, severity: 'error', message });
+    }
   }
-  const limited = diagnostics.slice(0, 8);
+  const errorKeys = new Set(
+    diagnostics
+      .filter((item) => item.severity === 'error')
+      .map((item) => `${item.line}:${item.column}:${item.message}`),
+  );
+  const dedupedDiagnostics = diagnostics.filter((item) =>
+    item.severity !== 'warning' || !errorKeys.has(`${item.line}:${item.column}:${item.message}`));
+  const limited = dedupedDiagnostics.slice(0, MAX_COMPILER_DIAGNOSTICS);
+  const overflow = Math.max(0, dedupedDiagnostics.length - limited.length);
+  if (overflow > 0) {
+    const last = limited.at(-1);
+    limited.push({
+      line: last?.line ?? 1,
+      column: last?.column ?? 1,
+      severity: 'warning',
+      message: `+${overflow} أخطاء أخرى`,
+    });
+  }
   const text = limited.map((diagnostic) => {
     const suggestions = diagnostic.suggestions?.length ? ` ${diagnostic.suggestions.join(' ')}` : '';
     return `main.cpp:${diagnostic.line}:${diagnostic.column}: ${diagnostic.severity}: ${diagnostic.message}${suggestions}`;
@@ -100,6 +126,15 @@ export interface ClassifiedMessage {
   id: string;
   entry?: ErrorEntry;
   params?: Record<string, string>;
+}
+
+function isDeclaredIdentifier(code: string, name: string): boolean {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const declaration = new RegExp(
+    `(?:^|[;{(,\\n])\\s*(?:const\\s+)?(?:std::)?[A-Za-z_]\\w*(?:::[A-Za-z_]\\w*)?\\s*(?:<[^;\\n=(){}]*>)?\\s*[*&]*\\s*${escaped}\\s*(?:=|;|,|\\)|\\[|\\()`,
+    'm',
+  );
+  return declaration.test(code);
 }
 
 export function classifyCompilerMessage(message: string, code = '', line = 1): ClassifiedMessage {
@@ -145,9 +180,13 @@ export function classifyCompilerMessage(message: string, code = '', line = 1): C
     if (wrong === 'cout') return { id: 'cout_not_declared', entry: dictionary.find((entry) => entry.id === 'cout_not_declared') };
     if (wrong === 'cin') return { id: 'cin_not_declared', entry: dictionary.find((entry) => entry.id === 'cin_not_declared') };
     if (wrong === 'endl') return { id: 'endl_not_declared', entry: dictionary.find((entry) => entry.id === 'endl_not_declared') };
+    // Short local names such as "in"/"out" are one edit away from cin/cout;
+    // when the identifier is declared in this code, an undeclared-scope error
+    // is a cascade of the declaration failing, not a std-name misspelling.
+    if (isDeclaredIdentifier(code, wrong)) return { id: 'undeclared_variable', entry: dictionary.find((entry) => entry.id === 'undeclared_variable') };
     const candidates = ['cout', 'cin', 'endl', 'string'];
     const nearest = candidates.map((name) => ({ name, distance: editDistance(wrong, name) })).sort((a, b) => a.distance - b.distance)[0];
-    if (nearest.distance <= 2 && nearest.distance > 0) {
+    if (wrong.length >= 3 && wrong.length <= 4 && nearest.distance <= 2 && nearest.distance > 0) {
       return { id: 'misspelled_std_name', params: { wrong, right: nearest.name } };
     }
     return { id: 'undeclared_variable', entry: dictionary.find((entry) => entry.id === 'undeclared_variable') };
@@ -173,39 +212,108 @@ export function classifyCompilerMessage(message: string, code = '', line = 1): C
   return { id: 'unclassified_error' };
 }
 
-function rangeFor(line: number, column: number, finding?: { range?: CodeRange }, legacy?: { highlight?: CodeRange }): CodeRange {
-  return finding?.range ?? legacy?.highlight ?? { line, from: column, to: column + 1 };
+function nearestTokenRange(line: number, lineText: string, token: string, column: number): CodeRange | null {
+  if (!token) return null;
+  let best = -1;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let cursor = 0;
+  while (cursor <= lineText.length) {
+    const index = lineText.indexOf(token, cursor);
+    if (index < 0) break;
+    const distance = Math.abs(index + 1 - column);
+    if (distance < bestDistance) {
+      best = index;
+      bestDistance = distance;
+    }
+    cursor = index + Math.max(1, token.length);
+  }
+  return best >= 0 ? { line, from: best + 1, to: best + token.length + 1 } : null;
 }
 
 /** Sanitizes once, then classifies only primary messages (never template notes). */
 export function collectCompilerDiagnostics(result: ExecutionResult, code: string): Diagnostic[] {
   const sanitized = sanitizeCompilerOutput(`${result.compileOutput}\n${result.stderr}`);
-  const legacy = sanitized.text ? parseCompilerErrors({ ...result, compileOutput: sanitized.text, stderr: '' }, code) : [];
   const staticFindings = inspectCodeV2(code);
-  return sanitized.diagnostics.map((item, index) => {
-    const classified = classifyCompilerMessage(item.message, code, item.line);
-    const finding = staticFindings.find((candidate) => candidate.id === classified.id && candidate.line === item.line);
-    const old = legacy[index] ?? legacy.find((candidate) => candidate.line === item.line);
-    const line = classified.id === 'missing_semicolon' && finding?.line ? finding.line : item.line;
-    let range = rangeFor(line, item.column, finding, old);
-    const wrongToken = classified.params?.wrong;
-    if ((classified.id === 'misspelled_std_name' || classified.id === 'wrong_stream_direction') && wrongToken) {
-      const lineText = code.split('\n')[line - 1] ?? '';
-      const index = lineText.indexOf(wrongToken);
-      if (index >= 0) range = { line, from: index + 1, to: index + wrongToken.length + 1 };
+  const lines = code.split('\n');
+  const usedFindings = new Set<number>();
+  const diagnostics: Diagnostic[] = [];
+  const seen = new Set<string>();
+  for (const item of sanitized.diagnostics) {
+    if (/^\+\d+ أخطاء أخرى$/.test(item.message)) {
+      const key = `additional_errors:${item.line}:${item.column}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      diagnostics.push({
+        id: 'additional_errors',
+        language: 'cpp',
+        origin: 'compiler',
+        line: item.line,
+        column: item.column,
+        range: { line: item.line, from: item.column, to: item.column + 1 },
+        rawMessage: item.message,
+        confidence: 'high',
+        cls: 'types',
+      });
+      continue;
     }
-    return {
+    const classified = classifyCompilerMessage(item.message, code, item.line);
+    let line = item.line;
+    if (classified.id === 'missing_semicolon') {
+      const direct = staticFindings.some((candidate) => candidate.id === 'missing_semicolon' && candidate.line === item.line);
+      if (!direct) {
+        const previous = staticFindings
+          .filter((candidate) => candidate.id === 'missing_semicolon' && candidate.line < item.line && candidate.line >= item.line - 2)
+          .sort((left, right) => right.line - left.line)[0];
+        if (previous) line = previous.line;
+      }
+    }
+    const distance = (candidate: { range?: CodeRange; column: number }) => {
+      const from = candidate.range?.from ?? candidate.column;
+      const to = candidate.range?.to ?? from;
+      if (item.column >= from && item.column <= to) return 0;
+      return Math.min(Math.abs(item.column - from), Math.abs(item.column - to));
+    };
+    const matches = staticFindings
+      .map((candidate, index) => ({ candidate, index }))
+      .filter(({ candidate }) => candidate.id === classified.id && candidate.line === line);
+    const available = matches.filter(({ index }) => !usedFindings.has(index));
+    const pool = available.length ? available : matches;
+    const chosen = [...pool].sort((left, right) =>
+      distance(left.candidate) - distance(right.candidate)
+      || (left.candidate.range?.from ?? left.candidate.column) - (right.candidate.range?.from ?? right.candidate.column))[0];
+    const finding = chosen?.candidate;
+    if (chosen) usedFindings.add(chosen.index);
+    const lineText = lines[line - 1] ?? '';
+    const wrongToken = classified.params?.wrong;
+    const declaredToken = classified.id === 'cout_not_declared' ? 'Cout'
+      : classified.id === 'endl_not_declared' ? 'Endl'
+        : classified.id === 'cin_not_declared' ? 'Cin'
+          : undefined;
+    const fallbackFrom = Math.max(1, Math.min(item.column, lineText.length + 1));
+    const range = finding?.range
+      ?? nearestTokenRange(line, lineText, wrongToken ?? declaredToken ?? '', item.column)
+      ?? {
+        line,
+        from: fallbackFrom,
+        to: fallbackFrom + (lineText[fallbackFrom - 1] ? 1 : 0),
+      };
+    const uniqueKey = `${classified.id}:${line}:${range.from}:${range.to}:${range.endLine ?? line}`;
+    if (seen.has(uniqueKey)) continue;
+    seen.add(uniqueKey);
+    const params = { ...(finding?.params ?? {}), ...(classified.params ?? {}) };
+    diagnostics.push({
       id: classified.id,
       language: 'cpp',
       origin: 'compiler',
       line,
-      column: item.column,
+      column: finding?.column ?? item.column,
       range,
       rawMessage: item.message,
       confidence: finding?.confidence ?? 'high',
       cls: errorClass(classified.id),
       ...(finding?.candidateFix ? { candidateFix: finding.candidateFix } : {}),
-      ...(classified.params ?? finding?.params ? { params: { ...finding?.params, ...classified.params } } : {}),
-    } satisfies Diagnostic;
-  });
+      ...(Object.keys(params).length ? { params } : {}),
+    } satisfies Diagnostic);
+  }
+  return diagnostics;
 }

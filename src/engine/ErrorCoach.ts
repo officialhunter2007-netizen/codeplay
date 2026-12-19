@@ -388,15 +388,32 @@ function preciseHighlight(code: string, entry: ErrorEntry, line: number, column:
                   : null;
   if (anchor) {
     const matchText = misspelledIdentifiers[entry.id] ? codeWithCommentsAndStringsBlanked(text) : text;
-    const match = safeRegex(anchor)?.exec(matchText);
+    const matches = safeRegex(anchor) ? Array.from(matchText.matchAll(new RegExp(anchor, 'g'))) : [];
+    const match = matches.sort((left, right) =>
+      Math.abs((left.index ?? 0) + 1 - column) - Math.abs((right.index ?? 0) + 1 - column))[0];
     if (match?.index !== undefined) {
       return { line: safeLine, from: match.index + 1, to: match.index + match[0].length + 1, style: 'error' };
+    }
+    const first = safeRegex(anchor)?.exec(matchText);
+    if (first?.index !== undefined) {
+      return { line: safeLine, from: first.index + 1, to: first.index + first[0].length + 1, style: 'error' };
     }
   }
   const rawWord = raw.match(/‘([^’]+)’|'([^']+)'|`([^`]+)`/)?.slice(1).find(Boolean);
   if (rawWord && text.includes(rawWord)) {
-    const from = text.indexOf(rawWord) + 1;
-    return { line: safeLine, from, to: from + rawWord.length, style: 'error' };
+    const positions: number[] = [];
+    let cursor = 0;
+    while (cursor <= text.length) {
+      const index = text.indexOf(rawWord, cursor);
+      if (index < 0) break;
+      positions.push(index);
+      cursor = index + rawWord.length;
+    }
+    const index = positions.sort((left, right) => Math.abs(left + 1 - column) - Math.abs(right + 1 - column))[0];
+    if (index !== undefined) {
+      const from = index + 1;
+      return { line: safeLine, from, to: from + rawWord.length, style: 'error' };
+    }
   }
   const from = Math.max(1, Math.min(column || 1, text.length + 1));
   const to = Math.min(text.length + 1, Math.max(from + 1, (column || 1) + 8));
@@ -747,7 +764,7 @@ export function reviewWholeCode(code: string, result?: ExecutionResult | null): 
   const answers: string[] = [];
   const covered = new Set<string>();
   const addAnswer = (error: StructuredError) => {
-    const key = `${error.error_id}:${error.highlight.line}:${error.highlight.from}`;
+    const key = `${error.error_id}:${error.highlight.line}:${error.highlight.from}:${error.highlight.to}:${error.highlight.endLine ?? ''}`;
     if (covered.has(key)) return;
     covered.add(key);
     const answer = knownErrorAnswer(error, code);
@@ -811,9 +828,9 @@ export function parseCompilerErrors(result: ExecutionResult, code = ''): Structu
     : error.error_id === 'stray_string_literal' ? 5
       : error.error_id === 'missing_semicolon' ? 10
         : error.error_id === 'unclassified_error' ? 30 : 20;
+  const uniqueKey = (error: StructuredError) => `${error.error_id}:${error.highlight.line}:${error.highlight.from}:${error.highlight.to}:${error.highlight.endLine ?? ''}`;
   return parsed.sort((a, b) => rank(a) - rank(b))
-    .filter((error, index, all) => all.findIndex((candidate) => candidate.error_id === error.error_id
-      && candidate.highlight.line === error.highlight.line && candidate.highlight.from === error.highlight.from) === index);
+    .filter((error, index, all) => all.findIndex((candidate) => uniqueKey(candidate) === uniqueKey(error)) === index);
 }
 
 export function coachError(error: StructuredError, sameErrorStreak: number): CoachFeedback {
@@ -840,21 +857,35 @@ export function coachError(error: StructuredError, sameErrorStreak: number): Coa
 export function inspectCode(code: string): StaticFinding[] {
   const findings: StaticFinding[] = [];
   const lines = code.split('\n');
-  const add = (id: string, line: number, column: number, message: string) => {
-    if (!findings.some((finding) => finding.id === id && finding.line === line)) {
-      findings.push({ id, line, column, message, severity: 'warning' });
+  const add = (id: string, line: number, column: number, message: string, extra: Partial<StaticFinding> = {}) => {
+    if (!findings.some((finding) => finding.id === id && finding.line === line && finding.column === column)) {
+      findings.push({ id, line, column, message, severity: 'warning', ...extra });
     }
   };
   if (code.trim() && !/\bint\s+main\s*\(/.test(code)) add('missing_main', 1, 1, 'نقطة البداية int main() غير موجودة.');
   Object.entries(misspelledIdentifiers).forEach(([id, identifier]) => {
-    const pattern = new RegExp(`\\b${identifier}\\b`);
-    const index = lines.findIndex((line) => pattern.test(codeWithCommentsAndStringsBlanked(line)));
-    if (index < 0) return;
-    const match = pattern.exec(codeWithCommentsAndStringsBlanked(lines[index] ?? ''));
-    add(id, index + 1, (match?.index ?? 0) + 1, `اكتب ${identifier.toLowerCase()} بحروف صغيرة.`);
+    const pattern = new RegExp(`\\b${identifier}\\b`, 'g');
+    const right = id === 'endl_not_declared' ? 'endl' : id === 'cin_not_declared' ? 'cin' : 'cout';
+    lines.forEach((line, index) => {
+      const maskedLine = codeWithCommentsAndStringsBlanked(line);
+      for (const match of maskedLine.matchAll(pattern)) {
+        const column = (match.index ?? 0) + 1;
+        const lineNumber = index + 1;
+        add(id, lineNumber, column, `اكتب ${match[0].toLowerCase()} بحروف صغيرة.`, {
+          range: { line: lineNumber, from: column, to: column + match[0].length },
+          params: { wrong: match[0], right },
+        });
+      }
+    });
   });
-  if (/\b[Cc]out\b|\b[Cc]in\b/.test(code) && !/#\s*include\s*<iostream>/.test(code)) add('missing_iostream', 1, 1, 'أدوات الشاشة تحتاج #include <iostream>.');
-  if (/\b[Cc]out\b|\b[Cc]in\b/.test(code) && !/using\s+namespace\s+std\s*;|std::\s*(?:cout|cin)/.test(code)) add('missing_namespace_std', 1, 1, 'استعمل std:: أو أضف using namespace std;.');
+  const directiveCode = code.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u200B\uFEFF\u00A0]/g, '');
+  const usesStream = /\b(?:[Cc]out|[Cc]in|endl|cerr|clog)\b/.test(code);
+  const usesUnqualifiedStream = /(?<!std::)\b(?:[Cc]out|[Cc]in|endl|cerr|clog)\b/.test(code);
+  if (usesStream && !/#\s*include\s*<iostream>/.test(directiveCode)) add('missing_iostream', 1, 1, 'أدوات الشاشة تحتاج #include <iostream>.');
+  const hasUsingStdLine = /^\s*using\s+namespace\s+std(?![:\w])/m.test(directiveCode);
+  if (usesUnqualifiedStream && !/using\s+namespace\s+std\s*;|std::\s*(?:cout|cin|endl|cerr|clog)/.test(directiveCode) && !hasUsingStdLine) {
+    add('missing_namespace_std', 1, 1, 'استعمل std:: أو أضف using namespace std;.');
+  }
 
   lines.forEach((line, index) => {
     const lineNumber = index + 1;
@@ -864,7 +895,11 @@ export function inspectCode(code: string): StaticFinding[] {
     const unterminated = unterminatedStringAtLine(line, lineNumber);
     if (unterminated) add('unterminated_string', lineNumber, unterminated.openColumn, 'علامتا التنصيص حول النص في هذا السطر غير مكتملتين.');
     const trimmed = withoutComment.trim();
-    if (!unterminated && /\b[Cc]out\b/.test(trimmed) && /;/.test(trimmed) === false && !/[{}]$/.test(trimmed) && !/\\$/.test(trimmed)) {
+    const cleanTrimmed = trimmed.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u200B\uFEFF\u00A0]/g, '').trim();
+    if (!unterminated && /\b[Cc]out\b/.test(cleanTrimmed) && /;/.test(cleanTrimmed) === false && !/[{}]$/.test(cleanTrimmed) && !/\\$/.test(cleanTrimmed)) {
+      add('missing_semicolon', lineNumber, statementEndColumn(line), 'أمر cout لا ينتهي بفاصلة منقوطة.');
+    }
+    if (!unterminated && /\b[Cc]out\b/.test(cleanTrimmed) && /;/.test(cleanTrimmed) && !/;\s*$/.test(cleanTrimmed) && !/[{}]$/.test(cleanTrimmed) && !/\\$/.test(cleanTrimmed)) {
       add('missing_semicolon', lineNumber, statementEndColumn(line), 'أمر cout لا ينتهي بفاصلة منقوطة.');
     }
     const maskedStrings = withoutComment.replace(/"(?:\\.|[^"\\])*"/g, (literal) => `"${' '.repeat(Math.max(0, literal.length - 2))}"`);
@@ -883,8 +918,24 @@ export function inspectCode(code: string): StaticFinding[] {
     } else if (/\b[Cc]out\b/.test(trimmed) && strayStream >= 0) {
       add('stray_stream_operator', lineNumber, strayStream + 1, 'بقي سهم < زائد قبل الفاصلة.');
     }
-    if (!unterminated && /\b(?:return|int|string|double|float|char|bool|auto|cin)\b[^;{}]*$/.test(trimmed) && trimmed && !/\bif\b|\bfor\b|\bwhile\b|#|\/\//.test(trimmed) && !/\bmain\s*\(/.test(trimmed) && !/using\s+namespace/.test(trimmed)) {
-      if (!trimmed.endsWith(';') && !trimmed.endsWith('{') && !trimmed.endsWith('}')) add('missing_semicolon', lineNumber, statementEndColumn(line), 'يبدو أن نهاية الأمر تحتاج ;.');
+    if (!unterminated && /\b(?:return|int|string|double|float|char|bool|auto|cin|ifstream|ofstream|fstream|ostringstream|istringstream|stringstream)\b[^;{}]*$/.test(cleanTrimmed) && cleanTrimmed && !/\bif\b|\bfor\b|\bwhile\b|#|\/\//.test(cleanTrimmed) && !/\bmain\s*\(/.test(cleanTrimmed) && !/using\s+namespace/.test(cleanTrimmed)) {
+      if (!cleanTrimmed.endsWith(';') && !cleanTrimmed.endsWith('{') && !cleanTrimmed.endsWith('}')) add('missing_semicolon', lineNumber, statementEndColumn(line), 'يبدو أن نهاية الأمر تحتاج ;.');
+    }
+    if (!unterminated && /^using\s+namespace\s+[\w:]+(?:\s*,\s*[\w:]+)?\s*$/.test(cleanTrimmed)) {
+      add('missing_semicolon', lineNumber, statementEndColumn(line), 'يبدو أن نهاية الأمر تحتاج ;.');
+    }
+    if (!unterminated && cleanTrimmed
+      && /^(?:[A-Za-z_]\w*(?:\s*\[[^\]]*\])?\s*=\s*\{[^;]*\}|(?:std::)?(?:int|double|float|long|char|bool|string|auto|vector|array)\b[^;=]*=\s*\{[^;]*\})\s*$/.test(cleanTrimmed)
+      && !/;/.test(cleanTrimmed)) {
+      add('missing_semicolon', lineNumber, statementEndColumn(line), 'يبدو أن نهاية الأمر تحتاج ;.');
+    }
+    if (!unterminated && cleanTrimmed && !/[;{}]$/.test(cleanTrimmed)
+      && !/^\s*(?:#|\/\/)/.test(cleanTrimmed)
+      && !/^\s*(?:if|for|while|switch|else|do|return|case|default|using|namespace|class|struct|enum|typedef|template)\b/.test(cleanTrimmed)
+      && (/^[A-Za-z_]\w*(?:\[[^\]]*\])?\s*(?:=|\+=|-=|\*=|%=|\+\+|--)\s*[^;{}]*$/.test(cleanTrimmed)
+        || /^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\s*\([^;{}]*\)$/.test(cleanTrimmed)
+        || /<<|>>/.test(maskedStrings.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u200B\uFEFF\u00A0]/g, '')))) {
+      add('missing_semicolon', lineNumber, statementEndColumn(line), 'يبدو أن نهاية الأمر تحتاج ;.');
     }
   });
 

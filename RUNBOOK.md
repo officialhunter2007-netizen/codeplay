@@ -5,13 +5,13 @@
 - Public HTTPS: `https://vmi3256829.tail12d9a5.ts.net/` via Tailscale Funnel → `http://127.0.0.1:3002`
 - Local production listener: `http://127.0.0.1:3002`
 - Local health check: `curl -fsS http://127.0.0.1:3002/api/health`
-- Process: PM2 `codeplay-app` (fork mode, cwd `/root/codeplay`)
+- Process: PM2 `codeplay-app` (fork mode, cwd `/root/codeplay`); logs: `/root/.pm2/logs/codeplay-app-out.log` and `/root/.pm2/logs/codeplay-app-error.log`
 - On-host checks of the public hostname may resolve through MagicDNS to `100.70.211.94:443`, where the local Docker nginx listener answers; external Funnel traffic resolves to the Tailscale public ingress and reaches CodePlay. Verify externally or with explicit resolve to a Funnel ingress IP.
 
 ## Current full-feature configuration
 
 `config/flags.json` has all teacher-v2 flags set to `"on"`:
-`TEACHER_V2`, `ARABIC_GUARD`, `LEXER_V2`, `DIAG_JSON`, `MODEL_EXPLAINER`, `FIX_COMPILE_VERIFY`, `LEVEL_GATE`, `RUNTIME_CLASSIFY`, `PROGRESS_MSG`, `HIDDEN_FIX`.
+`TEACHER_V2`, `ARABIC_GUARD`, `LEXER_V2`, `DIAG_JSON`, `MODEL_EXPLAINER`, `FIX_COMPILE_VERIFY`, `LEVEL_GATE`, `RUNTIME_CLASSIFY`, `PROGRESS_MSG`, `HIDDEN_FIX`, `MODEL_FIRST`.
 The flag store reloads the file every 10 seconds, so changing the file does not require a PM2 restart.
 
 ## Immediate rollback: disable all new flags without restart
@@ -52,6 +52,36 @@ Do not touch or delete files under `/root/codeplay/logs` or `feedback.jsonl` / `
 5. Confirm the served `index-*.js` hash matches the fresh build.
 6. Run production Playwright smoke cases and save screenshots under `test-results/production-smoke/`.
 7. Watch PM2 logs for 10 minutes and append the result to `DEPLOY_LOG.md`.
+
+## AI provider configuration
+
+- Active provider: `AI_PROVIDER=deepseek`.
+- Model: `DEEPSEEK_MODEL=deepseek/deepseek-v4.1-flash-1214`.
+- Endpoint: `DEEPSEEK_BASE_URL=https://api.tokenrouter.com/v1` (Key is read from `ANTHROPIC_API_KEY` by `server/providerConfig.ts` when the URL contains `tokenrouter.com`; never print keys).
+- Thinking is disabled by default (`enable_thinking:false`, `thinking:{type:"disabled"}`). `/api/metrics` reports the active provider/model without exposing secrets.
+
+## Production smoke and log watch
+
+```bash
+# Public smoke (7 baseline cases, five-error steady/struggling/flying, second-attempt intervention)
+node production-evidence/run-smoke.mjs
+
+# Evidence output
+test-results/production-smoke/summary.json
+test-results/production-smoke/*.png
+```
+
+The smoke uses synthetic code only and resolves the public hostname directly to a Tailscale Funnel ingress because local MagicDNS may reach the local Docker nginx listener. It waits for `الكود فيه…` and `aria-busy="false"` before the second attempt.
+
+Watch production logs for 10 minutes after deployment without copying or deleting log files:
+
+```bash
+date -Is
+stat -c '%s %n' /root/.pm2/logs/codeplay-app-out.log /root/.pm2/logs/codeplay-app-error.log
+# Read only newly appended bytes by offset, or use: pm2 logs codeplay-app --lines 0
+```
+
+Check for exceptions, stack traces, 5xx responses, or repeated provider failures; append the result with timestamps to `DEPLOY_LOG.md`.
 
 ## Safety contracts
 

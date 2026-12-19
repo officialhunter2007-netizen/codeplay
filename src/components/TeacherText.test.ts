@@ -65,9 +65,10 @@ describe('TeacherText', () => {
     expect(phrase?.textContent).toContain('<<');
     expect(phrase?.textContent).toContain('endl');
     expect(phrase?.textContent).toContain('،');
+    expect(phrase?.querySelector('code')?.textContent).toBe('<< endl');
     expect(phrase ? visibleText(phrase) : '').toBe('<< endl،');
     expect(visibleText(document.body)).toBe(text.replaceAll('`', ''));
-    expect(phrase?.querySelectorAll('.sr-only')).toHaveLength(2);
+    expect(phrase?.querySelectorAll('.sr-only')).toHaveLength(1);
 
     const speech = spokenTeacherText(text);
     expect(speech.match(/عامل الإخراج/g)).toHaveLength(1);
@@ -75,6 +76,51 @@ describe('TeacherText', () => {
     expect(speech.match(/،/g)).toHaveLength(1);
     expect(speech).not.toContain('endl');
     expect(speech).not.toContain('<<');
+  });
+
+  it('keeps quoted backtick content as one unsplit LTR chip', () => {
+    const text = 'رسالة اليوم فيها `"عم"رو"` تحتاج مراجعة.';
+    const markup = renderToStaticMarkup(TeacherInlineText({ text }) as ReactElement);
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    const chips = document.querySelectorAll('.teacher-code-token');
+
+    expect(chips).toHaveLength(1);
+    const chip = chips[0];
+    expect(chip.getAttribute('dir')).toBe('ltr');
+    expect(chip.querySelector('code')?.textContent).toBe('"عم"رو"');
+    expect(chip.querySelector('.sr-only')?.textContent?.trim()).not.toBe('');
+    expect(visibleText(chip)).toBe('"عم"رو"');
+    expect(visibleText(document.body)).toBe(text.replaceAll('`', ''));
+  });
+
+  it('keeps a raw quote in prose from swallowing backticks or creating stray chips', () => {
+    const text = '- `"عم"رو"` ← علامة " زائدة في المنتصف، اجعلها `"عمرو"`.';
+    const markup = renderToStaticMarkup(TeacherInlineText({ text }) as ReactElement);
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    const chips = Array.from(document.querySelectorAll('.teacher-code-token'));
+
+    expect(chips).toHaveLength(2);
+    expect(chips.map((chip) => chip.querySelector('code')?.textContent)).toEqual(['"عم"رو"', '"عمرو"']);
+    for (const chip of chips) {
+      const codeText = chip.querySelector('code')?.textContent ?? '';
+      expect(chip.getAttribute('dir')).toBe('ltr');
+      expect(codeText).not.toContain('`');
+      expect(codeText).not.toContain('زائدة');
+      expect(codeText).not.toContain('اجعلها');
+      expect(chip.querySelector('.sr-only')?.textContent?.trim()).not.toBe('');
+      expect(visibleText(chip)).toBe(codeText);
+    }
+    expect(visibleText(document.body)).toBe(text.replaceAll('`', ''));
+  });
+
+  it('does not turn a semicolon, a full stop or a lone raw quote in prose into code chips', () => {
+    const text = 'أضف فاصلة ; ثم نقطة . ثم علامة " هنا.';
+    const markup = renderToStaticMarkup(TeacherInlineText({ text }) as ReactElement);
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    const chips = Array.from(document.querySelectorAll('.teacher-code-token'));
+
+    expect(chips).toHaveLength(0);
+    expect(visibleText(document.body)).toBe(text);
   });
 
   it('renders code as chips with one accessible spoken label and preserved Arabic prose', () => {

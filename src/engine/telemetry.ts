@@ -48,6 +48,8 @@ const SAFE_KEYS = new Set([
   'used', 'usedHint', 'valueLength', 'viewport', 'waiting', 'width', 'windowX', 'windowY', 'x', 'y',
   'activeSeconds', 'category', 'focused', 'hiddenSeconds', 'idleSeconds', 'idleWindowSeconds',
   'meaningfulActions', 'messageLength', 'page', 'reviewer', 'sessionStartedAt', 'visible',
+  'accepted', 'errorCount', 'editCount', 'rounds', 'fallbackReason', 'usageInput', 'usageOutput',
+  'usageDurationMs', 'truncatedErrors', 'modelErrors', 'rejectedFixes', 'diagnosisSource',
 ]);
 
 const CONTAINER_KEYS = new Set([

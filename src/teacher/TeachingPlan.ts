@@ -12,9 +12,18 @@ export function rangeToken(code: string, range?: CodeRange): string {
   return token.slice(0, 120);
 }
 
+export function diagnosticPositionKey(diagnostic: Diagnostic): string {
+  if (diagnostic.line === null || diagnostic.line === undefined) return `${diagnostic.id}:runtime:${diagnostic.origin}`;
+  const range = diagnostic.range;
+  const from = range?.from ?? diagnostic.column ?? 1;
+  const to = range?.to ?? from;
+  const endLine = range?.endLine ?? diagnostic.line;
+  return `${diagnostic.id}:${diagnostic.line}:${from}:${to}:${endLine}`;
+}
+
 export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): TeachingIssue[] {
   const groups = new Map<string, TeachingIssue>();
-  const keyFor = (diagnostic: Diagnostic) => `${diagnostic.id}:${diagnostic.line ?? 'runtime'}`;
+  const keyFor = diagnosticPositionKey;
   for (const diagnostic of diagnostics) {
     const key = keyFor(diagnostic);
     const existing = groups.get(key);
@@ -22,14 +31,7 @@ export function issuesFromDiagnostics(diagnostics: Diagnostic[], code: string): 
     if (existing) {
       if (range) {
         const sameRange = existing.ranges.some((current) => current.line === range.line && current.from === range.from && current.to === range.to);
-        const sameIndex = existing.ranges.findIndex((current) => current.line === range.line);
-        if (!sameRange) {
-          if (sameIndex < 0 || existing.id === 'smart_quote') existing.ranges.push(range);
-          else {
-            const current = existing.ranges[sameIndex];
-            if ((range.to - range.from) > (current.to - current.from)) existing.ranges[sameIndex] = range;
-          }
-        }
+        if (!sameRange) existing.ranges.push(range);
       }
       existing.hasFix ||= Boolean(diagnostic.candidateFix);
       continue;

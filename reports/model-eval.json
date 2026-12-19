@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-17T04:55:07.522Z",
+  "generatedAt": "2026-12-17T15:53:58.475Z",
   "limit": 20,
   "summaries": [
     {
       "provider": "deepseek",
       "total": 20,
-      "modelVerified": 19,
-      "modelVerifiedRatio": 0.95,
-      "rootCorrect": 18,
-      "rootAccuracy": 0.9,
+      "modelVerified": 18,
+      "modelVerifiedRatio": 0.9,
+      "rootCorrect": 16,
+      "rootAccuracy": 0.8,
       "literalPreserved": 1,
       "noHallucination": 1,
       "lengthOkay": 1,
-      "fallbackRatio": 0.05,
-      "p95Ms": 8047,
-      "inputTokens": 6566,
-      "outputTokens": 9624,
+      "fallbackRatio": 0.1,
+      "p95Ms": 6438,
+      "inputTokens": 6253,
+      "outputTokens": 9727,
       "rows": [
         {
           "id": "common_01",
@@ -41,25 +41,27 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 413,
-            "output": 651,
-            "durationMs": 5848
+            "input": 435,
+            "output": 1026,
+            "durationMs": 4848
           },
           "reasons": []
         },
         {
           "id": "common_03",
-          "source": "model_verified",
+          "source": "fallback",
           "rootCorrect": false,
           "literalOkay": true,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 423,
-            "output": 950,
-            "durationMs": 8047
+            "input": 0,
+            "output": 0,
+            "durationMs": 0
           },
-          "reasons": []
+          "reasons": [
+            "invalid_json"
+          ]
         },
         {
           "id": "common_04",
@@ -70,8 +72,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 337,
-            "output": 353,
-            "durationMs": 2024
+            "output": 643,
+            "durationMs": 3244
           },
           "reasons": []
         },
@@ -84,8 +86,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 309,
-            "output": 423,
-            "durationMs": 4352
+            "output": 490,
+            "durationMs": 5341
           },
           "reasons": []
         },
@@ -98,22 +100,22 @@
           "lengthOkay": true,
           "usage": {
             "input": 424,
-            "output": 453,
-            "durationMs": 2527
+            "output": 378,
+            "durationMs": 2079
           },
           "reasons": []
         },
         {
           "id": "common_07",
           "source": "model_verified",
-          "rootCorrect": true,
+          "rootCorrect": false,
           "literalOkay": true,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 326,
-            "output": 513,
-            "durationMs": 2285
+            "input": 348,
+            "output": 512,
+            "durationMs": 3315
           },
           "reasons": []
         },
@@ -126,8 +128,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 327,
-            "output": 621,
-            "durationMs": 3153
+            "output": 459,
+            "durationMs": 4518
           },
           "reasons": []
         },
@@ -139,9 +141,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 342,
-            "output": 641,
-            "durationMs": 3366
+            "input": 320,
+            "output": 493,
+            "durationMs": 4586
           },
           "reasons": []
         },
@@ -153,9 +155,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 301,
-            "output": 474,
-            "durationMs": 4736
+            "input": 323,
+            "output": 745,
+            "durationMs": 3346
           },
           "reasons": []
         },
@@ -168,8 +170,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 354,
-            "output": 740,
-            "durationMs": 3426
+            "output": 744,
+            "durationMs": 3654
           },
           "reasons": []
         },
@@ -182,22 +184,22 @@
           "lengthOkay": true,
           "usage": {
             "input": 301,
-            "output": 491,
-            "durationMs": 4395
+            "output": 473,
+            "durationMs": 5105
           },
           "reasons": []
         },
         {
           "id": "common_13",
           "source": "model_verified",
-          "rootCorrect": true,
+          "rootCorrect": false,
           "literalOkay": true,
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 419,
-            "output": 679,
-            "durationMs": 3277
+            "input": 441,
+            "output": 643,
+            "durationMs": 3071
           },
           "reasons": []
         },
@@ -210,8 +212,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 434,
-            "output": 316,
-            "durationMs": 3278
+            "output": 460,
+            "durationMs": 5301
           },
           "reasons": []
         },
@@ -223,9 +225,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 303,
-            "output": 451,
-            "durationMs": 4089
+            "input": 325,
+            "output": 327,
+            "durationMs": 3298
           },
           "reasons": []
         },
@@ -238,8 +240,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 385,
-            "output": 449,
-            "durationMs": 2387
+            "output": 401,
+            "durationMs": 3996
           },
           "reasons": []
         },
@@ -252,8 +254,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 327,
-            "output": 336,
-            "durationMs": 1674
+            "output": 397,
+            "durationMs": 3065
           },
           "reasons": []
         },
@@ -266,8 +268,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 299,
-            "output": 249,
-            "durationMs": 1802
+            "output": 349,
+            "durationMs": 6438
           },
           "reasons": []
         },
@@ -280,8 +282,8 @@
           "lengthOkay": true,
           "usage": {
             "input": 302,
-            "output": 270,
-            "durationMs": 3090
+            "output": 337,
+            "durationMs": 3978
           },
           "reasons": []
         },
@@ -293,9 +295,9 @@
           "lineOkay": true,
           "lengthOkay": true,
           "usage": {
-            "input": 240,
-            "output": 564,
-            "durationMs": 7042
+            "input": 262,
+            "output": 850,
+            "durationMs": 3881
           },
           "reasons": []
         }

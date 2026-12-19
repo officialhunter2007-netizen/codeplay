@@ -2,7 +2,7 @@ import type { CodeRange } from '../types/scene';
 import type { StaticFinding } from '../engine/ErrorCoach';
 import { lexCpp, maskCppNonCode } from './Lexer';
 
-const invisible = /[\u200E\u200F\u202A-\u202E\u2066-\u2069\u200B\uFEFF\u00A0]/u;
+const invisible = /[\u061C\u200C\u200D\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\u200B\uFEFF\u00A0]/u;
 const digitMap: Record<string, string> = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
 
 function replacementFor(code: string, index: number, kind: 'semicolon' | 'comma' | 'smart_quote'): string {
@@ -47,7 +47,7 @@ export function inspectArabicSource(code: string): StaticFinding[] {
     } else if (isCode) {
       if (character === '؛') findings.push(finding('arabic_semicolon', line, column, replacementFor(code, index, 'semicolon'), 'هذه فاصلة منقوطة عربية؛ استخدم الفاصلة الإنجليزية ; في الكود.'));
       else if (character === '،') findings.push(finding('arabic_comma', line, column, replacementFor(code, index, 'comma'), 'هذه فاصلة عربية؛ استخدم الفاصلة الإنجليزية , في الكود.'));
-      else if (character === '”' || character === '“') findings.push(finding('smart_quote', line, column, replacementFor(code, index, 'smart_quote'), 'علامة التنصيص منحنية؛ استخدم علامة " الإنجليزية.'));
+      else if (character === '”' || character === '“') findings.push(finding('smart_quote', line, column, replacementFor(code, index, 'smart_quote'), 'علامة التنصيص منحنية؛ استخدم علامة تنصيص إنجليزية مستقيمة.'));
       else if (character === '‘' || character === '’') findings.push(finding('smart_quote', line, column, replacementFor(code, index, 'smart_quote'), 'علامة التنصيص المفردة منحنية؛ استخدم العلامة الإنجليزية.'));
       else if (character === '«' || character === '»') findings.push(finding('smart_quote', line, column, replacementFor(code, index, 'smart_quote'), 'علامة الاقتباس زخرفية وليست علامة C++ المطلوبة.'));
       else if (digitMap[character]) {

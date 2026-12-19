@@ -8,5 +8,6 @@
   "LEVEL_GATE": "off",
   "RUNTIME_CLASSIFY": "off",
   "PROGRESS_MSG": "off",
-  "HIDDEN_FIX": "off"
+  "HIDDEN_FIX": "off",
+  "MODEL_FIRST": "off"
 }

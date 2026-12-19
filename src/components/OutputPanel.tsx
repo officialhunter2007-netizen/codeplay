@@ -5,7 +5,6 @@ import type { ExecutionResult, ProgrammingLanguage } from '../types/scene';
 import { parseCompilerErrors } from '../engine/ErrorCoach';
 import { decodeCompilerUnicode, sanitizeCompilerOutput } from '../teacher/DiagnosticsCollector';
 import InteractiveTerminal from './InteractiveTerminal';
-import { TeacherRichText } from './TeacherRichText';
 
 const OUTPUT_LINE_LIMIT = 200;
 
@@ -154,7 +153,7 @@ export default function OutputPanel({
                 <div className="friendly-output-error">
                   <AlertCircle size={20} aria-hidden="true" />
                   {diagnostic
-                    ? <TeacherRichText text={compileError.message} revealing={false} />
+                    ? <p>{diagnostic.line != null ? `فيه خطأ في السطر ${diagnostic.line}.` : 'فيه خطأ يحتاج إلى مراجعة.'}</p>
                     : <p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p>}
                 </div>
               </div>

@@ -299,8 +299,20 @@ describe('InteractiveTerminal', () => {
     const errorContent = host.querySelector('.compile-error-content');
     expect(errorContent?.getAttribute('data-diagnostic-source')).toBe('teacher-decision');
     expect(errorContent?.getAttribute('data-diagnostic-message')).toBe(message);
-    expect(errorContent?.textContent).toBe(message);
+    expect(errorContent?.textContent).toBe('فيه خطأ في السطر 5.');
+    expect(errorContent?.textContent).not.toContain(message);
     expect(errorContent?.textContent).not.toContain('علامة تنصيص واحدة');
+  });
+
+  it('uses a generic short panel status when a TeacherDecision has no line', () => {
+    const execution = result({ ok: false, compileOutput: 'main.cpp:5:13: error: missing terminating " character', stderr: '', exitCode: 1 });
+    const message = 'رسالة المعلم الكاملة بدون رقم سطر محدد.';
+    render(panel({ result: execution, diagnostic: { line: null, message } }));
+    const errorContent = host.querySelector('.compile-error-content');
+    expect(errorContent?.getAttribute('data-diagnostic-source')).toBe('teacher-decision');
+    expect(errorContent?.getAttribute('data-diagnostic-message')).toBe(message);
+    expect(errorContent?.textContent).toBe('فيه خطأ يحتاج إلى مراجعة.');
+    expect(host.querySelector<HTMLDetailsElement>('[data-technical-details]')?.open).toBe(false);
   });
 
   it('translates a real crash signal without exposing system terminology', () => {

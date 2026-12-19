@@ -227,7 +227,7 @@ export function lexicalFindings(code: string, tokens = lexCpp(code)): StaticFind
         findings.push(finding('adjacent_string_literals', token, 'يوجد نصان متلاصقان؛ راجع إن كان المقصود نصاً واحداً.', 'medium', {
           line: token.startLine, from: token.startColumn, to: next.endColumn,
         }));
-      } else if (token.startLine === next.startLine && /<<\s*$/.test(linePrefix) && /^[\p{L}\p{N}_]+$/u.test(between.trim()) && !next.closed) {
+      } else if (token.startLine === next.startLine && /(?:<<|>>)\s*$/.test(linePrefix) && /^[\p{L}\p{N}_]+$/u.test(between.trim()) && !next.closed) {
         const range = { line: token.startLine, from: token.startColumn, to: next.startColumn + 1 };
         findings.push(finding('stray_quote_inside_string', token, 'علامة تنصيص في منتصف الكلمة قسمتها إلى نص واسم غير معرّف.', 'high', range, {
           range,

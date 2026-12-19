@@ -51,7 +51,12 @@ const codeSpeech: Record<string, string> = {
   'int main()': 'إنت مين، الدالة الرئيسية',
 };
 
-const codeTokenSource = String.raw`#include[ \t]*<[ \t]*[A-Za-z][A-Za-z0-9_./-]*[ \t]*>|using[ \t]+namespace[ \t]+std[ \t]*;|return[ \t]+0[ \t]*;|int[ \t]+main[ \t]*\([ \t]*\)|std::(?:cout|cin|endl)|(?<![A-Za-z0-9_])C\+\+|"(?:[^"\\\n]|\\.)*"|\b(?:cout|cin|endl|include|iostream|int|main|return|std|using|namespace|void|string|double|float|char|bool|auto|const)\b|<<|>>|<=|>=|==|!=|::|&&|\|\||[{}()\[\];#=<>"]`;
+const stringLiteralSource = String.raw`"(?:[^"\\\n]|\\.)*"`;
+// Arabic prose may contain a raw quote, a semicolon, or a full stop. Never treat
+// those as automatic code tokens: only explicit backticks and unambiguous C++
+// keywords/operators become chips outside backticks.
+const codeTokenSource = String.raw`#include[ \t]*<[ \t]*[A-Za-z][A-Za-z0-9_./-]*[ \t]*>|using[ \t]+namespace[ \t]+std[ \t]*;|return[ \t]+0[ \t]*;|int[ \t]+main[ \t]*\([ \t]*\)|std::(?:cout|cin|endl)|(?<![A-Za-z0-9_])C\+\+|\b(?:cout|cin|endl|include|iostream|int|main|return|std|using|namespace|void|string|double|float|char|bool|auto|const)\b|<<|>>|<=|>=|==|!=|::|&&|\|\||[{}()\[\]#=<>]`;
+const speechTokenSource = `${stringLiteralSource}|${codeTokenSource}`;
 const completeCodeTokenPattern = new RegExp(`^(?:${codeTokenSource})$`);
 const partialTokenCandidates = [
   '#include <iostream>',
@@ -129,7 +134,7 @@ export function codeSpeechLabel(token: string): string {
   const visibleToken = token.replace(/`/g, '');
   const direct = directCodeSpeech(visibleToken);
   if (direct) return direct;
-  return visibleToken.replace(new RegExp(codeTokenSource, 'g'), (match) =>
+  return visibleToken.replace(new RegExp(speechTokenSource, 'g'), (match) =>
     ` ${directCodeSpeech(match) ?? match} `,
   ).replace(/\s+/g, ' ').trim();
 }
@@ -163,11 +168,12 @@ function trailingPartialStart(text: string): number | null {
   return null;
 }
 
-function parseTeacherText(text: string, deferPartial: boolean, inCode = false): TeacherTextPart[] {
+function parseTeacherText(text: string, deferPartial: boolean): TeacherTextPart[] {
   const parts: TeacherTextPart[] = [];
   let source = text;
   let trailingPartial: { text: string; start: number } | null = null;
-  if (deferPartial) {
+  const hasUnclosedBacktick = ((text.match(/`/g) ?? []).length % 2) === 1;
+  if (deferPartial && !hasUnclosedBacktick) {
     const partialStart = trailingPartialStart(text);
     if (partialStart !== null) {
       trailingPartial = { text: text.slice(partialStart), start: partialStart };
@@ -195,12 +201,8 @@ function parseTeacherText(text: string, deferPartial: boolean, inCode = false): 
   };
 
   const pushPlain = (value: string, start: number) => {
-    if (!inCode) {
-      pushPart('text', value, start);
-      return;
-    }
     let plainCursor = 0;
-    for (const match of value.matchAll(/[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?/g)) {
+    for (const match of value.matchAll(new RegExp(codeTokenSource, 'g'))) {
       const index = match.index;
       if (index > plainCursor) pushPart('text', value.slice(plainCursor, index), start + plainCursor);
       pushPart('code', match[0], start + index);
@@ -210,25 +212,13 @@ function parseTeacherText(text: string, deferPartial: boolean, inCode = false): 
   };
 
   let cursor = 0;
-  for (const match of source.matchAll(new RegExp(`\`([^\`]*)\`|\`([^\`]*)$|${codeTokenSource}`, 'g'))) {
+  for (const match of source.matchAll(/`([^`]*)`|`([^`]*)$/g)) {
     const index = match.index;
     if (index > cursor) pushPlain(source.slice(cursor, index), cursor);
-    if (match[1] !== undefined || match[2] !== undefined) {
-      const content = match[1] ?? match[2] ?? '';
-      const nestedParts = parseTeacherText(content, deferPartial && match[2] !== undefined, true);
-      for (let nestedIndex = 0; nestedIndex < nestedParts.length; nestedIndex += 1) {
-        const nestedPart = nestedParts[nestedIndex];
-        const isLastBeforeClosingDelimiter = match[1] !== undefined && nestedIndex === nestedParts.length - 1;
-        pushPart(
-          nestedPart.kind,
-          nestedPart.text,
-          index + 1 + nestedPart.start,
-          nestedPart.pending,
-          isLastBeforeClosingDelimiter ? index + match[0].length : index + 1 + nestedPart.end,
-        );
-      }
-    } else {
-      pushPart('code', match[0], index);
+    const content = match[1] ?? match[2] ?? '';
+    const closed = match[1] !== undefined;
+    if (content) {
+      pushPart('code', content, index + 1, closed ? false : deferPartial, index + match[0].length);
     }
     cursor = index + match[0].length;
   }

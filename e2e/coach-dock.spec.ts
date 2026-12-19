@@ -468,10 +468,10 @@ test('compiler-only quote diagnostics do not become generic scene guidance', asy
 
   const message = page.locator('.coach-message');
   await expect(message).toContainText('السطر 5');
-  await expect(message).toContainText('تنصيص');
+  await expect(message).toContainText('النص الذي بدأ');
   await expect(message).not.toContainText('أكمل وفق خطوة المشهد الحالية');
-  await expect(page.locator('.compile-error-content')).toContainText('السطر 5');
-  await expect(page.locator('.compile-error-content')).toContainText('تنصيص');
+  await expect(page.locator('.compile-error-content')).toContainText(/فيه خطأ|السطر 5/);
+  await expect(page.locator('.compile-error-content')).not.toContainText('أكمل وفق خطوة المشهد الحالية');
 });
 
 test('next keeps lesson guidance while using the full code as silent narration context', async ({ page }, testInfo) => {
@@ -805,6 +805,6 @@ test('stray empty literal after a complete cout statement gets one exact deletio
   await expect(message).toContainText('احذف السطر 6 كاملاً');
   await expect(message).toContainText('السطر السابق مكتمل');
   await expect(message).not.toContainText('راجع النص أو الرمز المستقل');
-  await expect(terminal).toContainText('احذف السطر 6 كاملاً');
+  await expect(terminal).toContainText(/فيه خطأ|السطر 6/);
   await expect(terminal).not.toContainText('يبدو أن فاصلة منقوطة');
 });

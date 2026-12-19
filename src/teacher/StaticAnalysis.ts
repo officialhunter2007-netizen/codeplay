@@ -25,6 +25,8 @@ function hasEmptyLoopBody(line: string): boolean {
 function semanticFindings(code: string): StaticFinding[] {
   const masked = maskCppNonCode(code);
   const findings: StaticFinding[] = [];
+  const outputStreams = [...masked.matchAll(/\b(?:ofstream|ostream|ostringstream)\s+([A-Za-z_]\w*)/g)].map((match) => match[1]);
+  const inputStreams = [...masked.matchAll(/\b(?:ifstream|istream|istringstream)\s+([A-Za-z_]\w*)/g)].map((match) => match[1]);
   const lines = masked.split('\n');
   lines.forEach((line, index) => {
     if (/\b(?:if|while)\s*\([^)]*\b[A-Za-z_]\w*\s*=\s*[^=]/.test(line)) {
@@ -32,6 +34,41 @@ function semanticFindings(code: string): StaticFinding[] {
     }
     if (hasEmptyLoopBody(line)) {
       findings.push({ id: 'loop_empty_body', line: index + 1, column: Math.max(1, line.search(/\b(?:for|while)\b/) + 1), message: 'الحلقة تنتهي بفاصلة منقوطة فجسمها فارغ.', severity: 'warning', confidence: 'high' });
+    }
+    const coutDirection = /\b(?:std::\s*)?cout\s*>>/.exec(line);
+    if (coutDirection) {
+      const arrow = line.indexOf('>>', coutDirection.index);
+      findings.push({ id: 'wrong_stream_direction', line: index + 1, column: arrow + 1, message: 'cout تستخدم >> بدلاً من <<.', severity: 'warning', confidence: 'high', range: { line: index + 1, from: arrow + 1, to: arrow + 3 }, params: { wrong: '>>', right: '<<' } });
+    }
+    for (const stream of outputStreams) {
+      const direction = new RegExp(`\\b${stream}\\s*>>`).exec(line);
+      if (!direction) continue;
+      const arrow = line.indexOf('>>', direction.index);
+      findings.push({ id: 'wrong_stream_direction', line: index + 1, column: arrow + 1, message: 'مجرى الإخراج يستخدم >> بدلاً من <<.', severity: 'warning', confidence: 'high', range: { line: index + 1, from: arrow + 1, to: arrow + 3 }, params: { wrong: '>>', right: '<<' } });
+    }
+    const cinDirection = /\b(?:std::\s*)?cin\s*<</.exec(line);
+    if (cinDirection) {
+      const arrow = line.indexOf('<<', cinDirection.index);
+      findings.push({ id: 'wrong_stream_direction', line: index + 1, column: arrow + 1, message: 'cin تستخدم << بدلاً من >>.', severity: 'warning', confidence: 'high', range: { line: index + 1, from: arrow + 1, to: arrow + 3 }, params: { wrong: '<<', right: '>>' } });
+    }
+    for (const stream of inputStreams) {
+      const direction = new RegExp(`\\b${stream}\\s*<<`).exec(line);
+      if (!direction) continue;
+      const arrow = line.indexOf('<<', direction.index);
+      findings.push({ id: 'wrong_stream_direction', line: index + 1, column: arrow + 1, message: 'مجرى الإدخال يستخدم << بدلاً من >>.', severity: 'warning', confidence: 'high', range: { line: index + 1, from: arrow + 1, to: arrow + 3 }, params: { wrong: '<<', right: '>>' } });
+    }
+    for (const match of line.matchAll(/[@#$]/g)) {
+      const at = match.index ?? 0;
+      if (match[0] === '#' && line.slice(0, at).trim() === '') continue;
+      findings.push({
+        id: 'stray_character',
+        line: index + 1,
+        column: at + 1,
+        message: 'رمز غير صالح في الكود.',
+        severity: 'warning',
+        confidence: 'high',
+        range: { line: index + 1, from: at + 1, to: at + 2 },
+      });
     }
   });
   const functionPattern = /\b(?:int|double|float|long|bool|char|string)\s+(\w+)\s*\([^;]*\)\s*\{([\s\S]*?)\}/g;
@@ -71,6 +108,13 @@ export function inspectCodeV2(code: string, options: StaticAnalysisOptions = {})
   const lexical = options.lexerV2 === false ? [] : lexicalFindings(code, tokens);
   const arabic = options.arabicGuard === false ? [] : inspectArabicSource(code);
   const semantic = semanticFindings(code);
-  return unique([...arabic, ...lexical, ...legacy, ...semantic]).sort((left, right) =>
+  const combined = unique([...arabic, ...lexical, ...legacy, ...semantic]);
+  const deduped = combined.filter((finding) => !(
+    finding.id === 'unterminated_string'
+    && !finding.range
+    && combined.some((other) => other !== finding && other.id === 'unterminated_string'
+      && other.line === finding.line && Boolean(other.range))
+  ));
+  return deduped.sort((left, right) =>
     left.line - right.line || left.column - right.column || left.id.localeCompare(right.id));
 }

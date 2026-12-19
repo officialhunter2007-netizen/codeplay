@@ -1,6 +1,6 @@
 import '../server/env';
 import fs from 'node:fs';
-import { buildHiddenPlan } from '../server/hiddenFixer';
+import { buildHiddenPlan, HIDDEN_FIX_SYSTEM_PROMPT, MAX_MODEL_EDITS } from '../server/hiddenFixer';
 import { requestTeacherModel } from '../server/modelProfiles';
 import { executeSandbox } from '../server/interactiveRunner';
 import type { ExecutionResult } from '../src/types/scene';
@@ -22,6 +22,60 @@ function resultOf(sandbox: Awaited<ReturnType<typeof executeSandbox>>): Executio
   };
 }
 
+function parseEdits(text: string): HiddenEdit[] | null {
+  const clean = text.replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
+  if (!clean) return null;
+  try {
+    const parsed = JSON.parse(clean) as { edits?: unknown };
+    if (Array.isArray(parsed.edits)) return parsed.edits.slice(0, MAX_MODEL_EDITS) as HiddenEdit[];
+    if (Array.isArray(parsed)) return parsed.slice(0, MAX_MODEL_EDITS) as HiddenEdit[];
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+interface ModelEditsResult {
+  edits: HiddenEdit[] | null;
+  inputTokens: number;
+  outputTokens: number;
+  durationMs: number;
+  error?: string;
+}
+
+async function askForEdits(system: string, user: string, attempts = 3): Promise<ModelEditsResult> {
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let durationMs = 0;
+  let error = 'model_failed';
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const model = await requestTeacherModel(system, user);
+      inputTokens += model.inputTokens;
+      outputTokens += model.outputTokens;
+      durationMs += model.durationMs;
+      if (!model.text.trim()) {
+        error = 'empty_response';
+        if (attempt < attempts - 1) await sleep(350);
+        continue;
+      }
+      const edits = parseEdits(model.text);
+      if (!edits) {
+        error = 'invalid_json';
+        if (attempt < attempts - 1) await sleep(350);
+        continue;
+      }
+      return { edits, inputTokens, outputTokens, durationMs };
+    } catch (caught) {
+      error = caught instanceof Error ? caught.message : 'request_failed';
+      if (attempt < attempts - 1) await sleep(error.includes('429') ? 2_000 : 400);
+    }
+  }
+  return { edits: null, inputTokens, outputTokens, durationMs, error };
+}
+
 const rows: Array<Record<string, unknown>> = [];
 let accepted = 0;
 let inputTokens = 0;
@@ -39,29 +93,54 @@ for (const item of cases.slice(offset, offset + limit)) {
       accepted += 1;
       continue;
     }
-    const prompt = `حلّل كود C++ التالي واقترح أقل تعديلات لجعله يترجم. أعد JSON فقط بالشكل {"edits":[{"line":5,"from":1,"to":1,"replacement":"...","errorId":"..."}],"ambiguities":[]}. كل المواضع 1-based. لا تغيّر أي نص عربي داخل علامات التنصيص، ولا تضف شرحاً خارج JSON.`;
-    const model = await requestTeacherModel(prompt, `<student_data>${JSON.stringify({ code: item.code, goal: 'compile' })}</student_data>`);
-    usage = { input: model.inputTokens, output: model.outputTokens, durationMs: model.durationMs };
-    inputTokens += model.inputTokens;
-    outputTokens += model.outputTokens;
-    const parsed = JSON.parse(model.text.replace(/^```(?:json)?\s*|\s*```$/g, '').trim()) as { edits?: HiddenEdit[] };
-    if (!Array.isArray(parsed.edits)) reason = 'no_edits';
-    else {
-      const lines = item.code.split('\n');
-      const normalized = parsed.edits.slice(0, 8).map((edit) => {
-        if (edit.from === edit.to && /cout\b/.test(edit.replacement) && /cout\b/.test(lines[edit.line - 1] ?? '')) {
-          return { ...edit, from: 1, to: (lines[edit.line - 1] ?? '').length + 1 };
-        }
-        return edit;
-      });
-      response = await buildHiddenPlan({ code: item.code, result }, normalized);
+    const expectedOutput = typeof item.expected_stdout === 'string' ? item.expected_stdout : undefined;
+    const planInput = {
+      code: item.code,
+      result,
+      ...(expectedOutput !== undefined ? {
+        expectedOutput,
+        checkPassed: result.ok && result.stdout.replace(/\s+$/g, '') === expectedOutput.replace(/\s+$/g, ''),
+      } : {}),
+    };
+    const deterministic = await buildHiddenPlan(planInput);
+    if (deterministic.accepted) {
+      response = deterministic;
+    } else {
+      const model = await askForEdits(
+        HIDDEN_FIX_SYSTEM_PROMPT,
+        `<student_data>${JSON.stringify({ code: item.code, goal: 'compile' })}</student_data>`,
+      );
+      usage = { input: model.inputTokens, output: model.outputTokens, durationMs: model.durationMs };
+      inputTokens += model.inputTokens;
+      outputTokens += model.outputTokens;
+      if (model.edits) {
+        const lines = item.code.split('\n');
+        const normalized = model.edits.map((edit) => {
+          if (edit.from === edit.to && /cout\b/.test(edit.replacement) && /cout\b/.test(lines[edit.line - 1] ?? '')) {
+            return { ...edit, from: 1, to: (lines[edit.line - 1] ?? '').length + 1 };
+          }
+          return edit;
+        });
+        response = await buildHiddenPlan(planInput, normalized);
+      } else {
+        reason = model.error ?? 'model_failed';
+        response = deterministic;
+      }
     }
-    if (!response?.accepted) reason = response?.reasons.join(',') || 'rejected';
+    if (!response?.accepted) reason = response?.reasons.join(',') || reason || 'rejected';
   } catch (error) {
     reason = error instanceof Error ? error.message : 'request_failed';
   }
   if (response?.accepted) accepted += 1;
-  rows.push({ id: item.id, accepted: response?.accepted ?? false, source: response?.source ?? 'fallback', reasons: response?.reasons ?? [reason], usage, rounds: response?.rounds ?? 0, durationMs: Date.now() - started });
+  rows.push({
+    id: item.id,
+    accepted: response?.accepted ?? false,
+    source: response?.source ?? 'fallback',
+    reasons: response?.accepted ? [] : response?.reasons ?? [reason],
+    usage,
+    rounds: response?.rounds ?? 0,
+    durationMs: Date.now() - started,
+  });
 }
 if (process.env.LIVE_HIDDEN_RETRY === '1') {
   for (const row of rows) {
@@ -69,12 +148,24 @@ if (process.env.LIVE_HIDDEN_RETRY === '1') {
     const item = cases.find((candidate) => candidate.id === row.id)!;
     try {
       const result = resultOf(await executeSandbox({ code: item.code, language: 'cpp', timeoutMs: 1000, maxFiles: 1 }));
-      const prompt = `راجع الكود واقترح إصلاحاً أدنى. أعد JSON فقط {"edits":[{"line":N,"from":A,"to":B,"replacement":"...","errorId":"..."}],"ambiguities":[]}. from/to مواضع 1-based وB حصري. لا تدرج سطراً قبل نفسه: إن كان التعديل على كلمة فحدد نطاقها، وإن كان على السطر كله فاجعل from=1 وto=طول السطر+1. لا تحذف تعريفات أو أوامر أخرى من السطر، ولا تغيّر أي نص عربي داخل التنصيص.`;
-      const model = await requestTeacherModel(prompt, `<student_data>${JSON.stringify({ code: item.code, goal: 'compile', previousFailure: row.reasons })}</student_data>`);
+      const model = await askForEdits(
+        HIDDEN_FIX_SYSTEM_PROMPT,
+        `<student_data>${JSON.stringify({ code: item.code, goal: 'compile', previousFailure: row.reasons, hint: 'أعد المحاولة بإحداثيات to حصرية وتعديلات أصغر لا تلمس النصوص.' })}</student_data>`,
+      );
       inputTokens += model.inputTokens;
       outputTokens += model.outputTokens;
-      const parsed = JSON.parse(model.text.replace(/^```(?:json)?\s*|\s*```$/g, '').trim()) as { edits?: HiddenEdit[] };
-      const response = await buildHiddenPlan({ code: item.code, result }, parsed.edits?.slice(0, 8));
+      const retryExpectedOutput = typeof item.expected_stdout === 'string' ? item.expected_stdout : undefined;
+      const retryInput = {
+        code: item.code,
+        result,
+        ...(retryExpectedOutput !== undefined ? {
+          expectedOutput: retryExpectedOutput,
+          checkPassed: result.ok && result.stdout.replace(/\s+$/g, '') === retryExpectedOutput.replace(/\s+$/g, ''),
+        } : {}),
+      };
+      const response = model.edits
+        ? await buildHiddenPlan(retryInput, model.edits)
+        : await buildHiddenPlan(retryInput);
       if (response.accepted) {
         accepted += 1;
         row.accepted = true;

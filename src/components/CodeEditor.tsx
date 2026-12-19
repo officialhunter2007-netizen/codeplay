@@ -55,11 +55,20 @@ import type { EditorSelection } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets, findAnchorOffsets, lineColumnToOffset } from '../engine/ranges';
 import { logEvent } from '../engine/telemetry';
 
+export interface EditorScopeEdit {
+  line: number;
+  from: number;
+  to: number;
+  replacement: string;
+  endLine?: number;
+}
+
 export interface CodeEditorHandle {
   getCode: () => string;
   getSelection: () => EditorSelection;
   setCode: (code: string, mode?: 'instant' | 'typewriter') => Promise<void>;
   editRange: (range: CodeRange, text: string, mode?: 'instant' | 'typewriter') => Promise<void>;
+  applyEdits: (edits: EditorScopeEdit[], mode?: 'instant' | 'typewriter') => Promise<void>;
   prepareEdit: (range: CodeRange) => void;
   cancelPreparation: () => void;
   insertAt: (line: number, text: string) => void;
@@ -648,6 +657,121 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         to: offsets.from + text.length,
         style: 'soft',
       }])] });
+    },
+    applyEdits: async (edits, mode = 'instant') => {
+      const view = viewRef.current;
+      if (!view || edits.length === 0) return;
+      const code = view.state.doc.toString();
+      const resolved = edits.flatMap((edit) => {
+        const offsets = codeRangeToOffsets(code, {
+          line: edit.line,
+          from: edit.from,
+          to: edit.to,
+          ...(edit.endLine !== undefined ? { endLine: edit.endLine } : {}),
+        });
+        return offsets ? [{ ...offsets, insert: edit.replacement }] : [];
+      });
+      if (resolved.length !== edits.length) {
+        setTeacherStage();
+        return;
+      }
+      resolved.sort((left, right) => left.from - right.from || left.to - right.to);
+      for (let index = 1; index < resolved.length; index += 1) {
+        if (resolved[index].from < resolved[index - 1].to) {
+          setTeacherStage();
+          return;
+        }
+      }
+      const generation = ++typingGeneration.current;
+      const reduceMotion = typeof window !== 'undefined'
+        && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (mode === 'instant' || reduceMotion) {
+        setTeacherStage();
+        view.dispatch({
+          changes: resolved.map(({ from, to, insert }) => ({ from, to, insert })),
+          annotations: [teacherEdit.of(true), Transaction.addToHistory.of(true)],
+          scrollIntoView: true,
+        });
+        if (generation === typingGeneration.current && viewRef.current === view && resolved.length) {
+          const first = resolved[0];
+          view.dispatch({ effects: EditorView.scrollIntoView(first.from, { y: 'center' }) });
+        }
+        return;
+      }
+
+      setTeacherStage('editing');
+      const isCurrent = () => generation === typingGeneration.current && viewRef.current === view;
+      const pause = (milliseconds: number) => new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
+      let delta = 0;
+      let firstChange = true;
+      for (let editIndex = 0; editIndex < resolved.length; editIndex += 1) {
+        if (!isCurrent()) return;
+        const item = resolved[editIndex];
+        const from = item.from + delta;
+        const to = item.to + delta;
+        const currentLength = view.state.doc.length;
+        if (from < 0 || to < from || to > currentLength) {
+          setTeacherStage();
+          return;
+        }
+        if (view.state.doc.sliceString(from, to) === item.insert) {
+          delta += item.insert.length - (to - from);
+          continue;
+        }
+        const highlightFrom = Math.max(0, Math.min(from, currentLength));
+        const highlightTo = Math.max(highlightFrom, Math.min(to, currentLength));
+        const effects = [EditorView.scrollIntoView(highlightFrom, { y: 'center' })];
+        if (highlightTo > highlightFrom) effects.unshift(highlightEffect.of([{ from: highlightFrom, to: highlightTo, style: 'glow' }]));
+        view.dispatch({ effects });
+        await pause(180);
+        if (!isCurrent()) return;
+
+        const deletePause = item.to - item.from > 24 ? 30 : 42;
+        for (let position = to; position > from; position -= 1) {
+          if (!isCurrent()) return;
+          view.dispatch({
+            changes: { from: position - 1, to: position, insert: '' },
+            selection: { anchor: position - 1 },
+            annotations: [teacherEdit.of(true), Transaction.addToHistory.of(firstChange)],
+            scrollIntoView: true,
+          });
+          firstChange = false;
+          await pause(deletePause);
+        }
+        if (!isCurrent()) return;
+
+        for (let index = 0; index < item.insert.length; index += 1) {
+          if (!isCurrent()) return;
+          const character = item.insert[index];
+          const position = from + index;
+          view.dispatch({
+            changes: { from: position, insert: character },
+            selection: { anchor: position + 1 },
+            annotations: [teacherEdit.of(true), Transaction.addToHistory.of(firstChange)],
+            scrollIntoView: true,
+          });
+          firstChange = false;
+          const typePause = character === '\n'
+            ? 150
+            : /[.;,،؛:{}()]/.test(character)
+              ? 110
+              : /\s/.test(character)
+                ? 45
+                : 48;
+          await pause(typePause);
+        }
+        if (!isCurrent()) return;
+
+        delta += item.insert.length - (to - from);
+        const resultFrom = from;
+        const resultTo = from + item.insert.length;
+        const softEffects = [EditorView.scrollIntoView(resultFrom, { y: 'center' })];
+        if (resultTo > resultFrom) softEffects.unshift(highlightEffect.of([{ from: resultFrom, to: resultTo, style: 'soft' }]));
+        view.dispatch({ effects: softEffects });
+        await pause(editIndex === resolved.length - 1 ? 240 : 220);
+      }
+      if (isCurrent()) setTeacherStage();
     },
     insertAt: (line, text) => {
       const view = viewRef.current;

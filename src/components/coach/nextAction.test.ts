@@ -11,7 +11,12 @@ describe('teacher next action text', () => {
     expect(withNextAction('اضغط تشغيل لتجربة الكود.', { event: 'next' }))
       .toBe('اضغط «التالي».');
     expect(withNextAction('ثم اضغط «التالي».', { event: 'run' }))
-      .toBe('ثم شغّل البرنامج بعد إكمال المهمة.');
+      .toBe('ثم أصلحه ثم شغّل.');
+  });
+
+  it('leaves a structured diagnosis message untouched even while waiting for a run', () => {
+    const text = 'الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- السطر 5 — علامة تنصيص زائدة في منتصف الكلمة\n  اجعلها من `"عم"رو"` إلى `"عمرو"`.\n  احذف علامة التنصيص الزائدة من منتصف الكلمة حتى يصبح النص كلمة واحدة.\n\n💡 تذكر: C++ دقيقة جدًا؛ اختم كل سطر بفاصلة منقوطة.';
+    expect(withNextAction(text, { event: 'run' })).toBe(text);
   });
 
   it('normalizes an imperative run into next while waiting for next', () => {

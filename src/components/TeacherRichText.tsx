@@ -66,6 +66,11 @@ function parseBlocks(text: string): TeacherBlock[] {
       index += 1;
       continue;
     }
+    if (list && list.items.length && /^[ \t]+\S/.test(line)) {
+      list.items[list.items.length - 1] += `\n${line.trim()}`;
+      index += 1;
+      continue;
+    }
 
     const heading = line.match(/^\s{0,3}#{1,3}\s+(.+?)\s*#*\s*$/);
     const emphasisHeading = line.match(/^\s*\*\*([^*\n]+)\*\*\s*$/);

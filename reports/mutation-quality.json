@@ -1,98 +1,103 @@
 {
   "generated": 2000,
+  "spans": {
+    "total": 8000,
+    "valid": 4500,
+    "invalidFixture": 3500
+  },
   "byK": {
     "before": {
       "2": {
         "mutants": 400,
-        "recall": 0.48875,
-        "precision": 0.5290933694181326,
-        "expectedSpans": 800,
-        "coveredSpans": 391,
-        "issues": 739,
-        "matchedIssues": 391
+        "recall": 0.9978165938864629,
+        "precision": 0.6303448275862069,
+        "expectedSpans": 458,
+        "coveredSpans": 457,
+        "issues": 725,
+        "matchedIssues": 457
       },
       "3": {
         "mutants": 400,
-        "recall": 0.4716666666666667,
-        "precision": 0.5447545717035611,
-        "expectedSpans": 1200,
-        "coveredSpans": 566,
-        "issues": 1039,
-        "matchedIssues": 566
+        "recall": 1,
+        "precision": 0.6432748538011696,
+        "expectedSpans": 660,
+        "coveredSpans": 660,
+        "issues": 1026,
+        "matchedIssues": 660
       },
       "4": {
         "mutants": 400,
-        "recall": 0.485,
-        "precision": 0.5453267744202389,
-        "expectedSpans": 1600,
-        "coveredSpans": 776,
-        "issues": 1423,
-        "matchedIssues": 776
+        "recall": 0.9989224137931034,
+        "precision": 0.6560509554140127,
+        "expectedSpans": 928,
+        "coveredSpans": 927,
+        "issues": 1413,
+        "matchedIssues": 927
       },
       "5": {
         "mutants": 400,
-        "recall": 0.461,
-        "precision": 0.543952802359882,
-        "expectedSpans": 2000,
-        "coveredSpans": 922,
-        "issues": 1695,
-        "matchedIssues": 922
+        "recall": 0.9946428571428572,
+        "precision": 0.6678657074340527,
+        "expectedSpans": 1120,
+        "coveredSpans": 1114,
+        "issues": 1668,
+        "matchedIssues": 1114
       },
       "6": {
         "mutants": 400,
-        "recall": 0.45666666666666667,
-        "precision": 0.5583290881304126,
-        "expectedSpans": 2400,
-        "coveredSpans": 1096,
-        "issues": 1963,
-        "matchedIssues": 1096
+        "recall": 0.9940029985007496,
+        "precision": 0.6806981519507187,
+        "expectedSpans": 1334,
+        "coveredSpans": 1326,
+        "issues": 1948,
+        "matchedIssues": 1326
       }
     },
     "after": {
       "2": {
         "mutants": 400,
-        "recall": 0.36625,
-        "precision": 0.8010752688172043,
-        "expectedSpans": 800,
-        "coveredSpans": 293,
-        "issues": 372,
-        "matchedIssues": 298
+        "recall": 0.9978165938864629,
+        "precision": 0.9956427015250545,
+        "expectedSpans": 458,
+        "coveredSpans": 457,
+        "issues": 459,
+        "matchedIssues": 457
       },
       "3": {
         "mutants": 400,
-        "recall": 0.3625,
-        "precision": 0.8261682242990654,
-        "expectedSpans": 1200,
-        "coveredSpans": 435,
-        "issues": 535,
-        "matchedIssues": 442
+        "recall": 0.9984848484848485,
+        "precision": 0.9954682779456193,
+        "expectedSpans": 660,
+        "coveredSpans": 659,
+        "issues": 662,
+        "matchedIssues": 659
       },
       "4": {
         "mutants": 400,
-        "recall": 0.383125,
-        "precision": 0.7866161616161617,
-        "expectedSpans": 1600,
-        "coveredSpans": 613,
-        "issues": 792,
-        "matchedIssues": 623
+        "recall": 0.9989224137931034,
+        "precision": 0.9957035445757251,
+        "expectedSpans": 928,
+        "coveredSpans": 927,
+        "issues": 931,
+        "matchedIssues": 927
       },
       "5": {
         "mutants": 400,
-        "recall": 0.381,
-        "precision": 0.7596059113300493,
-        "expectedSpans": 2000,
-        "coveredSpans": 762,
-        "issues": 1015,
-        "matchedIssues": 771
+        "recall": 0.99375,
+        "precision": 0.9991023339317774,
+        "expectedSpans": 1120,
+        "coveredSpans": 1113,
+        "issues": 1114,
+        "matchedIssues": 1113
       },
       "6": {
         "mutants": 400,
-        "recall": 0.38166666666666665,
-        "precision": 0.7619047619047619,
-        "expectedSpans": 2400,
-        "coveredSpans": 916,
-        "issues": 1218,
-        "matchedIssues": 928
+        "recall": 0.9940029985007496,
+        "precision": 0.9962434259954921,
+        "expectedSpans": 1334,
+        "coveredSpans": 1326,
+        "issues": 1331,
+        "matchedIssues": 1326
       }
     }
   }

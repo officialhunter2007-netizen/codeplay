@@ -36,8 +36,18 @@ function isSubsequence(original: string, fixed: string): boolean {
   return index === original.length;
 }
 
+export function collapseStrayQuoteDuplicates(value: string): string {
+  return value.replace(/(\p{L})["'“”]\1/gu, '$1');
+}
+
 export function literalsPreserved(originalCode: string, fixedCode: string): boolean {
-  if (!isSubsequence(arabicLetters(originalCode), arabicLetters(fixedCode))) return false;
+  const originalLetters = arabicLetters(originalCode);
+  const fixedLetters = arabicLetters(fixedCode);
+  if (!isSubsequence(originalLetters, fixedLetters)) {
+    const collapsed = collapseStrayQuoteDuplicates(originalCode);
+    const collapsedLetters = arabicLetters(collapsed);
+    if (collapsed === originalCode || !isSubsequence(collapsedLetters, fixedLetters)) return false;
+  }
   if (stripQuotes(originalCode) === stripQuotes(fixedCode)) return true;
   const originals = literalContents(originalCode);
   return originals.length === 0 || originals.every((literal) => fixedCode.includes(literal));

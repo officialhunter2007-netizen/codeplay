@@ -10,6 +10,7 @@ export interface QualityEvent {
 
 export function summarizeQualityEvents(events: QualityEvent[]) {
   const sources: Record<string, number> = {};
+  const diagnosisSources: Record<string, number> = {};
   const errors: Record<string, number> = {};
   let runs = 0;
   let failedRuns = 0;
@@ -25,6 +26,10 @@ export function summarizeQualityEvents(events: QualityEvent[]) {
       teacherMessages += 1;
       const source = typeof data.source === 'string' ? data.source : 'scene_script';
       sources[source] = (sources[source] ?? 0) + 1;
+    }
+    if (event.type === 'teacher.hidden_plan') {
+      const source = typeof data.source === 'string' ? data.source : 'unknown';
+      diagnosisSources[source] = (diagnosisSources[source] ?? 0) + 1;
     }
     if (event.type === 'run.result') {
       runs += 1;
@@ -48,6 +53,7 @@ export function summarizeQualityEvents(events: QualityEvent[]) {
     unclassified,
     unclassified_ratio: runs ? unclassified / runs : 0,
     sources,
+    diagnosisSources,
     errors,
     teacherMessages,
     recovered_after_failures: recovered,

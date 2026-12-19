@@ -12,10 +12,18 @@ const classRank: Record<DiagnosticClass, number> = {
   logic: 8,
 };
 
+export function diagnosticKey(diagnostic: Diagnostic): string {
+  if (diagnostic.line === null || diagnostic.line === undefined) return `${diagnostic.id}:runtime:${diagnostic.origin}`;
+  const range = diagnostic.range;
+  const from = range?.from ?? diagnostic.column ?? 1;
+  const to = range?.to ?? from;
+  return `${diagnostic.id}:${diagnostic.line}:${from}:${to}:${range?.endLine ?? diagnostic.line}`;
+}
+
 export function uniqueDiagnostics(diagnostics: Diagnostic[]): Diagnostic[] {
   const seen = new Set<string>();
   return diagnostics.filter((diagnostic) => {
-    const key = `${diagnostic.id}:${diagnostic.line ?? 'runtime'}:${diagnostic.range?.from ?? diagnostic.column ?? 0}`;
+    const key = diagnosticKey(diagnostic);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -44,11 +52,11 @@ export function diagnosticIds(diagnostics: Diagnostic[]): string[] {
 
 export function compareRootProgress(previous: Diagnostic[] | undefined, current: Diagnostic[]): TeacherProgress | undefined {
   if (!previous?.length) return undefined;
-  const currentKeys = new Set(current.map((item) => `${item.id}:${item.line ?? 'runtime'}`));
-  const fixed = previous.filter((old) => !currentKeys.has(`${old.id}:${old.line ?? 'runtime'}`)).map((item) => item.id);
+  const currentKeys = new Set(current.map(diagnosticKey));
+  const fixed = previous.filter((old) => !currentKeys.has(diagnosticKey(old))).map((item) => item.id);
   if (!fixed.length) return undefined;
   const currentIds = new Set(current.map((item) => item.id));
-  const moved = previous.some((old) => !currentKeys.has(`${old.id}:${old.line ?? 'runtime'}`) && currentIds.has(old.id));
+  const moved = previous.some((old) => !currentKeys.has(diagnosticKey(old)) && currentIds.has(old.id));
   return {
     fixed_ids: [...new Set(fixed)],
     remaining_ids: diagnosticIds(current),

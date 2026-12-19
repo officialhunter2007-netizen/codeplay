@@ -52,7 +52,7 @@ export const requestTeacherModel: ModelRequester = async (system, user, profile 
         temperature: profile.temperature,
         stream: false,
         enable_thinking: process.env.DEEPSEEK_ENABLE_THINKING === 'true',
-        ...(process.env.DEEPSEEK_ENABLE_THINKING === 'true' ? {} : { thinking: { type: 'disabled' } }),
+        ...(process.env.DEEPSEEK_ENABLE_THINKING === 'true' ? {} : { thinking: { type: 'disabled' }, reasoning: { enabled: false } }),
         ...(profile.jsonObject ? { response_format: { type: 'json_object' } } : {}),
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       }),

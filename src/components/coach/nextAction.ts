@@ -52,7 +52,8 @@ function correctionSentence(waiting?: WaitSpec | null): string {
 export function withNextAction(text: string, waiting?: WaitSpec | null): string {
   // No event means the engine has not published an action yet. Never invent one.
   if (!text || !waiting) return text;
-  if (text.includes('```') || text.includes('الكود بعد التصحيح')) return text;
+  const structuredDiagnosis = /(?:^|\n)\s*-?\s*السطر \d+ —/.test(text) || text.includes('💡 تذكر:');
+  if (text.includes('```') || structuredDiagnosis) return text;
   const message = normalizeTeacherCommand(text, waiting);
   if (!message) return message;
   if (hasRequiredAction(message, waiting)) return message;

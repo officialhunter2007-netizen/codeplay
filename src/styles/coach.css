@@ -139,6 +139,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding-block-end: 16px;
+    scroll-padding-block-end: 16px;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
@@ -203,11 +205,11 @@
   .coach-history-item.is-expanded { display: block; color: var(--text); background: var(--surface-2); }
   .coach-history-item:hover { background: var(--surface-2); }
 
-  .coach-active-message { min-width: 0; }
+  .coach-active-message { min-width: 0; padding-block-end: 4px; }
 
   .coach-message-card {
     min-width: 0;
-    padding: 4px 2px 12px;
+    padding: 4px 2px 16px;
     color: var(--text);
     background: transparent;
     overflow: visible;
@@ -255,6 +257,7 @@
     min-width: 0;
     padding-inline-start: 2px;
     overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 
   .coach-text-list li::marker {

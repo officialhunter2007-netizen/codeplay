@@ -517,7 +517,7 @@ test('quote errors and code questions replace the coach message automatically wi
   await page.locator('.run-button').click();
 
   const outputError = page.locator('.output-panel .compile-error-content');
-  await expect(outputError).toContainText(/علامة (?:التنصيص|تنصيص)/, { timeout: 20_000 });
+  await expect(outputError).toContainText(/فيه خطأ|السطر 5/, { timeout: 20_000 });
   await expect(outputError).not.toContainText(/فاصلة منقوطة/);
   const technical = page.locator('.output-panel [data-technical-details]');
   await expect(technical).not.toHaveAttribute('open', '');

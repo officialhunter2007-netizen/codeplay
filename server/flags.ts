@@ -5,6 +5,7 @@ import path from 'node:path';
 export const TEACHER_FLAG_NAMES = [
   'TEACHER_V2', 'ARABIC_GUARD', 'LEXER_V2', 'DIAG_JSON', 'MODEL_EXPLAINER',
   'FIX_COMPILE_VERIFY', 'LEVEL_GATE', 'RUNTIME_CLASSIFY', 'PROGRESS_MSG', 'HIDDEN_FIX',
+  'MODEL_FIRST',
 ] as const;
 export type TeacherFlagName = typeof TEACHER_FLAG_NAMES[number];
 export type FlagRule = 'off' | 'on' | number | { percent: number } | { allow: string[] };

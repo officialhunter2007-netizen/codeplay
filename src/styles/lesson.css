@@ -158,6 +158,53 @@
     min-height: 0;
   }
 
+  .output-header {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    padding-block: 6px;
+    min-width: 0;
+  }
+
+  .output-title {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .output-title span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .output-status {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px 5px;
+  }
+
+  .output-status > svg {
+    flex: 0 0 auto;
+  }
+
+  .output-status > span:not(.output-time) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .output-time,
+  .output-clear {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   .output-body {
     min-height: 0;
     overflow: auto;

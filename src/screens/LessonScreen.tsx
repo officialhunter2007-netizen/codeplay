@@ -14,7 +14,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
-import CodeEditor, { type CodeEditorHandle } from '../components/CodeEditor';
+import CodeEditor, { type CodeEditorHandle, type EditorScopeEdit } from '../components/CodeEditor';
 import OutputPanel from '../components/OutputPanel';
 import ReferenceOutputPanel from '../components/ReferenceOutputPanel';
 import TeacherLayer from '../components/TeacherLayer';
@@ -40,9 +40,11 @@ import { applyCodeReplacements, behavioralConditionKey, evaluateCheck } from '..
 import { createLiveSnapshot, verifySnapshotAnchor, type EditorSelection, type LiveSnapshot } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets } from '../engine/ranges';
 import { answerCodeQuestion, coachError, confirmedFixInstruction, detectTriangleMistake, inspectCode, parseCompilerErrors, recoverBrokenCoutProgram, reviewWholeCode, type StructuredError } from '../engine/ErrorCoach';
-import type { TeacherSource, TeachingIssue, TeachingPlan } from '../teacher/types';
-import { safeDecideTeacher } from '../teacher/TeacherDecision';
-import { formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
+import { buildChallengeContext } from '../teacher/ChallengeContext';
+import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../teacher/types';
+import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
+import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
+import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
 import { alternativeExplanations, InteractionScheduler, triangleVariants, variantForLevel, type Difficulty, type TriangleVariant } from '../engine/AdaptiveLearning';
@@ -88,6 +90,8 @@ interface TeacherFixOffer {
   fixLabel: string;
   explanation: string;
   required: string;
+  /** Scoped edits applied in one transaction when present; fix/fixRange is the legacy whole-range path. */
+  edits?: EditorScopeEdit[];
 }
 
 export interface RunSnapshot {
@@ -496,6 +500,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const interactiveClientRef = useRef<InteractiveClient>();
   interactiveClientRef.current ??= new InteractiveClient();
   const interactiveInputRef = useRef('');
+  const pendingInteractiveInputsRef = useRef<Set<Promise<boolean>>>(new Set());
   const awaitingInputRef = useRef(false);
   const automaticInputQueueRef = useRef<string[]>([]);
   const automaticInputSendingRef = useRef(false);
@@ -1224,7 +1229,16 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       return;
     }
     logEvent('teacher.fix_accepted', { error: offer.autoKey, line: offer.fixRange.line });
-    scheduleVisibleAutoFix(offer.executedCode, offer.generation, offer.autoKey, offer.fixRange, offer.fix, offer.fixedCode, offer.fixLabel);
+    scheduleVisibleAutoFix(
+      offer.executedCode,
+      offer.generation,
+      offer.autoKey,
+      offer.fixRange,
+      offer.fix,
+      offer.fixedCode,
+      offer.fixLabel,
+      offer.edits,
+    );
   }
 
   function declineTeacherFix(): void {
@@ -1243,6 +1257,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     fix: string,
     fixedCode: string,
     fixLabel: string,
+    edits?: EditorScopeEdit[],
   ): void {
     autoFixedErrorsRef.current.add(autoKey);
     const interventionId = ++teacherInterventionRef.current;
@@ -1278,7 +1293,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
                   cancel();
                   return;
                 }
-                await editorRef.current?.editRange(fixRange, fix, 'typewriter');
+                if (edits?.length) {
+                  await editorRef.current?.applyEdits(edits, 'typewriter');
+                } else {
+                  await editorRef.current?.editRange(fixRange, fix, 'typewriter');
+                }
               });
             } catch {
               cancel();
@@ -1355,6 +1374,16 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const behavioralReady = behavioralChecks.length === 0 || behavioralChecks.every((condition) =>
       behavioralResults?.byCondition[behavioralConditionKey(condition)]?.primaryRunPassed === true);
     const checkPassed = behavioralReady && (wait?.check ? evaluateCheck(wait.check, context) : execution.ok);
+    const logicDiagnosis = execution.ok && !checkPassed && wait?.event === 'run' && wait.check && !behavioralCheck
+      ? diagnoseLogicFailure({
+        code: executedCode,
+        initialCode: activeChallenge.starterCode,
+        output: execution.stdout,
+        check: wait.check,
+        context,
+        expectedOutput: expected,
+      })
+      : null;
     // The run result and current code refresh the normal narration context;
     // diagnostics and scene feedback below remain the only visible messages.
     refreshTeacherNarration(currentSceneRef.current);
@@ -1372,35 +1401,43 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const feedback = coachError(error, Math.max(1, observed.signals.same_error_streak));
       const sourceFindings = worldId === 'cpp' ? inspectCode(executedCode) : [];
       const sourceConfirmed = sourceFindings.some((finding) => finding.id === error.error_id);
-      let teacherDecision = worldId === 'cpp' && teacherFlag('TEACHER_V2')
-        ? safeDecideTeacher({
-          code: executedCode,
-          result: execution,
-          attempt: observed.signals.attempts,
-          conceptStreak: observed.signals.same_error_streak,
-          positionStreak: observed.signals.same_error_streak,
-          helpClicks: observed.signals.help_requests,
-          useLexerV2: teacherFlag('LEXER_V2'),
-          useArabicGuard: teacherFlag('ARABIC_GUARD'),
-          useRuntimeClassifier: teacherFlag('RUNTIME_CLASSIFY'),
-          useProgressMessage: teacherFlag('PROGRESS_MSG'),
-          studentLevel: observed.level,
-        })
+      const decisionInput = {
+        code: executedCode,
+        result: execution,
+        attempt: observed.signals.attempts,
+        conceptStreak: observed.signals.same_error_streak,
+        positionStreak: observed.signals.same_error_streak,
+        helpClicks: observed.signals.help_requests,
+        useLexerV2: teacherFlag('LEXER_V2'),
+        useArabicGuard: teacherFlag('ARABIC_GUARD'),
+        useRuntimeClassifier: teacherFlag('RUNTIME_CLASSIFY'),
+        useProgressMessage: teacherFlag('PROGRESS_MSG'),
+        studentLevel: observed.level,
+        checkPassed,
+        ...(typeof expected === 'string' ? { expectedOutput: expected } : {}),
+      };
+      const teacherDecision = worldId === 'cpp' && teacherFlag('TEACHER_V2')
+        ? safeDecideTeacher(decisionInput)
         : null;
+      const localDiagnostics: Diagnostic[] = worldId === 'cpp' && teacherFlag('TEACHER_V2')
+        ? collectTeacherDiagnostics(decisionInput)
+        : [];
       if (teacherDecision && teacherDecision.message) {
         setOutputDiagnostic({ message: teacherDecision.message, line: teacherDecision.root?.line ?? null });
       }
       let hiddenPlan: TeachingPlan | null = null;
       let hiddenPlanMessage: string | null = null;
       let hiddenCorrectedCode: string | null = null;
+      let hiddenEdits: EditorScopeEdit[] | null = null;
       let hiddenHighlightRanges: CodeRange[] | null = null;
       let hiddenShouldOfferIntervention = false;
+      let hiddenSource: string | null = null;
       const previousHiddenIssues = hiddenPlanRef.current?.issues ?? null;
       const shouldTryHiddenPlan = Boolean(
         worldId === 'cpp'
         && teacherDecision
         && teacherFlag('TEACHER_V2')
-        && teacherFlag('HIDDEN_FIX'),
+        && (teacherFlag('HIDDEN_FIX') || teacherFlag('MODEL_FIRST')),
       );
       if (shouldTryHiddenPlan) {
         try {
@@ -1408,7 +1445,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            signal: AbortSignal.timeout(12_000),
+            signal: AbortSignal.timeout(30_000),
             body: JSON.stringify({
               code: executedCode,
               result: {
@@ -1422,15 +1459,46 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
               },
               goal: currentSceneRef.current.goal ?? currentSceneRef.current.title ?? activeChallenge.title,
               studentLevel: observed.level,
+              checkPassed,
+              ...(typeof expected === 'string' ? { expectedOutput: expected } : {}),
+              challengeContext: buildChallengeContext({
+                challenge: activeChallenge,
+                scene: currentSceneRef.current,
+                expectedOutput: expected,
+                studentName: useProgressStore.getState().studentName,
+              }),
             }),
           });
           if (hiddenResponse.ok) {
             const payload = await hiddenResponse.json() as {
-              accepted?: boolean; plan?: TeachingPlan; correctedCode?: string; corrections?: string[];
+              accepted?: boolean;
+              source?: string;
+              plan?: TeachingPlan;
+              correctedCode?: string;
+              corrections?: string[];
+              edits?: Array<{ line: number; from: number; to: number; replacement: string; endLine?: number }>;
+              remainingDiagnostics?: Array<{ id: string; line: number | null; title: string; description: string; fixable: boolean }>;
             };
-            if (payload.accepted && payload.plan && payload.correctedCode && payload.plan.issues.length > 0) {
+            if (typeof payload.source === 'string') hiddenSource = payload.source;
+            const parsedEdits = Array.isArray(payload.edits)
+              ? payload.edits.flatMap((edit) => (
+                Number.isInteger(edit?.line) && Number.isInteger(edit.from)
+                && Number.isInteger(edit.to) && typeof edit.replacement === 'string'
+                  ? [{
+                    line: edit.line,
+                    from: edit.from,
+                    to: edit.to,
+                    replacement: edit.replacement,
+                    ...(Number.isInteger(edit.endLine) ? { endLine: edit.endLine } : {}),
+                  }]
+                  : []
+              ))
+              : null;
+            if (payload.accepted && payload.plan && payload.correctedCode && payload.plan.issues.length > 0
+              && parsedEdits && parsedEdits.length > 0) {
               hiddenPlan = payload.plan;
               hiddenCorrectedCode = payload.correctedCode;
+              hiddenEdits = parsedEdits;
               hiddenPlanMessage = formatFullDiagnosisMessage(payload.plan, payload.correctedCode, payload.corrections ?? []);
               hiddenShouldOfferIntervention = Boolean(previousHiddenIssues?.length);
               hiddenPlanRef.current = { issues: payload.plan.issues };
@@ -1438,12 +1506,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             }
           }
         } catch {
-          // Fail closed to the single-root TeacherDecision/local message.
+          // Fail closed to the complete multi-diagnostic fallback below.
         }
       }
       // Use the structured compiler facts for this local diagnostic only. The
       // execution object is never added to narrationContext or director requests.
-      const clearMessage = hiddenPlanMessage ?? teacherDecision?.message ?? (worldId === 'cpp' ? reviewWholeCode(executedCode, execution) : null);
+      const fallbackDiagnosticMessage = localDiagnostics.length
+        ? formatDiagnosticsMessage(localDiagnostics, executedCode)
+        : null;
+      const clearMessage = hiddenPlanMessage ?? fallbackDiagnosticMessage ?? teacherDecision?.message ?? (worldId === 'cpp' ? reviewWholeCode(executedCode, execution) : null);
       const autoKey = `${error.error_id}:${error.highlight.line}:${error.highlight.from}`;
       const fix = error.suggested_fix ?? '';
       const fixRange = error.highlight;
@@ -1473,27 +1544,35 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         && lessonActionsLockedNow() === false
         && editorEditable
         && !autoFixedErrorsRef.current.has(autoKey);
-      const hiddenLines = executedCode.split('\n');
       const hiddenInterventionKey = `hidden_intervention:${currentSceneRef.current.id}`;
       const shouldOfferHiddenIntervention = Boolean(
         hiddenShouldOfferIntervention
         && hiddenPlan
         && hiddenCorrectedCode
+        && hiddenEdits
+        && hiddenEdits.length > 0
         && !autoFixedErrorsRef.current.has(hiddenInterventionKey)
         && lessonActionsLockedNow() === false
         && editorEditable,
       );
-      if (shouldOfferHiddenIntervention && hiddenPlan && hiddenCorrectedCode) {
+      if (shouldOfferHiddenIntervention && hiddenPlan && hiddenCorrectedCode && hiddenEdits?.length) {
+        const firstEdit = hiddenEdits[0];
         offerTeacherFix({
           executedCode,
           generation,
           autoKey: hiddenInterventionKey,
-          fixRange: { line: 1, from: 1, to: (hiddenLines[hiddenLines.length - 1]?.length ?? 0) + 1, endLine: hiddenLines.length },
-          fix: hiddenCorrectedCode,
+          fixRange: {
+            line: firstEdit.line,
+            from: firstEdit.from,
+            to: firstEdit.to,
+            ...(firstEdit.endLine !== undefined ? { endLine: firstEdit.endLine } : {}),
+          },
+          fix: '',
           fixedCode: hiddenCorrectedCode,
+          edits: hiddenEdits,
           fixLabel: `أصلحت الأخطاء (${hiddenPlan.totalCount})`,
-          explanation: 'فشلت المحاولة الثانية، لذلك أعرض التدخل بموافقتك لإصلاح الكود كاملاً.',
-          required: 'راجع الكود المصحح ثم شغّله',
+          explanation: 'فشلت المحاولة الثانية، لذلك أعرض التدخل بموافقتك لإصلاح المواضع المحددة فقط.',
+          required: 'راجع المواضع المصححة ثم شغّل',
         });
       } else if (shouldOfferRecovery) {
         offerTeacherFix({
@@ -1527,23 +1606,29 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       }
       setEmotion(shouldOfferFix || shouldOfferRecovery ? 'encouraging' : 'empathetic');
       setOutputDiagnostic(teacherDecision && clearMessage
-        ? { message: clearMessage, line: hiddenPlan ? null : teacherDecision.root?.line ?? null }
+        ? { message: clearMessage, line: teacherDecision.root?.line ?? null }
         : null);
       if (hiddenHighlightRanges) {
         editorRef.current?.highlightRanges(hiddenHighlightRanges);
+      } else if (shouldOfferRecovery && wholeProgramRepair) {
+        editorRef.current?.highlightRange({ ...wholeProgramRepair.fixRange, style: 'error' });
       } else {
-        const diagnosticRange = shouldOfferRecovery
-          ? wholeProgramRepair.fixRange
-          : teacherDecision
-            ? teacherDecision.highlights[0]
-            : errors[0].highlight;
-        if (diagnosticRange) editorRef.current?.highlightRange({ ...diagnosticRange, style: 'error' });
-        else editorRef.current?.clearHighlights();
+        const diagnosticRanges: CodeRange[] = teacherDecision?.highlights?.length
+          ? teacherDecision.highlights
+          : localDiagnostics.flatMap((diagnostic) => diagnostic.range ? [diagnostic.range] : []);
+        if (diagnosticRanges.length) {
+          editorRef.current?.highlightRanges(diagnosticRanges, 'error');
+        } else if (!localDiagnostics.length && errors[0]?.highlight) {
+          editorRef.current?.highlightRanges([errors[0].highlight], 'error');
+        } else {
+          editorRef.current?.clearHighlights();
+        }
       }
       useProgressStore.getState().recordLearningEvent('error_coached', {
         error: teacherDecision?.root?.id ?? errors[0].error_id,
         level: teacherDecision?.level ?? feedback.level,
         ...(hiddenPlan ? { hidden_count: hiddenPlan.totalCount, remaining_hint: hiddenPlan.totalCount > 1 } : {}),
+        ...(hiddenSource ? { source: hiddenSource } : {}),
       });
     } else if (execution.ok && behavioralCheck && !checkPassed && wait?.event === 'run') {
       useProgressStore.getState().recordLearningEvent('behavioral_tests_failed', {
@@ -1589,7 +1674,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       useProgressStore.getState().recordLearningEvent('run_success_wrong_output', { scene: snapshot.sceneId });
     } else if (execution.ok && !checkPassed && wait?.event === 'run') {
       useProgressStore.getState().recordLearningEvent('run_success_wrong_output', { scene: snapshot.sceneId });
-      void setMessage('الكود الحالي لا يحقق كل شروط المهمة بعد. راجع التلميح وحدد تعديلاً واحداً في السطر المرتبط بالمطلوب، ثم أعد التشغيل.', 'thinking', 'feedback');
+      if (logicDiagnosis) {
+        void setMessage(logicDiagnosis.message, 'thinking', 'diagnostic');
+        if (logicDiagnosis.highlights.length) editorRef.current?.highlightRanges(logicDiagnosis.highlights, 'error');
+        else editorRef.current?.clearHighlights();
+        if (logicDiagnosis.highlightOutput) setOutputHighlighted(true);
+      } else {
+        void setMessage('البرنامج عمل فعلًا، لكن المطلوب لم يكتمل بعد. راجع شرط المهمة الحالي وحقق أول شرط ناقص ثم شغّل.', 'thinking', 'diagnostic');
+      }
     } else if (execution.ok && checkPassed) {
       useProgressStore.getState().recordLearningEvent('run_success', { scene: snapshot.sceneId, firstTry: observed.signals.first_try_success });
     }
@@ -1609,15 +1701,23 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   async function submitInteractiveValue(value: string): Promise<boolean> {
     const clean = value.trim();
     if (!clean) return false;
-    const accepted = await interactiveClientRef.current!.sendInput(clean);
-    if (accepted) {
-      interactiveInputRef.current = '';
-      setInteractiveInput('');
-      const updatedInput = `${stdinRef.current}${clean}\n`;
-      stdinRef.current = updatedInput;
-      setStdin(updatedInput);
+    const task = (async () => {
+      const accepted = await interactiveClientRef.current!.sendInput(clean);
+      if (accepted) {
+        interactiveInputRef.current = '';
+        setInteractiveInput('');
+        const updatedInput = `${stdinRef.current}${clean}\n`;
+        stdinRef.current = updatedInput;
+        setStdin(updatedInput);
+      }
+      return accepted;
+    })();
+    pendingInteractiveInputsRef.current.add(task);
+    try {
+      return await task;
+    } finally {
+      pendingInteractiveInputsRef.current.delete(task);
     }
-    return accepted;
   }
 
   async function flushAutomaticInput(): Promise<void> {
@@ -1847,6 +1947,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     }
     awaitingInputRef.current = false;
     setAwaitingInput(false);
+    if (pendingInteractiveInputsRef.current.size) {
+      await Promise.allSettled([...pendingInteractiveInputsRef.current]);
+    }
     const execution = interactiveOutcome.result;
     runSnapshot.stdin = stdinRef.current;
     if (isRunSnapshotCurrent(runSnapshot)) {
