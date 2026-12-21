@@ -60,7 +60,7 @@ describe('SessionRecorder automatic capture', () => {
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
   });
 
-  it('records lightweight DOM changes automatically without rendering any recording UI', async () => {
+  it('records lightweight DOM changes automatically and exposes only the optional voice button', async () => {
     act(() => {
       root.render(createElement(SessionRecorder, {
         user: { id: 'amr', name: 'عمرو خالد', role: 'reviewer' },
@@ -73,8 +73,11 @@ describe('SessionRecorder automatic capture', () => {
     }
 
     expect(replay.startSessionReplay).toHaveBeenCalledTimes(1);
-    expect(host.childNodes).toHaveLength(0);
-    expect(host.querySelector('aside, button, [role]')).toBeNull();
+    const micButton = host.querySelector('button.reviewer-mic-button');
+    expect(micButton).not.toBeNull();
+    expect(micButton?.textContent).toContain('تسجيل صوتي');
+    expect(micButton?.getAttribute('aria-pressed')).toBe('false');
+    expect(host.querySelector('aside, video')).toBeNull();
     expect(getDisplayMedia).not.toHaveBeenCalled();
 
     const startCall = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/api/recordings/start'));

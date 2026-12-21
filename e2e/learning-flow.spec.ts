@@ -646,58 +646,23 @@ test('teacher explanation survives leaving and reopening the challenge', async (
   await expect(page.locator('.teacher-message')).toHaveText(explanation, { timeout: 15_000 });
 });
 
-test('resuming restores the exact scene step, not the scene beginning', async ({ page }) => {
+test('more-success advances to finale naturally without a forced line question', async ({ page }) => {
   await page.addInitScript(() => {
-    const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عمرو" << endl;\n    cout << "أتعلم C++" ;\n    return 0;\n}\n';
+    const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "مرحبا" << endl;\n    cout << "أهلا" << endl;\n    cout << "عمرو";\n    return 0;\n}\n';
     localStorage.setItem('codeplay-progress-v1', JSON.stringify({
-      state: { session: { challengeId: 'first-word', sceneId: 'more-success', stepIndex: 5, code, updatedAt: new Date().toISOString() } },
+      state: { session: { challengeId: 'first-word', sceneId: 'more-success', stepIndex: 4, code, updatedAt: new Date().toISOString() } },
       version: 2,
     }));
     localStorage.setItem('codeplay-welcome-seen', 'true');
   });
   await page.goto('/#lesson');
-  await expect(page.locator('[data-learning-card="tap-line"]')).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.cm-content')).toHaveAttribute('contenteditable', 'true');
-});
-
-test('the line-number field advances the tap-line question', async ({ page }) => {
-  await page.addInitScript(() => {
-    const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عمرو" << endl;\n    cout << "أتعلم C++" ;\n    return 0;\n}\n';
-    localStorage.setItem('codeplay-progress-v1', JSON.stringify({
-      state: { session: { challengeId: 'first-word', sceneId: 'more-success', stepIndex: 5, code, updatedAt: new Date().toISOString() } },
-      version: 2,
-    }));
-    localStorage.setItem('codeplay-welcome-seen', 'true');
-  });
-  await page.goto('/#lesson');
-  const input = page.locator('#ramez-question');
-  await expect(input).toBeVisible();
-  await input.fill('6');
-  await input.press('Enter');
   await expect(page.locator('[data-learning-card="tap-line"]')).toHaveCount(0);
-});
-
-test('teacher question field still accepts text while a line question is waiting', async ({ page }) => {
-  await page.addInitScript(() => {
-    const code = '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "عمرو" << endl;\n    cout << "أتعلم C++" ;\n    return 0;\n}\n';
-    localStorage.setItem('codeplay-progress-v1', JSON.stringify({
-      state: { session: { challengeId: 'first-word', sceneId: 'more-success', stepIndex: 5, code, updatedAt: new Date().toISOString() } },
-      version: 2,
-    }));
-    localStorage.setItem('codeplay-welcome-seen', 'true');
-  });
-  await page.goto('/#lesson');
-  const card = page.locator('[data-learning-card="tap-line"]');
-  await expect(card).toBeVisible({ timeout: 15_000 });
-  const input = page.locator('#ramez-question');
-  await expect(input).toHaveAttribute('placeholder', 'اسأل عمرو عن الكود…');
-  await input.fill('لماذا هذا السطر يطبع النص؟');
-  await expect(input).toHaveValue('لماذا هذا السطر يطبع النص؟');
-  await input.press('Enter');
-  await expect(card).toBeVisible();
-  await input.fill('6');
-  await input.press('Enter');
-  await expect(card).toHaveCount(0);
+  await expect(page.locator('.teacher-message')).toHaveAttribute('aria-busy', 'false', { timeout: 15_000 });
+  await expect(page.locator('.teacher-next')).toBeEnabled({ timeout: 15_000 });
+  await page.locator('.teacher-next').click();
+  await expect.poll(() => page.evaluate(() => (
+    window as unknown as { __CODEPLAY_CONTEXT__?: { scene?: string } }
+  ).__CODEPLAY_CONTEXT__?.scene), { timeout: 15_000 }).toBe('finale');
 });
 
 test('teacher can write a demo, blur it, run it, then restore the student code', async ({ page }) => {

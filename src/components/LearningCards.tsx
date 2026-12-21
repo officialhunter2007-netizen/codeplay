@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Archive, ArrowLeft, BookOpen, Building2, ChevronLeft, CircleHelp, Clock3, Dices, Eye, FileText, Folder, GitBranch, Lightbulb, ListOrdered, PenLine, Play, Search, Send, SkipForward, Workflow, X } from 'lucide-react';
+import { Archive, ArrowLeft, BookOpen, Building2, CircleHelp, Clock3, Dices, Eye, FileText, Folder, GitBranch, Lightbulb, ListOrdered, PenLine, Play, Search, Send, SkipForward, Workflow, X } from 'lucide-react';
 import type { PredictionSession } from '../engine/prediction';
 import { ar } from '../i18n/ar';
-import { HighlightedCode, TeacherInlineText } from './TeacherText';
+import { HighlightedCode } from './TeacherText';
 import { logEvent } from '../engine/telemetry';
 
 export function PredictionCard({ session, busy, onChoice, onDirect, onSkip }: {
@@ -710,7 +710,7 @@ export function DirectorChat({ busy, onSend, onEscape, lineMax, onLine }: {
     requestAnimationFrame(() => onEscape?.());
   };
   return (
-    <form className="teacher-chat director-chat" onSubmit={submit} aria-busy={busy} data-director-chat data-line-mode={lineMode ? 'true' : undefined}>
+    <form className="teacher-chat director-chat" onSubmit={submit} aria-busy={busy} data-director-chat data-spotlight="input_field" data-line-mode={lineMode ? 'true' : undefined}>
       <div className="director-chat-entry">
         <textarea
           ref={inputRef}
@@ -740,9 +740,9 @@ export function DirectorChat({ busy, onSend, onEscape, lineMax, onLine }: {
             }
           }}
           maxLength={500}
-          inputMode="text"
-          placeholder="اسأل عمرو عن الكود…"
-          aria-label="اسأل عمرو عن الكود"
+          inputMode={lineMode ? 'numeric' : 'text'}
+          placeholder={lineMode ? 'اكتب رقم السطر هنا…' : 'اسأل عمرو عن الكود…'}
+          aria-label={lineMode ? 'اكتب رقم السطر هنا' : 'اسأل عمرو عن الكود'}
           aria-invalid={lineError}
           aria-describedby={lineMode || showPrivacy ? 'ramez-chat-note' : undefined}
         />
@@ -763,14 +763,5 @@ export function DirectorChat({ busy, onSend, onEscape, lineMax, onLine }: {
         <p id="ramez-chat-note" className="director-chat-privacy" role="note">يُرسل كودك الحالي ونتيجة التشغيل فقط. لا تكتب بيانات شخصية.</p>
       ) : null}
     </form>
-  );
-}
-
-export function TapLineCard({ question, onSkip: _onSkip }: { question: string; onSkip?: () => void }) {
-  return (
-    <section className="learning-card" data-learning-card="tap-line">
-      <div className="learning-card-heading"><ChevronLeft size={18} /><strong><TeacherInlineText text={question} /></strong></div>
-      <p>اكتب رقم السطر في حقل سؤال المعلم بالأسفل ثم اضغط إرسال. لن يتغير الكود.</p>
-    </section>
   );
 }

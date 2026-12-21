@@ -75,8 +75,8 @@ describe('first challenge coaching guidance', () => {
     expect(taskText).toContain('`<< endl`');
     expect(taskText).toContain('أنا أتعلم C++');
     const moreSuccess = firstWordChallenge.scenes.find((scene) => scene.id === 'more-success');
-    const tapLine = moreSuccess?.steps.find((step) => 'tap_line_question' in step);
-    expect(tapLine && 'tap_line_question' in tapLine ? tapLine.tap_line_question.question : '').toContain('اكتب رقم السطر');
+    expect(moreSuccess?.steps.some((step) => 'tap_line_question' in step)).toBe(false);
+    expect(moreSuccess?.steps.at(-1)).toEqual({ wait_for: { event: 'next' } });
 
     const bugRound = firstWordChallenge.scenes.find((scene) => scene.id === 'bug-round');
     expect(bugRound?.steps.some((step) => 'start_bug_hunt' in step)).toBe(true);

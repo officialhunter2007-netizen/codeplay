@@ -315,6 +315,20 @@ describe('InteractiveTerminal', () => {
     expect(host.querySelector<HTMLDetailsElement>('[data-technical-details]')?.open).toBe(false);
   });
 
+  it('in model-only mode shows the model annotation or a neutral message instead of legacy compiler diagnosis', () => {
+    const execution = result({ ok: false, compileOutput: 'main.cpp:5:13: error: missing terminating " character', stderr: '', exitCode: 1 });
+    render(panel({ result: execution, modelOnly: true, diagnostic: { line: 5, message: 'راجع السطر 5: علامة تنصيص زائدة داخل الاسم.' } }));
+    let errorContent = host.querySelector('.compile-error-content');
+    expect(errorContent?.getAttribute('data-diagnostic-source')).toBe('model');
+    expect(errorContent?.textContent).toBe('راجع السطر 5: علامة تنصيص زائدة داخل الاسم.');
+    expect(errorContent?.textContent).not.toContain('علامة تنصيص واحدة على الأقل');
+
+    render(panel({ result: execution, modelOnly: true, diagnostic: null }));
+    errorContent = host.querySelector('.compile-error-content');
+    expect(errorContent?.textContent).toBe('البرنامج لم يعمل بعد. راجع شرح المعلم في المحادثة ثم صحّح الكود.');
+    expect(errorContent?.textContent).not.toContain('علامة تنصيص واحدة على الأقل');
+  });
+
   it('translates a real crash signal without exposing system terminology', () => {
     render(panel({ result: result({ ok: false, signal: 'SIGFPE', stdout: 'قبل القسمة\n', stderr: 'terminate called after SIGFPE', exitCode: null }) }));
     const text = host.textContent ?? '';

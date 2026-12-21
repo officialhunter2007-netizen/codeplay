@@ -24,6 +24,7 @@ const REVIEWER_DEFINITIONS: readonly AccountDefinition[] = [
   { id: 'alham', name: 'الهام عبد الناصر', env: 'CODEPLAY_ALHAM_PASSWORD', fallback: '' },
   { id: 'azzam', name: 'عزام هشام', env: 'CODEPLAY_AZZAM_PASSWORD', fallback: '' },
   { id: 'amr', name: 'عمرو خالد', env: 'CODEPLAY_AMR_PASSWORD', fallback: '' },
+  { id: 'heba', name: 'هبة منير', env: 'CODEPLAY_HEBA_PASSWORD', fallback: '' },
 ];
 
 const ADMIN_DEFINITION: AccountDefinition = {
@@ -651,7 +652,20 @@ export async function registerReviewerAccess(app: FastifyInstance): Promise<void
       : authenticateReviewer(body.reviewerId, body.password);
     if (!user) return reply.code(401).header('cache-control', 'no-store').send({ error: 'بيانات الدخول غير صحيحة.' });
     reply.header('set-cookie', sessionCookie(request, issueToken(user)));
+    const session = sessionIdFromRequest(request, body as Record<string, unknown>);
+    logSessionEvent(session, user.guest ? 'student.login' : 'reviewer.login', {
+      reviewer: user.id, reviewerName: user.name, role: user.role, guest: Boolean(user.guest),
+    }, 'server');
     return reply.header('cache-control', 'no-store').send({ ok: true, user });
+  });
+
+  app.post('/api/auth/student', {
+    config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+  }, async (request, reply) => {
+    reply.header('set-cookie', sessionCookie(request, issueToken(GUEST_USER)));
+    const session = sessionIdFromRequest(request);
+    logSessionEvent(session, 'student.login', { reviewer: GUEST_USER.id, guest: true, mode: 'student' }, 'server');
+    return reply.header('cache-control', 'no-store').send({ ok: true, user: GUEST_USER });
   });
 
   app.get('/api/auth/me', async (request, reply) => {
@@ -664,7 +678,13 @@ export async function registerReviewerAccess(app: FastifyInstance): Promise<void
 
   app.post('/api/auth/logout', async (request, reply) => {
     const token = cookieValue(request);
+    const user = reviewerFromRequest(request);
     if (token) sessions.delete(token);
+    if (user) {
+      logSessionEvent(sessionIdFromRequest(request), user.guest ? 'student.logout' : 'reviewer.logout', {
+        reviewer: user.id, reviewerName: user.name, role: user.role, guest: Boolean(user.guest),
+      }, 'server');
+    }
     reply.header('set-cookie', sessionCookie(request, '', true));
     return { ok: true };
   });

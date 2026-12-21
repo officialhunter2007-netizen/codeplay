@@ -5,7 +5,7 @@
     --quiz-gold: var(--highlight);
     position: fixed;
     inset: 0;
-    z-index: calc(var(--z-sheet) + 15);
+    z-index: calc(var(--z-coach-menu) + 20);
     display: grid;
     place-items: center;
     padding: clamp(16px, 4vw, 48px);

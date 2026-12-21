@@ -233,7 +233,6 @@ export default function SpotlightOverlay({ target, mode = 'explain' }: { target:
             <stop offset="1" style={{ stopColor: 'var(--highlight)' }} stopOpacity=".9" />
           </linearGradient>
         </defs>
-        {mode === 'explain' && spotlightRect && <rect width="100%" height="100%" style={{ fill: 'var(--overlay)' }} mask={`url(#${maskId})`} />}
         {spotlightRect && <rect className="spotlight-frame" x={spotlightRect.x} y={spotlightRect.y} width={spotlightRect.width} height={spotlightRect.height} rx={radius} fill="none" style={{ stroke: 'var(--highlight)', animation: reducedMotion ? 'none' : undefined }} strokeWidth="2.5" />}
         {curve && <path className="spotlight-pointer" data-teacher-connector={usesTeacherAnchor ? 'true' : undefined} d={curve} fill="none" stroke={`url(#${maskId}-line)`} strokeWidth="2" strokeLinecap="round" strokeDasharray="5 8" style={{ pointerEvents: 'none', animation: reducedMotion ? 'none' : undefined }} />}
       </svg>

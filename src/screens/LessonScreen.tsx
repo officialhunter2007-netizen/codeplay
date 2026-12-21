@@ -50,7 +50,8 @@ import { StudentObserver } from '../engine/StudentObserver';
 import { alternativeExplanations, InteractionScheduler, triangleVariants, variantForLevel, type Difficulty, type TriangleVariant } from '../engine/AdaptiveLearning';
 import { startPrediction, revealPrediction, type PredictionSession } from '../engine/prediction';
 import { streamDirector, type DirectorAction } from '../engine/director';
-import { PredictionCard, BugHuntCard, DirectorChat, TapLineCard, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
+import { driveModelTeacher, buildModelChallengeBrief, type ModelTeacherAction, type ModelTeacherHistoryEntry } from '../engine/modelTeacher';
+import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
 import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
@@ -481,13 +482,28 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const savedSession = useProgressStore((state) => state.session);
   const savedSessions = useProgressStore((state) => state.sessions);
   const [hydrated, setHydrated] = useState(() => useProgressStore.persist.hasHydrated());
+  const [flagsLoaded, setFlagsLoaded] = useState(false);
+  const modelOnlyRef = useRef(false);
+  const modelTurnGenerationRef = useRef(0);
+  const modelTurnCountRef = useRef(0);
+  const modelTourStepRef = useRef(0);
+  const modelHistoryRef = useRef<ModelTeacherHistoryEntry[]>([]);
+  const lastModelActionsRef = useRef<string[]>([]);
   useEffect(() => {
     if (hydrated) return;
     const unsubscribe = useProgressStore.persist.onFinishHydration(() => setHydrated(true));
     setHydrated(useProgressStore.persist.hasHydrated());
     return unsubscribe;
   }, [hydrated]);
-  useEffect(() => { void loadTeacherFlags(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    void loadTeacherFlags().then(() => {
+      if (cancelled) return;
+      modelOnlyRef.current = teacherFlag('MODEL_ONLY');
+      setFlagsLoaded(true);
+    });
+    return () => { cancelled = true; };
+  }, []);
   const resumeSession = savedSessions?.[activeChallenge.id]
     ?? (savedSession?.challengeId === activeChallenge.id ? savedSession : undefined);
   const shouldShowWelcome = localStorage.getItem(scopedStorageKey('codeplay-welcome-seen')) !== 'true';
@@ -592,6 +608,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const [waiting, setWaiting] = useState<WaitSpec | null>(null);
   const [choices, setChoices] = useState<Array<{ id: string; label: string; next?: string }>>([]);
   const [stage, setStage] = useState(1);
+  const stageRef = useRef(1);
+  useEffect(() => { stageRef.current = stage; }, [stage]);
   const [sceneTitle, setSceneTitle] = useState('الترحيب');
   const [editorEditable, setEditorEditable] = useState(initialEditable);
   const [sceneVersion, setSceneVersion] = useState(0);
@@ -605,11 +623,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const [predictionSession, setPredictionSession] = useState<PredictionSession | null>(null);
   const [predictionBusy, setPredictionBusy] = useState(false);
   const [quickCheck, setQuickCheck] = useState<QuickCheckQuestion | null>(null);
+  const [pendingModelCard, setPendingModelCard] = useState<{ kind: 'question'; question: QuickCheckQuestion } | { kind: 'intervention' } | null>(null);
+  const [modelIntervention, setModelIntervention] = useState(false);
+  const [modelNextReady, setModelNextReady] = useState(false);
+  const modelNextReadyRef = useRef(false);
+  const [modelSheetSignal, setModelSheetSignal] = useState(0);
   const adaptiveCheckRef = useRef<AdaptiveQuestionSelection | null>(null);
   const [interestOpen, setInterestOpen] = useState(false);
   const [selectedInterests, setSelectedInterests] = useState<string[]>(() => useProgressStore.getState().studentCard.interests ?? []);
   const [activeBug, setActiveBug] = useState<BugHuntState | null>(null);
-  const [tapLineQuestion, setTapLineQuestion] = useState<string | null>(null);
   const [bonusOffer, setBonusOffer] = useState(false);
   const [helpOffer, setHelpOffer] = useState<TeacherFixOffer | null>(null);
   const [chatBusy, setChatBusy] = useState(false);
@@ -631,7 +653,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   });
   helpActiveRef.current = chatBusy || teacherReading || Boolean(availableHint)
     || Boolean(predictionSession) || Boolean(quickCheck) || interestOpen
-    || Boolean(activeBugRef.current) || Boolean(tapLineQuestion) || bonusOffer || Boolean(helpOffer);
+    || Boolean(activeBugRef.current) || bonusOffer || Boolean(helpOffer);
 
   const updateWaiting = useCallback((wait: WaitSpec | null) => {
     logEvent('scene.waiting', { scene: currentSceneRef.current.id, event: wait?.event ?? null, hints: wait?.hints?.length ?? 0 });
@@ -665,6 +687,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }, []);
 
   const showAvailableHint = useCallback(() => {
+    if (modelOnlyRef.current && !teacherReadingRef.current) {
+      setAvailableHint(null);
+      void runModelTurn('hint').catch(() => undefined);
+      return;
+    }
     const hint = availableHint;
     if (!hint || teacherReadingRef.current) return;
     setAvailableHint(null);
@@ -682,6 +709,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }, [availableHint]);
 
   function handleNext(): void {
+    if (modelOnlyRef.current) {
+      if (teacherReadingRef.current) return;
+      void runModelTurn('next').catch(() => undefined);
+      return;
+    }
     const wait = waitingRef.current;
     const scene = currentSceneRef.current.id;
     const event = wait?.event ?? 'none';
@@ -729,7 +761,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   function runPermitted(automatic = false): boolean {
-    if (automatic) return true;
+    if (automatic || modelOnlyRef.current) return true;
     const bugFix = activeBugRef.current?.phase === 'fix';
     return (waitingRef.current?.event === 'run' || bugFix || currentSceneRef.current.predict === true) && !teacherReadingRef.current;
   }
@@ -911,7 +943,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       if ('say' in step) return { text: interpolateTeacherText(step.say), emotion: step.emotion };
       if ('give_task' in step) return { text: interpolateTeacherText(step.give_task.text) };
       if ('ask_choice' in step) return { text: interpolateTeacherText(step.ask_choice.question) };
-      if ('tap_line_question' in step) return { text: step.tap_line_question.question };
     }
     return null;
   }
@@ -945,7 +976,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       `حالة الواجهة الآن: يمكن التعديل=${canEdit ? 'نعم' : 'لا'}، يمكن التشغيل=${canRun ? 'نعم' : 'لا'}، الحدث المنتظر=${event}، المقيد=${locked ? 'نعم' : 'لا'}، الناتج مخفي=${outputHidden ? 'نعم' : 'لا'}.`,
       canEdit ? '' : 'لا تطلب كتابة أو حذفاً أو تعديلاً في الكود الآن.',
       canRun ? '' : 'لا تطلب تشغيل الكود الآن.',
-      event === 'line' ? 'المطلوب الآن كتابة رقم السطر في حقل سؤال المعلم بالأسفل فقط، وليس لمس المحرر أو زر التالي.' : '',
       outputHidden ? 'إذا طلب الطالب رؤية الناتج استخدم reveal_output.' : '',
       'التقدم يُحفظ تلقائياً بعد كل خطوة.',
     ].filter(Boolean).join(' ');
@@ -1332,6 +1362,26 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     runningRef.current = false;
     setRunning(false);
     lastActivityRef.current = Date.now();
+    if (modelOnlyRef.current && !teacherDemoRunningRef.current) {
+      previousCodeRef.current = executedCode;
+      attemptsRef.current += 1;
+      logEvent('run.result', {
+        scene: 'model',
+        ok: execution.ok,
+        stdout: execution.stdout,
+        stderr: execution.stderr,
+        compileOutput: execution.compileOutput,
+        exitCode: execution.exitCode,
+        timedOut: execution.timedOut,
+        durationMs: execution.durationMs,
+      });
+      setSpotlight(null);
+      editorRef.current?.clearHighlights();
+      setOutputHighlighted(false);
+      setOutputBlurred(false);
+      void runModelTurn('run', { execution });
+      return;
+    }
     const errors = worldId === 'python' ? pythonCompilerErrors(execution, executedCode) : parseCompilerErrors(execution, executedCode);
     lastErrorRef.current = errors[0] ?? null;
     const expected = expectedOutputRef.current;
@@ -1794,7 +1844,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const runSnapshot = captureRunSnapshot(executedCode, generation, input);
     predictionRunRef.current = null;
     const scene = currentSceneRef.current;
-    if (scene.predict && !skipPrediction) {
+    if (!modelOnlyRef.current && scene.predict && !skipPrediction) {
       const liveSnapshot = buildSnapshot();
       const firstExposure = !predictionsSeenRef.current.has(scene.id);
       if (schedulerRef.current.shouldPredict(scene.id, firstExposure, liveSnapshot.static_findings.length > 0 || liveSnapshot.structured_errors.length > 0)) {
@@ -2036,9 +2086,32 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       setEmotion(action.name as Emotion);
     } else if (action.type === 'spotlight' && typeof action.target === 'string') {
       setSpotlight(action.target as SpotlightTarget);
+      if (modelOnlyRef.current && action.target === 'input_field' && typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setModelSheetSignal((value) => value + 1);
+      }
     } else if (action.type === 'reveal_output') {
       setOutputBlurred(false);
       if (predictionSession) void choosePrediction();
+    } else if (action.type === 'edit_code') {
+      if (snapshot.code !== codeRef.current) return;
+      const rawEdits = Array.isArray(action.edits) ? action.edits : [];
+      const edits = rawEdits.map((item) => {
+        const edit = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+        const line = Number(edit.line);
+        const from = Number(edit.from);
+        const to = Number(edit.to);
+        const replacement = typeof edit.replacement === 'string' ? edit.replacement : '';
+        if (!Number.isInteger(line) || !Number.isInteger(from) || !Number.isInteger(to) || line < 1 || from < 1 || to < from) return null;
+        if (/[\r\n]/.test(replacement)) return null;
+        return { line, from, to, replacement };
+      }).filter((item): item is { line: number; from: number; to: number; replacement: string } => Boolean(item));
+      if (!edits.length) return;
+      setSpotlight(null);
+      setOutputHighlighted(false);
+      await mutationQueueRef.current?.run(async () => {
+        await editorRef.current?.applyEdits(edits, 'typewriter');
+      });
+      logEvent('teacher.edit_code', { edits: edits.length, lines: edits.map((edit) => edit.line) });
     } else if (action.type === 'write_code') {
       const content = typeof action.text === 'string' && action.text.trim() ? action.text : typeof action.code === 'string' ? action.code : '';
       if (!content) return;
@@ -2097,7 +2170,166 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       offerGhost(range, action.text, certified.error_id);
     } else if (action.type === 'add_bonus' && observerRef.current?.getState().level === 'flying' && !bonusDoneRef.current) {
       setBonusOffer(true);
+    } else if (action.type === 'highlight_output') {
+      editorRef.current?.clearHighlights();
+      setOutputHighlighted(true);
+    } else if (action.type === 'set_editable') {
+      const editable = action.value !== false;
+      setEditorEditable(editable);
+      editorRef.current?.setEditable(editable);
+    } else if (action.type === 'set_stage') {
+      const value = Math.max(1, Math.min(stageCount, Number(action.value) || 1));
+      setStage(value);
+      if (typeof action.label === 'string' && action.label.trim()) setSceneTitle(action.label.trim());
+    } else if (action.type === 'annotate_output') {
+      const message = typeof action.message === 'string' ? action.message.trim() : '';
+      if (message) setOutputDiagnostic({ message, line: typeof action.line === 'number' ? action.line : null });
+    } else if (action.type === 'ask_question') {
+      if (quickCheck || pendingModelCard) return;
+      const rawQuestion = action.question && typeof action.question === 'object' ? action.question as Record<string, unknown> : null;
+      const prompt = rawQuestion && typeof rawQuestion.prompt === 'string' ? rawQuestion.prompt.trim() : '';
+      const rawOptions = rawQuestion && Array.isArray(rawQuestion.options) ? rawQuestion.options : [];
+      const options: QuickCheckOption[] = rawOptions.slice(0, 4).map((item, index) => {
+        const option = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+        const label = typeof option.label === 'string' ? option.label.trim() : '';
+        if (!label) return null;
+        return {
+          id: typeof option.id === 'string' && option.id.trim() ? option.id.trim() : String.fromCharCode(97 + index),
+          label,
+          ...(typeof option.correct === 'boolean' ? { correct: option.correct } : {}),
+          ...(typeof option.explanation === 'string' ? { explanation: option.explanation } : {}),
+        } as QuickCheckOption;
+      }).filter((option): option is QuickCheckOption => Boolean(option));
+      if (!prompt || options.length < 2) return;
+      const code = rawQuestion && typeof rawQuestion.code === 'string' ? rawQuestion.code : undefined;
+      setPendingModelCard({
+        kind: 'question',
+        question: {
+          id: `model-question-${Date.now()}`,
+          concept: 'model',
+          type: 'model',
+          prompt,
+          options,
+          ...(code ? { code } : {}),
+        },
+      });
+    } else if (action.type === 'offer_intervention') {
+      if (quickCheck || modelIntervention || pendingModelCard) return;
+      setPendingModelCard({ kind: 'intervention' });
+    } else if (action.type === 'complete_lesson') {
+      const stars = useProgressStore.getState().completeChallenge(
+        activeChallenge.id,
+        hintsRef.current,
+        attemptsRef.current,
+        resultRef.current?.stdout ?? '',
+      );
+      logEvent('challenge.complete', { challenge: activeChallenge.id, stars, hints: hintsRef.current, attempts: attemptsRef.current, modelOnly: true });
+      setCompletionStars(stars);
     }
+  }
+
+  useEffect(() => {
+    if (!pendingModelCard || teacherReading) return;
+    const timer = window.setTimeout(() => {
+      if (pendingModelCard.kind === 'question') setQuickCheck(pendingModelCard.question);
+      else setModelIntervention(true);
+      setPendingModelCard(null);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [pendingModelCard, teacherReading]);
+
+  const modelActions = new Set([
+    'highlight_range', 'highlight_text', 'clear_highlights', 'highlight_output', 'spotlight',
+    'show_target', 'blur', 'unblur', 'write_code', 'clear_code', 'restore_code', 'run_code',
+    'set_editable', 'complete_lesson', 'set_stage', 'annotate_output',
+    'ask_question', 'offer_intervention', 'edit_code',
+  ]);
+
+  async function runModelTurn(trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline', options?: { question?: string; execution?: ExecutionResult }): Promise<void> {
+    if (!modelOnlyRef.current) return;
+    const turnId = ++modelTurnGenerationRef.current;
+    const question = options?.question?.trim();
+    if (question) {
+      modelHistoryRef.current = [...modelHistoryRef.current, { role: 'student' as const, text: question }].slice(-14);
+      recordReviewerQuestion(question, 'model');
+    }
+    setChatBusy(true);
+    modelNextReadyRef.current = false;
+    setModelNextReady(false);
+    let tourStep = modelTourStepRef.current;
+    if (trigger === 'next' && attemptsRef.current === 0 && modelTourStepRef.current < 5) {
+      modelTourStepRef.current += 1;
+      tourStep = modelTourStepRef.current;
+    }
+    if (trigger === 'run' && modelTourStepRef.current < 5) {
+      modelTourStepRef.current = 5;
+      tourStep = 5;
+    }
+    const snapshot = buildSnapshot();
+    const result = options?.execution ?? resultRef.current;
+    const state = {
+      code: codeRef.current,
+      numberedCode: codeRef.current.split('\n').map((line, index) => `${index + 1} | ${line}`).join('\n'),
+      execution: result ? {
+        ok: result.ok,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        compileOutput: result.compileOutput,
+        exitCode: result.exitCode,
+        timedOut: result.timedOut,
+      } : null,
+      attempts: attemptsRef.current,
+      level: observerRef.current?.getState().level,
+      studentName: useProgressStore.getState().studentName,
+      editable: true,
+      stage: stageRef.current,
+      tourStep,
+      ui: { nextAvailable: true, questionInput: true, viewport: typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop' },
+      lastActions: lastModelActionsRef.current,
+    };
+    const response = await driveModelTeacher({
+      trigger,
+      ...(question ? { question } : {}),
+      challengeBrief: buildModelChallengeBrief(activeChallenge, activeChallenge.starterCode, worldId),
+      state,
+      history: modelHistoryRef.current.slice(-14),
+    });
+    if (turnId !== modelTurnGenerationRef.current) return;
+    setChatBusy(false);
+    const emotion = (['encouraging', 'thinking', 'empathetic', 'proud', 'playful', 'welcome', 'calm'].includes(response.emotion) ? response.emotion : 'encouraging') as Emotion;
+    modelHistoryRef.current = [...modelHistoryRef.current, { role: 'teacher' as const, text: response.message }].slice(-14);
+    modelTurnCountRef.current += 1;
+    messageRef.current = response.message;
+    emotionRef.current = emotion;
+    setMessage(response.message, emotion, 'diagnostic');
+    modelNextReadyRef.current = response.nextReady === true;
+    setModelNextReady(response.nextReady === true);
+    progressRef.current = { sceneId: 'model', stepIndex: modelTurnCountRef.current };
+    recentSayingsRef.current = [...recentSayingsRef.current, response.message].slice(-8);
+    useProgressStore.getState().saveSession({
+      challengeId: activeChallenge.id,
+      sceneId: 'model',
+      stepIndex: modelTurnCountRef.current,
+      code: codeRef.current,
+      message: response.message,
+      emotion,
+      model: {
+        tourStep: modelTourStepRef.current,
+        attempts: attemptsRef.current,
+        stage: stageRef.current,
+        nextReady: response.nextReady === true,
+        history: modelHistoryRef.current.map((entry) => ({ role: entry.role, text: entry.text })),
+        lastActions: lastModelActionsRef.current,
+      },
+    });
+    const actionSnapshot = buildSnapshot();
+    const applied: string[] = [];
+    for (const action of response.actions) {
+      if (turnId !== modelTurnGenerationRef.current) break;
+      await applyDirectorAction(action as unknown as DirectorAction, actionSnapshot, modelActions).catch(() => undefined);
+      applied.push(action.type);
+    }
+    lastModelActionsRef.current = applied;
   }
 
   async function performDirector(trigger: 'help' | 'question' | 'idle' | 'unknown_error' | 'exhausted_help' | 'early_run', question?: string, explanation = false): Promise<void> {
@@ -2266,7 +2498,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !flagsLoaded) return;
+    modelOnlyRef.current = teacherFlag('MODEL_ONLY');
     const persistedState = useProgressStore.getState();
     const persistedResume = persistedState.sessions?.[activeChallenge.id]
       ?? (persistedState.session?.challengeId === activeChallenge.id ? persistedState.session : undefined);
@@ -2563,13 +2796,92 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         useProgressStore.getState().recordLearningEvent('quick_check_shown', { question: question.id });
         return question.options.map((option) => ({ id: option.id, label: option.label }));
       },
-      tapLineQuestion: (question) => {
-        setTapLineQuestion(question);
-        setMessage(question);
-        setEmotion('thinking');
-      },
       startBugHunt: (bugId) => startBugHunt(bugId),
     };
+
+    if (modelOnlyRef.current) {
+      const modelScene: Scene = {
+        id: 'model',
+        title: activeChallenge.title,
+        goal: activeChallenge.description ?? activeChallenge.learn ?? activeChallenge.title,
+        steps: [],
+        allowed_tools: [],
+      };
+      currentSceneRef.current = modelScene;
+      engineRef.current = undefined;
+      waitingRef.current = null;
+      setWaiting(null);
+      setChoices([]);
+      setSpotlight(null);
+      editorRef.current?.clearHighlights();
+      setOutputHighlighted(false);
+      setOutputBlurred(false);
+      setReferenceOutput(null);
+      setActiveBug(null);
+      setHelpOffer(null);
+      setPredictionSession(null);
+      setCompletionStars(null);
+      setExpectedOutput(undefined);
+      expectedOutputRef.current = undefined;
+      runCheckResultsRef.current = null;
+      setSceneTitle(activeChallenge.title);
+      setSceneVersion((version) => version + 1);
+      if (stageRef.current <= 1) setStage(1);
+      if (isFirstWordChallenge) {
+        runUnlockedRef.current = true;
+        setRunUnlocked(true);
+      }
+      setEditorEditable(true);
+      editorRef.current?.setEditable(true);
+      const resume = persistedResume ?? initialSession.current;
+      const resumeModel = resume?.sceneId === 'model' ? resume : undefined;
+      if (resumeModel) {
+        const saved = resumeModel.model;
+        modelTurnCountRef.current = Math.max(0, resumeModel.stepIndex ?? 0);
+        modelTourStepRef.current = typeof saved?.tourStep === 'number'
+          ? Math.max(0, Math.min(5, saved.tourStep))
+          : Math.max(0, Math.min(5, (resumeModel.stepIndex ?? 1) - 1));
+        attemptsRef.current = Math.max(0, saved?.attempts ?? 0);
+        modelHistoryRef.current = Array.isArray(saved?.history)
+          ? saved.history.filter((entry): entry is { role: 'teacher' | 'student'; text: string } => (
+            Boolean(entry) && (entry.role === 'teacher' || entry.role === 'student') && typeof entry.text === 'string'
+          )).slice(-14)
+          : [];
+        lastModelActionsRef.current = Array.isArray(saved?.lastActions) ? saved.lastActions.slice(-8) : [];
+        progressRef.current = { sceneId: 'model', stepIndex: modelTurnCountRef.current };
+        if (typeof saved?.stage === 'number' && saved.stage >= 1) {
+          stageRef.current = saved.stage;
+          setStage(saved.stage);
+        }
+        modelNextReadyRef.current = saved?.nextReady === true;
+        setModelNextReady(saved?.nextReady === true);
+        emotionRef.current = resumeModel.emotion ?? 'encouraging';
+        messageRef.current = resumeModel.message ?? '';
+        if (resumeModel.message) {
+          setRawMessage(resumeModel.message);
+          setEmotion(emotionRef.current);
+        }
+        logEvent('challenge.start', { challenge: activeChallenge.id, title: activeChallenge.title, scene: 'model', restored: true, modelOnly: true, resumedTurn: modelTurnCountRef.current, tourStep: modelTourStepRef.current });
+        useProgressStore.getState().recordActivity();
+      } else {
+        modelHistoryRef.current = [];
+        modelTurnCountRef.current = 0;
+        modelTourStepRef.current = 0;
+        attemptsRef.current = 0;
+        lastModelActionsRef.current = [];
+        modelNextReadyRef.current = false;
+        setModelNextReady(false);
+        logEvent('challenge.start', { challenge: activeChallenge.id, title: activeChallenge.title, scene: 'model', restored: false, modelOnly: true });
+        useProgressStore.getState().recordActivity();
+        void runModelTurn('start').catch(() => undefined);
+      }
+      return () => {
+        executionCoordinatorRef.current?.cancel();
+        mutationQueue.destroy();
+        engineRef.current = undefined;
+        mutationQueueRef.current = undefined;
+      };
+    }
 
     const engine = new SceneEngine(activeChallenge.scenes, host);
     engineRef.current = engine;
@@ -2604,7 +2916,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       engineRef.current = undefined;
       mutationQueueRef.current = undefined;
     };
-  }, [updateWaiting, hydrated]);
+  }, [updateWaiting, hydrated, flagsLoaded]);
 
   useEffect(() => {
     if (!notice) return;
@@ -2620,7 +2932,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const canOfferHint = waitEvent === 'run' || waitEvent === 'edit' || waitEvent === 'program_input_finished';
       if (idleSec >= 45 && Date.now() - idleOfferAtRef.current > 120_000 && !studentTyping && !running
         && !teacherReadingRef.current && canOfferHint && !availableHint && !predictionSession && !quickCheck
-        && !activeBug && !tapLineQuestion && !helpOffer && idleOfferSceneRef.current !== currentSceneRef.current.id) {
+        && !activeBug && !helpOffer && idleOfferSceneRef.current !== currentSceneRef.current.id) {
         idleOfferAtRef.current = Date.now();
         idleOfferSceneRef.current = currentSceneRef.current.id;
         setAvailableHint({ text: ar.idleHint, kind: 'idle' });
@@ -2628,7 +2940,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       }
     }, 5_000);
     return () => window.clearInterval(timer);
-  }, [activeBug, availableHint, helpOffer, predictionSession, quickCheck, running, studentTyping, tapLineQuestion]);
+  }, [activeBug, availableHint, helpOffer, predictionSession, quickCheck, running, studentTyping]);
 
   useEffect(() => () => {
     if (typingTimerRef.current !== undefined) window.clearTimeout(typingTimerRef.current);
@@ -2639,14 +2951,26 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const persistSessionNow = useCallback((nextCode = codeRef.current) => {
     if (useProgressStore.getState().completions[activeChallenge.id]) return;
     const scene = currentSceneRef.current;
-    const progress = progressRef.current.sceneId === scene.id ? progressRef.current.stepIndex : 0;
+    const progress = modelOnlyRef.current
+      ? modelTurnCountRef.current
+      : progressRef.current.sceneId === scene.id ? progressRef.current.stepIndex : 0;
     useProgressStore.getState().saveSession({
       challengeId: activeChallenge.id,
-      sceneId: scene.id,
+      sceneId: modelOnlyRef.current ? 'model' : scene.id,
       stepIndex: progress,
       code: nextCode,
       message: messageRef.current,
       emotion: emotionRef.current,
+      ...(modelOnlyRef.current ? {
+        model: {
+          tourStep: modelTourStepRef.current,
+          attempts: attemptsRef.current,
+          stage: stageRef.current,
+          nextReady: modelNextReadyRef.current,
+          history: modelHistoryRef.current.map((entry) => ({ role: entry.role, text: entry.text })),
+          lastActions: lastModelActionsRef.current,
+        },
+      } : {}),
     });
   }, [activeChallenge.id]);
 
@@ -2767,11 +3091,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       }
       return;
     }
-    if (tapLineQuestion) {
-      engineRef.current?.notifyLine(line);
-      setTapLineQuestion(null);
-    }
-  }, [tapLineQuestion]);
+  }, []);
 
   const handleRunShortcut = useCallback(() => {
     if (isFirstWordChallenge && !runUnlockedRef.current) return;
@@ -2825,6 +3145,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   const requestSimplerHelp = () => {
+    if (modelOnlyRef.current && !teacherReadingRef.current) {
+      hintsRef.current += 1;
+      helpCountRef.current += 1;
+      observerRef.current?.recordHelp();
+      syncObserver();
+      useProgressStore.getState().recordLearningEvent('help_requested', { count: helpCountRef.current, stage, modelOnly: true });
+      void runModelTurn('help').catch(() => undefined);
+      return;
+    }
     const problem = hasCurrentCodeProblem();
     const helpQuestion = problem
       ? 'اشرح الخطأ الحالي في الكود بطريقة أبسط وحدد موضعه وخطوتي التالية.'
@@ -2861,6 +3190,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     syncObserver();
     useProgressStore.getState().recordLearningEvent('quick_check_answer', { question: question.id, correct, misconception: option.misconception_id ?? '' });
     setQuickCheck(null);
+    if (modelOnlyRef.current) {
+      void runModelTurn('answer', {
+        question: `سؤالك: ${question.prompt}\nإجابتي: ${option.label}${correct ? ' (صحيحة)' : ' (غير صحيحة)'}`,
+      }).catch(() => undefined);
+      return;
+    }
     setMessage(correct
       ? 'بالضبط. فهمك لهذه النقطة واضح، ونكمل من حيث توقفنا.'
       : option.explanation ?? 'هذا التصور شائع. دعنا ننظر إلى الجزء المضاء ونصححه بهدوء.');
@@ -2903,7 +3238,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       text: question,
       at: new Date().toISOString(),
     });
-    const lineWaiting = waitingRef.current?.event === 'line' || activeBugRef.current?.phase === 'find';
+    const lineWaiting = activeBugRef.current?.phase === 'find';
     if (lineWaiting) {
       const line = Number(question.trim());
       const max = codeRef.current.split('\n').length;
@@ -2922,6 +3257,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       useProgressStore.getState().recordLearningEvent('interests_disabled');
       setMessage('أوقفت الأمثلة الشخصية. سنكمل بأمثلة محايدة، ويمكنك تغييرها من الملف لاحقاً.');
       setEmotion('happy');
+      return;
+    }
+    if (modelOnlyRef.current) {
+      await runModelTurn('question', { question }).catch(() => undefined);
       return;
     }
     setChatBusy(true);
@@ -2972,7 +3311,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (predictionSession) return <PredictionCard session={predictionSession} busy={predictionBusy} onChoice={(id) => void choosePrediction(id)} onDirect={() => void choosePrediction()} onSkip={() => void choosePrediction()} />;
     if (quickCheck) return undefined;
     if (activeBug) return <BugHuntCard bug={activeBug} onHint={requestBugHint} onSkip={restoreBugCode} onRestore={restoreBugCode} />;
-    if (tapLineQuestion) return <TapLineCard question={tapLineQuestion} />;
     if (bonusOffer) return (
       <section className="learning-card bonus-card" data-learning-card="bonus">
         <div className="learning-card-heading"><Star size={18} /><strong>تحدٍّ إضافي اختياري ★★★</strong></div>
@@ -2981,9 +3319,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       </section>
     );
     return undefined;
-  }, [predictionSession, predictionBusy, quickCheck, interestOpen, selectedInterests, activeBug, tapLineQuestion, bonusOffer]);
+  }, [predictionSession, predictionBusy, quickCheck, interestOpen, selectedInterests, activeBug, bonusOffer]);
 
-  const lineAnswerMax = tapLineQuestion || activeBug?.phase === 'find' ? code.split('\n').length : null;
+  const lineAnswerMax = activeBug?.phase === 'find' ? code.split('\n').length : null;
   const chat = useMemo(() => (
     <DirectorChat busy={chatBusy} onSend={sendQuestion} onEscape={focusEditor} lineMax={lineAnswerMax} onLine={handleLineSelect} />
   ), [chatBusy, focusEditor, lineAnswerMax, handleLineSelect]);
@@ -3091,6 +3429,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             result={result}
             running={running}
             diagnostic={result && !result.ok ? outputDiagnostic : null}
+            modelOnly={modelOnlyRef.current}
             code={code}
             language={worldId}
             stdin={awaitingInput ? interactiveInput : stdin}
@@ -3142,6 +3481,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           onChoice={(id) => { logEvent('teacher.choice_clicked', { scene: currentSceneRef.current.id, id }); engineRef.current?.choose(id); }}
           onHide={() => setTeacherVisible(false)}
           onShow={() => setTeacherVisible(true)}
+          nextAlwaysAvailable={modelOnlyRef.current && modelNextReady}
+          openSheetSignal={modelSheetSignal}
           onDontUnderstand={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); requestSimplerHelp(); }}
         />
       </main>
@@ -3161,6 +3502,19 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             key={helpOffer.autoKey}
             onAccept={acceptTeacherFix}
             onDecline={declineTeacherFix}
+          />
+        )}
+        {modelIntervention && (
+          <TeacherInterventionOverlay
+            key="model-intervention"
+            onAccept={() => {
+              setModelIntervention(false);
+              void runModelTurn('consent', { question: 'وافقت على أن تتدخل لمساعدتي.' }).catch(() => undefined);
+            }}
+            onDecline={() => {
+              setModelIntervention(false);
+              void runModelTurn('decline', { question: 'سأحاول بنفسي.' }).catch(() => undefined);
+            }}
           />
         )}
       </AnimatePresence>

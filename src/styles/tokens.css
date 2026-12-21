@@ -22,6 +22,12 @@
   --warning: #b46d00;
   --danger: #d6293e;
   --danger-soft: #ffe9ec;
+  --output-bg: #070f1c;
+  --output-surface: #0b1a2e;
+  --output-border: #1a304a;
+  --output-text: #eaf2ff;
+  --output-muted: #a8bbd4;
+  --output-accent: #7cc4ff;
   --info: #147d99;
   --coach-bg: #f2f0ec;
   --coach-surface: #fffdfb;

@@ -20,6 +20,7 @@ export interface OutputPanelProps {
   blurred: boolean;
   highlighted: boolean;
   diagnostic?: { message: string; line?: number | null } | null;
+  modelOnly?: boolean;
   actionsLocked?: boolean;
   /** onSubmit sends stdin to the active run; onRun below always starts a new run. */
   interactive?: { awaitingInput: boolean; onSubmit: () => void; onCancel?: () => void };
@@ -75,6 +76,7 @@ export default function OutputPanel({
   blurred,
   highlighted,
   diagnostic = null,
+  modelOnly = false,
   actionsLocked = false,
   interactive,
   onStdin,
@@ -86,11 +88,17 @@ export default function OutputPanel({
   const [expandedResult, setExpandedResult] = useState<ExecutionResult | null>(null);
   const outputId = useId();
   const runtimeCrash = Boolean(result && !result.ok && result.signal);
-  const compileError = diagnostic
-    ? { line: diagnostic.line != null ? String(diagnostic.line) : undefined, message: diagnostic.message }
-    : result && !result.ok && (runtimeCrash || (!result.timedOut && (result.compileOutput || result.stderr)))
-      ? friendlyCompileError(result, code, language)
-      : null;
+  const modelFailure = Boolean(modelOnly && result && !result.ok);
+  const compileError = modelFailure
+    ? {
+      line: diagnostic?.line != null ? String(diagnostic.line) : undefined,
+      message: diagnostic?.message?.trim() || 'البرنامج لم يعمل بعد. راجع شرح المعلم في المحادثة ثم صحّح الكود.',
+    }
+    : diagnostic
+      ? { line: diagnostic.line != null ? String(diagnostic.line) : undefined, message: diagnostic.message }
+      : result && !result.ok && (runtimeCrash || (!result.timedOut && (result.compileOutput || result.stderr)))
+        ? friendlyCompileError(result, code, language)
+        : null;
   const outputText = result?.stdout ?? '';
   const fullOutputText = result?.fullStdout ?? outputText;
   const { lines, count: availableLineCount } = outputLines(fullOutputText);
@@ -147,14 +155,16 @@ export default function OutputPanel({
                 className="compile-error-content"
                 role="status"
                 aria-live="polite"
-                data-diagnostic-source={diagnostic ? 'teacher-decision' : 'legacy'}
+                data-diagnostic-source={modelFailure ? 'model' : diagnostic ? 'teacher-decision' : 'legacy'}
                 data-diagnostic-message={diagnostic?.message ?? ''}
               >
                 <div className="friendly-output-error">
                   <AlertCircle size={20} aria-hidden="true" />
-                  {diagnostic
-                    ? <p>{diagnostic.line != null ? `فيه خطأ في السطر ${diagnostic.line}.` : 'فيه خطأ يحتاج إلى مراجعة.'}</p>
-                    : <p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p>}
+                  {modelFailure
+                    ? <p>{compileError.message}</p>
+                    : diagnostic
+                      ? <p>{diagnostic.line != null ? `فيه خطأ في السطر ${diagnostic.line}.` : 'فيه خطأ يحتاج إلى مراجعة.'}</p>
+                      : <p>{compileError.line && <strong>السطر {compileError.line}: </strong>}{compileError.message}</p>}
                 </div>
               </div>
             )}

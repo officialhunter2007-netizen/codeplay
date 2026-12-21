@@ -228,7 +228,6 @@ export type SceneStep =
   | { record_prediction: { result: 'hit' | 'miss'; concept: string } }
   | { ask_interests: true }
   | { quick_check: { question_id: string } }
-  | { tap_line_question: { question: string; correct_line: number } }
   | { start_bug_hunt: { bug_id: string; level?: 'easy' | 'normal' | 'hard' } }
   | { goto: { scene_id: string } };
 

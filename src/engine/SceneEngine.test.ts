@@ -130,7 +130,6 @@ describe('SceneEngine', () => {
       window.setTimeout(() => {
         if (wait?.event === 'next') engine.next();
         else if (wait?.event === 'choice') engine.choose('answer');
-        else if (wait?.event === 'line') engine.notifyLine(6);
         else if (wait?.event === 'bug_hunt') engine.notifyBugHunt();
         else if (wait?.event === 'run') {
           const compileError = sceneId === 'semicolon';

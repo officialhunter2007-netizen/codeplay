@@ -1,3 +1,5 @@
+import { telemetrySessionId } from '../engine/telemetry';
+
 export const ACTIVE_REVIEWER_KEY = 'codeplay-active-reviewer';
 export const TEACHER_MEMORY_STORAGE_PREFIX = 'codeplay-teacher-memory-v1:';
 
@@ -90,7 +92,7 @@ export async function loginReviewer(password: string): Promise<{
     const response = await fetch('/api/auth/login', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-codeplay-session': telemetrySessionId() },
       body: JSON.stringify({ password }),
     });
     const body = await response.json().catch(() => ({})) as { user?: ReviewerUser; error?: string };
@@ -123,5 +125,27 @@ export async function logoutReviewer(): Promise<void> {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
   } finally {
     clearActiveReviewer();
+  }
+}
+
+export async function loginStudent(): Promise<{
+  ok: true;
+  user: ReviewerUser;
+} | {
+  ok: false;
+  error: string;
+}> {
+  try {
+    const response = await fetch('/api/auth/student', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'x-codeplay-session': telemetrySessionId() },
+      body: JSON.stringify({}),
+    });
+    const body = await response.json().catch(() => ({})) as { user?: ReviewerUser; error?: string };
+    if (!response.ok || !body.user) return { ok: false, error: body.error ?? 'تعذّر الدخول كطالب.' };
+    return { ok: true, user: body.user };
+  } catch {
+    return { ok: false, error: 'تعذّر الاتصال بالخادم.' };
   }
 }

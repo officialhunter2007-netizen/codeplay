@@ -262,7 +262,6 @@ const scenes: Scene[] = [
       { mark_concept_learned: { concept_id: 'fix-semicolon' } },
       { say: 'لاحظ كيف نزلت الجملة الثانية في سطر جديد؟ هذا عمل `endl`، والآن رأيت أهميتها بنفسك!', emotion: 'proud' },
       { wait_for: { event: 'next' } },
-      { tap_line_question: { question: 'اكتب رقم السطر الذي يطبع «أنا أتعلم C++» في حقل سؤال المعلم بالأسفل.', correct_line: 6 } },
     ],
   },
   {

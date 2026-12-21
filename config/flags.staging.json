@@ -9,5 +9,6 @@
   "RUNTIME_CLASSIFY": "off",
   "PROGRESS_MSG": "off",
   "HIDDEN_FIX": "off",
-  "MODEL_FIRST": "off"
+  "MODEL_FIRST": "off",
+  "MODEL_ONLY": "off"
 }

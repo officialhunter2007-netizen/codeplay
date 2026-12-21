@@ -89,3 +89,10 @@ Check for exceptions, stack traces, 5xx responses, or repeated provider failures
 - No student source code or message text is stored in telemetry.
 - `/api/flags` remains protected.
 - The daily AI quota remains active.
+
+
+## Model-only teaching mode (MODEL_ONLY)
+
+- `config/flags.json` has `MODEL_ONLY: "on"` in production (off in staging/e2e). The client bypasses `SceneEngine` and calls `POST /api/teacher/drive` for start/run/question/hint/help/next; the model returns a message + validated UI actions; there are no fixed scene steps or cards.
+- 10-student desktop/mobile audit script: `node production-evidence/ten-students-visual.mjs` (requires production login accounts in `.env`). Evidence is written to `test-results/ten-students/summary.json` and PNG screenshots.
+- Mobile layout contract: 4-row coach grid (controls/conversation/actions/ask), peek height `clamp(230px,39dvh,350px)`, expanded `78dvh`, 44px main touch targets, no horizontal overflow, no learning cards.

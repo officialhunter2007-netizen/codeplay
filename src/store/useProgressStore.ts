@@ -18,6 +18,14 @@ export interface SavedSession {
   code: string;
   message?: string;
   emotion?: Emotion;
+  model?: {
+    tourStep?: number;
+    attempts?: number;
+    stage?: number;
+    nextReady?: boolean;
+    history?: Array<{ role: string; text: string }>;
+    lastActions?: string[];
+  };
   updatedAt: string;
 }
 

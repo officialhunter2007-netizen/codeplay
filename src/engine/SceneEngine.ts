@@ -89,7 +89,6 @@ export interface SceneEngineHost {
   recordPrediction?(result: 'hit' | 'miss', concept: string): void;
   askInterests?(): void;
   quickCheck?(questionId: string): Array<{ id: string; label: string; next?: string }>;
-  tapLineQuestion?(question: string, correctLine: number): void;
   startBugHunt?(bugId: string, level?: 'easy' | 'normal' | 'hard'): void;
 }
 
@@ -383,11 +382,6 @@ export class SceneEngine {
         if (generation !== this.generation || this.destroyed) return true;
         if (!options.length) return false;
         this.beginWaiting({ event: 'choice' }, generation);
-        return true;
-      }
-      else if ('tap_line_question' in step) {
-        this.host.tapLineQuestion?.(step.tap_line_question.question, step.tap_line_question.correct_line);
-        this.beginWaiting({ event: 'line', correct_line: step.tap_line_question.correct_line }, generation);
         return true;
       }
       else if ('start_bug_hunt' in step) {

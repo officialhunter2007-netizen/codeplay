@@ -49,6 +49,7 @@ export function CoachSheet({ state, onChange, children }: CoachSheetProps) {
         </button>
         <button type="button" className="coach-sheet-toggle" onClick={() => onChange(expanded ? 'peek' : 'expanded')}>
           {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
+          <span className="coach-sheet-toggle-label" aria-hidden="true">{expanded ? 'طي' : 'وسّع'}</span>
           <span className="sr-only">{expanded ? 'طي ورقة عمرو' : 'توسيع ورقة عمرو'}</span>
         </button>
       </div>

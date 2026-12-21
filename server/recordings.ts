@@ -20,6 +20,7 @@ export const RECORDING_IDLE_FINALIZE_MS = 10 * 60_000;
 const MAX_DURATION_MS = 6 * 60 * 60_000;
 const MAX_SOURCE_BYTES = 4 * 1024 * 1024 * 1024;
 const MAX_CHUNK_BYTES = 16 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 200 * 1024 * 1024;
 const MAX_REPLAY_BATCH_BYTES = 16 * 1024 * 1024;
 const RECORDING_ID_PATTERN = /^rec-[A-Za-z0-9-]{8,100}$/;
 const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
@@ -37,6 +38,14 @@ interface RecordingCut {
   kind: CutKind;
   startMs: number;
   endMs: number;
+}
+
+interface RecordingAudioSegment {
+  name: string;
+  startMs: number;
+  mimeType: string;
+  bytes: number;
+  chunks: number;
 }
 
 interface RecordingState {
@@ -60,6 +69,12 @@ interface RecordingState {
   ranges: KeepRange[];
   cuts: RecordingCut[];
   writeQueue: Promise<void>;
+  audioName?: string;
+  audioBytes?: number;
+  audioSeq?: number;
+  audioStartMs?: number;
+  audioMime?: string;
+  audioSegments?: RecordingAudioSegment[];
 }
 
 const activeRecordings = new Map<string, RecordingState>();
@@ -161,6 +176,24 @@ function metadata(recording: RecordingState) {
     lastEventAtMs: recording.lastEventAtMs,
     ranges: recording.ranges,
     cuts: recording.cuts,
+    ...((recording.audioSegments?.length || recording.audioName) ? {
+      audio: {
+        source: recording.audioName ?? recording.audioSegments?.[0]?.name ?? '',
+        bytes: recording.audioBytes ?? 0,
+        chunks: recording.audioSeq ?? 0,
+        startMs: recording.audioStartMs ?? recording.audioSegments?.[0]?.startMs ?? 0,
+        mimeType: recording.audioMime ?? recording.audioSegments?.[0]?.mimeType ?? 'audio/webm',
+        ...(recording.audioSegments?.length ? {
+          segments: recording.audioSegments.filter((segment): segment is RecordingAudioSegment => Boolean(segment)).map((segment) => ({
+            source: segment.name,
+            startMs: segment.startMs,
+            mimeType: segment.mimeType,
+            bytes: segment.bytes,
+            chunks: segment.chunks,
+          })),
+        } : {}),
+      },
+    } : {}),
   };
 }
 
@@ -324,6 +357,48 @@ async function convertRecording(recording: RecordingState, endedAtMs: number): P
     } else {
       await runFfmpeg(buildFfmpegArgs(sourcePath, temporaryVideo, ranges));
     }
+    let audioIncluded = false;
+    const audioSegments: RecordingAudioSegment[] = recording.audioSegments?.length
+      ? recording.audioSegments.filter((segment): segment is RecordingAudioSegment => Boolean(segment))
+      : recording.audioName
+        ? [{ name: recording.audioName, startMs: recording.audioStartMs ?? 0, mimeType: recording.audioMime ?? 'audio/webm', bytes: recording.audioBytes ?? 0, chunks: recording.audioSeq ?? 0 }]
+        : [];
+    const usableSegments: RecordingAudioSegment[] = [];
+    for (const segment of audioSegments) {
+      const segmentStat = await stat(path.join(partsDirectory, segment.name)).catch(() => null);
+      if (segmentStat?.isFile() && segmentStat.size > 0) usableSegments.push(segment);
+    }
+    if (usableSegments.length) {
+      const muxed = path.join(partsDirectory, `${base}.muxed.mp4`);
+      try {
+        const inputs: string[] = ['-hide_banner', '-loglevel', 'error', '-y', '-i', temporaryVideo];
+        const filters: string[] = [];
+        for (const segment of usableSegments) {
+          inputs.push('-i', path.join(partsDirectory, segment.name));
+        }
+        usableSegments.forEach((segment, index) => {
+          const offsetMs = Math.max(0, Math.round(segment.startMs));
+          filters.push(`[${index + 1}:a]adelay=${offsetMs}:all=1[a${index}]`);
+        });
+        if (usableSegments.length === 1) {
+          filters.push('[a0]apad[aud]');
+        } else {
+          filters.push(`${usableSegments.map((_, index) => `[a${index}]`).join('')}amix=inputs=${usableSegments.length}:duration=longest:dropout_transition=0:normalize=0,apad[aud]`);
+        }
+        await runFfmpeg([
+          ...inputs,
+          '-filter_complex', filters.join(';'),
+          '-map', '0:v:0', '-map', '[aud]',
+          '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest',
+          '-movflags', '+faststart', muxed,
+        ]);
+        await rm(temporaryVideo, { force: true });
+        await rename(muxed, temporaryVideo);
+        audioIncluded = true;
+      } catch {
+        await rm(muxed, { force: true }).catch(() => undefined);
+      }
+    }
     const converted = await stat(temporaryVideo);
     if (!converted.size) throw new Error('recording_conversion_empty');
     await rename(temporaryVideo, finalVideo);
@@ -343,12 +418,16 @@ async function convertRecording(recording: RecordingState, endedAtMs: number): P
         fps: recording.format === 'replay' ? REPLAY_VIDEO.fps : 5,
         crf: recording.format === 'replay' ? REPLAY_VIDEO.crf : 30,
         preset: recording.format === 'replay' ? REPLAY_VIDEO.preset : 'slow',
-        audio: false,
+        audio: audioIncluded,
+        ...(audioIncluded ? { audioOffsetMs: Math.max(0, recording.audioStartMs ?? 0), audioBytes: recording.audioBytes ?? 0 } : {}),
         bytes: converted.size,
       },
     };
     await writeFile(finalMetadata, `${JSON.stringify(document, null, 2)}\n`, 'utf8');
     await rm(sourcePath, { force: true });
+    for (const segment of (recording.audioSegments ?? (recording.audioName ? [{ name: recording.audioName }] : [])).filter((item): item is RecordingAudioSegment => Boolean(item))) {
+      await rm(path.join(partsDirectory, segment.name), { force: true }).catch(() => undefined);
+    }
     await rm(path.join(partsDirectory, `${recording.id}.json`), { force: true });
     recording.status = 'ready';
   } catch (error) {
@@ -396,7 +475,7 @@ async function recoverInterruptedRecordings(): Promise<void> {
       const parsed = JSON.parse(await readFile(path.join(partsDirectory, file), 'utf8')) as {
         id?: unknown; status?: unknown; startedAt?: unknown; reviewer?: { id?: unknown; name?: unknown };
         session?: unknown; source?: unknown; sourceBytes?: unknown; chunks?: unknown; ranges?: unknown; cuts?: unknown;
-        activeSinceMs?: unknown; lastEventAtMs?: unknown;
+        activeSinceMs?: unknown; lastEventAtMs?: unknown; audio?: unknown;
       };
       if (parsed.status !== 'recording' || typeof parsed.id !== 'string' || !RECORDING_ID_PATTERN.test(parsed.id)
         || typeof parsed.source !== 'string' || path.basename(parsed.source) !== parsed.source
@@ -450,6 +529,41 @@ async function recoverInterruptedRecordings(): Promise<void> {
         }) : [],
         cuts: [],
         writeQueue: Promise.resolve(),
+        ...(parsed.audio && typeof parsed.audio === 'object' ? (() => {
+          const audio = parsed.audio as { source?: unknown; bytes?: unknown; chunks?: unknown; startMs?: unknown; mimeType?: unknown; segments?: unknown };
+          const segments: RecordingAudioSegment[] = Array.isArray(audio.segments)
+            ? audio.segments.flatMap((item) => {
+              if (!item || typeof item !== 'object') return [];
+              const raw = item as { source?: unknown; startMs?: unknown; mimeType?: unknown; bytes?: unknown; chunks?: unknown };
+              if (typeof raw.source !== 'string') return [];
+              return [{
+                name: path.basename(raw.source),
+                startMs: typeof raw.startMs === 'number' && Number.isFinite(raw.startMs) ? clampMs(raw.startMs) : 0,
+                mimeType: typeof raw.mimeType === 'string' ? raw.mimeType : 'audio/webm',
+                bytes: typeof raw.bytes === 'number' && Number.isFinite(raw.bytes) ? raw.bytes : 0,
+                chunks: typeof raw.chunks === 'number' && Number.isFinite(raw.chunks) ? raw.chunks : 0,
+              }];
+            })
+            : typeof audio.source === 'string'
+              ? [{
+                name: path.basename(audio.source),
+                startMs: typeof audio.startMs === 'number' && Number.isFinite(audio.startMs) ? clampMs(audio.startMs) : 0,
+                mimeType: typeof audio.mimeType === 'string' ? audio.mimeType : 'audio/webm',
+                bytes: typeof audio.bytes === 'number' && Number.isFinite(audio.bytes) ? audio.bytes : 0,
+                chunks: typeof audio.chunks === 'number' && Number.isFinite(audio.chunks) ? audio.chunks : 0,
+              }]
+              : [];
+          if (!segments.length) return {};
+          const first = segments[0];
+          return {
+            audioSegments: segments,
+            audioName: first.name,
+            audioBytes: typeof audio.bytes === 'number' && Number.isFinite(audio.bytes) ? audio.bytes : segments.reduce((sum, segment) => sum + segment.bytes, 0),
+            audioSeq: typeof audio.chunks === 'number' && Number.isFinite(audio.chunks) ? audio.chunks : segments.reduce((sum, segment) => sum + segment.chunks, 0),
+            audioStartMs: first.startMs,
+            audioMime: first.mimeType,
+          };
+        })() : {}),
       };
       enqueueConversion(recording, recording.lastEventAtMs);
     } catch {
@@ -655,6 +769,71 @@ export async function registerSessionRecordings(app: FastifyInstance): Promise<v
     }
     await persist(recording).catch(() => undefined);
     return reply.header('cache-control', 'no-store').send({ ok: true });
+  });
+
+  app.post('/api/recordings/:id/audio', {
+    bodyLimit: 4 * 1024 * 1024,
+    config: { rateLimit: { max: 180, timeWindow: '1 minute' } },
+    schema: {
+      querystring: {
+        type: 'object', additionalProperties: false, required: ['seq'],
+        properties: { seq: { type: 'integer', minimum: 0, maximum: 100_000 } },
+      },
+      body: {
+        type: 'object', additionalProperties: false, required: ['data'],
+        properties: {
+          data: { type: 'string', maxLength: 3_500_000 },
+          mimeType: { type: 'string', maxLength: 80 },
+          startMs: { type: 'number', minimum: 0, maximum: MAX_DURATION_MS },
+          segment: { type: 'integer', minimum: 0, maximum: 200 },
+        },
+      },
+    },
+  }, async (request, reply) => {
+    const recording = findRecording(request, reply);
+    if (!recording) return reply;
+    if (recording.status !== 'recording') return reply.code(409).send({ error: 'recording_not_active' });
+    const seq = Number((request.query as { seq: string }).seq);
+    const expected = recording.audioSeq ?? 0;
+    if (seq !== expected) return reply.code(409).send({ error: 'recording_audio_sequence_mismatch', expected });
+    const body = request.body as { data: string; mimeType?: string; startMs?: number; segment?: number };
+    const chunk = Buffer.from(body.data, 'base64');
+    if (!chunk.length) return reply.code(400).send({ error: 'recording_audio_empty' });
+    if ((recording.audioBytes ?? 0) + chunk.length > MAX_AUDIO_BYTES) return reply.code(413).send({ error: 'recording_audio_too_large' });
+    const segmentIndex = typeof body.segment === 'number' && Number.isFinite(body.segment) ? Math.max(0, Math.min(200, Math.round(body.segment))) : 0;
+    const segmentStartMs = typeof body.startMs === 'number' && Number.isFinite(body.startMs) ? clampMs(body.startMs) : 0;
+    const segmentMime = typeof body.mimeType === 'string' && /^audio\/[A-Za-z0-9.+-]+(?:;[A-Za-z0-9=._,:-]+)?$/.test(body.mimeType) ? body.mimeType : 'audio/webm';
+    if (!recording.audioSegments) recording.audioSegments = [];
+    let segment = recording.audioSegments[segmentIndex];
+    if (!segment) {
+      segment = {
+        name: `${recording.id}.audio.${segmentIndex}.webm`,
+        startMs: segmentStartMs,
+        mimeType: segmentMime,
+        bytes: 0,
+        chunks: 0,
+      };
+      const existing = await stat(path.join(partsDirectory, segment.name)).catch(() => null);
+      if (!existing) {
+        await mkdir(partsDirectory, { recursive: true });
+        await writeFile(path.join(partsDirectory, segment.name), Buffer.alloc(0));
+      }
+      recording.audioSegments[segmentIndex] = segment;
+    }
+    if (!recording.audioName) {
+      recording.audioName = segment.name;
+      recording.audioMime = segment.mimeType;
+      recording.audioStartMs = segment.startMs;
+    }
+    recording.writeQueue = recording.writeQueue.then(() => appendFile(path.join(partsDirectory, segment!.name), chunk));
+    await recording.writeQueue;
+    segment.bytes += chunk.length;
+    segment.chunks += 1;
+    recording.audioBytes = (recording.audioBytes ?? 0) + chunk.length;
+    recording.audioSeq = expected + 1;
+    recording.lastSeenAt = Date.now();
+    if (recording.audioSeq % 5 === 0) await persist(recording).catch(() => undefined);
+    return reply.header('cache-control', 'no-store').send({ ok: true, nextSeq: recording.audioSeq, segment: segmentIndex });
   });
 
   app.post('/api/recordings/:id/complete', {

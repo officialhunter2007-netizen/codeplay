@@ -1169,11 +1169,43 @@
     }
 
     .editor-header {
+      min-height: 52px;
       padding-inline: var(--space-2);
+    }
+
+    .lesson-back {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      justify-content: center;
     }
 
     .editor-actions .reset-code-button span {
       display: none;
+    }
+
+    .editor-actions .reset-code-button,
+    .editor-actions .reveal-code-button {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .editor-actions .run-button {
+      min-height: 44px;
+      padding-block: 0;
+    }
+
+    .completion-close {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
     }
 
     .symbols-action-lock {
@@ -1333,4 +1365,77 @@
       display: none;
     }
   }
+}
+
+
+/* Result panel: deep black-navy terminal surface in every theme */
+.output-panel {
+  background: var(--output-bg);
+  border-color: var(--output-border);
+  color: var(--output-text);
+}
+.output-panel .output-header {
+  background: var(--output-surface);
+  border-color: var(--output-border);
+}
+.output-panel .output-title {
+  color: var(--output-text);
+}
+.output-panel .output-title svg,
+.output-panel .output-status > svg {
+  color: var(--output-accent);
+}
+.output-panel .output-status,
+.output-panel .output-time,
+.output-panel .output-clear,
+.output-panel .output-empty,
+.output-panel .tech-details summary,
+.output-panel .raw-error summary,
+.output-panel .output-collapse-bar {
+  color: var(--output-muted);
+}
+.output-panel .output-clear:hover {
+  color: var(--output-text);
+  background: var(--output-border);
+}
+.output-panel .output-body {
+  background: var(--output-bg);
+  scrollbar-color: var(--output-border) transparent;
+}
+.output-panel .program-output,
+.output-panel .program-output.is-empty,
+.output-panel .technical-output,
+.output-panel .raw-error pre,
+.output-panel .friendly-output-error p,
+.output-panel .output-empty strong,
+.output-panel .output-empty p {
+  color: var(--output-text);
+}
+.output-panel .program-output.is-empty,
+.output-panel .output-empty p {
+  color: var(--output-muted);
+}
+.output-panel .empty-terminal-icon {
+  color: var(--output-accent);
+  background: var(--output-surface);
+}
+.output-panel .friendly-output-error > svg,
+.output-panel .friendly-output-error strong {
+  color: var(--output-accent);
+}
+.output-panel .raw-error {
+  border-color: var(--output-border);
+}
+.output-panel.is-output-highlighted {
+  border-color: var(--output-accent);
+}
+.output-panel .output-timeout {
+  border-color: var(--output-border);
+  background: var(--output-surface);
+  color: var(--output-text);
+}
+.output-panel .output-timeout small,
+.output-panel .output-truncation,
+.output-panel .output-truncation-note {
+  color: var(--output-muted);
 }

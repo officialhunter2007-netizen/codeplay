@@ -1,0 +1,208 @@
+[
+  {
+    "name": "reference",
+    "screenshot": "test-results/production-smoke/baseline-reference.png",
+    "reading": {
+      "message": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n\"عم\"\nالنص عم\nرو\"\nعلامة تنصيص\n ← علامة \" زائدة في المنتصف، اجعلها `\"\nالنص زائدة في المنتصف، اجعلها\nعمرو\"\nعلامة تنصيص\n.\n\nالكود بعد التصحيح:\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"عمرو\";;\n    return 0;\n}\n\n💡 تذكر: C++\nسي بلس بلس\n دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;\nفاصلة منقوطة",
+      "raw": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"عمرو\";;\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panel": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"عمرو\";;\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panelSource": "teacher-decision",
+      "highlights": [
+        "\"عم\"رو\""
+      ],
+      "glow": 1,
+      "soft": 0,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    },
+    "containsExpected": true
+  },
+  {
+    "name": "valid",
+    "screenshot": "test-results/production-smoke/baseline-valid.png",
+    "reading": {
+      "message": "دورك الآن: استبدل كلمة «مرحبا» المضيئة باسمك، مع إبقاء علامتي التنصيص، ثم شغّل. ثبّتُّ بقية الأسطر، فلن تحتاج إلى تعديلها.",
+      "raw": "دورك الآن: استبدل كلمة «مرحبا» المضيئة باسمك، مع إبقاء علامتي التنصيص، ثم شغّل. ثبّتُّ بقية الأسطر، فلن تحتاج إلى تعديلها.",
+      "panel": "",
+      "panelSource": "",
+      "highlights": [],
+      "glow": 0,
+      "soft": 0,
+      "oldText": false,
+      "detailsOpen": null,
+      "intervention": false,
+      "scene": "name-success"
+    },
+    "containsExpected": true
+  },
+  {
+    "name": "stream-direction",
+    "screenshot": "test-results/production-smoke/baseline-stream-direction.png",
+    "reading": {
+      "message": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\ncout\nسي أوت، أمر الطباعة\n >>\nعامل الإدخال\n ← الصحيح cout\nسي أوت، أمر الطباعة\n <<\nعامل الإخراج\n (\nقوس يفتح\nالسهمان يتجهان نحو cout)\nسي أوت، أمر الطباعة قوس يغلق\n.\n\nالكود بعد التصحيح:\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    return 0;\n}\n\n💡 تذكر: C++\nسي بلس بلس\n دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;\nفاصلة منقوطة",
+      "raw": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panel": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panelSource": "teacher-decision",
+      "highlights": [
+        ">>"
+      ],
+      "glow": 1,
+      "soft": 0,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    },
+    "containsExpected": true
+  },
+  {
+    "name": "capital-cout",
+    "screenshot": "test-results/production-smoke/baseline-capital-cout.png",
+    "reading": {
+      "message": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\nCout\nالمعرّف Cout\n ← اكتبها cout\nسي أوت، أمر الطباعة\n (\nقوس يفتح\nبحروف صغيرة)\nقوس يغلق\n.\n\nالكود بعد التصحيح:\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    return 0;\n}\n\n💡 تذكر: C++\nسي بلس بلس\n دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;\nفاصلة منقوطة",
+      "raw": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panel": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panelSource": "teacher-decision",
+      "highlights": [
+        "Cout"
+      ],
+      "glow": 1,
+      "soft": 0,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    },
+    "containsExpected": true
+  },
+  {
+    "name": "division-zero",
+    "screenshot": "test-results/production-smoke/baseline-division-zero.png",
+    "reading": {
+      "message": "توقف البرنامج أثناء عملية حسابية؛ تحقق من أن المقسوم عليه ليس صفراً. أصلحه ثم شغّل.",
+      "raw": "توقف البرنامج أثناء عملية حسابية؛ تحقق من أن المقسوم عليه ليس صفراً. أصلحه ثم شغّل.",
+      "panel": "توقف البرنامج أثناء عملية حسابية؛ تحقق من أن المقسوم عليه ليس صفراً. أصلحه ثم شغّل.",
+      "panelSource": "teacher-decision",
+      "highlights": [],
+      "glow": 0,
+      "soft": 0,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    },
+    "containsExpected": true
+  },
+  {
+    "name": "cin",
+    "screenshot": "test-results/production-smoke/baseline-cin.png",
+    "reading": {
+      "message": "دورك الآن: استبدل كلمة «مرحبا» المضيئة باسمك، مع إبقاء علامتي التنصيص، ثم شغّل. ثبّتُّ بقية الأسطر، فلن تحتاج إلى تعديلها.",
+      "raw": "دورك الآن: استبدل كلمة «مرحبا» المضيئة باسمك، مع إبقاء علامتي التنصيص، ثم شغّل. ثبّتُّ بقية الأسطر، فلن تحتاج إلى تعديلها.",
+      "panel": "",
+      "panelSource": "",
+      "highlights": [],
+      "glow": 0,
+      "soft": 0,
+      "oldText": false,
+      "detailsOpen": null,
+      "intervention": false,
+      "scene": "name-success",
+      "output": "النتيجة\nعمل البرنامج بنجاح\n0.35s\nأدخل رقماً: 7\n14\n"
+    },
+    "containsExpected": true
+  },
+  {
+    "name": "mobile-390-reference",
+    "screenshot": "test-results/production-smoke/baseline-mobile-390-reference.png",
+    "reading": {
+      "message": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n\"عم\"\nالنص عم\nرو\"\nعلامة تنصيص\n ← علامة \" زائدة في المنتصف، اجعلها `\"\nالنص زائدة في المنتصف، اجعلها\nعمرو\"\nعلامة تنصيص\n.\n\nالكود بعد التصحيح:\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"عمرو\";;\n    return 0;\n}\n\n💡 تذكر: C++\nسي بلس بلس\n دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;\nفاصلة منقوطة",
+      "raw": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"عمرو\";;\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panel": "الكود فيه خطأ صغير واحد، تعال نصلحه:\n\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"عمرو\";;\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panelSource": "teacher-decision",
+      "highlights": [
+        "\"عم\"رو\""
+      ],
+      "glow": 1,
+      "soft": 0,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    },
+    "containsExpected": true
+  },
+  {
+    "name": "five-error-steady",
+    "first": {
+      "message": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\nCout\nالمعرّف Cout\n ← اكتبها cout\nسي أوت، أمر الطباعة\n (\nقوس يفتح\nبحروف صغيرة)\nقوس يغلق\n.\ncot\nالمعرّف cot\n ← الصحيح cout\nسي أوت، أمر الطباعة\n (\nقوس يفتح\nينقصها حرف u)\nقوس يغلق\n.\ncout\nسي أوت، أمر الطباعة\n >>\nعامل الإدخال\n ← الصحيح cout\nسي أوت، أمر الطباعة\n <<\nعامل الإخراج\n (\nقوس يفتح\nالسهمان يتجهان نحو cout)\nسي أوت، أمر الطباعة قوس يغلق\n.\ncout\nسي أوت، أمر الطباعة\n <<\nعامل الإخراج\n \"سلام\"\nالنص سلام\n ← ينقصها ;\nفاصلة منقوطة\n في آخر السطر.\n\"عم\"\nالنص عم\nرو\"\nعلامة تنصيص\n ← علامة \" زائدة في المنتصف، اجعلها `\"\nالنص زائدة في المنتصف، اجعلها\nعمرو\"\nعلامة تنصيص\n.\n\nالكود بعد التصحيح:\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n\n💡 تذكر: C++\nسي بلس بلس\n دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;\nفاصلة منقوطة",
+      "raw": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n- `cot` ← الصحيح `cout` (ينقصها حرف u).\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n- `cout << \"سلام\"` ← ينقصها `;` في آخر السطر.\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panel": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n- `cot` ← الصحيح `cout` (ينقصها حرف u).\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n- `cout << \"سلام\"` ← ينقصها `;` في آخر السطر.\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panelSource": "teacher-decision",
+      "highlights": [
+        "Cout",
+        "cot",
+        ">>",
+        "​",
+        "\"عم\"رو\""
+      ],
+      "glow": 2,
+      "soft": 3,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    },
+    "second": {
+      "raw": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n- `cot` ← الصحيح `cout` (ينقصها حرف u).\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n- `cout << \"سلام\"` ← ينقصها `;` في آخر السطر.\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "intervention": true,
+      "heading": "يبدو أنك تحتاج إلى مساعدة، هل تسمح لي أن أتدخل؟"
+    }
+  },
+  {
+    "name": "five-error-struggling",
+    "first": {
+      "message": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\nCout\nالمعرّف Cout\n ← اكتبها cout\nسي أوت، أمر الطباعة\n (\nقوس يفتح\nبحروف صغيرة)\nقوس يغلق\n.\ncot\nالمعرّف cot\n ← الصحيح cout\nسي أوت، أمر الطباعة\n (\nقوس يفتح\nينقصها حرف u)\nقوس يغلق\n.\ncout\nسي أوت، أمر الطباعة\n >>\nعامل الإدخال\n ← الصحيح cout\nسي أوت، أمر الطباعة\n <<\nعامل الإخراج\n (\nقوس يفتح\nالسهمان يتجهان نحو cout)\nسي أوت، أمر الطباعة قوس يغلق\n.\ncout\nسي أوت، أمر الطباعة\n <<\nعامل الإخراج\n \"سلام\"\nالنص سلام\n ← ينقصها ;\nفاصلة منقوطة\n في آخر السطر.\n\"عم\"\nالنص عم\nرو\"\nعلامة تنصيص\n ← علامة \" زائدة في المنتصف، اجعلها `\"\nالنص زائدة في المنتصف، اجعلها\nعمرو\"\nعلامة تنصيص\n.\n\nالكود بعد التصحيح:\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n\n💡 تذكر: C++\nسي بلس بلس\n دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;\nفاصلة منقوطة",
+      "raw": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n- `cot` ← الصحيح `cout` (ينقصها حرف u).\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n- `cout << \"سلام\"` ← ينقصها `;` في آخر السطر.\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panel": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n- `cot` ← الصحيح `cout` (ينقصها حرف u).\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n- `cout << \"سلام\"` ← ينقصها `;` في آخر السطر.\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panelSource": "teacher-decision",
+      "highlights": [
+        "Cout",
+        "cot",
+        ">>",
+        "​",
+        "\"عم\"رو\""
+      ],
+      "glow": 1,
+      "soft": 4,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    }
+  },
+  {
+    "name": "five-error-flying",
+    "first": {
+      "message": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\nCout\nالمعرّف Cout\n ← اكتبها cout\nسي أوت، أمر الطباعة\n (\nقوس يفتح\nبحروف صغيرة)\nقوس يغلق\n.\ncot\nالمعرّف cot\n ← الصحيح cout\nسي أوت، أمر الطباعة\n (\nقوس يفتح\nينقصها حرف u)\nقوس يغلق\n.\ncout\nسي أوت، أمر الطباعة\n >>\nعامل الإدخال\n ← الصحيح cout\nسي أوت، أمر الطباعة\n <<\nعامل الإخراج\n (\nقوس يفتح\nالسهمان يتجهان نحو cout)\nسي أوت، أمر الطباعة قوس يغلق\n.\ncout\nسي أوت، أمر الطباعة\n <<\nعامل الإخراج\n \"سلام\"\nالنص سلام\n ← ينقصها ;\nفاصلة منقوطة\n في آخر السطر.\n\"عم\"\nالنص عم\nرو\"\nعلامة تنصيص\n ← علامة \" زائدة في المنتصف، اجعلها `\"\nالنص زائدة في المنتصف، اجعلها\nعمرو\"\nعلامة تنصيص\n.\n\nالكود بعد التصحيح:\n\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n\n💡 تذكر: C++\nسي بلس بلس\n دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;\nفاصلة منقوطة",
+      "raw": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n- `cot` ← الصحيح `cout` (ينقصها حرف u).\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n- `cout << \"سلام\"` ← ينقصها `;` في آخر السطر.\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panel": "الكود فيه 5 أخطاء صغيرة، تعال نصلحها:\n\n- `Cout` ← اكتبها `cout` (بحروف صغيرة).\n- `cot` ← الصحيح `cout` (ينقصها حرف u).\n- `cout >>` ← الصحيح `cout <<` (السهمان يتجهان نحو cout).\n- `cout << \"سلام\"` ← ينقصها `;` في آخر السطر.\n- `\"عم\"رو\"` ← علامة \" زائدة في المنتصف، اجعلها `\"عمرو\"`.\n\nالكود بعد التصحيح:\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"مرحبا\";\n    cout << \"أهلا\";\n    cout << \"عمرو\";\n    cout << \"سلام\";\n    cout << \"عمرو\";\n    return 0;\n}\n```\n\n💡 تذكر: C++ دقيقة جدًا، حرف واحد خطأ يوقف البرنامج. وكل سطر ينتهي بـ ;",
+      "panelSource": "teacher-decision",
+      "highlights": [
+        "Cout",
+        "cot",
+        ">>",
+        "​",
+        "\"عم\"رو\""
+      ],
+      "glow": 4,
+      "soft": 1,
+      "oldText": false,
+      "detailsOpen": false,
+      "intervention": false,
+      "scene": "task-name"
+    }
+  }
+]

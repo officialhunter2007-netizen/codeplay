@@ -47,6 +47,8 @@ export interface TeacherLayerProps {
   onShow: () => void;
   onDontUnderstand: () => void;
   onRetry?: () => void;
+  nextAlwaysAvailable?: boolean;
+  openSheetSignal?: number;
 }
 
 const CHARS_PER_SECOND = 40;
@@ -82,6 +84,8 @@ function TeacherLayer({
   onShow,
   onDontUnderstand,
   onRetry,
+  nextAlwaysAvailable = false,
+  openSheetSignal = 0,
 }: TeacherLayerProps) {
   const reducedMotion = typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
@@ -219,6 +223,9 @@ function TeacherLayer({
   useEffect(() => {
     if (forceExpanded && !compact && !forceCompact) setSheet('expanded');
   }, [forceExpanded, compact, forceCompact]);
+  useEffect(() => {
+    if (openSheetSignal > 0 && !compact && !forceCompact) setSheet('expanded');
+  }, [openSheetSignal, compact, forceCompact]);
 
   useEffect(() => {
     if (sheet !== 'expanded') return;
@@ -294,10 +301,10 @@ function TeacherLayer({
   }
 
   const primaryCollapsed = revealing ? revealAll
-    : waitingForNext ? onNext
+    : (waitingForNext || nextAlwaysAvailable) ? onNext
       : hintAvailable ? onHint
         : onDontUnderstand;
-  const collapsedLabel = revealing ? 'أظهر' : waitingForNext ? 'التالي' : hintAvailable ? 'تلميح' : 'ساعدني';
+  const collapsedLabel = revealing ? 'أظهر' : (waitingForNext || nextAlwaysAvailable) ? 'التالي' : hintAvailable ? 'تلميح' : 'ساعدني';
   const interactionContent = choices.length > 0 ? (
     <div className="coach-choices" role="group" aria-label="اختيارات عمرو">
       {choices.map((choice) => (
@@ -321,12 +328,12 @@ function TeacherLayer({
       <CoachSheet state={sheet} onChange={setSheet}>
         <div className="coach-collapsed-preview">
           <span className="coach-collapsed-avatar"><RamezAvatar emotion={emotion} compact /></span>
-          <button type="button" className="coach-collapsed-copy teacher-task-copy" onClick={() => setSheet('peek')} aria-label="عرض رسالة عمرو">
+          <button type="button" className="coach-collapsed-copy teacher-task-copy" onClick={() => setSheet('expanded')} aria-label="عرض رسالة عمرو">
             <strong>عمرو</strong>
             <span>{teacherMessagePlainText(displayMessage).slice(0, 90)}</span>
           </button>
           <button type="button" className="coach-collapsed-action" onClick={primaryCollapsed} aria-label={collapsedLabel}>
-            {revealing ? <MessageCircle size={18} aria-hidden="true" /> : waitingForNext ? <ChevronLeft size={18} aria-hidden="true" /> : hintAvailable ? <Lightbulb size={18} aria-hidden="true" /> : <HelpCircle size={18} aria-hidden="true" />}
+            {revealing ? <MessageCircle size={18} aria-hidden="true" /> : (waitingForNext || nextAlwaysAvailable) ? <ChevronLeft size={18} aria-hidden="true" /> : hintAvailable ? <Lightbulb size={18} aria-hidden="true" /> : <HelpCircle size={18} aria-hidden="true" />}
             <span className="sr-only">{collapsedLabel}</span>
           </button>
         </div>
@@ -342,6 +349,7 @@ function TeacherLayer({
           canGoBack={canGoBack}
           hintAvailable={hintAvailable}
           nextDisabled={waiting?.event === 'run'}
+          nextAvailable={nextAlwaysAvailable}
           menu={menu}
           onPrevious={onPrevious}
           onNext={onNext}
@@ -367,6 +375,8 @@ function sameTeacherProps(previous: TeacherLayerProps, next: TeacherLayerProps):
     && previous.compact === next.compact
     && previous.forceCompact === next.forceCompact
     && previous.forceExpanded === next.forceExpanded
+    && previous.nextAlwaysAvailable === next.nextAlwaysAvailable
+    && previous.openSheetSignal === next.openSheetSignal
     && previous.taskLabel === next.taskLabel
     && previous.sceneKey === next.sceneKey
     && previous.historyKey === next.historyKey

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { telemetrySessionId } from '../engine/telemetry';
+import { Mic, MicOff } from 'lucide-react';
+import { logEvent, telemetrySessionId } from '../engine/telemetry';
 import type { ReviewerUser } from '../reviewers/storageScope';
 import type { eventWithTime } from 'rrweb';
 import { startSessionReplay, type SessionReplayHandle } from './SessionReplay';
@@ -26,6 +27,19 @@ interface RecordingEvent {
 
 const REPLAY_RETRIES = 3;
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result ?? '');
+      const comma = result.indexOf(',');
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('audio_read_failed'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export default function SessionRecorder({ user }: { user: ReviewerUser }) {
   const [phase, setPhase] = useState<Phase>('checking');
 
@@ -41,6 +55,14 @@ export default function SessionRecorder({ user }: { user: ReviewerUser }) {
   const stoppingRef = useRef(false);
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const hiddenFinalizeRef = useRef<number | undefined>(undefined);
+  const [micState, setMicState] = useState<'idle' | 'requesting' | 'recording' | 'error'>('idle');
+  const audioSeqRef = useRef(0);
+  const audioSegmentRef = useRef(0);
+  const audioStartRef = useRef(0);
+  const audioQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioStopResolveRef = useRef<(() => void) | null>(null);
 
   const canRecord = !user.guest;
 
@@ -87,6 +109,88 @@ export default function SessionRecorder({ user }: { user: ReviewerUser }) {
       ...(session ? { 'x-codeplay-recording-token': session.token } : {}),
     };
   };
+
+  const uploadAudioChunk = async (blob: Blob, segment: number, startMs: number): Promise<void> => {
+    const session = sessionRef.current;
+    if (!session || !blob.size) return;
+    const seq = audioSeqRef.current;
+    audioSeqRef.current += 1;
+    const data = await blobToBase64(blob);
+    const response = await fetch(`/api/recordings/${session.id}/audio?seq=${seq}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: authHeaders(),
+      body: JSON.stringify({ data, mimeType: blob.type || 'audio/webm', startMs, segment }),
+    });
+    if (!response.ok) throw new Error('recording_audio_upload_failed');
+  };
+
+  async function stopMicCapture(): Promise<void> {
+    const recorder = mediaRecorderRef.current;
+    if (!recorder) {
+      mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+      if (micState === 'recording' || micState === 'requesting') setMicState('idle');
+      return;
+    }
+    const stopped = new Promise<void>((resolve) => { audioStopResolveRef.current = resolve; });
+    try {
+      if (recorder.state !== 'inactive') recorder.stop();
+      else audioStopResolveRef.current?.();
+    } catch {
+      audioStopResolveRef.current?.();
+    }
+    await stopped;
+    await audioQueueRef.current.catch(() => undefined);
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+    mediaStreamRef.current = null;
+    mediaRecorderRef.current = null;
+    audioStopResolveRef.current = null;
+    setMicState('idle');
+    const session = sessionRef.current;
+    logEvent('reviewer.voice_stop', { recording: session?.id ?? '', atMs: elapsedNow(), chunks: audioSeqRef.current });
+  }
+
+  async function startMicCapture(): Promise<void> {
+    if (micState === 'requesting' || micState === 'recording' || !sessionRef.current || phaseRef.current !== 'recording') return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setMicState('error');
+      logEvent('reviewer.voice_error', { reason: 'unsupported' });
+      return;
+    }
+    setMicState('requesting');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      const preferred = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((mime) => MediaRecorder.isTypeSupported(mime));
+      const recorder = preferred ? new MediaRecorder(stream, { mimeType: preferred }) : new MediaRecorder(stream);
+      const segment = audioSegmentRef.current;
+      audioSegmentRef.current += 1;
+      const segmentStartMs = Math.round(elapsedNow());
+      audioStartRef.current = segmentStartMs;
+      recorder.ondataavailable = (event) => {
+        if (!event.data || !event.data.size) return;
+        audioQueueRef.current = audioQueueRef.current.then(() => uploadAudioChunk(event.data, segment, segmentStartMs)).catch(() => {
+          setMicState('error');
+          logEvent('reviewer.voice_upload_failed', { recording: sessionRef.current?.id ?? '' });
+        });
+      };
+      recorder.onstop = () => {
+        audioStopResolveRef.current?.();
+        audioStopResolveRef.current = null;
+      };
+      mediaStreamRef.current = stream;
+      mediaRecorderRef.current = recorder;
+      recorder.start(2_000);
+      setMicState('recording');
+      logEvent('reviewer.voice_start', { recording: sessionRef.current?.id ?? '', atMs: audioStartRef.current });
+    } catch {
+      mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+      mediaRecorderRef.current = null;
+      setMicState('error');
+      logEvent('reviewer.voice_error', { reason: 'permission_denied' });
+    }
+  }
 
   const sendEvents = (events: RecordingEvent[]) => {
     const session = sessionRef.current;
@@ -147,6 +251,7 @@ export default function SessionRecorder({ user }: { user: ReviewerUser }) {
       hiddenFinalizeRef.current = undefined;
     }
     const endedAtMs = elapsedNow();
+    await stopMicCapture().catch(() => undefined);
     const replay = replayRef.current;
     replayRef.current = null;
     replay?.stop();
@@ -283,6 +388,7 @@ export default function SessionRecorder({ user }: { user: ReviewerUser }) {
 
   useEffect(() => () => {
     if (hiddenFinalizeRef.current !== undefined) window.clearTimeout(hiddenFinalizeRef.current);
+    void stopMicCapture().catch(() => undefined);
     replayRef.current?.stop();
     replayRef.current = null;
   }, []);
@@ -309,6 +415,9 @@ export default function SessionRecorder({ user }: { user: ReviewerUser }) {
       startedAtRef.current = performance.now();
       lastInteractionRef.current = startedAtRef.current;
       replaySeqRef.current = 0;
+      audioSeqRef.current = 0;
+      audioSegmentRef.current = 0;
+      audioQueueRef.current = Promise.resolve();
       sessionRef.current = session;
       awayRef.current = false;
       hiddenRef.current = document.visibilityState === 'hidden';
@@ -342,5 +451,19 @@ export default function SessionRecorder({ user }: { user: ReviewerUser }) {
     if (phase === 'ready') void startRef.current();
   }, [phase]);
 
-  return null;
+  if (!canRecord || phase !== 'recording') return null;
+  const recordingVoice = micState === 'recording';
+  return (
+    <button
+      type="button"
+      className={`reviewer-mic-button is-${micState}`}
+      aria-pressed={recordingVoice}
+      aria-label={recordingVoice ? 'إيقاف تسجيل صوت المدقق' : micState === 'requesting' ? 'انتظار إذن الميكروفون' : 'بدء تسجيل صوت المدقق'}
+      onClick={() => { if (recordingVoice) void stopMicCapture(); else void startMicCapture(); }}
+      disabled={micState === 'requesting'}
+    >
+      {recordingVoice ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
+      <span>{recordingVoice ? 'إيقاف الصوت' : micState === 'requesting' ? 'طلب الميكروفون…' : micState === 'error' ? 'إعادة محاولة الصوت' : 'تسجيل صوتي'}</span>
+    </button>
+  );
 }

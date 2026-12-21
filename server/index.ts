@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { executeIsolated, parseCompilerDiagnostics, type RunnerResult } from './runner';
 import { executeSandbox, interactiveRunner, type InteractiveEvent, type SandboxExecuteOptions } from './interactiveRunner';
 import { registerDirector } from './director';
+import { registerModelTeacher } from './modelTeacher';
 import { registerNarration } from './narrate';
 import { flagsStore } from './flags';
 import { registerQuality } from './quality';
@@ -571,6 +572,7 @@ app.post('/api/predict/reveal', {
 await registerReviewerAccess(app);
 await registerSessionRecordings(app);
 await registerDirector(app, () => predictionSessions.size);
+await registerModelTeacher(app);
 await registerNarration(app);
 await registerSessionLog(app, (request) => reviewerFromRequest(request)?.id);
 await registerQuality(app);
