@@ -849,8 +849,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       codeAtLastRunRef.current = null;
       stdinAtLastRunRef.current = null;
       lastErrorRef.current = null;
-      setResult(null);
-      setPredictionSession(null);
+    setPredictionSession(null);
       setOutputBlurred(false);
       setOutputHighlighted(false);
     }
@@ -3028,7 +3027,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       invalidateExecution();
       resultRef.current = null;
       codeAtLastRunRef.current = null;
-      setResult(null);
       setOutputBlurred(false);
       setPredictionSession(null);
       predictionRunRef.current = null;
@@ -3038,7 +3036,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       invalidateExecution();
       resultRef.current = null;
       codeAtLastRunRef.current = null;
-      setResult(null);
       setOutputBlurred(false);
     } else if (changed && keepOutput && runningRef.current) {
       invalidateExecution();
@@ -3117,7 +3114,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     editorRef.current?.unlockRanges();
     editorRef.current?.unblur();
     editorRef.current?.clearHighlights();
-    setResult(null);
     resultRef.current = null;
     codeAtLastRunRef.current = null;
     lastErrorRef.current = null;
