@@ -12,6 +12,7 @@ import { executeIsolated, parseCompilerDiagnostics, type RunnerResult } from './
 import { executeSandbox, interactiveRunner, type InteractiveEvent, type SandboxExecuteOptions } from './interactiveRunner';
 import { registerDirector } from './director';
 import { registerModelTeacher } from './modelTeacher';
+import { registerAgentRuntime } from './agentRuntime';
 import { registerNarration } from './narrate';
 import { flagsStore } from './flags';
 import { registerQuality } from './quality';
@@ -573,6 +574,7 @@ await registerReviewerAccess(app);
 await registerSessionRecordings(app);
 await registerDirector(app, () => predictionSessions.size);
 await registerModelTeacher(app);
+await registerAgentRuntime(app, pistonBase);
 await registerNarration(app);
 await registerSessionLog(app, (request) => reviewerFromRequest(request)?.id);
 await registerQuality(app);
