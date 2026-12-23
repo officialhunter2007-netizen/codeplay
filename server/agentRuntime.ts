@@ -9,6 +9,8 @@
  * lesson path replacement yet.
  */
 import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { FIRST_WORD_PUZZLES } from './firstWordStudio';
 import { executeIsolated } from './runner';
@@ -108,6 +110,14 @@ export type AgentRunResult =
   | { ok: false; error: { code: 'NOT_FOUND' | 'FORBIDDEN' | 'STALE_DOCUMENT' | 'INVALID_CODE' | 'EXECUTION_UNAVAILABLE'; message: string } };
 
 export type AgentExecutor = (code: string, stdin: string) => Promise<AgentExecution>;
+export interface AgentRuntimeSnapshot {
+  version: 1;
+  sessions: Array<{
+    id: string; ownerKey: string; spec: AgentLessonSpec; createdAt: string; code: string; docVersion: number;
+    lastEvidence: AgentEvidence | null; completedAt: string | null;
+    mastery: Array<[string, { at: string; evidenceId: string }]>; ledger: AgentLedgerEntry[];
+  }>;
+}
 
 export const FIRST_WORD_AGENT_SPEC: AgentLessonSpec = {
   id: 'first-word-agent-pilot',
@@ -148,9 +158,47 @@ export function checkGoal(check: AgentGoalCheck, execution: AgentExecution): Goa
 export class AgentRuntime {
   private readonly sessions = new Map<string, AgentSessionRecord>();
   private readonly execute: AgentExecutor;
+  private readonly persist?: (value: AgentRuntimeSnapshot) => void;
 
-  constructor(executor: AgentExecutor) {
+  constructor(executor: AgentExecutor, persist?: (value: AgentRuntimeSnapshot) => void) {
     this.execute = executor;
+    this.persist = persist;
+  }
+
+  snapshot(): AgentRuntimeSnapshot {
+    return { version: 1, sessions: [...this.sessions.values()].map((session) => ({
+      id: session.id, ownerKey: session.ownerKey, spec: session.spec, createdAt: session.createdAt, code: session.code,
+      docVersion: session.docVersion, lastEvidence: session.lastEvidence, completedAt: session.completedAt,
+      mastery: [...session.mastery.entries()], ledger: session.ledger,
+    })) };
+  }
+
+  /** Only own runtime snapshots are accepted; malformed files are ignored rather than granting progress. */
+  restore(value: unknown): number {
+    if (!value || typeof value !== 'object' || (value as { version?: unknown }).version !== 1) return 0;
+    const raw = (value as { sessions?: unknown }).sessions;
+    if (!Array.isArray(raw)) return 0;
+    let restored = 0;
+    for (const item of raw) {
+      if (!item || typeof item !== 'object') continue;
+      const entry = item as Record<string, unknown>;
+      const spec = entry.spec && typeof entry.spec === 'object' ? entry.spec as unknown as AgentLessonSpec : null;
+      if (typeof entry.id !== 'string' || typeof entry.ownerKey !== 'string' || typeof entry.code !== 'string' || typeof entry.docVersion !== 'number' || !spec || !Array.isArray(spec.goals)) continue;
+      const mastery = new Map<string, { at: string; evidenceId: string }>();
+      if (Array.isArray(entry.mastery)) for (const pair of entry.mastery) if (Array.isArray(pair) && typeof pair[0] === 'string' && pair[1] && typeof pair[1].at === 'string' && typeof pair[1].evidenceId === 'string') mastery.set(pair[0], { at: pair[1].at, evidenceId: pair[1].evidenceId });
+      const session: AgentSessionRecord = {
+        id: entry.id, ownerKey: entry.ownerKey, spec, createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : new Date().toISOString(),
+        code: entry.code, docVersion: entry.docVersion, lastEvidence: (entry.lastEvidence as AgentEvidence | null) ?? null,
+        completedAt: typeof entry.completedAt === 'string' ? entry.completedAt : null, mastery,
+        ledger: Array.isArray(entry.ledger) ? entry.ledger as AgentLedgerEntry[] : [],
+      };
+      this.sessions.set(session.id, session); restored += 1;
+    }
+    return restored;
+  }
+
+  private save(): void {
+    this.persist?.(this.snapshot());
   }
 
   createSession(ownerKey: string, spec: AgentLessonSpec = FIRST_WORD_AGENT_SPEC): AgentSessionView {
@@ -161,6 +209,7 @@ export class AgentRuntime {
       ledger: [{ seq: 1, at, type: 'session_created', docVersion: 1, detail: { lessonId: spec.id, release: spec.release } }],
     };
     this.sessions.set(session.id, session);
+    this.save();
     return this.view(session);
   }
 
@@ -179,6 +228,7 @@ export class AgentRuntime {
     session.docVersion += 1;
     session.lastEvidence = null;
     session.ledger.push({ seq: session.ledger.length + 1, at: new Date().toISOString(), type: 'code_snapshot', docVersion: session.docVersion, detail: { codeHash: this.hash(code) } });
+    this.save();
     return { ok: true, docVersion: session.docVersion };
   }
 
@@ -211,6 +261,7 @@ export class AgentRuntime {
     for (const goalId of Object.keys(goals)) if (goals[goalId].metNow && session.mastery.get(goalId)?.evidenceId === '') session.mastery.set(goalId, { at, evidenceId: evidence.id });
     session.lastEvidence = evidence;
     session.ledger.push({ seq: session.ledger.length + 1, at, type: 'execution', docVersion: session.docVersion, detail: { evidenceId: evidence.id, ok: normalized.ok, stdout: normalized.stdout.slice(0, 600), timedOut: normalized.timedOut } });
+    this.save();
     return { ok: true, evidence, session: this.view(session) };
   }
 
@@ -229,6 +280,7 @@ export class AgentRuntime {
     const at = new Date().toISOString();
     session.completedAt = at;
     session.ledger.push({ seq: session.ledger.length + 1, at, type: 'completion', docVersion: session.docVersion, detail: { evidenceIds: session.spec.goals.map((goal) => session.mastery.get(goal.id)?.evidenceId ?? null) } });
+    this.save();
     return { accepted: true, reason: 'تحققت جميع أهداف الدرس بالأدلة.' };
   }
 
@@ -261,13 +313,23 @@ export class AgentRuntime {
  */
 export async function registerAgentRuntime(app: FastifyInstance, pistonBase: string): Promise<void> {
   if (process.env.CODEPLAY_AGENT_PILOT !== 'true') return;
+  const stateFile = process.env.CODEPLAY_AGENT_STATE_FILE ?? path.resolve('var/agent-pilot-state.json');
+  const persist = (value: AgentRuntimeSnapshot): void => {
+    mkdirSync(path.dirname(stateFile), { recursive: true });
+    const temporary = `${stateFile}.${process.pid}.tmp`;
+    writeFileSync(temporary, JSON.stringify(value), 'utf8');
+    renameSync(temporary, stateFile);
+  };
   const runtime = new AgentRuntime(async (code, stdin) => {
     const result = await executeIsolated(code, stdin, pistonBase, undefined, { runTimeoutMs: 2_000, outputLineLimit: 200 });
     return {
       ok: result.ok, stdout: result.stdout, stderr: result.stderr, compileOutput: result.compileOutput,
       exitCode: result.exitCode, timedOut: result.timedOut, durationMs: result.durationMs, ...(result.error ? { error: result.error } : {}),
     };
-  });
+  }, persist);
+  if (existsSync(stateFile)) {
+    try { runtime.restore(JSON.parse(readFileSync(stateFile, 'utf8')) as unknown); } catch { /* Ignore a corrupt pilot store; never grant progress from it. */ }
+  }
   // The server-issued telemetry id scopes a pilot session to this browser.
   const ownerOf = (value: unknown): string | null => {
     const raw = typeof value === 'string' ? value.trim() : '';

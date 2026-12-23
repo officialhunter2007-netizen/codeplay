@@ -129,4 +129,22 @@ describe('server-owned agent pilot runtime', () => {
     expect(runtime.submitCode(created.sessionId, owner, created.code)).toEqual({ ok: true, docVersion: 1 });
     expect(runtime.getSession(created.sessionId, owner)?.docVersion).toBe(1);
   });
+
+  it('restores verified code, mastery and ledger across a new runtime instance and rejects malformed snapshots', async () => {
+    let persisted: unknown = null;
+    const first = new AgentRuntime(async () => output('hi'), (snapshot) => { persisted = snapshot; });
+    const session = first.createSession(owner);
+    first.submitCode(session.sessionId, owner, session.code.replace('Hello', 'hi'));
+    const ran = await first.run(session.sessionId, owner, 2);
+    expect(ran.ok).toBe(true);
+    expect(first.requestCompletion(session.sessionId, owner).accepted).toBe(false);
+    persisted = first.snapshot();
+    const second = new AgentRuntime(async () => output('should not run'));
+    expect(second.restore(persisted)).toBe(1);
+    const resumed = second.getSession(session.sessionId, owner);
+    expect(resumed).toMatchObject({ docVersion: 2, code: session.code.replace('Hello', 'hi'), completed: false });
+    expect(resumed?.goals.find((goal) => goal.id === 'print.text')).toMatchObject({ mastered: true });
+    expect(second.restore({ version: 1, sessions: [{ id: 'forged' }] })).toBe(0);
+    expect(second.restore({ version: 999, sessions: [] })).toBe(0);
+  });
 });
