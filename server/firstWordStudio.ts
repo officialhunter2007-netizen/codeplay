@@ -183,8 +183,8 @@ export const FIRST_WORD_PREDICTION = {
 } as const;
 
 const ALLOWED_EMOTIONS = new Set(['encouraging', 'thinking', 'empathetic', 'proud', 'calm']);
-const EXAMINER_PROFILE: ModelProfile = { ...modelProfiles.deepseek, maxTokens: 900, temperature: 0 };
-const TEACHER_PROFILE: ModelProfile = { ...modelProfiles.deepseek, maxTokens: 900, temperature: 0 };
+const EXAMINER_PROFILE: ModelProfile = { ...modelProfiles.teacher, maxTokens: 900 };
+const TEACHER_PROFILE: ModelProfile = { ...modelProfiles.teacher, maxTokens: 900 };
 
 type JsonRecord = Record<string, unknown>;
 

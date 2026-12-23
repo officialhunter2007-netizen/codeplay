@@ -2,7 +2,7 @@ import { deepSeekApiKey, deepSeekBaseUrl, deepSeekModel } from './providerConfig
 
 export type TeacherModelId = 'teacher' | 'haiku' | 'sonnet' | 'deepseek';
 
-/** Active teaching model. The native Messages-compatible transport is TokenRouter (ANTHROPIC_BASE_URL). */
+/** Active teaching model: Claude Sonnet 5.6 via TokenRouter native Messages. DeepSeek remains a configured fallback. */
 export const DEFAULT_TEACHER_MODEL = 'anthropic/claude-sonnet-5.6';
 
 export interface ModelProfile {
@@ -45,7 +45,7 @@ export interface ModelResponse {
 
 export type ModelRequester = (system: string, user: string, profile?: ModelProfile) => Promise<ModelResponse>;
 
-export const requestTeacherModel: ModelRequester = async (system, user, profile = modelProfiles.deepseek) => {
+export const requestTeacherModel: ModelRequester = async (system, user, profile = modelProfiles.teacher) => {
   const started = Date.now();
   const timeout = AbortSignal.timeout(profile.timeoutMs ?? (profile.provider === 'anthropic' ? 60_000 : 20_000));
   if (profile.provider === 'deepseek') {

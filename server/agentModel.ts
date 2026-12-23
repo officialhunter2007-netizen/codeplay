@@ -59,7 +59,7 @@ export function createAgentModelStep(runtime: AgentRuntime, requester: ModelRequ
       tools: AGENT_MVP_TOOLS.map((tool) => ({ name: tool.name, description: tool.description, permission: tool.permission, returnsEvidence: tool.returnsEvidence })),
       recentTranscript: context.transcript.slice(-12),
     };
-    const response: ModelResponse = await requester(AMR_AGENT_SYSTEM_PROMPT, `<agent_state>${JSON.stringify(packet)}</agent_state>\nأعد الآن JSON فقط وفق المخطط المطلوب.`, { ...modelProfiles.deepseek, maxTokens: 1400 });
+    const response: ModelResponse = await requester(AMR_AGENT_SYSTEM_PROMPT, `<agent_state>${JSON.stringify(packet)}</agent_state>\nأعد الآن JSON فقط وفق المخطط المطلوب.`, { ...modelProfiles.teacher, maxTokens: 1400 });
     onUsage?.({ durationMs: response.durationMs, inputTokens: response.inputTokens, outputTokens: response.outputTokens });
     const output = parseAgentModelOutput(response.text);
     if (!output) throw new Error('agent_model_invalid_json');

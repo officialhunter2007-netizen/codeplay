@@ -46,7 +46,7 @@ export const MODEL_FIRST_ATTEMPTS = 2;
 
 /** Same provider/model as production; only the output budget is raised for multi-error JSON. */
 export const MODEL_FIRST_PROFILE: ModelProfile = {
-  ...modelProfiles.deepseek,
+  ...modelProfiles.teacher,
   maxTokens: MODEL_FIRST_MAX_TOKENS,
 };
 
@@ -1458,7 +1458,7 @@ export async function diagnoseHiddenFix(
             ...(input.expectedOutput !== undefined ? { expectedOutput: input.expectedOutput } : {}),
             ...(input.challengeContext ? { challengeContext: input.challengeContext } : {}),
           })}</student_data>`,
-          deps.profile ?? modelProfiles.deepseek,
+          deps.profile ?? modelProfiles.teacher,
         );
         edits = legacyParseEdits(response.text) ?? undefined;
       } catch {

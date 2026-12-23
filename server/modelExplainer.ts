@@ -23,7 +23,7 @@ export interface ExplainerResult {
   reasons: string[];
 }
 
-export async function explainWithModel(input: ExplainerInput, requester: ModelRequester = requestTeacherModel, profile: ModelProfile = modelProfiles.deepseek): Promise<ExplainerResult> {
+export async function explainWithModel(input: ExplainerInput, requester: ModelRequester = requestTeacherModel, profile: ModelProfile = modelProfiles.teacher): Promise<ExplainerResult> {
   const level = input.level ?? 1;
   const local = decideTeacher({ code: input.code, result: input.result, positionStreak: level, conceptStreak: level });
   const fallback = (reasons: string[]): ExplainerResult => ({

@@ -327,7 +327,7 @@ export async function driveModelTeacher(
     `<lesson_context>${JSON.stringify({ trigger, question, challengeBrief, state, history })}</lesson_context>`,
     'أعد الآن JSON فقط وفق المخطط المطلوب.',
   ].join('\n');
-  const profile = { ...modelProfiles.deepseek, maxTokens: 1800, jsonObject: true };
+  const profile = { ...modelProfiles.teacher, maxTokens: 1800 };
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const response = await requester(MODEL_TEACHER_SYSTEM_PROMPT, user, profile);

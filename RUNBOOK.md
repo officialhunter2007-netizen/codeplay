@@ -109,6 +109,8 @@ Check for exceptions, stack traces, 5xx responses, or repeated provider failures
 
 ## Active teacher model: Claude Sonnet 5.6 via TokenRouter (Deployment 52)
 
+**Current — restored in Deployment 61:** active consumers, `requestTeacherModel` default, and the opt-in agent adapter use `modelProfiles.teacher` (`anthropic/claude-sonnet-5.6` through TokenRouter `/v1/messages`, `output_config.effort=low`). DeepSeek remains configured as fallback. The Deployment 54 paragraph below records the earlier temporary return to DeepSeek and is superseded.
+
 **Rolled back in Deployment 54:** the active call sites and `requestTeacherModel` default now use `modelProfiles.deepseek` (`deepseek/deepseek-v4.1-flash-1214`, OpenAI-compatible `/v1/chat/completions`). The Claude profile below remains configured, tested and dormant for quick rollback; do not describe Claude as active unless the references are switched back. DeepSeek is again the production teacher.
 
 - `modelProfiles.teacher` is the active profile. Default/`TEACHER_MODEL=anthropic/claude-sonnet-5.6`; `provider:'anthropic'` means the native Messages-compatible transport, whose production base URL is `ANTHROPIC_BASE_URL=https://api.tokenrouter.com/v1/messages`, with the TokenRouter key in `ANTHROPIC_API_KEY`. Never print those values from `.env`; inspect presence/model only.
