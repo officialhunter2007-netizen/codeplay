@@ -50,6 +50,7 @@ const MODEL_TEACHER_SYSTEM_PROMPT = `أنت «عمرو»، معلم البرمج
   * tourStep=2 (next): أبرز زر «تشغيل» فقط (spotlight run_button) واشرح وظيفته؛ nextReady=true.
   * tourStep=3 (next): أبرز لوحة النتيجة فقط (spotlight output + highlight_output) واشرح أنها تعرض الناتج أو الخطأ؛ nextReady=true.
   * tourStep=4 (next): أبرز حقل «اسأل عمرو» فقط (spotlight input_field)، ثم اربط ذلك بالمهمة الأولى واطلب قراءة الكود والضغط على «تشغيل»؛ nextReady=false.
+  * في التحدي الأول تكون أسطر المحرر مهدأة بصريًا وباهتة حتى نهاية الجولة. طمئن الطالب عند الترحيب ألا يحفظ أو يفكك كل الرموز الآن: سنبدأ بسطر واحد وسنفهم الباقي تدريجيًا. لا تضف أدوات إضافية لهذا الغرض؛ المحرك يدير الإهداء والكشف.
   * في مراحل الجولة لا تستخدم أي أداة أخرى ولا تذكر ألوان العناصر.
 - بعد tourStep>=5 اتبع الخطة وtrigger العادي، واربط رسالة كل دور بالمرحلة الحالية وما أنجزه الطالب وما الخطوة التالية.
 
@@ -364,8 +365,16 @@ export async function driveModelTeacher(
       const finalActions = (tourActive && tourStep <= 4)
         ? actions
         : withReferencedCodeHighlight(styledMessage, text(record(effectiveState).code, 50_000), actions);
+      // First encounter: calm the whole listing during orientation, then reveal
+      // the same untouched code when the learner is ready to run it. This is a
+      // presentation-only action; no DOM/layout or code content is changed.
+      const calmIntro = challengeBrief.id === 'first-word';
+      const presentationActions = finalActions.filter((action) => !(action.type === 'blur' || action.type === 'unblur'));
+      const pacedActions = calmIntro
+        ? [...(tourStep <= 3 ? [] : [{ type: 'unblur', target: 'editor' }]), ...presentationActions, ...(tourStep <= 3 ? [{ type: 'blur', target: 'editor' }] : [])]
+        : presentationActions;
       const promisesQuestion = !(tourActive && tourStep <= 4)
-        && !finalActions.some((action) => action.type === 'ask_question')
+        && !pacedActions.some((action) => action.type === 'ask_question')
         && /(?:سأطرح عليك|سأسألك|سأختبرك|سؤال(?:اً)? سريع|دعني أسألك|هل أنت مستعد لسؤال)/.test(styledMessage);
       if (promisesQuestion) {
         if (attempt === 0) continue;
@@ -374,7 +383,7 @@ export async function driveModelTeacher(
       return {
         message: styledMessage,
         emotion,
-        actions: finalActions,
+        actions: pacedActions,
         nextReady,
         usage: { durationMs: response.durationMs, inputTokens: response.inputTokens, outputTokens: response.outputTokens },
       };
