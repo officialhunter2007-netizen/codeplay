@@ -18,12 +18,13 @@ import SessionRecorder from './recording/SessionRecorder';
 
 const WorldMapScreen = lazy(() => import('./screens/WorldMapScreen'));
 const LessonScreen = lazy(() => import('./screens/LessonScreen'));
+const AgentPilotScreen = lazy(() => import('./screens/AgentPilotScreen'));
 const ProfileScreen = lazy(() => import('./screens/ProfileScreen'));
 const StyleGuideScreen = lazy(() => import('./screens/StyleGuideScreen'));
 const AdminDashboard = lazy(() => import('./reviewers/AdminDashboard'));
 
-type Screen = 'home' | 'map' | 'lesson' | 'profile' | 'achievements' | 'styleguide';
-const screens: Screen[] = ['home', 'map', 'lesson', 'profile', 'achievements', 'styleguide'];
+type Screen = 'home' | 'map' | 'lesson' | 'agent' | 'profile' | 'achievements' | 'styleguide';
+const screens: Screen[] = ['home', 'map', 'lesson', 'agent', 'profile', 'achievements', 'styleguide'];
 
 const screenFromHash = (): Screen => {
   const value = window.location.hash.slice(1) as Screen;
@@ -137,6 +138,9 @@ function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: (
       break;
     case 'lesson':
       view = <LessonScreen worldId={worldId} onExit={() => navigate('map')} />;
+      break;
+    case 'agent':
+      view = <AgentPilotScreen onExit={() => navigate('lesson')} />;
       break;
     case 'profile':
     case 'achievements':

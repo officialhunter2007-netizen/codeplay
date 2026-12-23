@@ -558,6 +558,23 @@ img.ramez-avatar.is-speaking { animation: teacher-photo-speak .36s ease-in-out i
 .cm-code-frame-dim { opacity: 0.56; }
 .cm-code-task-line { background: color-mix(in srgb, var(--primary) 13%, transparent); }
 .coach-slow-reply { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border: 1px solid var(--coach-border); border-radius: var(--radius-sm); color: var(--coach-muted); font-size: var(--legacy-font-027); line-height: var(--leading-body); }
+.agent-pilot { min-height:100vh; background:var(--bg); color:var(--text); padding:18px; font-family:var(--font-ui); }
+.agent-pilot>header { display:flex; align-items:center; gap:18px; margin-bottom:16px; }
+.agent-pilot>header div { display:flex; flex-direction:column; gap:4px; } .agent-pilot>header span { color:var(--text-muted); font-size:.82rem; }
+.agent-pilot>header button,.agent-pilot-toolbar button,.agent-pilot-ask button,.agent-pilot-card button { border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); padding:9px 16px; cursor:pointer; }
+.agent-pilot button:disabled { opacity:.55; cursor:wait; } .agent-pilot-badge { margin-inline-start:auto; background:var(--primary-soft); color:var(--primary-strong) !important; padding:5px 10px; border-radius:99px; }
+.agent-pilot-body { display:grid; grid-template-columns:29% 46% 25%; gap:12px; min-height:calc(100vh - 100px); }
+.agent-pilot-teacher,.agent-pilot-editor,.agent-pilot-output { border:1px solid var(--border); border-radius:16px; background:var(--surface); overflow:hidden; }
+.agent-pilot-teacher { padding:18px; display:flex; flex-direction:column; gap:14px; } .agent-pilot-avatar { color:var(--primary); font-weight:700; }
+.agent-pilot-copy { white-space:pre-wrap; line-height:1.9; font-size:1.08rem; } .agent-pilot-focus { color:var(--primary); background:var(--primary-soft); padding:10px; border-radius:10px; }
+.agent-pilot-error { color:var(--danger); background:var(--danger-soft); padding:10px; border-radius:10px; } .agent-pilot-thinking { color:var(--primary); }
+.agent-pilot-card { display:flex; flex-direction:column; gap:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.agent-pilot-card>div { display:flex; flex-wrap:wrap; gap:8px; } .agent-pilot-ask { margin-top:auto; display:flex; gap:8px; } .agent-pilot-ask input { min-width:0; flex:1; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); padding:10px; }
+.agent-pilot-toolbar { display:flex; align-items:center; gap:10px; padding:12px; background:var(--surface-2); } .agent-pilot-toolbar span { margin-inline-start:auto; color:var(--primary); direction:ltr; }
+.agent-pilot-editor .code-editor-host { height:calc(100vh - 182px); } .agent-pilot-loading { padding:30px; color:var(--text-muted); }
+.agent-pilot-output { padding:18px; } .agent-pilot-output h2 { margin-top:0; } .agent-pilot-output pre { white-space:pre-wrap; overflow:auto; max-height:210px; direction:ltr; text-align:left; padding:12px; border-radius:10px; background:var(--output-bg); color:var(--output-text); }
+.agent-pilot-output .is-ok strong { color:var(--success); } .agent-pilot-output .is-bad strong { color:var(--danger); } .agent-pilot-output .goal { display:flex; gap:9px; padding:9px 0; border-bottom:1px solid var(--border); } .agent-pilot-output .goal div { display:flex; flex-direction:column; gap:4px; } .agent-pilot-output .goal small { color:var(--text-muted); } .agent-pilot-output .goal.mastered span { color:var(--success); } .agent-pilot-complete { color:var(--success); }
+@media (max-width:900px) { .agent-pilot-body { grid-template-columns:1fr; } .agent-pilot-editor .code-editor-host { height:50vh; } }
 .teacher-interaction-region { min-width: 0; }
 .teacher-text-reveal, .teacher-hint-available, .teacher-pending-message { width: 100%; min-height: 2.75rem; display: flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--coach-border); border-radius: var(--legacy-radius-029); font-size: var(--legacy-font-030); font-weight: var(--weight-medium); line-height: var(--leading-body); text-align: center; }
 .teacher-text-reveal { color: var(--coach-accent); background: var(--coach-card); }
