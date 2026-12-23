@@ -12,6 +12,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { FIRST_WORD_PUZZLES } from './firstWordStudio';
 import { executeIsolated } from './runner';
+import { runAgentLoop, type AgentToolResult } from './agentLoop';
+import { createAgentModelStep, type AgentModelInfo } from './agentModel';
 
 export type AgentExecution = {
   ok: boolean;
@@ -289,6 +291,19 @@ export async function registerAgentRuntime(app: FastifyInstance, pistonBase: str
     if (!owner) return reply.code(400).send({ error: 'VALID_SESSION_REQUIRED' });
     const result = await runtime.run(String(body.sessionId ?? ''), owner, Number(body.docVersion), typeof body.stdin === 'string' ? body.stdin.slice(0, 16_384) : '');
     return reply.code(result.ok ? 200 : result.error.code === 'STALE_DOCUMENT' ? 409 : result.error.code === 'EXECUTION_UNAVAILABLE' ? 503 : 400).send(result);
+  });
+  app.post('/api/agent/tutor', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const owner = ownerOf(request.headers['x-codeplay-session']);
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    if (!owner) return reply.code(400).send({ error: 'VALID_SESSION_REQUIRED' });
+    const usage: AgentModelInfo[] = [];
+    const transcript = Array.isArray(body.previousTranscript) ? body.previousTranscript.slice(-40) : [];
+    const clientResults = Array.isArray(body.clientResults) ? body.clientResults.slice(0, 8) as AgentToolResult[] : [];
+    const result = await runAgentLoop({
+      runtime, sessionId: String(body.sessionId ?? ''), ownerKey: owner, previousTranscript: transcript, clientResults,
+      modelStep: createAgentModelStep(runtime, undefined, (item) => usage.push(item)),
+    });
+    return { result, usage };
   });
   app.get('/api/agent/session/:id', async (request, reply) => {
     const owner = ownerOf(request.headers['x-codeplay-session']);

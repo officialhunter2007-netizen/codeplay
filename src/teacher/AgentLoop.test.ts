@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AgentRuntime, type AgentExecution, type AgentLessonSpec } from '../../server/agentRuntime';
 import { AGENT_MVP_TOOLS, runAgentLoop, type AgentModelStep } from '../../server/agentLoop';
+import { parseAgentModelOutput } from '../../server/agentModel';
 
 const owner = 'agent-loop-owner';
 const output = (stdout: string, ok = true): AgentExecution => ({ ok, stdout, stderr: '', compileOutput: '', exitCode: ok ? 0 : 1, timedOut: false, durationMs: 1 });
@@ -8,6 +9,12 @@ const runtimeWith = (stdout: string) => new AgentRuntime(async () => output(stdo
 function runtime() { const rt = runtimeWith('Hello'); return { rt, session: rt.createSession(owner) }; }
 
 describe('bounded, typed and truthful Amr tool loop', () => {
+  it('parses only the six declared model tools, discards raw code mutation attempts and tolerates fenced JSON', () => {
+    const raw = JSON.stringify({ say: 'انظر إلى الناتج.', calls: [{ id: 'c1', name: 'focus', args: { target: 'output' } }, { id: 'bad', name: 'write_code', args: { text: 'complete solution' } }, { id: 'bad2', name: 'deleteRange', args: {} }] });
+    expect(parseAgentModelOutput('```json\n' + raw + '\n```')).toEqual({ say: 'انظر إلى الناتج.', calls: [{ id: 'c1', name: 'focus', args: { target: 'output' } }] });
+    expect(parseAgentModelOutput('not json')).toBeNull();
+    expect(parseAgentModelOutput('{"say":"hello","calls":[]}')?.calls).toEqual([]);
+  });
   it('exposes only the six MVP tools with explicit trust boundaries and no raw code mutation', () => {
     expect(AGENT_MVP_TOOLS.map((tool) => tool.name)).toEqual(['focus', 'ask_card', 'show_example', 'propose_edit', 'verify_goal', 'request_completion']);
     expect(AGENT_MVP_TOOLS.filter((tool) => tool.side === 'client').map((tool) => tool.name)).toEqual(['focus', 'ask_card', 'show_example', 'propose_edit']);
