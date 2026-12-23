@@ -60,7 +60,7 @@ export interface AgentEvidence {
 export interface AgentLedgerEntry {
   seq: number;
   at: string;
-  type: 'session_created' | 'code_snapshot' | 'execution';
+  type: 'session_created' | 'code_snapshot' | 'execution' | 'completion';
   docVersion: number;
   detail: Record<string, unknown>;
 }
@@ -84,6 +84,7 @@ export interface AgentSessionView {
   execution: AgentExecution | null;
   goals: AgentGoalState[];
   activeGoalId: string | null;
+  completed: boolean;
   ledger: AgentLedgerEntry[];
 }
 
@@ -95,6 +96,7 @@ interface AgentSessionRecord {
   code: string;
   docVersion: number;
   lastEvidence: AgentEvidence | null;
+  completedAt: string | null;
   mastery: Map<string, { at: string; evidenceId: string }>;
   ledger: AgentLedgerEntry[];
 }
@@ -153,7 +155,7 @@ export class AgentRuntime {
     const at = new Date().toISOString();
     const session: AgentSessionRecord = {
       id: randomUUID(), ownerKey, spec: { ...spec, goals: spec.goals.map((goal) => ({ ...goal })) }, createdAt: at,
-      code: spec.starterCode, docVersion: 1, lastEvidence: null, mastery: new Map(),
+      code: spec.starterCode, docVersion: 1, lastEvidence: null, completedAt: null, mastery: new Map(),
       ledger: [{ seq: 1, at, type: 'session_created', docVersion: 1, detail: { lessonId: spec.id, release: spec.release } }],
     };
     this.sessions.set(session.id, session);
@@ -215,6 +217,19 @@ export class AgentRuntime {
     return session ? this.view(session) : null;
   }
 
+  /** The only completion path: engine checks every goal's evidence, never a model boolean. */
+  requestCompletion(sessionId: string, ownerKey: string): { accepted: boolean; reason: string } {
+    const session = this.owned(sessionId, ownerKey);
+    if (!session) return { accepted: false, reason: 'الجلسة غير موجودة.' };
+    if (session.completedAt) return { accepted: true, reason: 'الدرس مكتمل.' };
+    const remaining = session.spec.goals.filter((goal) => !session.mastery.has(goal.id));
+    if (remaining.length > 0) return { accepted: false, reason: `لم يثبت بعد: ${remaining.map((goal) => goal.title).join('، ')}.` };
+    const at = new Date().toISOString();
+    session.completedAt = at;
+    session.ledger.push({ seq: session.ledger.length + 1, at, type: 'completion', docVersion: session.docVersion, detail: { evidenceIds: session.spec.goals.map((goal) => session.mastery.get(goal.id)?.evidenceId ?? null) } });
+    return { accepted: true, reason: 'تحققت جميع أهداف الدرس بالأدلة.' };
+  }
+
   private hash(code: string): string {
     return createHash('sha256').update(code, 'utf8').digest('hex');
   }
@@ -231,6 +246,7 @@ export class AgentRuntime {
     return {
       sessionId: session.id, lessonId: session.spec.id, release: session.spec.release, docVersion: session.docVersion, code: session.code,
       execution: last?.execution ?? null, goals, activeGoalId: goals.find((goal) => !goal.mastered)?.id ?? null,
+      completed: Boolean(session.completedAt),
       ledger: session.ledger.map((entry) => ({ ...entry, detail: { ...entry.detail } })),
     };
   }
