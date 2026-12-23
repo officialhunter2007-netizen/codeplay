@@ -115,10 +115,13 @@ export default function OutputPanel({
       ? sanitizeCompilerOutput(rawTechnical).text || cleanedTechnical
       : cleanedTechnical;
   const showTechnicalDetails = !reference && Boolean(technicalText) && Boolean(result?.timedOut || result?.error || compileError);
+  const resultFlash = result && !running && !reference ? (result.ok ? 'result-flash-success' : 'result-flash-danger') : '';
+  const resultKey = result ? `${result.ok}-${result.durationMs}-${result.exitCode ?? 'none'}-${result.timedOut}` : 'idle';
 
   return (
     <section
-      className={`output-panel ${reference ? 'reference-output-panel' : ''} ${highlighted ? 'is-output-highlighted' : ''} ${blurred ? 'is-output-blurred' : ''}`}
+      key={resultKey}
+      className={`output-panel ${reference ? 'reference-output-panel' : ''} ${highlighted ? 'is-output-highlighted' : ''} ${blurred ? 'is-output-blurred' : ''} ${resultFlash}`}
       data-spotlight={reference ? undefined : 'output'}
       aria-label={title ?? ar.output}
     >
