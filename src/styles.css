@@ -555,6 +555,9 @@ img.ramez-avatar.is-speaking { animation: teacher-photo-speak .36s ease-in-out i
 .teacher-code-token code,
 .teacher-code-token .teacher-inline-code { padding: 0; border: 0; color: inherit; background: transparent; font-family: var(--font-code); font-size: var(--font-body); line-height: inherit; text-align: start; white-space: normal; overflow-wrap: break-word; word-break: normal; }
 .teacher-code-phrase { display: inline; direction: rtl; unicode-bidi: isolate; }
+.cm-code-frame-dim { opacity: 0.56; }
+.cm-code-task-line { background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.coach-slow-reply { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border: 1px solid var(--coach-border); border-radius: var(--radius-sm); color: var(--coach-muted); font-size: var(--legacy-font-027); line-height: var(--leading-body); }
 .teacher-interaction-region { min-width: 0; }
 .teacher-text-reveal, .teacher-hint-available, .teacher-pending-message { width: 100%; min-height: 2.75rem; display: flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--coach-border); border-radius: var(--legacy-radius-029); font-size: var(--legacy-font-030); font-weight: var(--weight-medium); line-height: var(--leading-body); text-align: center; }
 .teacher-text-reveal { color: var(--coach-accent); background: var(--coach-card); }

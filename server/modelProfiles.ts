@@ -1,6 +1,9 @@
 import { deepSeekApiKey, deepSeekBaseUrl, deepSeekModel } from './providerConfig';
 
-export type TeacherModelId = 'haiku' | 'sonnet' | 'deepseek';
+export type TeacherModelId = 'teacher' | 'haiku' | 'sonnet' | 'deepseek';
+
+/** Active teaching model. The native Messages-compatible transport is TokenRouter (ANTHROPIC_BASE_URL). */
+export const DEFAULT_TEACHER_MODEL = 'anthropic/claude-sonnet-5.6';
 
 export interface ModelProfile {
   provider: 'anthropic' | 'deepseek';
@@ -9,9 +12,16 @@ export interface ModelProfile {
   temperature: number;
   thinking?: { type: 'disabled' } | { type: 'enabled'; budget_tokens: number };
   jsonObject?: boolean;
+  /** Provider-specific adaptive-thinking effort (Claude Sonnet 5.6 supports low/medium/high). */
+  outputConfig?: Record<string, unknown>;
+  timeoutMs?: number;
 }
 
 export const modelProfiles: Record<TeacherModelId, ModelProfile> = {
+  teacher: {
+    provider: 'anthropic', model: process.env.TEACHER_MODEL ?? DEFAULT_TEACHER_MODEL,
+    maxTokens: 1800, temperature: 0, outputConfig: { effort: 'low' }, timeoutMs: 60_000,
+  },
   haiku: {
     provider: 'anthropic', model: process.env.HAIKU_MODEL ?? 'anthropic/claude-haiku-5.5',
     maxTokens: 700, temperature: 0, thinking: { type: 'disabled' },
@@ -37,7 +47,7 @@ export type ModelRequester = (system: string, user: string, profile?: ModelProfi
 
 export const requestTeacherModel: ModelRequester = async (system, user, profile = modelProfiles.deepseek) => {
   const started = Date.now();
-  const timeout = AbortSignal.timeout(20_000);
+  const timeout = AbortSignal.timeout(profile.timeoutMs ?? (profile.provider === 'anthropic' ? 60_000 : 20_000));
   if (profile.provider === 'deepseek') {
     const key = deepSeekApiKey();
     if (!key) throw new Error('model_unavailable');
@@ -76,6 +86,7 @@ export const requestTeacherModel: ModelRequester = async (system, user, profile 
       model: profile.model,
       max_tokens: profile.maxTokens,
       ...(profile.thinking ? { thinking: profile.thinking } : {}),
+      ...(profile.outputConfig ? { output_config: profile.outputConfig } : {}),
       system,
       messages: [{ role: 'user', content: user }],
     }),

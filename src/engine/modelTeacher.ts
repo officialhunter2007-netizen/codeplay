@@ -25,6 +25,10 @@ export interface ModelTeacherState {
   tourStep?: number;
   ui?: { nextAvailable?: boolean; questionInput?: boolean; viewport?: string };
   lastActions?: string[];
+  /** Opts the first lesson into its model-governed five-step studio. */
+  lessonEngine?: 'first-word-v2';
+  /** Versioned teaching ledger owned by the studio driver. */
+  studio?: Record<string, unknown>;
 }
 
 export interface ModelTeacherHistoryEntry {
@@ -35,6 +39,7 @@ export interface ModelTeacherHistoryEntry {
 export interface ModelTeacherRequest {
   trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline';
   question?: string;
+  answerOptionId?: string;
   challengeBrief: Record<string, unknown>;
   state: ModelTeacherState;
   history: ModelTeacherHistoryEntry[];
@@ -46,7 +51,9 @@ export interface ModelTeacherResponse {
   actions: ModelTeacherAction[];
   usage?: { durationMs: number; inputTokens: number; outputTokens: number };
   nextReady?: boolean;
+  nextLabel?: string;
   fallback?: boolean;
+  studio?: Record<string, unknown>;
 }
 
 function summarizeCheck(condition: unknown, depth = 0): unknown {
@@ -109,7 +116,7 @@ export function buildModelChallengeBrief(challenge: Challenge, starterCode: stri
 
 export async function driveModelTeacher(request: ModelTeacherRequest): Promise<ModelTeacherResponse> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 30_000);
+  const timeout = window.setTimeout(() => controller.abort(), 75_000);
   try {
     const response = await fetch('/api/teacher/drive', {
       method: 'POST',
@@ -126,12 +133,14 @@ export async function driveModelTeacher(request: ModelTeacherRequest): Promise<M
       emotion: typeof data.emotion === 'string' ? data.emotion : 'encouraging',
       actions: Array.isArray(data.actions) ? data.actions as ModelTeacherAction[] : [],
       nextReady: data.nextReady === true,
+      ...(typeof data.nextLabel === 'string' && data.nextLabel.trim() ? { nextLabel: data.nextLabel.trim().slice(0, 40) } : {}),
       ...(data.usage ? { usage: data.usage } : {}),
       ...(data.fallback ? { fallback: true } : {}),
+      ...(data.studio && typeof data.studio === 'object' ? { studio: data.studio } : {}),
     };
   } catch {
     return {
-      message: 'لحظة انقطاع قصيرة في الاتصال بالمعلم. حاول إرسال رسالتك أو تشغيل الكود مرة أخرى بعد قليل.',
+      message: 'تعذّر الاتصال بالمعلم، والمشكلة ليست في الكود. اضغط «تشغيل» بعد دقيقة.',
       emotion: 'empathetic',
       actions: [],
       nextReady: false,

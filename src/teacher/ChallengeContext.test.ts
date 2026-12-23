@@ -7,7 +7,7 @@ describe('buildChallengeContext', () => {
     const scene = firstWordChallenge.scenes.find((item) => item.id === 'task-name')!;
     const context = buildChallengeContext({ challenge: firstWordChallenge, scene });
     expect(context.challengeId).toBe('first-word');
-    expect(context.challengeTitle).toBe('أول كلمة تقولها للكمبيوتر');
+    expect(context.challengeTitle).toBe('أول برنامج لك');
     expect(context.sceneId).toBe('task-name');
     expect(context.sceneTitle).toBe('اجعل الكمبيوتر يناديك');
     expect(context.taskText).toContain('استبدل كلمة «مرحبا» المضيئة باسمك');

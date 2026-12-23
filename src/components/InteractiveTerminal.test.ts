@@ -325,7 +325,7 @@ describe('InteractiveTerminal', () => {
 
     render(panel({ result: execution, modelOnly: true, diagnostic: null }));
     errorContent = host.querySelector('.compile-error-content');
-    expect(errorContent?.textContent).toBe('البرنامج لم يعمل بعد. راجع شرح المعلم في المحادثة ثم صحّح الكود.');
+    expect(errorContent?.textContent).toBe('لم يكتمل تشغيل البرنامج بعد. اقرأ تلميح المعلم ثم صحّح الكود.');
     expect(errorContent?.textContent).not.toContain('علامة تنصيص واحدة على الأقل');
   });
 

@@ -153,4 +153,35 @@ describe('TeacherText', () => {
       expect(spoken?.textContent).not.toBe(code?.textContent);
     }
   });
+
+  it('renders a bare quote quoted by the teacher as an isolated code chip instead of an ambiguous prose symbol', () => {
+    const text = 'سبب ذلك السطر 5 في الكود: أمر cout يعرض النص المكتوب بين علامتي التنصيص «"». لا تحتاج إلى تعديل الآن.';
+    const markup = renderToStaticMarkup(TeacherInlineText({ text }) as ReactElement);
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    const chips = Array.from(document.querySelectorAll('.teacher-code-token'));
+    expect(chips.map((chip) => chip.querySelector('code')?.textContent)).toEqual(['cout', '"']);
+    expect(chips.every((chip) => chip.getAttribute('dir') === 'ltr')).toBe(true);
+    expect(chips.every((chip) => chip.closest('.teacher-code-phrase')?.getAttribute('dir') === 'rtl')).toBe(true);
+    expect(visibleText(document.body)).toBe(text.replace('«"»', '"'));
+    expect(visibleText(document.body)).not.toContain('`');
+    expect(visibleText(chips[1])).toBe('"');
+    expect(chips[1].querySelector('.sr-only')?.textContent).toBe('علامة تنصيص');
+  });
+
+  it('turns guillemet-quoted operators, literals and punctuation into LTR code chips without consuming Arabic quotes', () => {
+    const text = 'الناقص هو «;» وبعد «"Good"» و«<<» اقرأ «مرحبا» ثم اضغط «التالي».';
+    const markup = renderToStaticMarkup(TeacherInlineText({ text }) as ReactElement);
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    const chips = Array.from(document.querySelectorAll('.teacher-code-token'));
+    expect(chips.map((chip) => chip.querySelector('code')?.textContent)).toEqual([';', '"Good"', '<<']);
+    expect(visibleText(document.body)).toBe(text.replaceAll('«;»', ';').replaceAll('«"Good"»', '"Good"').replaceAll('«<<»', '<<'));
+    const speech = spokenTeacherText(text);
+    expect(speech).toContain('فاصلة منقوطة');
+    expect(speech).toContain('النص Good');
+    expect(speech).toContain('عامل الإخراج');
+    expect(speech).toContain('مرحبا');
+    expect(speech).toContain('التالي');
+    expect(speech).not.toContain('`');
+    expect(speech).not.toContain(';');
+  });
 });

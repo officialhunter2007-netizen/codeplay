@@ -137,7 +137,7 @@ describe('model-only teacher driver', () => {
     expect(turn.nextReady).toBe(false);
   });
 
-  it('loads the complete first-word plan into the model context without truncation', async () => {
+  it('loads the complete concise first-word reference into the legacy context without truncation', async () => {
     let captured = '';
     const call: ModelRequester = async (_system, user) => {
       captured = user;
@@ -145,9 +145,12 @@ describe('model-only teacher driver', () => {
     };
     await driveModelTeacher({ trigger: 'start', challengeBrief: { id: 'first-word' }, state: { code: 'x' }, history: [] }, call);
     expect(captured).toContain('<challenge_plan>');
-    expect(captured).toContain('المرحلة 9: التقييم الختامي');
-    expect(captured).toContain('شروط `complete_lesson`');
-    expect(captured.length).toBeGreaterThan(12_000);
+    expect(captured).toContain('افعل، ثم افهم، ثم وسّع');
+    expect(captured).toContain('اللحظة');
+    expect(captured).toContain('الخطوات المتبقية');
+    expect(captured).toContain('complete_lesson');
+    expect(captured).toContain('guided-opening-2026-12-22');
+    expect(captured.length).toBeGreaterThan(7_000);
   });
 
   it('allows scoped edit_code and blocks whole-code write_code during consent', async () => {
@@ -171,9 +174,22 @@ describe('model-only teacher driver', () => {
     const brief = buildModelChallengeBrief(firstWordChallenge, firstWordChallenge.starterCode, 'cpp');
     const serialized = JSON.stringify(brief);
     expect(brief.title).toBe(firstWordChallenge.title);
-    expect(serialized).toContain('أول كلمة');
+    expect(serialized).toContain('أول برنامج');
     expect(serialized).toContain('notes');
     expect(serialized).not.toContain('referenceCode');
     expect(serialized.length).toBeLessThan(30_000);
+  });
+
+  it('accepts harmless letter-case differences silently instead of adding a confusing caveat', async () => {
+    let capturedSystem = '';
+    const call: ModelRequester = async (system) => {
+      capturedSystem = system;
+      return { text: JSON.stringify({ message: 'ظهر hello في شاشة النتيجة. انتقل إلى المهمة التالية.', actions: [], nextReady: true }), inputTokens: 1, outputTokens: 1, durationMs: 1 };
+    };
+    await driveModelTeacher({ trigger: 'run', challengeBrief: { id: 'first-word' }, state: { code: 'cout << "hello";', execution: { ok: true, stdout: 'hello' } }, history: [] }, call);
+    expect(capturedSystem).toContain('اجعل هذا القبول صامتًا');
+    expect(capturedSystem).toContain('لا تقل «الفرق البسيط»');
+    expect(capturedSystem).toContain('الوضوح قبل الحشو');
+    expect(capturedSystem).not.toContain('اذكره بجملة عابرة لطيفة');
   });
 });

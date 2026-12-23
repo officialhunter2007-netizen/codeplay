@@ -92,7 +92,7 @@ export default function OutputPanel({
   const compileError = modelFailure
     ? {
       line: diagnostic?.line != null ? String(diagnostic.line) : undefined,
-      message: diagnostic?.message?.trim() || 'البرنامج لم يعمل بعد. راجع شرح المعلم في المحادثة ثم صحّح الكود.',
+      message: diagnostic?.message?.trim() || 'لم يكتمل تشغيل البرنامج بعد. اقرأ تلميح المعلم ثم صحّح الكود.',
     }
     : diagnostic
       ? { line: diagnostic.line != null ? String(diagnostic.line) : undefined, message: diagnostic.message }

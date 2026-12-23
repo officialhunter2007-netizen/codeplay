@@ -11,9 +11,10 @@ interface CoachConversationProps {
   interaction?: ReactNode;
   emotion?: Emotion;
   status?: CoachStatus;
+  slowNotice?: string;
 }
 
-export function CoachConversation({ message, revealing, interaction, emotion = 'welcome', status = 'idle' }: CoachConversationProps) {
+export function CoachConversation({ message, revealing, interaction, emotion = 'welcome', status = 'idle', slowNotice }: CoachConversationProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
@@ -65,9 +66,10 @@ export function CoachConversation({ message, revealing, interaction, emotion = '
           if (atBottomRef.current) setUnseen(false);
         }}
       >
-        <div ref={activeRef} className="coach-active-message">
-          <CoachMessage text={message} revealing={revealing} emotion={emotion} status={status} />
-        </div>
+      <div ref={activeRef} className="coach-active-message">
+        <CoachMessage text={message} revealing={revealing} emotion={emotion} status={status} />
+        {status === 'thinking' && slowNotice && <div className="coach-slow-reply" role="status">{slowNotice}</div>}
+      </div>
         {interaction && <div className="coach-interaction">{interaction}</div>}
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
       </div>

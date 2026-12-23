@@ -48,6 +48,7 @@ export interface TeacherLayerProps {
   onDontUnderstand: () => void;
   onRetry?: () => void;
   nextAlwaysAvailable?: boolean;
+  nextLabel?: string;
   openSheetSignal?: number;
 }
 
@@ -85,6 +86,7 @@ function TeacherLayer({
   onDontUnderstand,
   onRetry,
   nextAlwaysAvailable = false,
+  nextLabel = 'التالي',
   openSheetSignal = 0,
 }: TeacherLayerProps) {
   const reducedMotion = typeof window !== 'undefined'
@@ -95,6 +97,7 @@ function TeacherLayer({
   const [revealedCount, setRevealedCount] = useState(reducedMotion ? withNextAction(message, waiting).length : 0);
   const [revealing, setRevealing] = useState(Boolean(message) && !reducedMotion);
   const [speaking, setSpeaking] = useState(false);
+  const [slowReply, setSlowReply] = useState(false);
   const [sheet, setSheet] = useState<SheetState>(compact || forceCompact ? 'collapsed' : 'peek');
   const [machine, dispatch] = useReducer(coachMachineReducer, { status: 'idle' });
   const activeRef = useRef(message);
@@ -253,6 +256,15 @@ function TeacherLayer({
   }, [connectionError, chatBusy, revealing, interaction, choices.length, waitingForNext, waiting]);
 
   useEffect(() => {
+    if (!chatBusy) {
+      setSlowReply(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowReply(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [chatBusy]);
+
+  useEffect(() => {
     return () => {
       cancelAnimationFrame(revealFrameRef.current);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -343,6 +355,7 @@ function TeacherLayer({
           interaction={interactionContent}
           emotion={emotion}
           status={machine.status}
+          slowNotice={slowReply ? 'أحتاج لحظات إضافية للرد. الخدمة مزدحمة مؤقتًا؛ انتظر قليلًا من فضلك.' : undefined}
         />
         <CoachActions
           status={machine.status}
@@ -350,6 +363,7 @@ function TeacherLayer({
           hintAvailable={hintAvailable}
           nextDisabled={waiting?.event === 'run'}
           nextAvailable={nextAlwaysAvailable}
+          nextLabel={nextLabel}
           menu={menu}
           onPrevious={onPrevious}
           onNext={onNext}
@@ -376,6 +390,7 @@ function sameTeacherProps(previous: TeacherLayerProps, next: TeacherLayerProps):
     && previous.forceCompact === next.forceCompact
     && previous.forceExpanded === next.forceExpanded
     && previous.nextAlwaysAvailable === next.nextAlwaysAvailable
+    && previous.nextLabel === next.nextLabel
     && previous.openSheetSignal === next.openSheetSignal
     && previous.taskLabel === next.taskLabel
     && previous.sceneKey === next.sceneKey

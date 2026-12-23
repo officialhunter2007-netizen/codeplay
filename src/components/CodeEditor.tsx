@@ -91,6 +91,7 @@ export interface CodeEditorHandle {
   scrollSelectionIntoView: (visibleBottom?: number) => void;
   showGhost: (range: CodeRange, text: string) => void;
   clearGhost: () => void;
+  setCodeView: (mode: 'full' | 'focus', focusLines?: number[]) => void;
 }
 
 interface CodeEditorProps {
@@ -117,6 +118,36 @@ const blurEffect = StateEffect.define<HighlightSpec[]>();
 const annotationEffect = StateEffect.define<{ from: number; to: number; label: string } | null>();
 const lockEffect = StateEffect.define<Array<{ from: number; to: number }>>();
 const ghostEffect = StateEffect.define<{ from: number; text: string; onDecision: (accepted: boolean) => void } | null>();
+const codeViewEffect = StateEffect.define<{ mode: 'full' | 'focus'; focusLines: number[] }>();
+
+interface CodeViewState {
+  mode: 'full' | 'focus';
+  focusLines: number[];
+  decorations: DecorationSet;
+}
+
+const codeViewField = StateField.define<CodeViewState>({
+  create: () => ({ mode: 'full', focusLines: [], decorations: Decoration.none }),
+  update(state, transaction) {
+    let next = state;
+    for (const effect of transaction.effects) {
+      if (effect.is(codeViewEffect)) next = { ...next, mode: effect.value.mode, focusLines: effect.value.focusLines };
+    }
+    if (next !== state || transaction.docChanged) {
+      const decorations: Array<ReturnType<Decoration['range']>> = [];
+      const doc = transaction.newDoc;
+      const focus = new Set(next.focusLines.filter((line) => Number.isInteger(line) && line >= 1 && line <= doc.lines));
+      if (focus.size > 0) {
+        for (let line = 1; line <= doc.lines; line += 1) {
+          decorations.push(Decoration.line({ class: focus.has(line) ? 'cm-code-task-line' : 'cm-code-frame-dim' }).range(doc.line(line).from));
+        }
+      }
+      return { ...next, decorations: Decoration.set(decorations, true) };
+    }
+    return state;
+  },
+  provide: (field) => EditorView.decorations.from(field, (state) => state.decorations),
+});
 
 class TeacherInsertionWidget extends WidgetType {
   constructor(readonly style: CodeRange['style'] = 'glow') {
@@ -464,6 +495,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       annotationField,
       lockField,
       ghostField,
+      codeViewField,
       lockedRangeFilter,
       EditorView.domEventHandlers({
         paste(event) {
@@ -913,6 +945,33 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       view.dispatch({ effects: ghostEffect.of({ from: offsets.from, text, onDecision: (accepted) => callbacksRef.current.onGhostDecision?.(accepted) }) });
     },
     clearGhost: () => viewRef.current?.dispatch({ effects: ghostEffect.of(null) }),
+    setCodeView: (mode, focusLines = []) => {
+      const view = viewRef.current;
+      if (!view) return;
+      const doc = view.state.doc;
+      const focus = new Set(focusLines.filter((line) => Number.isInteger(line) && line >= 1 && line <= doc.lines));
+      const lockedRanges: Array<{ from: number; to: number }> = [];
+      if (mode === 'focus') {
+        for (let start = 1; start <= doc.lines;) {
+          if (focus.has(start)) { start += 1; continue; }
+          let end = start;
+          while (end + 1 <= doc.lines && !focus.has(end + 1)) end += 1;
+          const from = doc.line(start).from;
+          const last = doc.line(end);
+          lockedRanges.push({ from, to: last.to < doc.length ? last.to + 1 : last.to });
+          start = end + 1;
+        }
+      }
+      const firstFocus = [...focus].sort((a, b) => a - b)[0];
+      view.dispatch({
+        effects: [
+          codeViewEffect.of({ mode, focusLines: [...focus] }),
+          lockEffect.of(mode === 'focus' ? lockedRanges : []),
+          ...(mode === 'focus' && firstFocus ? [EditorView.scrollIntoView(doc.line(firstFocus).from, { y: 'center' })] : []),
+        ],
+        ...(mode === 'focus' && firstFocus ? { selection: { anchor: doc.line(firstFocus).from + Math.min(4, doc.line(firstFocus).length) } } : {}),
+      });
+    },
     scrollSelectionIntoView: (visibleBottom) => {
       const view = viewRef.current;
       if (!view) return;

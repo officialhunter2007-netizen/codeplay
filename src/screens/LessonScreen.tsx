@@ -478,7 +478,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   };
   const isCppFirstWord = activeChallenge.id === 'first-word';
   const isFirstWordChallenge = isCppFirstWord || activeChallenge.id === 'python-first-word';
-  const stageCount = isCppFirstWord ? 9 : Math.max(1, activeChallenge.scenes.length);
   const savedSession = useProgressStore((state) => state.session);
   const savedSessions = useProgressStore((state) => state.sessions);
   const [hydrated, setHydrated] = useState(() => useProgressStore.persist.hasHydrated());
@@ -489,6 +488,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const modelTourStepRef = useRef(0);
   const modelHistoryRef = useRef<ModelTeacherHistoryEntry[]>([]);
   const lastModelActionsRef = useRef<string[]>([]);
+  const modelStudioRef = useRef<Record<string, unknown> | null>(null);
+  // In the model-only path the first lesson has five short stages. The legacy
+  // deterministic scene list remains untouched for any non-model-only rollout.
+  const stageCount = isCppFirstWord ? 5 : Math.max(1, activeChallenge.scenes.length);
   useEffect(() => {
     if (hydrated) return;
     const unsubscribe = useProgressStore.persist.onFinishHydration(() => setHydrated(true));
@@ -504,8 +507,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     });
     return () => { cancelled = true; };
   }, []);
-  const resumeSession = savedSessions?.[activeChallenge.id]
+  const storedResume = savedSessions?.[activeChallenge.id]
     ?? (savedSession?.challengeId === activeChallenge.id ? savedSession : undefined);
+  const storedStudio = storedResume?.model?.studio as Record<string, unknown> | undefined;
+  const requiresFreshStudio = activeChallenge.id === 'first-word' && storedResume?.sceneId === 'model'
+    && (storedStudio?.version !== 5 || storedStudio?.release !== 'guided-opening-2026-12-22' || storedStudio?.status === 'completed');
+  const resumeSession = requiresFreshStudio ? undefined : storedResume;
   const shouldShowWelcome = localStorage.getItem(scopedStorageKey('codeplay-welcome-seen')) !== 'true';
   const initialSession = useRef(!shouldShowWelcome && resumeSession ? resumeSession : undefined);
   const showWelcomeRef = useRef(shouldShowWelcome);
@@ -627,6 +634,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const [modelIntervention, setModelIntervention] = useState(false);
   const [modelNextReady, setModelNextReady] = useState(false);
   const modelNextReadyRef = useRef(false);
+  const [modelNextLabel, setModelNextLabel] = useState('التالي');
+  const modelNextLabelRef = useRef('التالي');
   const [modelSheetSignal, setModelSheetSignal] = useState(0);
   const adaptiveCheckRef = useRef<AdaptiveQuestionSelection | null>(null);
   const [interestOpen, setInterestOpen] = useState(false);
@@ -2116,6 +2125,22 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const content = typeof action.text === 'string' && action.text.trim() ? action.text : typeof action.code === 'string' ? action.code : '';
       if (!content) return;
       if (snapshot.code !== codeRef.current) return;
+      const studioSetup = isCppFirstWord && modelOnlyRef.current && modelStudioRef.current?.version === 5;
+      if (studioSetup) {
+        // Each studio stage starts from its own clean template. The previous
+        // stage's output and highlights must not look like results of this one.
+        setSpotlight(null);
+        setOutputHighlighted(false);
+        setOutputBlurred(false);
+        setOutputDiagnostic(null);
+        setResult(null);
+        resultRef.current = null;
+        editorRef.current?.clearHighlights();
+        setNotice('انتقلت إلى خطوة جديدة. اقرأ المطلوب في بطاقة المهمة ثم نفّذ الكود بنفسك واضغط «تشغيل».');
+        await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(content, 'instant'));
+        logEvent('teacher.studio_setup', { challenge: activeChallenge.id, length: content.length });
+        return;
+      }
       if (demoBackupRef.current === null) demoBackupRef.current = codeRef.current;
       const mode = action.mode === 'typewriter' ? 'typewriter' : 'instant';
       setNotice('عمرو يعرض مثالاً؛ كودك السابق محفوظ.');
@@ -2179,8 +2204,18 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       editorRef.current?.setEditable(editable);
     } else if (action.type === 'set_stage') {
       const value = Math.max(1, Math.min(stageCount, Number(action.value) || 1));
+      if (isCppFirstWord && modelOnlyRef.current && value !== stageRef.current) attemptsRef.current = 0;
       setStage(value);
       if (typeof action.label === 'string' && action.label.trim()) setSceneTitle(action.label.trim());
+    } else if (action.type === 'set_code_view') {
+      if (isCppFirstWord && modelOnlyRef.current) {
+        const mode = action.mode === 'focus' ? 'focus' : 'full';
+        const focusLines = Array.isArray(action.focusLines)
+          ? action.focusLines.filter((line): line is number => typeof line === 'number' && Number.isFinite(line))
+          : [];
+        editorRef.current?.setCodeView(mode, focusLines);
+        logEvent('teacher.code_view', { mode, focusLines });
+      }
     } else if (action.type === 'annotate_output') {
       const message = typeof action.message === 'string' ? action.message.trim() : '';
       if (message) setOutputDiagnostic({ message, line: typeof action.line === 'number' ? action.line : null });
@@ -2242,10 +2277,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     'highlight_range', 'highlight_text', 'clear_highlights', 'highlight_output', 'spotlight',
     'show_target', 'blur', 'unblur', 'write_code', 'clear_code', 'restore_code', 'run_code',
     'set_editable', 'complete_lesson', 'set_stage', 'annotate_output',
-    'ask_question', 'offer_intervention', 'edit_code',
+    'ask_question', 'offer_intervention', 'edit_code', 'set_code_view',
   ]);
 
-  async function runModelTurn(trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline', options?: { question?: string; execution?: ExecutionResult }): Promise<void> {
+  async function runModelTurn(trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline', options?: { question?: string; execution?: ExecutionResult; answerOptionId?: string }): Promise<void> {
     if (!modelOnlyRef.current) return;
     const turnId = ++modelTurnGenerationRef.current;
     const question = options?.question?.trim();
@@ -2256,12 +2291,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setChatBusy(true);
     modelNextReadyRef.current = false;
     setModelNextReady(false);
+    modelNextLabelRef.current = 'التالي';
+    setModelNextLabel('التالي');
+    const studioMode = isCppFirstWord && modelOnlyRef.current;
     let tourStep = modelTourStepRef.current;
-    if (trigger === 'next' && attemptsRef.current === 0 && modelTourStepRef.current < 5) {
+    if (!studioMode && trigger === 'next' && attemptsRef.current === 0 && modelTourStepRef.current < 5) {
       modelTourStepRef.current += 1;
       tourStep = modelTourStepRef.current;
     }
-    if (trigger === 'run' && modelTourStepRef.current < 5) {
+    if (!studioMode && trigger === 'run' && modelTourStepRef.current < 5) {
       modelTourStepRef.current = 5;
       tourStep = 5;
     }
@@ -2286,10 +2324,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       tourStep,
       ui: { nextAvailable: true, questionInput: true, viewport: typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop' },
       lastActions: lastModelActionsRef.current,
+      ...(studioMode ? { lessonEngine: 'first-word-v2' as const, ...(modelStudioRef.current ? { studio: modelStudioRef.current } : {}) } : {}),
     };
     const response = await driveModelTeacher({
       trigger,
       ...(question ? { question } : {}),
+      ...(studioMode && options?.answerOptionId ? { answerOptionId: options.answerOptionId } : {}),
       challengeBrief: buildModelChallengeBrief(activeChallenge, activeChallenge.starterCode, worldId),
       state,
       history: modelHistoryRef.current.slice(-14),
@@ -2302,11 +2342,16 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     messageRef.current = response.message;
     emotionRef.current = emotion;
     setMessage(response.message, emotion, 'diagnostic');
+    if (studioMode && response.studio && typeof response.studio === 'object') modelStudioRef.current = response.studio;
     modelNextReadyRef.current = response.nextReady === true;
     setModelNextReady(response.nextReady === true);
+    modelNextLabelRef.current = response.nextLabel?.trim() || 'التالي';
+    setModelNextLabel(modelNextLabelRef.current);
     progressRef.current = { sceneId: 'model', stepIndex: modelTurnCountRef.current };
     recentSayingsRef.current = [...recentSayingsRef.current, response.message].slice(-8);
-    useProgressStore.getState().saveSession({
+    // A final studio pass runs complete_lesson below, which clears the saved
+    // session. Do not resurrect that finished session from this pre-action save.
+    if (!useProgressStore.getState().completions[activeChallenge.id]) useProgressStore.getState().saveSession({
       challengeId: activeChallenge.id,
       sceneId: 'model',
       stepIndex: modelTurnCountRef.current,
@@ -2318,8 +2363,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         attempts: attemptsRef.current,
         stage: stageRef.current,
         nextReady: response.nextReady === true,
+        nextLabel: modelNextLabelRef.current,
         history: modelHistoryRef.current.map((entry) => ({ role: entry.role, text: entry.text })),
         lastActions: lastModelActionsRef.current,
+        ...(studioMode && modelStudioRef.current ? { studio: modelStudioRef.current } : {}),
       },
     });
     const actionSnapshot = buildSnapshot();
@@ -2501,8 +2548,13 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (!hydrated || !flagsLoaded) return;
     modelOnlyRef.current = teacherFlag('MODEL_ONLY');
     const persistedState = useProgressStore.getState();
-    const persistedResume = persistedState.sessions?.[activeChallenge.id]
+    const storedResume = persistedState.sessions?.[activeChallenge.id]
       ?? (persistedState.session?.challengeId === activeChallenge.id ? persistedState.session : undefined);
+    const persistedStudio = storedResume?.model?.studio as Record<string, unknown> | undefined;
+    const persistedResume = activeChallenge.id === 'first-word' && storedResume?.sceneId === 'model'
+      && (persistedStudio?.version !== 5 || persistedStudio?.release !== 'guided-opening-2026-12-22' || persistedStudio?.status === 'completed')
+      ? undefined
+      : storedResume;
     if (persistedResume) {
       initialSession.current = persistedResume;
       if (persistedResume.code !== codeRef.current) {
@@ -2842,6 +2894,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           ? Math.max(0, Math.min(5, saved.tourStep))
           : Math.max(0, Math.min(5, (resumeModel.stepIndex ?? 1) - 1));
         attemptsRef.current = Math.max(0, saved?.attempts ?? 0);
+        modelStudioRef.current = saved?.studio && typeof saved.studio === 'object' ? saved.studio : null;
         modelHistoryRef.current = Array.isArray(saved?.history)
           ? saved.history.filter((entry): entry is { role: 'teacher' | 'student'; text: string } => (
             Boolean(entry) && (entry.role === 'teacher' || entry.role === 'student') && typeof entry.text === 'string'
@@ -2852,9 +2905,21 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         if (typeof saved?.stage === 'number' && saved.stage >= 1) {
           stageRef.current = saved.stage;
           setStage(saved.stage);
+          if (isCppFirstWord && modelStudioRef.current) {
+            const titles = ['التمهيد', 'شغّل البرنامج', 'غيّر النص المطبوع', 'كل كلمة في سطر', 'أصلِح خطأً صغيرًا', 'اكتب ثلاثة أسطر'];
+            setSceneTitle(titles[saved.stage] ?? activeChallenge.title);
+          }
+        }
+        if (isCppFirstWord && modelStudioRef.current) {
+          const beat = modelStudioRef.current.beat;
+          const onboardingFocus = typeof beat === 'string' && ['welcome', 'editor', 'run', 'result', 'anatomy'].includes(beat);
+          const overview = beat === 'map';
+          requestAnimationFrame(() => editorRef.current?.setCodeView(onboardingFocus ? 'focus' : 'full', onboardingFocus || overview ? [5] : []));
         }
         modelNextReadyRef.current = saved?.nextReady === true;
         setModelNextReady(saved?.nextReady === true);
+        modelNextLabelRef.current = typeof saved?.nextLabel === 'string' && saved.nextLabel.trim() ? saved.nextLabel.trim().slice(0, 40) : 'التالي';
+        setModelNextLabel(modelNextLabelRef.current);
         emotionRef.current = resumeModel.emotion ?? 'encouraging';
         messageRef.current = resumeModel.message ?? '';
         if (resumeModel.message) {
@@ -2868,9 +2933,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         modelTurnCountRef.current = 0;
         modelTourStepRef.current = 0;
         attemptsRef.current = 0;
+        modelStudioRef.current = null;
         lastModelActionsRef.current = [];
         modelNextReadyRef.current = false;
         setModelNextReady(false);
+        modelNextLabelRef.current = 'التالي';
+        setModelNextLabel('التالي');
         logEvent('challenge.start', { challenge: activeChallenge.id, title: activeChallenge.title, scene: 'model', restored: false, modelOnly: true });
         useProgressStore.getState().recordActivity();
         void runModelTurn('start').catch(() => undefined);
@@ -2967,8 +3035,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           attempts: attemptsRef.current,
           stage: stageRef.current,
           nextReady: modelNextReadyRef.current,
+          nextLabel: modelNextLabelRef.current,
           history: modelHistoryRef.current.map((entry) => ({ role: entry.role, text: entry.text })),
           lastActions: lastModelActionsRef.current,
+          ...(modelStudioRef.current ? { studio: modelStudioRef.current } : {}),
         },
       } : {}),
     });
@@ -3184,6 +3254,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const answerQuickCheck = (option: QuickCheckOption) => {
     const question = quickCheck;
     if (!question) return;
+    if (isCppFirstWord && modelOnlyRef.current && question.id.startsWith('model-question-')) {
+      // Studio prediction is not a graded quiz. Record only the selected id;
+      // the independent model examiner compares it with the original output.
+      logEvent('prediction.recorded', { question: question.id, option: option.id });
+      setQuickCheck(null);
+      void runModelTurn('answer', { answerOptionId: option.id }).catch(() => undefined);
+      return;
+    }
     logEvent('quick_check.answer', { question: question.id, option: option.id, correct: option.correct === true, misconception: option.misconception_id });
     const correct = option.correct === true;
     observerRef.current?.recordMastery(question.concept, correct, option.misconception_id);
@@ -3365,7 +3443,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     7: 'أضف سطراً ثانياً يطبع جملة جديدة.',
     8: 'ارسم مثلث النجوم بالمسافات الصحيحة.',
   };
-  const taskLabel = taskLabels[stage] ?? 'تابع المهمة الحالية بيدك.';
+  const firstWordStudioTaskLabels: Record<number, string> = {
+    1: 'اضغط «تشغيل» وشاهد الناتج من دون تعديل الكود.',
+    2: 'غيّر النص بين علامتي التنصيص في السطر 5 إلى تحية من اختيارك ثم شغّل.',
+    3: 'توقّع ما سيظهر، شغّل الكود، ثم اجعل Good وMorning في سطرين مستقلين.',
+    4: 'أصلِح الخطأ في السطر 5 ثم شغّل البرنامج لتظهر Welcome.',
+    5: 'اكتب أوامر طباعة ثلاثة أسطر قصيرة من اختيارك داخل main.',
+  };
+  const taskLabel = (isCppFirstWord && modelOnlyRef.current ? firstWordStudioTaskLabels[stage] : taskLabels[stage]) ?? 'تابع المهمة الحالية بيدك.';
   const teacherExpanded = Boolean(spotlight) || (!keyboardOpen && waiting?.event === 'run');
   const coachLayout = keyboardOpen ? 'keyboard-compact' : interaction ? 'interaction' : teacherExpanded ? 'expanded' : 'docked';
 
@@ -3482,6 +3567,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           onHide={() => setTeacherVisible(false)}
           onShow={() => setTeacherVisible(true)}
           nextAlwaysAvailable={modelOnlyRef.current && modelNextReady}
+          nextLabel={modelNextLabel}
           openSheetSignal={modelSheetSignal}
           onDontUnderstand={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); requestSimplerHelp(); }}
         />

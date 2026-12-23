@@ -9,6 +9,7 @@ interface CoachActionsProps {
   nextDisabled?: boolean;
   nextDisabledHint?: string;
   nextAvailable?: boolean;
+  nextLabel?: string;
   menu?: ReactNode;
   onPrevious: () => void;
   onNext: () => void;
@@ -17,7 +18,7 @@ interface CoachActionsProps {
   onRetry: () => void;
 }
 
-export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = false, nextDisabledHint, nextAvailable = false, menu, onPrevious, onNext, onReveal, onHint, onRetry }: CoachActionsProps) {
+export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = false, nextDisabledHint, nextAvailable = false, nextLabel = 'التالي', menu, onPrevious, onNext, onReveal, onHint, onRetry }: CoachActionsProps) {
   const disabled = status === 'thinking';
   const runPending = nextDisabled && status === 'awaiting_task';
   const previous = canGoBack && ['awaiting_next', 'idle', 'error'].includes(status);
@@ -35,7 +36,7 @@ export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = 
             : undefined;
     primary = (
       <button type="button" className="coach-primary teacher-next" onClick={status === 'speaking' && onReveal ? onReveal : onNext} title={title} disabled={runPending}>
-        {status === 'speaking' ? 'أكمل الشرح' : 'التالي'}<ChevronLeft size={18} aria-hidden="true" />
+        {status === 'speaking' ? 'أكمل الشرح' : nextLabel}<ChevronLeft size={18} aria-hidden="true" />
       </button>
     );
   }
@@ -43,7 +44,7 @@ export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = 
   if (!primary && nextAvailable) {
     primary = (
       <button type="button" className="coach-primary teacher-next" onClick={onNext} title="متابعة الدرس">
-        {status === 'speaking' ? 'أكمل الشرح' : 'التالي'}<ChevronLeft size={18} aria-hidden="true" />
+        {status === 'speaking' ? 'أكمل الشرح' : nextLabel}<ChevronLeft size={18} aria-hidden="true" />
       </button>
     );
   }

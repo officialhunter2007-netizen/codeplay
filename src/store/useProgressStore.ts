@@ -23,8 +23,10 @@ export interface SavedSession {
     attempts?: number;
     stage?: number;
     nextReady?: boolean;
+    nextLabel?: string;
     history?: Array<{ role: string; text: string }>;
     lastActions?: string[];
+    studio?: Record<string, unknown>;
   };
   updatedAt: string;
 }

@@ -143,6 +143,22 @@ function isCompleteCodeToken(token: string): boolean {
   return completeCodeTokenPattern.test(token);
 }
 
+/**
+ * Claude often quotes a short code fragment with Arabic guillemets, e.g.
+ * `«";»`, `«"»`, or `«"Good"»`. Those are code, not Arabic prose: render the
+ * content as an LTR chip and drop the prose quotes around it. Mixed fragments
+ * are accepted only when their non-string part is ASCII, so ordinary Arabic
+ * words inside «...» stay prose.
+ */
+function isGuillemetQuotedCode(content: string): boolean {
+  const trimmed = content.trim();
+  if (!trimmed || /[\r\n]/.test(trimmed)) return false;
+  const outsideStringLiterals = trimmed.replace(/"(?:[^"\\\n]|\\.)*"/g, '""');
+  if (/[\u0600-\u06FF]/.test(outsideStringLiterals)) return false;
+  if (!/^[\x20-\x7E]+$/.test(outsideStringLiterals)) return false;
+  return /[A-Za-z0-9_<>={}\[\]();"'`:,.!?+\-*/%&|#]/.test(trimmed);
+}
+
 function trailingPartialStart(text: string): number | null {
   const firstPossibleStart = Math.max(0, text.length - longestTokenLength);
   const completeTokens = Array.from(text.matchAll(new RegExp(codeTokenSource, 'g')));
@@ -201,12 +217,29 @@ function parseTeacherText(text: string, deferPartial: boolean): TeacherTextPart[
   };
 
   const pushPlain = (value: string, start: number) => {
-    let plainCursor = 0;
+    const tokens: Array<{ index: number; text: string; start: number; end: number }> = [];
+    const quotedRanges: Array<{ from: number; to: number }> = [];
+    for (const match of value.matchAll(/«([^«»\n]{1,120})»/g)) {
+      const content = match[1] ?? '';
+      if (!isGuillemetQuotedCode(content)) continue;
+      const from = match.index;
+      const to = from + match[0].length;
+      quotedRanges.push({ from, to });
+      tokens.push({ index: from, text: content, start: from + 1, end: to });
+    }
     for (const match of value.matchAll(new RegExp(codeTokenSource, 'g'))) {
-      const index = match.index;
-      if (index > plainCursor) pushPart('text', value.slice(plainCursor, index), start + plainCursor);
-      pushPart('code', match[0], start + index);
-      plainCursor = index + match[0].length;
+      const from = match.index;
+      const to = from + match[0].length;
+      if (quotedRanges.some((range) => from >= range.from && from < range.to)) continue;
+      tokens.push({ index: from, text: match[0], start: from, end: to });
+    }
+    tokens.sort((left, right) => left.index - right.index);
+    let plainCursor = 0;
+    for (const token of tokens) {
+      if (token.index < plainCursor) continue;
+      if (token.index > plainCursor) pushPart('text', value.slice(plainCursor, token.index), start + plainCursor);
+      pushPart('code', token.text, start + token.start, false, start + token.end);
+      plainCursor = token.end;
     }
     if (plainCursor < value.length) pushPart('text', value.slice(plainCursor), start + plainCursor);
   };
