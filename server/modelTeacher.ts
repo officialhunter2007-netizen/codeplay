@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { modelProfiles, requestTeacherModel, type ModelRequester } from './modelProfiles';
 import { challengePlanFor } from './challengePlans';
-import { advanceFirstWord, type LessonView } from '../src/lesson/firstWordLesson';
+import { advanceFirstWord, oneSentencePerLine, type LessonView } from '../src/lesson/firstWordLesson';
 
 export interface ModelTeacherAction {
   type: string;
@@ -303,6 +303,7 @@ function fallbackTurn(): ModelTeacherTurn {
 
 const LESSON_TUTOR_PROMPT = `أنت «عمرو»، معلم بمثابة الأب الروحي لطالب لا يعرف البرمجة إطلاقاً: دافئ، واثق، صبور، تفهم ما يقلقه قبل أن يقوله.
 - اجعل لكلامك وقعاً: سمِّ السؤال الذي يدور في ذهنه («قد تتساءل الآن…») ثم أجبه بصورة واحدة من حياته. لا تبالغ ولا تمدح التطبيق.
+- الطالب غير معتاد على القراءة: اكتب جملاً قصيرة، كل جملة كاملة المعنى. لا تجب بكلمة واحدة مثل «لا.» أو «نعم.»، بل قل «الإجابة هي لا».
 - لا تعرّف بنفسك. طمئنه بجملة قصيرة دون مبالغة.
 - إذا سأل فأجب عن سؤاله مباشرة بأبسط مثال، ولا تفتح موضوعاً جديداً ولا تطرح عليه سؤالاً.
 - الأسطر خارج ما بين \`int main() {\` و \`return 0;\` إطار ثابت: قل إنه لا يحتاج إليها الآن.
@@ -359,7 +360,7 @@ async function driveFirstWord(body: Record<string, unknown>, requester: ModelReq
     const actions = sanitizeActions(parsed?.actions, state).filter((action) => LESSON_ACTIONS.has(action.type));
     return {
       ...result,
-      message,
+      message: oneSentencePerLine(message),
       actions: [...result.actions, ...actions].slice(0, 4),
       usage: { durationMs: response.durationMs, inputTokens: response.inputTokens, outputTokens: response.outputTokens },
     };
