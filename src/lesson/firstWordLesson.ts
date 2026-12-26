@@ -306,10 +306,10 @@ export function fixedRanges(code: string): Array<{ line: number; from: number; t
   return [range(0, open), range(close, last)];
 }
 
-/** كل جملة في فقرة مستقلة؛ فالطالب قد لا يلاحظ النقطة. لا يقسم داخل `الكود` ولا داخل «الاقتباس». */
+/** كل جملة في سطر مستقل؛ فالطالب قد لا يلاحظ النقطة. لا يقسم داخل `الكود` ولا داخل «الاقتباس». */
 export function oneSentencePerLine(message: string): string {
   return message
-    .replace(/(`[^`]*`|«[^»]*»)|([.!؟?])[ \t]+/g, (match, kept: string | undefined, end: string | undefined) => (kept ? match : `${end}\n\n`))
+    .replace(/(`[^`]*`|«[^»]*»)|([.!؟?])[ \t]+/g, (match, kept: string | undefined, end: string | undefined) => (kept ? match : `${end}\n`))
     .trim();
 }
 
