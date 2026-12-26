@@ -53,7 +53,7 @@ import { streamDirector, type DirectorAction } from '../engine/director';
 import { driveModelTeacher, buildModelChallengeBrief, type ModelTeacherAction, type ModelTeacherHistoryEntry } from '../engine/modelTeacher';
 import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
-import { FIRST_WORD_STAGE_COUNT, PROJECT_LINES, type LessonProgress } from '../lesson/firstWordLesson';
+import { FIRST_WORD_STAGE_COUNT, PROJECT_LINES, PROJECT_TARGET, type LessonProgress } from '../lesson/firstWordLesson';
 import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
 import { bugBanks, questionBanks } from '../packs/cpp/curriculum/checks';
@@ -2881,9 +2881,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       editorRef.current?.setEditable(true);
       const resume = persistedResume ?? initialSession.current;
       // جلسة قديمة للتحدي الأول بلا سجل مراحل تبدأ من جديد.
-      const resumeModel = resume?.sceneId === 'model' && (!isCppFirstWord || resume.model?.lesson) ? resume : undefined;
+      const resumeModel = resume?.sceneId === 'model' && (!isCppFirstWord || resume.model?.lesson?.v === 2) ? resume : undefined;
       lessonRef.current = resumeModel?.model?.lesson ?? null;
-      setLessonTarget(lessonRef.current?.step === 'project' && !lessonRef.current.passed ? PROJECT_LINES.join('\n') : undefined);
+      setLessonTarget(lessonRef.current?.step === 'project' && !lessonRef.current.passed ? PROJECT_TARGET : undefined);
       if (resumeModel) {
         const saved = resumeModel.model;
         modelTurnCountRef.current = Math.max(0, resumeModel.stepIndex ?? 0);

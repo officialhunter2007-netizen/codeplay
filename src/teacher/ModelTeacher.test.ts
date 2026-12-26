@@ -145,7 +145,7 @@ describe('model-only teacher driver', () => {
       captured = user;
       return { text: JSON.stringify({ message: 'ready', actions: [] }), inputTokens: 1, outputTokens: 1, durationMs: 1 };
     };
-    const lesson = { v: 1, step: 'cout_task' };
+    const lesson = { v: 2, step: 'name_task' };
     await driveModelTeacher({ trigger: 'question', question: 'ما معنى cout؟', lesson, challengeBrief: { id: 'first-word' }, state: { code: 'x' }, history: [] }, call);
     expect(captured).toContain('<challenge_plan>');
     expect(captured).toContain('المرحلة 10: التحقق من الفهم');
