@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { LessonProgress } from '../lesson/firstWordLesson';
 import { initialStudentCard, type StudentCard } from '../engine/StudentObserver';
 import { logEvent } from '../engine/telemetry';
 import type { Emotion } from '../types/scene';
@@ -25,6 +26,7 @@ export interface SavedSession {
     nextReady?: boolean;
     history?: Array<{ role: string; text: string }>;
     lastActions?: string[];
+    lesson?: LessonProgress;
   };
   updatedAt: string;
 }

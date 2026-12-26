@@ -1,4 +1,5 @@
 import { telemetrySessionId } from './telemetry';
+import type { LessonProgress, LessonView } from '../lesson/firstWordLesson';
 import type { Challenge, ExecutionResult, Scene } from '../types/scene';
 
 export interface ModelTeacherAction {
@@ -38,6 +39,8 @@ export interface ModelTeacherRequest {
   challengeBrief: Record<string, unknown>;
   state: ModelTeacherState;
   history: ModelTeacherHistoryEntry[];
+  lesson?: LessonProgress | null;
+  answer?: { questionId: string; optionId: string };
 }
 
 export interface ModelTeacherResponse {
@@ -47,6 +50,7 @@ export interface ModelTeacherResponse {
   usage?: { durationMs: number; inputTokens: number; outputTokens: number };
   nextReady?: boolean;
   fallback?: boolean;
+  lesson?: LessonView;
 }
 
 function summarizeCheck(condition: unknown, depth = 0): unknown {
@@ -84,6 +88,8 @@ function summarizeCheck(condition: unknown, depth = 0): unknown {
 }
 
 export function buildModelChallengeBrief(challenge: Challenge, starterCode: string, language: string): Record<string, unknown> {
+  // التحدي الأول يديره مدير المراحل؛ لا تُرسل المشاهد القديمة المتعارضة معه.
+  if (challenge.id === 'first-word') return { language, id: challenge.id, title: challenge.title };
   return {
     language,
     id: challenge.id,
@@ -128,6 +134,7 @@ export async function driveModelTeacher(request: ModelTeacherRequest): Promise<M
       nextReady: data.nextReady === true,
       ...(data.usage ? { usage: data.usage } : {}),
       ...(data.fallback ? { fallback: true } : {}),
+      ...(data.lesson ? { lesson: data.lesson } : {}),
     };
   } catch {
     return {

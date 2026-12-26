@@ -1439,3 +1439,40 @@
 .output-panel .output-truncation-note {
   color: var(--output-muted);
 }
+
+.output-stack.has-target {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.lesson-target {
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed currentColor;
+  border-radius: var(--radius-md);
+}
+
+.lesson-target pre {
+  margin: var(--space-1) 0 0;
+  text-align: left;
+  white-space: pre-wrap;
+  font-family: var(--font-code);
+  font-size: var(--font-code-size);
+}
+
+/* على الشاشات الضيقة يبقى للمحرر أكبر مساحة: لا لوحة نتيجة فارغة أثناء الكتابة. */
+@media (max-width: 1023px) {
+  .lesson-workspace:has(.output-stack.has-target) {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  .output-stack.has-target {
+    grid-template-rows: auto minmax(120px, 18dvh);
+  }
+
+  .output-stack.has-target.is-idle {
+    grid-template-rows: auto;
+  }
+
+  .output-stack.has-target.is-idle > .output-panel {
+    display: none;
+  }
+}

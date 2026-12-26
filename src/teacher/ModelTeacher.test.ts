@@ -134,20 +134,21 @@ describe('model-only teacher driver', () => {
       state: { code: 'int main() { return 0; }', execution: { ok: true } }, history: [],
     }, call);
     expect(turn.actions.some((action) => action.type === 'complete_lesson')).toBe(false);
-    expect(turn.nextReady).toBe(false);
+    // لا سجل مراحل بعد: يبدأ من الترحيب ولا يكمل شيئاً.
+    expect(turn.lesson?.complete).toBeUndefined();
+    expect(turn.lesson?.stage).toBe(1);
   });
 
-  it('loads the complete first-word plan into the model context without truncation', async () => {
+  it('loads the first-word plan into the model context without truncation', async () => {
     let captured = '';
     const call: ModelRequester = async (_system, user) => {
       captured = user;
       return { text: JSON.stringify({ message: 'ready', actions: [] }), inputTokens: 1, outputTokens: 1, durationMs: 1 };
     };
-    await driveModelTeacher({ trigger: 'start', challengeBrief: { id: 'first-word' }, state: { code: 'x' }, history: [] }, call);
+    const lesson = { v: 1, step: 'cout_task' };
+    await driveModelTeacher({ trigger: 'question', question: 'ما معنى cout؟', lesson, challengeBrief: { id: 'first-word' }, state: { code: 'x' }, history: [] }, call);
     expect(captured).toContain('<challenge_plan>');
-    expect(captured).toContain('المرحلة 9: التقييم الختامي');
-    expect(captured).toContain('شروط `complete_lesson`');
-    expect(captured.length).toBeGreaterThan(12_000);
+    expect(captured).toContain('المرحلة 10: التحقق من الفهم');
   });
 
   it('allows scoped edit_code and blocks whole-code write_code during consent', async () => {
@@ -171,8 +172,8 @@ describe('model-only teacher driver', () => {
     const brief = buildModelChallengeBrief(firstWordChallenge, firstWordChallenge.starterCode, 'cpp');
     const serialized = JSON.stringify(brief);
     expect(brief.title).toBe(firstWordChallenge.title);
-    expect(serialized).toContain('أول كلمة');
-    expect(serialized).toContain('notes');
+    // لا تُرسل مشاهد التحدي الأول القديمة إلى النموذج.
+    expect(serialized).not.toContain('scenes');
     expect(serialized).not.toContain('referenceCode');
     expect(serialized.length).toBeLessThan(30_000);
   });
