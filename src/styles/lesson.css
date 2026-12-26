@@ -1476,3 +1476,6 @@
     display: none;
   }
 }
+
+/* الإطار الثابت في التحدي الأول: باهت حتى يتركز النظر على مكان الكتابة. */
+.is-staged-lesson .cm-locked-range, .is-staged-lesson .cm-locked-range * { opacity: .45; }

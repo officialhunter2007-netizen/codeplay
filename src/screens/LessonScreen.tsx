@@ -53,7 +53,7 @@ import { streamDirector, type DirectorAction } from '../engine/director';
 import { driveModelTeacher, buildModelChallengeBrief, type ModelTeacherAction, type ModelTeacherHistoryEntry } from '../engine/modelTeacher';
 import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
-import { FIRST_WORD_STAGE_COUNT, PROJECT_LINES, type LessonProgress } from '../lesson/firstWordLesson';
+import { FIRST_WORD_STAGE_COUNT, fixedRanges, PROJECT_LINES, type LessonProgress } from '../lesson/firstWordLesson';
 import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
 import { bugBanks, questionBanks } from '../packs/cpp/curriculum/checks';
@@ -2248,6 +2248,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     'ask_question', 'offer_intervention', 'edit_code',
   ]);
 
+  /** يقفل أسطر الإطار الثابت في درس المراحل ويُظهرها باهتة. */
+  function lockFixedLines() {
+    const editor = editorRef.current;
+    if (editor && lessonRef.current) editor.lockRanges(fixedRanges(editor.getCode()));
+  }
+
   async function runModelTurn(trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline', options?: { question?: string; execution?: ExecutionResult; answer?: { questionId: string; optionId: string } }): Promise<void> {
     if (!modelOnlyRef.current) return;
     const wasNextReady = modelNextReadyRef.current;
@@ -2323,6 +2329,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         resultRef.current = null;
         await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(nextCode, 'instant'));
       }
+      lockFixedLines();
     }
     const emotion = (['encouraging', 'thinking', 'empathetic', 'proud', 'playful', 'welcome', 'calm'].includes(response.emotion) ? response.emotion : 'encouraging') as Emotion;
     modelHistoryRef.current = [...modelHistoryRef.current, { role: 'teacher' as const, text: response.message }].slice(-14);
@@ -2910,6 +2917,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           setRawMessage(resumeModel.message);
           setEmotion(emotionRef.current);
         }
+        lockFixedLines();
         logEvent('challenge.start', { challenge: activeChallenge.id, title: activeChallenge.title, scene: 'model', restored: true, modelOnly: true, resumedTurn: modelTurnCountRef.current, tourStep: modelTourStepRef.current });
         useProgressStore.getState().recordActivity();
       } else {
@@ -3163,6 +3171,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (runningRef.current || lessonActionsLockedNow()) return;
     await editorRef.current?.setCode(lessonRef.current?.baseCode ?? activeChallenge.starterCode, 'instant');
     editorRef.current?.unlockRanges();
+    lockFixedLines();
     editorRef.current?.unblur();
     editorRef.current?.clearHighlights();
     resultRef.current = null;
@@ -3424,7 +3433,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const coachLayout = keyboardOpen ? 'keyboard-compact' : interaction ? 'interaction' : teacherExpanded ? 'expanded' : 'docked';
 
   return (
-    <div className={`lesson-screen${keyboardOpen ? ' is-keyboard-open' : ''}${studentTyping ? ' is-student-typing' : ''}`} data-world={worldId}>
+    <div className={`lesson-screen${keyboardOpen ? ' is-keyboard-open' : ''}${studentTyping ? ' is-student-typing' : ''}${lessonTaskLabel ? ' is-staged-lesson' : ''}`} data-world={worldId}>
       <header className="lesson-topbar">
         <div className="lesson-topbar-side">
           <button className="lesson-back" onClick={exitLesson} aria-label={ar.back}><ArrowRight size={19} /><span>{ar.back}</span></button>

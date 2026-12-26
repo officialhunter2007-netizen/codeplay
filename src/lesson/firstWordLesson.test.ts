@@ -29,7 +29,7 @@ function reachProject() {
   start();
   for (let i = 0; i < 5; i += 1) send('next');
   pick('b');
-  run('Hello'); send('next'); send('next');
+  run('Hello'); send('next'); send('next'); send('next');
   run('Welcome', line('"Welcome"')); send('next'); send('next');
   run('My First Program', line('"My First Program"')); send('next'); send('next');
   run('', BROKEN_PROGRAM, false);
@@ -54,7 +54,7 @@ describe('مدير مراحل التحدي الأول', () => {
     expect(turn.lesson.question?.id).toBe('meaning');
     send('next');
     expect(step()).toBe('meaning_question');
-    pick('b'); run('Hello'); send('next'); send('next');
+    pick('b'); run('Hello'); send('next'); send('next'); send('next');
     expect(step()).toBe('cout_task');
     send('next');
     expect(step()).toBe('cout_task');

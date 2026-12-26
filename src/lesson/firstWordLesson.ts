@@ -23,7 +23,7 @@ export const PROJECT_LINES = ['My First C++ Program', 'I can print text', 'I can
 
 export type LessonStepId =
   | 'welcome' | 'env_editor' | 'env_run' | 'env_output' | 'meaning' | 'meaning_question'
-  | 'first_run' | 'cout_intro' | 'cout_task' | 'quotes_intro' | 'arrows_task'
+  | 'first_run' | 'fixed_lines' | 'cout_intro' | 'cout_task' | 'quotes_intro' | 'arrows_task'
   | 'semi_intro' | 'semi_break' | 'semi_fix' | 'multi_intro' | 'multi_task'
   | 'endl_intro' | 'endl_task' | 'project' | 'quiz' | 'done';
 
@@ -99,7 +99,7 @@ const spot = (target: string): LessonAction => ({ type: 'spotlight', target });
 const STEPS: Record<LessonStepId, Step> = {
   welcome: {
     stage: 1, kind: 'info', next: 'env_editor', code: HELLO_PROGRAM, taskLabel: 'اضغط «التالي» لنبدأ.',
-    say: 'أهلاً بك! اليوم ستجعل الكمبيوتر يكتب كلمات على الشاشة. ستفعل ذلك بلغة اسمها C++، وهي لغة نكتب بها أوامر للكمبيوتر. لا تحتاج إلى أي معرفة سابقة. اضغط «التالي».',
+    say: 'أهلاً بك في أول يوم لك مع البرمجة. بعد دقائق ستكتب بيدك كلمات يعرضها الكمبيوتر على الشاشة. لا تحتاج إلى أي خبرة، ولا يوجد هنا سؤال سخيف ولا خطأ يُخيف: سأشرح لك كل شيء في وقته. اضغط «التالي».',
   },
   env_editor: {
     stage: 2, kind: 'info', next: 'env_run', taskLabel: 'تعرّف على المحرر.', actions: [spot('editor')],
@@ -107,7 +107,7 @@ const STEPS: Record<LessonStepId, Step> = {
   },
   env_run: {
     stage: 2, kind: 'info', next: 'env_output', taskLabel: 'تعرّف على زر التشغيل.', actions: [spot('run_button')],
-    say: 'هذا زر «تشغيل». عندما تضغطه ينفذ الكمبيوتر ما هو مكتوب في المحرر. لا تضغطه الآن. اضغط «التالي».',
+    say: 'هذا زر «تشغيل». عندما تضغطه ينفذ الكمبيوتر ما هو مكتوب في المحرر. اطمئن، لا يمكنك أن تفسد شيئاً بالضغط عليه، لكن انتظر قليلاً. اضغط «التالي».',
   },
   env_output: {
     stage: 2, kind: 'info', next: 'meaning', taskLabel: 'تعرّف على مربع النتيجة.', actions: [spot('output'), { type: 'highlight_output' }],
@@ -122,25 +122,29 @@ const STEPS: Record<LessonStepId, Step> = {
     say: 'سؤال واحد صغير. اختر إجابة من البطاقة.',
   },
   first_run: {
-    stage: 4, kind: 'run', next: 'cout_intro', code: HELLO_PROGRAM, taskLabel: 'اضغط «تشغيل» وشاهد النتيجة.', skill: 'run-program',
+    stage: 4, kind: 'run', next: 'fixed_lines', code: HELLO_PROGRAM, taskLabel: 'اضغط «تشغيل» وشاهد النتيجة.', skill: 'run-program',
     successActions: [mark('cout')],
     actions: [spot('run_button')],
     say: 'كتبت لك في المحرر كوداً جاهزاً، ولا تحتاج إلى فهمه الآن. اضغط زر «تشغيل»، ثم انظر إلى مربع «النتيجة».',
     task: 'اضغط زر «تشغيل» دون تغيير أي شيء.',
-    success: 'أحسنت! ظهرت كلمة `Hello` في مربع «النتيجة». الذي طلب إظهارها هو السطر رقم 5 في المحرر. باقي الأسطر نتركها كما هي ولا تحتاج إلى فهمها الآن. اضغط «التالي».',
+    success: 'أحسنت، هذا أول برنامج تشغّله! ظهرت كلمة `Hello` في مربع «النتيجة»، والذي طلب إظهارها هو السطر رقم 5. اضغط «التالي».',
     help: [
       'اضغط الزر المكتوب عليه «تشغيل»، مرة واحدة.',
       'إن كنت غيّرت شيئاً في المحرر، فاضغط «إعادة الضبط» ثم «تشغيل».',
     ],
   },
+  fixed_lines: {
+    stage: 4, kind: 'info', next: 'cout_intro', taskLabel: 'مكانك بين int main() و return 0.',
+    say: 'أعرف ما قد يدور في بالك: «ما كل هذه الأسطر؟». الأسطر الباهتة إطار ثابت يحتاجه كل برنامج هنا، لن تغيّرها ولا تحتاج إلى فهمها الآن. ركّز فقط على ما بين السطر `int main() {` والسطر `return 0;`، فهذا مكانك أنت. اضغط «التالي».',
+  },
   cout_intro: {
     stage: 5, kind: 'info', next: 'cout_task', taskLabel: 'تعرّف على cout.', actions: [mark('cout')],
-    say: 'انظر إلى السطر رقم 5. أوله كلمة `cout`، ومعناها هنا: «اعرض على الشاشة». لذلك عرض هذا السطر كلمة `Hello`. اضغط «التالي».',
+    say: 'انظر إلى السطر رقم 5. أوله كلمة `cout`، ومعناها: «اعرض على الشاشة». ربما تسأل: هل أحتاج إلى إتقان الإنجليزية؟ لا، هي كلمات قليلة سنتعلمها واحدة واحدة. اضغط «التالي».',
   },
   cout_task: {
     stage: 5, kind: 'run', next: 'quotes_intro', taskLabel: 'اعرض كلمة Welcome.', skill: 'cout',
     actions: [mark('Hello')],
-    say: 'دورك الآن. في السطر رقم 5 امسح كلمة `Hello` واكتب مكانها `Welcome`. لا تمسح أي شيء آخر. ثم اضغط «تشغيل».',
+    say: 'دورك الآن. في السطر رقم 5 امسح كلمة `Hello` واكتب مكانها `Welcome`، ولا تمسح أي شيء آخر، ثم اضغط «تشغيل». ولو أخطأت فلا تقلق، زر «إعادة الضبط» يعيد الكود كما كان.',
     task: 'في السطر 5 بدّل كلمة Hello إلى Welcome، ثم اضغط «تشغيل».',
     success: 'أحسنت! ظهرت كلمة `Welcome`. إذن أنت من يختار الكلمة التي تظهر. اضغط «التالي».',
     help: [
@@ -173,12 +177,12 @@ const STEPS: Record<LessonStepId, Step> = {
   },
   semi_break: {
     stage: 7, kind: 'run', next: 'semi_fix', code: BROKEN_PROGRAM, taskLabel: 'شغّل الكود الناقص ولاحظ.',
-    say: 'سنجرّب ماذا يحدث لو نسيناها. حذفتُ العلامة `;` من آخر السطر رقم 5 عمداً. لا تصلح شيئاً الآن، فقط اضغط «تشغيل».',
+    say: 'ربما تسأل: ماذا لو نسيت هذه العلامة؟ سنجرّب معاً، ولن ينكسر شيء. حذفتُ `;` من آخر السطر رقم 5 عمداً، فلا تصلح شيئاً الآن، فقط اضغط «تشغيل».',
     task: 'لا تغيّر شيئاً، واضغط «تشغيل».',
   },
   semi_fix: {
     stage: 7, kind: 'run', next: 'multi_intro', taskLabel: 'أصلح الخطأ ثم شغّل.', skill: 'semicolon',
-    say: 'ظهرت في مربع «النتيجة» رسالة خطأ، وهذا ما أردناه. السبب أن العلامة `;` ناقصة. اكتب `;` في آخر السطر رقم 5، ثم اضغط «تشغيل».',
+    say: 'ظهرت في مربع «النتيجة» رسالة خطأ. لا تقلق من شكلها ولا تحتاج إلى قراءتها كلها، فكل مبرمج يراها يومياً. سببها هنا أن `;` ناقصة: اكتبها في آخر السطر رقم 5، ثم اضغط «تشغيل».',
     task: 'اكتب ; في آخر السطر 5، ثم اضغط «تشغيل».',
     success: 'أحسنت! أصلحت أول خطأ بنفسك، وعاد الكود يعمل. اضغط «التالي».',
     help: [
@@ -232,7 +236,7 @@ const STEPS: Record<LessonStepId, Step> = {
       'اكتب الآن أمراً واحداً فقط يعرض `My First C++ Program`.',
     ],
   },
-  quiz: { stage: 10, kind: 'question', next: 'done', taskLabel: 'أجب عن الأسئلة.', say: 'أربعة أسئلة قصيرة. تنجح إذا أجبت عن ثلاثة منها إجابة صحيحة.' },
+  quiz: { stage: 10, kind: 'question', next: 'done', taskLabel: 'أجب عن الأسئلة.', say: 'قبل أن نحتفل، أربعة أسئلة قصيرة عن أشياء جربتها بيدك، لا مفاجآت فيها. تنجح إذا أجبت عن ثلاثة منها إجابة صحيحة.' },
   done: {
     stage: 10, kind: 'done', taskLabel: 'أكملت التحدي.',
     say: 'رائع! أكملت التحدي الأول. تعلمت أن تعرض الكلمات على الشاشة، وأن تكتب أكثر من أمر، وأن تصلح خطأ.',
@@ -287,6 +291,19 @@ export function readLessonProgress(value: unknown): LessonProgress | null {
     baseCode: typeof raw.baseCode === 'string' ? raw.baseCode.slice(0, 5000) : HELLO_PROGRAM,
     quiz: { queue: ids(raw.quiz?.queue), correct: ids(raw.quiz?.correct), missed: ids(raw.quiz?.missed) },
   };
+}
+
+/** الإطار الثابت: من أول الملف إلى `int main() {`، ومن `return 0;` إلى آخره. */
+export function fixedRanges(code: string): Array<{ line: number; from: number; to: number; endLine: number }> {
+  const lines = code.split('\n');
+  const open = lines.findIndex((text) => /\bint\s+main\s*\(/.test(text));
+  let close = -1;
+  let last = lines.length - 1;
+  lines.forEach((text, index) => { if (/^\s*return\s+0\s*;/.test(text)) close = index; });
+  while (last > 0 && !lines[last].trim()) last -= 1;
+  if (open < 0 || close <= open) return [];
+  const range = (first: number, end: number) => ({ line: first + 1, from: 1, endLine: end + 1, to: lines[end].length + 1 });
+  return [range(0, open), range(close, last)];
 }
 
 // ---------- فحص الأدلة ----------
@@ -502,7 +519,7 @@ export function advanceFirstWord(saved: unknown, event: LessonEvent): LessonTurn
       if (step.next && (step.kind === 'info' || (step.kind === 'run' && progress.passed))) return enter(progress, step.next);
       return repeat(progress);
     case 'question':
-      return reply(progress, `سؤال جيد. لا أستطيع الإجابة عنه الآن، لكن مهمتك الحالية: ${step.task ?? step.taskLabel}`, {
+      return reply(progress, `سؤال في مكانه. لا تحتاج إلى جوابه لتكمل هذه الخطوة، فاطمئن. ${step.task ? `مهمتك الآن: ${step.task}` : 'اضغط «التالي» لنكمل.'}`, {
         nextReady: step.kind !== 'run' || progress.passed, askModel: { reason: 'question', task: step.task ?? step.say },
       });
     case 'hint':
