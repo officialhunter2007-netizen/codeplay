@@ -99,7 +99,7 @@ const spot = (target: string): LessonAction => ({ type: 'spotlight', target });
 const STEPS: Record<LessonStepId, Step> = {
   welcome: {
     stage: 1, kind: 'info', next: 'env_editor', code: HELLO_PROGRAM, taskLabel: 'اضغط «التالي» لنبدأ.',
-    say: 'أهلاً بك. ستكتب اليوم أول برنامج لك. لا تحتاج إلى أي خبرة. اضغط «التالي».',
+    say: 'مرحباً، أنا عمرو، معلمك في هذه الرحلة. سأكون معك خطوة بخطوة. اليوم ستكتب أول برنامج لك بيدك. لا تحتاج إلى أي خبرة سابقة. اضغط «التالي».',
   },
   env_editor: {
     stage: 2, kind: 'info', next: 'env_run', taskLabel: 'تعرّف على المحرر.', actions: [spot('editor')],

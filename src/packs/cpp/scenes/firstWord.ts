@@ -10,7 +10,7 @@ const scenes: Scene[] = [
     title: 'الترحيب',
     next: 'tour',
     steps: [
-      { say: 'أهلاً بك في أول يوم لك مع البرمجة. لا تحتاج إلى أي خبرة، وسنمشي معاً خطوة بخطوة.', emotion: 'welcome' },
+      { say: 'مرحباً، أنا عمرو، معلمك في هذه الرحلة. سنمشي معاً خطوة بخطوة.', emotion: 'welcome' },
       { wait_for: { event: 'next' } },
       { say: 'مهمتك الوحيدة الآن أن تتبع تعليماتي وتقرأ بهدوء. لا شيء هنا يحتاج إلى حفظ.', emotion: 'encouraging' },
       { wait_for: { event: 'next' } },
