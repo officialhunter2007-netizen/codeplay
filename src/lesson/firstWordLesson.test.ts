@@ -40,7 +40,7 @@ describe('مشاهد التحدي الأول', () => {
     start();
     expect(turn.message).toContain('البرنامج');
     send('next'); expect(step()).toBe('tea'); expect(turn.lesson.question).toBeUndefined();
-    pick('b'); expect(turn.message).toContain('لاحظ أمرين'); send('next');
+    pick('b'); expect(turn.message).toContain('بترتيب أوامرك'); send('next');
     run('Hello'); expect(turn.message).toContain('أول برنامج'); send('next');
     pick('b'); send('next'); expect(step()).toBe('name_task');
     run('سارة', program('cout << "سارة";')); expect(turn.message).toContain('ظهر اسمك'); send('next');
@@ -83,8 +83,8 @@ describe('مشاهد التحدي الأول', () => {
 
   it('يقدّم في اللغز: موضع الخطأ، ثم تلميحاً، ثم الحل، دون انتقال تلقائي', () => {
     start(); send('next');
-    pick('a'); expect(turn.message).toContain('تتبّع الخطوات');
-    pick('a'); expect(turn.message).toContain('بعد كل خطوة');
+    pick('a'); expect(turn.message).toContain('بأيهما يبدأ');
+    pick('a'); expect(turn.message).toContain('أولاً');
     pick('c'); expect(turn.message).toContain('الإجابة الصحيحة');
     send('next'); expect(step()).toBe('tea');
   });
@@ -176,6 +176,20 @@ describe('مشاهد التحدي الأول', () => {
       expect(turn.lesson.pointers!.length > 0, id).toBe(true);
       for (const pointer of turn.lesson.pointers!) expect(text, id).toContain(pointer.phrase);
     }
+  });
+
+  it('سؤال اللغز نص عربي بلا أقواس تظهر كرموز برمجية', () => {
+    start(); send('next'); send('next');
+    expect(/[(){}\[\]<>=#]/.test(turn.lesson.question!.prompt)).toBe(false);
+  });
+
+  it('يعلن تغيير الكود فقط حين يتغيّر فعلاً', () => {
+    at('name_task', HELLO_PROGRAM);
+    run('سارة', program('cout << "سارة";'));
+    send('next');
+    expect(turn.message).toContain('انظر إلى المحرر');
+    start(); send('next');
+    expect(turn.message.includes('انظر إلى المحرر')).toBe(false);
   });
 
   it('لا يسمح للنموذج بالكتابة أو الإكمال أو تغيير المرحلة', async () => {

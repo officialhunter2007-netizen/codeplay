@@ -22,6 +22,8 @@ export interface OutputPanelProps {
   diagnostic?: { message: string; line?: number | null } | null;
   modelOnly?: boolean;
   actionsLocked?: boolean;
+  /** زر التشغيل مقفل في هذه الخطوة، فلا ندعو الطالب إلى ضغطه. */
+  runLocked?: boolean;
   /** onSubmit sends stdin to the active run; onRun below always starts a new run. */
   interactive?: { awaitingInput: boolean; onSubmit: () => void; onCancel?: () => void };
   onStdin: (value: string) => void;
@@ -78,6 +80,7 @@ export default function OutputPanel({
   diagnostic = null,
   modelOnly = false,
   actionsLocked = false,
+  runLocked = false,
   interactive,
   onStdin,
   onRun,
@@ -235,7 +238,7 @@ export default function OutputPanel({
         ) : (
           <div className="output-empty">
             <span className="empty-terminal-icon"><ChevronLeft size={22} aria-hidden="true" /></span>
-            <div><strong>{ar.terminalReady}</strong><p>{ar.terminalEmpty}</p></div>
+            <div><strong>{runLocked ? ar.terminalWaitingTitle : ar.terminalReady}</strong><p>{runLocked ? ar.terminalWaiting : ar.terminalEmpty}</p></div>
           </div>
         )}
       </div>

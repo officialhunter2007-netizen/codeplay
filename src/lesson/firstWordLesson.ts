@@ -109,6 +109,8 @@ interface Step {
   code?: string;
   actions?: LessonAction[];
   pointers?: LessonPointer[];
+  /** يُقال أولاً حين يبدّل الدخول إلى المشهد الكود الذي أمام الطالب. */
+  changed?: string;
   success?: string;
   skill?: string;
   /** تلميحات متدرجة، تظهر واحدة في كل مرة عند الطلب. */
@@ -146,9 +148,9 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 2
   tea: {
     stage: 1, kind: 'question', next: 'first_run', taskLabel: 'حلّ اللغز.', skill: 'code-is-instructions',
-    say: 'قبل أن نكتب أي كود، هناك فكرة مهمة يجب أن تفهمها.\n\nالكمبيوتر ينفّذ التعليمات واحدة بعد الأخرى بالترتيب، ولا يخمّن ما تقصده.\n\nلنرَ إن كنت تستطيع أن تفكر مثله.',
-    success: 'صحيح، لقد فكرت مثل الكمبيوتر.\n\nلاحظ أمرين:\n\nالأول: التعليمات تُنفَّذ بالترتيب، واحدة بعد الأخرى.\n\nالثاني: قد تلغي تعليمةٌ لاحقة ما فعلته تعليمة سابقة.\n\nلذلك نقرأ البرنامج خطوة خطوة، ولا نقفز إلى النتيجة.',
-    help: ['لا تجمع الأرقام كلها مباشرة. اكتب ما على اللوحة بعد كل خطوة.'],
+    say: 'قبل أن نكتب أي كود، فكرة واحدة بسيطة: الكمبيوتر ينفّذ أوامرك بالترتيب، أمراً بعد أمر.\n\nلنجرّبها.',
+    success: 'صحيح.\n\nقال الروبوت الكلمة الأولى ثم الثانية، بترتيب أوامرك. والكمبيوتر يفعل مثله تماماً.',
+    help: ['أي أمر أعطيته للروبوت أولاً؟'],
   },
   // المشهد 3
   first_run: {
@@ -199,6 +201,7 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 6
   math_guess: {
     stage: 4, kind: 'question', next: 'math_run', code: MATH_PROGRAM, taskLabel: 'توقّع النتيجة قبل التشغيل.',
+    changed: 'انظر إلى المحرر: غيّرت النص في السطر المضاء.',
     say: 'لدينا الآن برنامج آخر.\n\nقبل تشغيله، اقرأ السطر الموجود في المنتصف وتوقّع ما سيظهر.\n\nلا تشغّل البرنامج بعد. اختر إجابتك أولاً.',
   },
   // المشهد 7
@@ -233,6 +236,7 @@ const STEPS: Record<LessonStepId, Step> = {
   semi_break: {
     stage: 5, kind: 'run', next: 'semi_fix', code: BROKEN_PROGRAM, taskLabel: 'شغّل وراقب.',
     pointers: [{ phrase: 'اضغط «تشغيل» أولاً', target: 'run_button' }],
+    changed: 'انظر إلى المحرر: غيّرت شيئاً صغيراً في السطر المضاء.',
     say: 'إليك برنامجاً يبدو قريباً جداً من البرنامج السابق.\n\nلكن يوجد فيه خطأ صغير يمنع تشغيله.\n\nلا تحاول إصلاحه الآن.\n\nاضغط «تشغيل» أولاً، وراقب ما يحدث.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
   },
@@ -264,6 +268,7 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 11
   lines_guess: {
     stage: 6, kind: 'question', next: 'lines_run', code: TWO_LINES_PROGRAM, taskLabel: 'توقّع النتيجة قبل التشغيل.',
+    changed: 'انظر إلى المحرر: كتبت لك برنامجاً جديداً، وأضأت ما تغيّر.',
     say: 'هذه المرة لدينا أمران لعرض النص.\n\nاقرأهما من الأعلى إلى الأسفل.\n\nقبل التشغيل، توقّع شكل النتيجة.',
   },
   // المشهد 12
@@ -300,6 +305,7 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 14
   add_task: {
     stage: 6, kind: 'run', next: 'bugs', code: ADD_PROGRAM, taskLabel: 'أضف أمراً يعرض Done.', skill: 'multiple-statements',
+    changed: 'انظر إلى المحرر: جهّزت لك البرنامج للخطوة التالية.',
     say: [
       'لقد تعلمت حتى الآن كيف تعرض نصاً، وكيف تنتقل إلى سطر جديد.',
       'حان دورك لكتابة أمر جديد.',
@@ -319,6 +325,7 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 15
   bugs: {
     stage: 7, kind: 'run', next: 'project', code: BUGGY_PROGRAM, taskLabel: 'أصلح الخطأين.', skill: 'debugging',
+    changed: 'انظر إلى المحرر: وضعت لك برنامجاً جديداً.',
     say: [
       'وصلنا إلى تحدٍّ جديد.',
       'هذا البرنامج يحتوي على خطأين.',
@@ -339,6 +346,7 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 16
   project: {
     stage: 8, kind: 'run', next: 'quiz', code: PROJECT_SKELETON, taskLabel: 'اكتب برنامجك: اسمك، ثم 7+2، ثم ناتجها.', skill: 'independent-program',
+    changed: 'انظر إلى المحرر: أفرغت البرنامج لتكتبه أنت.',
     say: [
       'الآن ستكتب برنامجاً بنفسك.',
       'لن أعطيك الأوامر جاهزة هذه المرة، لكنك تعرف كل ما تحتاج إليه.',
@@ -389,9 +397,9 @@ const choices = (...labels: string[]) => labels.map((label, index) => ({ id: 'ab
 const QUESTIONS: Record<string, Question> = {
   tea: {
     id: 'tea', correct: 'b',
-    prompt: 'روبوت أمامه لوحة فارغة، وينفّذ بالترتيب: (1) اكتب 5. (2) امسح اللوحة واكتب 2. (3) أضف 3 إلى العدد المكتوب. ما الذي على اللوحة في النهاية؟',
-    options: choices('10', '5', '8'),
-    why: 'تتبّع الخطوات واحدة واحدة. ماذا بقي على اللوحة بعد الخطوة الثانية؟',
+    prompt: 'قلت لروبوت: قل «صباح»، ثم قل «الخير». ماذا ستسمع؟',
+    options: choices('الخير صباح', 'صباح الخير', 'صباح فقط'),
+    why: 'الروبوت ينفّذ الأمرين كليهما. بأيهما يبدأ؟',
   },
   which_line: {
     id: 'which_line', correct: 'b', code: HELLO_PROGRAM,
@@ -588,7 +596,8 @@ function enter(progress: LessonProgress, id: LessonStepId, code: string): Lesson
   const step = STEPS[id];
   const next: LessonProgress = { ...progress, step: id, passed: false, fails: 0, nudges: 0, baseCode: step.code ?? progress.baseCode };
   if (id === 'quiz') next.quiz = { queue: [...FINAL_QUESTIONS], correct: [], missed: [] };
-  return reply(next, step.say, {
+  const replaced = Boolean(step.code && code && step.code !== code);
+  return reply(next, replaced && step.changed ? `${step.changed}\n\n${step.say}` : step.say, {
     actions: step.actions ?? [],
     nextReady: canContinue(next),
     emotion: id === 'welcome' ? 'welcome' : id === 'done' ? 'proud' : 'calm',
@@ -620,7 +629,7 @@ function answer(progress: LessonProgress, event: LessonEvent): LessonTurn {
   const failed = { ...progress, fails: progress.fails + 1, mistakes: progress.mistakes + 1 };
   const solution = question.options.find((option) => option.id === question.correct)!.label;
   const reason = progress.step === 'tea'
-    ? 'لأن الخطوة الثانية مسحت العدد 5 وكتبت 2، ثم أضافت الخطوة الثالثة 3.'
+    ? 'لأن الروبوت ينفّذ الأمر الأول ثم الثاني.'
     : 'لأنه السطر الذي كُتبت فيه الكلمة التي ظهرت، ومعها أمر العرض `cout`.';
   const message = failed.fails === 1 ? question.why
     : failed.fails === 2 ? (progress.step === 'tea' ? step.help![0] : 'ابحث عن السطر الذي يبدأ بأمر العرض `cout`، وفيه كلمة `Hello`.')
