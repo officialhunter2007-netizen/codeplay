@@ -42,6 +42,8 @@ export interface LessonProgress {
   baseCode: string;
   /** الاسم الذي عرضه الطالب بنفسه، ويُطلب منه في برنامجه الأخير. */
   name?: string;
+  /** توقّع الطالب الذي ننتظر تشغيله لنقارنه بالناتج الفعلي. */
+  guess?: string;
   quiz: { queue: string[]; correct: string[]; missed: string[] };
 }
 
@@ -51,7 +53,8 @@ export interface LessonQuestion {
   id: string;
   prompt: string;
   code?: string;
-  options: Array<{ id: string; label: string }>;
+  /** `output` شكل الشاشة الذي يمثله الخيار، ويظهر تحته في البطاقة. */
+  options: Array<{ id: string; label: string; output?: string }>;
 }
 
 /** عبارة في رسالة المعلم والجزء الذي تقصده في الواجهة. */
@@ -112,6 +115,9 @@ interface Step {
   /** يُقال أولاً حين يبدّل الدخول إلى المشهد الكود الذي أمام الطالب. */
   changed?: string;
   success?: string;
+  /** سؤال التوقع الذي يتحقق منه هذا التشغيل، وشرح ما ظهر بعده. */
+  predicts?: 'math_guess' | 'lines_guess';
+  reveal?: string;
   skill?: string;
   /** تلميحات متدرجة، تظهر واحدة في كل مرة عند الطلب. */
   help?: string[];
@@ -209,6 +215,8 @@ const STEPS: Record<LessonStepId, Step> = {
     stage: 4, kind: 'run', next: 'math_task', code: MATH_PROGRAM, taskLabel: 'شغّل البرنامج.',
     pointers: [{ phrase: 'اضغط «تشغيل»', target: 'run_button' }],
     say: 'الآن اضغط «تشغيل» وقارن النتيجة بتوقعك.',
+    predicts: 'math_guess',
+    reveal: 'لماذا؟ لأن `2+3` مكتوبة بين علامتي الاقتباس `"`. وما بينهما يعرضه الكمبيوتر كما هو، حرفاً حرفاً، دون أن يحسبه.',
     success: 'ظهرت `2+3` كما هي!\n\nلم يحسب الكمبيوتر العملية؛ بل عرض الرموز الموجودة بين علامتي الاقتباس حرفاً حرفاً.\n\nإذن، عندما نكتب نصاً بين علامتي الاقتباس `"`، فإن الكمبيوتر يعرضه كما كتبناه.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
   },
@@ -276,6 +284,8 @@ const STEPS: Record<LessonStepId, Step> = {
     stage: 6, kind: 'run', next: 'endl_task', code: TWO_LINES_PROGRAM, taskLabel: 'شغّل وشاهد.',
     pointers: [{ phrase: 'اضغط «تشغيل»', target: 'run_button' }],
     say: 'اضغط «تشغيل» وشاهد بنفسك.',
+    predicts: 'lines_guess',
+    reveal: 'لماذا في سطر واحد؟ لأن الكمبيوتر عرض `Hello`، ثم أكمل من المكان نفسه فعرض `Welcome`.\n\nكتابة كل أمر في سطر مستقل داخل الكود لا تعني أن النتيجة ستنزل إلى سطر جديد.',
     success: 'لاحظ أن الكلمتين ظهرتا متصلتين.\n\nلماذا؟\n\nلأن الكمبيوتر نفّذ أمر العرض الأول، ثم نفّذ الثاني مباشرة.\n\nانتبه إلى نقطة مهمة: كتابة كل أمر في سطر مستقل داخل الكود لا تعني بالضرورة أن النتيجة ستظهر في سطر مستقل.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
   },
@@ -409,11 +419,17 @@ const QUESTIONS: Record<string, Question> = {
   },
   math_guess: {
     id: 'math_guess', correct: 'b', code: 'cout << "2+3";', guess: true,
-    prompt: 'ماذا سيظهر على الشاشة؟', options: choices('5', '2+3', 'رسالة خطأ'), why: '',
+    prompt: 'ماذا سيظهر على الشاشة؟', why: '',
+    options: choices('5', '2+3', 'رسالة خطأ'),
   },
   lines_guess: {
     id: 'lines_guess', correct: 'a', code: 'cout << "Hello";\ncout << "Welcome";', guess: true,
-    prompt: 'ماذا سيظهر على الشاشة؟', options: choices('HelloWelcome في سطر واحد.', 'Hello ثم Welcome تحتها.', 'Welcome وحدها.'), why: '',
+    prompt: 'ماذا سيظهر على الشاشة؟', why: '',
+    options: [
+      { id: 'a', label: 'في سطر واحد', output: 'HelloWelcome' },
+      { id: 'b', label: 'كل كلمة في سطر', output: 'Hello\nWelcome' },
+      { id: 'c', label: 'كلمة واحدة فقط', output: 'Welcome' },
+    ],
   },
   print: {
     id: 'print', correct: 'a', code: 'cout << "4+4";', prompt: 'ماذا سيظهر؟', options: choices('4+4', '8', 'لا شيء'),
@@ -437,6 +453,33 @@ const QUESTIONS: Record<string, Question> = {
 const FINAL_QUESTIONS = ['print', 'calc', 'lines', 'broken'];
 const PASS_MARK = 3;
 
+/** ما توقّعه الطالب في المشهد الحالي؛ `output` الفارغ يعني أنه توقّع رسالة خطأ. */
+function guessed(progress: LessonProgress): { output: string | null; expected: string } | null {
+  const predicts = STEPS[progress.step].predicts;
+  if (!predicts || !progress.guess) return null;
+  const question = QUESTIONS[predicts];
+  const chosen = question.options.find((option) => option.id === progress.guess);
+  const correct = question.options.find((option) => option.id === question.correct)!;
+  if (!chosen) return null;
+  return { output: chosen.label === 'رسالة خطأ' ? null : chosen.output ?? chosen.label, expected: correct.output ?? correct.label };
+}
+
+/** سطر قصير لكلٍّ منهما، حتى يُريا معاً على الهاتف دون تمرير. */
+const onScreen = (output: string) => output.split('\n').map((line) => `\`${line}\``).join(' وتحتها ');
+const guessedLine = (output: string | null) => `**توقّعت:** ${output === null ? 'رسالة خطأ' : onScreen(output)}`;
+
+/** يقال بعد التشغيل: ماذا توقّع الطالب وماذا ظهر، دون غموض. */
+function verdict(progress: LessonProgress): string | null {
+  const guess = guessed(progress);
+  if (!guess) return null;
+  const compare = [
+    guessedLine(guess.output),
+    `**وظهر فعلاً:** ${onScreen(guess.expected)}`,
+    guess.output === guess.expected ? '**متطابقان: توقّعك صحيح.**' : '**مختلفان.**',
+  ].join('\n');
+  return `${compare}\n\n${STEPS[progress.step].reveal}`;
+}
+
 export function initialLessonProgress(): LessonProgress {
   return { v: 3, step: 'welcome', passed: false, fails: 0, mistakes: 0, nudges: 0, skills: [], baseCode: HELLO_PROGRAM, quiz: { queue: [], correct: [], missed: [] } };
 }
@@ -452,6 +495,7 @@ export function readLessonProgress(value: unknown): LessonProgress | null {
     skills: ids(raw.skills),
     baseCode: typeof raw.baseCode === 'string' ? raw.baseCode.slice(0, 5000) : HELLO_PROGRAM,
     ...(typeof raw.name === 'string' ? { name: raw.name.slice(0, 80) } : {}),
+    ...(typeof raw.guess === 'string' && /^[abc]$/.test(raw.guess) ? { guess: raw.guess } : {}),
     quiz: { queue: ids(raw.quiz?.queue), correct: ids(raw.quiz?.correct), missed: ids(raw.quiz?.missed) },
   };
 }
@@ -595,6 +639,7 @@ const canContinue = (progress: LessonProgress) => progress.passed || STEPS[progr
 function enter(progress: LessonProgress, id: LessonStepId, code: string): LessonTurn {
   const step = STEPS[id];
   const next: LessonProgress = { ...progress, step: id, passed: false, fails: 0, nudges: 0, baseCode: step.code ?? progress.baseCode };
+  if (!step.predicts) delete next.guess;
   if (id === 'quiz') next.quiz = { queue: [...FINAL_QUESTIONS], correct: [], missed: [] };
   const replaced = Boolean(step.code && code && step.code !== code);
   return reply(next, replaced && step.changed ? `${step.changed}\n\n${step.say}` : step.say, {
@@ -621,8 +666,11 @@ function answer(progress: LessonProgress, event: LessonEvent): LessonTurn {
   const step = STEPS[progress.step];
   const skills = step.skill && !progress.skills.includes(step.skill) ? [...progress.skills, step.skill] : progress.skills;
   if (question.guess) {
-    const message = progress.step === 'lines_guess' && right ? 'صحيح. لنختبر ذلك بالتشغيل.' : 'تم تسجيل توقعك. سنعرف النتيجة عند التشغيل.';
-    return reply({ ...progress, passed: true }, message, { nextReady: true });
+    // يُحفظ التوقع ويُفتح التشغيل مباشرة: يبقى ما اختاره الطالب أمامه حتى يرى الناتج.
+    const chosen = question.options.find((option) => option.id === event.answer!.optionId);
+    if (!chosen) return repeat(progress);
+    const run = enter({ ...progress, guess: chosen.id }, step.next!, event.code);
+    return { ...run, message: `${guessedLine(guessed(run.lesson.progress)!.output)}\n\nالآن اضغط «تشغيل»، لنرى ماذا سيظهر فعلاً.` };
   }
   if (right) return reply({ ...progress, passed: true, skills }, step.success!, { nextReady: true, emotion: 'proud' });
 
@@ -663,7 +711,8 @@ function answerQuiz(progress: LessonProgress, question: Question, right: boolean
 /** رسالة المشهد من جديد دون أي تقدم. */
 function repeat(progress: LessonProgress): LessonTurn {
   const step = STEPS[progress.step];
-  return reply(progress, progress.passed ? step.success ?? step.say : step.say, {
+  const success = verdict(progress) ?? step.success;
+  return reply(progress, progress.passed ? success ?? step.say : step.say, {
     actions: progress.passed ? [] : step.actions ?? [],
     nextReady: canContinue(progress),
   });
@@ -723,7 +772,9 @@ function ran(progress: LessonProgress, event: LessonEvent): LessonTurn {
   if (execution.ok && meetsGoal(progress, event.code, lines)) {
     const skills = step.skill && !progress.skills.includes(step.skill) ? [...progress.skills, step.skill] : progress.skills;
     const name = progress.step === 'name_task' ? { name: literals(event.code)[0].trim() } : {};
-    return reply({ ...progress, ...name, passed: true, skills }, step.success!, { nextReady: true, emotion: 'proud', actions: [{ type: 'highlight_output' }] });
+    const done = { ...progress, ...name, passed: true, skills };
+    const message = verdict(done) ?? step.success!;
+    return reply(done, message, { nextReady: true, emotion: 'proud', actions: [{ type: 'highlight_output' }] });
   }
 
   // مشاهد المشاهدة فقط: أي تغيير يُعاد إلى أصله، ولا يُحسب خطأً.
