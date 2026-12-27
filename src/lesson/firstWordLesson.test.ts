@@ -178,6 +178,11 @@ describe('مشاهد التحدي الأول', () => {
     }
   });
 
+  it('سؤال اللغز نص عربي بلا أقواس تظهر كرموز برمجية', () => {
+    start(); send('next'); send('next');
+    expect(/[(){}\[\]<>=#]/.test(turn.lesson.question!.prompt)).toBe(false);
+  });
+
   it('لا يسمح للنموذج بالكتابة أو الإكمال أو تغيير المرحلة', async () => {
     const reply = JSON.stringify({ message: 'شرح', complete: true, actions: [{ type: 'write_code', text: 'x' }, { type: 'complete_lesson' }, { type: 'set_stage', value: 10 }] });
     const result = await driveModelTeacher(
