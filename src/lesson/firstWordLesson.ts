@@ -146,9 +146,9 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 2
   tea: {
     stage: 1, kind: 'question', next: 'first_run', taskLabel: 'حلّ اللغز.', skill: 'code-is-instructions',
-    say: 'قبل أن نكتب أي كود، هناك فكرة مهمة يجب أن تفهمها.\n\nالكمبيوتر ينفّذ التعليمات واحدة بعد الأخرى بالترتيب، ولا يخمّن ما تقصده.\n\nلنرَ إن كنت تستطيع أن تفكر مثله.',
-    success: 'صحيح، لقد فكرت مثل الكمبيوتر.\n\nلاحظ أمرين:\n\nالأول: التعليمات تُنفَّذ بالترتيب، واحدة بعد الأخرى.\n\nالثاني: قد تلغي تعليمةٌ لاحقة ما فعلته تعليمة سابقة.\n\nلذلك نقرأ البرنامج خطوة خطوة، ولا نقفز إلى النتيجة.',
-    help: ['لا تجمع الأرقام كلها مباشرة. اكتب ما على اللوحة بعد كل خطوة.'],
+    say: 'قبل أن نكتب أي كود، فكرة واحدة بسيطة: الكمبيوتر ينفّذ أوامرك بالترتيب، أمراً بعد أمر.\n\nلنجرّبها.',
+    success: 'صحيح.\n\nقال الروبوت الكلمة الأولى ثم الثانية، بترتيب أوامرك. والكمبيوتر يفعل مثله تماماً.',
+    help: ['أي أمر أعطيته للروبوت أولاً؟'],
   },
   // المشهد 3
   first_run: {
@@ -389,9 +389,9 @@ const choices = (...labels: string[]) => labels.map((label, index) => ({ id: 'ab
 const QUESTIONS: Record<string, Question> = {
   tea: {
     id: 'tea', correct: 'b',
-    prompt: 'روبوت أمامه لوحة فارغة، وينفّذ التعليمات بالترتيب. أولاً: اكتب 5. ثم: امسح اللوحة واكتب 2. وأخيراً: أضف 3 إلى العدد المكتوب. ما الذي على اللوحة في النهاية؟',
-    options: choices('10', '5', '8'),
-    why: 'تتبّع الخطوات واحدة واحدة. ماذا بقي على اللوحة بعد الخطوة الثانية؟',
+    prompt: 'قلت لروبوت: قل «صباح»، ثم قل «الخير». ماذا ستسمع؟',
+    options: choices('الخير صباح', 'صباح الخير', 'صباح فقط'),
+    why: 'الروبوت ينفّذ الأمرين كليهما. بأيهما يبدأ؟',
   },
   which_line: {
     id: 'which_line', correct: 'b', code: HELLO_PROGRAM,
@@ -620,7 +620,7 @@ function answer(progress: LessonProgress, event: LessonEvent): LessonTurn {
   const failed = { ...progress, fails: progress.fails + 1, mistakes: progress.mistakes + 1 };
   const solution = question.options.find((option) => option.id === question.correct)!.label;
   const reason = progress.step === 'tea'
-    ? 'لأن الخطوة الثانية مسحت العدد 5 وكتبت 2، ثم أضافت الخطوة الثالثة 3.'
+    ? 'لأن الروبوت ينفّذ الأمر الأول ثم الثاني.'
     : 'لأنه السطر الذي كُتبت فيه الكلمة التي ظهرت، ومعها أمر العرض `cout`.';
   const message = failed.fails === 1 ? question.why
     : failed.fails === 2 ? (progress.step === 'tea' ? step.help![0] : 'ابحث عن السطر الذي يبدأ بأمر العرض `cout`، وفيه كلمة `Hello`.')

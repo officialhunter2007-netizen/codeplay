@@ -41,6 +41,8 @@ export const ar = {
   output: 'النتيجة',
   terminalReady: 'برنامجك جاهز للانطلاق',
   terminalEmpty: 'اضغط تشغيل وستظهر النتيجة هنا.',
+  terminalWaitingTitle: 'هنا تظهر النتيجة',
+  terminalWaiting: 'سيأتي وقت التشغيل بعد قليل.',
   stdin: 'مدخلات البرنامج',
   stdinHint: 'قيمة في كل سطر، بالترتيب الذي يطلبه البرنامج.',
   stdinPlaceholder: 'اكتب المدخلات هنا...',

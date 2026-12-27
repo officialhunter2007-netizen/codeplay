@@ -3568,6 +3568,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             running={running}
             diagnostic={result && !result.ok ? outputDiagnostic : null}
             modelOnly={modelOnlyRef.current}
+            runLocked={isFirstWordChallenge && !runUnlocked}
             code={code}
             language={worldId}
             stdin={awaitingInput ? interactiveInput : stdin}

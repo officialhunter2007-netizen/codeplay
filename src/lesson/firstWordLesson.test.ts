@@ -40,7 +40,7 @@ describe('مشاهد التحدي الأول', () => {
     start();
     expect(turn.message).toContain('البرنامج');
     send('next'); expect(step()).toBe('tea'); expect(turn.lesson.question).toBeUndefined();
-    pick('b'); expect(turn.message).toContain('لاحظ أمرين'); send('next');
+    pick('b'); expect(turn.message).toContain('بترتيب أوامرك'); send('next');
     run('Hello'); expect(turn.message).toContain('أول برنامج'); send('next');
     pick('b'); send('next'); expect(step()).toBe('name_task');
     run('سارة', program('cout << "سارة";')); expect(turn.message).toContain('ظهر اسمك'); send('next');
@@ -83,8 +83,8 @@ describe('مشاهد التحدي الأول', () => {
 
   it('يقدّم في اللغز: موضع الخطأ، ثم تلميحاً، ثم الحل، دون انتقال تلقائي', () => {
     start(); send('next');
-    pick('a'); expect(turn.message).toContain('تتبّع الخطوات');
-    pick('a'); expect(turn.message).toContain('بعد كل خطوة');
+    pick('a'); expect(turn.message).toContain('بأيهما يبدأ');
+    pick('a'); expect(turn.message).toContain('أولاً');
     pick('c'); expect(turn.message).toContain('الإجابة الصحيحة');
     send('next'); expect(step()).toBe('tea');
   });
