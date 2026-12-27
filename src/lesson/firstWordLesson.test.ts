@@ -45,15 +45,21 @@ describe('مشاهد التحدي الأول', () => {
     pick('b'); send('next'); expect(step()).toBe('name_task');
     run('سارة', program('cout << "سارة";')); expect(turn.message).toContain('ظهر اسمك'); send('next');
     expect(code).toBe(MATH_PROGRAM);
-    pick('a'); expect(turn.message).toContain('تم تسجيل توقعك'); send('next');
-    run('2+3'); send('next');
+    // التوقع يفتح التشغيل مباشرة ويبقى في كلام المعلم قبل التشغيل وبعده.
+    pick('a'); expect(step()).toBe('math_run'); expect(turn.lesson.runAllowed).toBe(true);
+    expect(turn.message).toContain('**توقّعت:** `5`');
+    expect(turn.message).not.toContain('2+3');
+    run('2+3');
+    expect(turn.message).toContain('**توقّعت:** `5`\n**وظهر فعلاً:** `2+3`\n**مختلفان.**');
+    send('next');
     run('5', program('cout << 2+3;')); send('next');
     expect(code).toBe(BROKEN_PROGRAM);
     fail(BROKEN_PROGRAM); expect(step()).toBe('semi_fix');
     expect(turn.actions.map((action) => action.type)).toEqual(['highlight_range', 'annotate_output']);
     run('Hello', HELLO_PROGRAM); send('next');
-    pick('a'); expect(turn.message).toContain('لنختبر'); send('next');
-    run('HelloWelcome'); send('next');
+    pick('a'); expect(step()).toBe('lines_run');
+    run('HelloWelcome'); expect(turn.message).toContain('**متطابقان: توقّعك صحيح.**'); send('next');
+    expect(turn.lesson.progress.guess).toBeUndefined();
     run('Hello\nWelcome', program('cout << "Hello" << endl;', 'cout << "Welcome";')); send('next');
     expect(code).toBe(ADD_PROGRAM);
     run('Hello\nWelcome\nDone', program('cout << "Hello" << endl;', 'cout << "Welcome" << endl;', 'cout << "Done";')); send('next');
