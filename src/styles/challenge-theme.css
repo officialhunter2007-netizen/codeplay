@@ -84,3 +84,23 @@
     --shadow-focus: 0 0 0 3px rgba(142, 162, 255, 0.28);
   }
 }
+
+/*
+ * لوحة ألوان المحرر على الهاتف فقط: خلفية أهدأ ميلًا إلى الأزرق الفحمي،
+ * ونصّ ورموز أكثر راحة للعين. لا تغيّر هذه القاعدة أي مقاس أو تخطيط.
+ */
+@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
+  div.lesson-screen {
+    --editor-bg: #111827;
+    --editor-gutter: #111827;
+    --editor-text: #e5eaf6;
+    --editor-selection: #324b72;
+    --editor-active-line: #1c2940;
+    --code-keyword: #8cb7f5;
+    --code-string: #f5b590;
+    --code-number: #c1e3a5;
+    --code-comment: #8494b2;
+    --code-function: #f7d98a;
+    --code-operator: #cbd3e6;
+  }
+}
