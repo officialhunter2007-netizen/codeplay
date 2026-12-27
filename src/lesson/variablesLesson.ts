@@ -21,7 +21,7 @@ const main = (...body: string[]) => ['#include <iostream>', '#include <string>',
 const block = (t: string) => `\`\`\`\n${t}\n\`\`\``;
 const EMPTY = main('', '// اكتب هنا', '');
 
-interface Q { prompt: string; options: string[]; correct: number; why: string; code?: string }
+interface Q { prompt: string; options: string[]; correct: number; why: string }
 interface Phase {
   say: string; task: string; code?: string;
   /** سؤال يجب أن يُجاب صواباً. */
@@ -148,10 +148,10 @@ const SCENES: Scene[] = [
   ] },
   // 8
   { stage: 4, phases: [
-    { code: main('int age = 14;'), task: 'اختر النوع.',
+    { code: main('_____ age = 14;'), task: 'اختر النوع.',
       say: 'لدينا الآن مهمة مختلفة: نريد تخزين عمر شخص بقيمة 14، ثم زيادة العمر سنة واحدة بعملية حسابية.\n\nما نوع البيانات المناسب؟',
       ask: { prompt: 'ما النوع المناسب للعمر؟', options: ['string', 'int', 'double'], correct: 1, why: 'العمر عدد صحيح سنحسب به.' } },
-    { say: '`int` نوع يُستخدم للأعداد الصحيحة مثل 3 و14 و100. أما `string` فللنصوص. انظر إلى التعريف الصحيح في المحرر.', task: 'اختر القيمة المناسبة.',
+    { code: main('int age = 14;'), say: '`int` نوع يُستخدم للأعداد الصحيحة مثل 3 و14 و100. أما `string` فللنصوص. انظر إلى التعريف الصحيح في المحرر.', task: 'اختر القيمة المناسبة.',
       ask: { prompt: 'أي القيم تناسب متغيراً من نوع int؟', options: ['15', '15.7', '"Fifteen"'], correct: 0, why: '`int` لا يحفظ الكسور ولا النصوص.' }, success: 'صحيح.' },
   ] },
   // 9
@@ -220,7 +220,7 @@ const SCENES: Scene[] = [
   ] },
   // 15
   { stage: 8, phases: [{
-    code: main(''), task: 'اختر النوع.',
+    code: main('_____ average = 91.5;'), task: 'اختر النوع.',
     say: 'لدينا قيمة جديدة نريد تخزينها: `91.5`\n\nنحتاج إلى الاحتفاظ بالجزء العشري. أي نوع بيانات يناسب هذه المهمة؟',
     ask: { prompt: 'أي نوع يحفظ 91.5؟', options: ['string', 'int', 'double'], correct: 2, why: 'نحتاج نوعاً عددياً يحفظ الجزء العشري.' },
     success: 'صحيح. `double` نوع يُستخدم للأعداد ذات الأجزاء العشرية، مثل 91.5 و12.75 و3.14.',
@@ -333,9 +333,15 @@ const done = (p: VariablesProgress) => p.scene === SCENES.length - 1 && p.phase 
 
 export const variablesRunAllowed = (p: VariablesProgress) => Boolean(phaseOf(p)?.check) && !p.passed;
 
+/** أسطر البرنامج التي يدور حولها السؤال، دون الأسطر الثابتة، فيكتمل السؤال داخل البطاقة. */
+const snippet = (p: VariablesProgress) => {
+  const shown = SCENES[p.scene].phases.slice(0, p.phase + 1).reverse().find((ph) => ph.code)!.code!;
+  return shown.split('int main() {\n')[1].split('\n    return 0;')[0].replace(/^ {4}/gm, '').trim();
+};
+
 const card = (p: VariablesProgress): LessonQuestion => {
   const q = questionOf(p)!;
-  return { id: qid(p), prompt: q.prompt, options: q.options.map((label, i) => ({ id: 'abcd'[i], label })), ...(q.code ? { code: q.code } : {}) };
+  return { id: qid(p), prompt: q.prompt, options: q.options.map((label, i) => ({ id: 'abcd'[i], label })), code: snippet(p) };
 };
 
 function reply(p: VariablesProgress, message: string, extra: Partial<VariablesTurn['lesson']> = {}, rest: Partial<VariablesTurn> = {}): VariablesTurn {

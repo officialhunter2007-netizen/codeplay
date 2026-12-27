@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { driveModelTeacher } from '../../server/modelTeacher';
+import type { LessonQuestion } from './firstWordLesson';
 import { advanceVariables } from './variablesLesson';
 
 const main = (...body: string[]) => ['#include <iostream>', 'using namespace std;', 'int main() {', ...body, 'return 0;', '}'].join('\n');
@@ -77,5 +78,29 @@ describe('التكرار يُحَسّ قبل أن يُحَلّ', () => {
     const solved = send(guessed.lesson.progress, 'run', code, Array<string>(6).fill('Omar').join('\n'));
     expect(solved.lesson.progress.passed).toBe(true);
     expect(solved.message).toContain('توقّعك صحيح');
+  });
+});
+
+describe('كل سؤال مكتمل بسطوره', () => {
+  const cards: LessonQuestion[] = [];
+  for (let scene = 0; scene < 20; scene += 1) {
+    for (let phase = 0; phase < 6; phase += 1) {
+      const progress = { v: 1, lesson: 'variables', scene, phase, passed: false, fails: 0, nudges: 0, mistakes: 0, baseCode: '' };
+      const turn = advanceVariables(progress, { trigger: 'next', code: '', execution: null });
+      if (turn.lesson.question && turn.lesson.progress.scene === scene) cards.push(turn.lesson.question);
+    }
+  }
+
+  it('يعرض الكود في بطاقة كل سؤال دون الأسطر الثابتة', () => {
+    expect(cards.length).toBe(14);
+    for (const q of cards) {
+      expect(Boolean(q.code)).toBe(true);
+      expect(q.code!.includes('include')).toBe(false);
+      expect(q.code!.includes('return 0')).toBe(false);
+    }
+  });
+
+  it('لا يكشف سؤال النوع جوابه', () => {
+    for (const q of cards.filter((c) => /النوع المناسب|أي نوع/.test(c.prompt))) expect(q.code!).toContain('_____');
   });
 });
