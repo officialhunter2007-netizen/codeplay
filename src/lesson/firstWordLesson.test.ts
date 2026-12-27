@@ -168,6 +168,16 @@ describe('مشاهد التحدي الأول', () => {
     expect(unchanged.silent).toBe(true);
   });
 
+  it('كل خيط يبدأ من عبارة موجودة فعلاً في رسالة المشهد', () => {
+    for (const id of ['welcome', 'first_run', 'name_task', 'math_run', 'semi_break', 'semi_fix', 'lines_run', 'endl_task'] as LessonStepId[]) {
+      at(id, HELLO_PROGRAM);
+      send('start');
+      const text = turn.message.replace(/[`*]/g, '');
+      expect(turn.lesson.pointers!.length > 0, id).toBe(true);
+      for (const pointer of turn.lesson.pointers!) expect(text, id).toContain(pointer.phrase);
+    }
+  });
+
   it('لا يسمح للنموذج بالكتابة أو الإكمال أو تغيير المرحلة', async () => {
     const reply = JSON.stringify({ message: 'شرح', complete: true, actions: [{ type: 'write_code', text: 'x' }, { type: 'complete_lesson' }, { type: 'set_stage', value: 10 }] });
     const result = await driveModelTeacher(

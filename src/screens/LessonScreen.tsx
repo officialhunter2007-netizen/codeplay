@@ -53,7 +53,8 @@ import { streamDirector, type DirectorAction } from '../engine/director';
 import { driveModelTeacher, buildModelChallengeBrief, type ModelTeacherAction, type ModelTeacherHistoryEntry } from '../engine/modelTeacher';
 import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
-import { FIRST_WORD_STAGE_COUNT, lessonRunAllowed, type LessonProgress, type LessonWatchKind } from '../lesson/firstWordLesson';
+import { TeacherThreads } from '../components/TeacherThreads';
+import { FIRST_WORD_STAGE_COUNT, lessonPointers as pointersFor, lessonRunAllowed, type LessonPointer, type LessonProgress, type LessonWatchKind } from '../lesson/firstWordLesson';
 import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
 import { bugBanks, questionBanks } from '../packs/cpp/curriculum/checks';
@@ -490,6 +491,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   /** رسالة التدخل لا تقفل المحرر أثناء ظهورها، حتى لا تضيع ضغطات الطالب. */
   const watchMessageRef = useRef('');
   const [lessonTaskLabel, setLessonTaskLabel] = useState('');
+  const [lessonPointers, setLessonPointers] = useState<LessonPointer[]>([]);
   const savedSession = useProgressStore((state) => state.session);
   const savedSessions = useProgressStore((state) => state.sessions);
   const [hydrated, setHydrated] = useState(() => useProgressStore.persist.hasHydrated());
@@ -2376,6 +2378,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       runUnlockedRef.current = lesson.runAllowed;
       setRunUnlocked(lesson.runAllowed);
       setLessonTaskLabel(lesson.taskLabel);
+      setLessonPointers(lesson.pointers ?? []);
       stageRef.current = lesson.stage;
       setStage(lesson.stage);
       setSceneTitle(lesson.stageTitle);
@@ -2954,6 +2957,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       if (isCppFirstWord && lessonRef.current) {
         runUnlockedRef.current = lessonRunAllowed(lessonRef.current);
         setRunUnlocked(runUnlockedRef.current);
+        setLessonPointers(pointersFor(lessonRef.current));
       }
       if (resumeModel) {
         const saved = resumeModel.model;
@@ -3621,6 +3625,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         />
       </main>
 
+      <TeacherThreads pointers={lessonPointers} hidden={!teacherVisible || Boolean(quickCheck) || modelIntervention || studentTyping} />
       <SpotlightOverlay target={spotlight} mode={actionMode ? 'act' : 'explain'} />
       <AnimatePresence>
         {quickCheck && (

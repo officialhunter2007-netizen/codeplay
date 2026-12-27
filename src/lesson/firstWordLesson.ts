@@ -54,7 +54,15 @@ export interface LessonQuestion {
   options: Array<{ id: string; label: string }>;
 }
 
+/** عبارة في رسالة المعلم والجزء الذي تقصده في الواجهة. */
+export interface LessonPointer {
+  phrase: string;
+  target: 'editor' | 'run_button' | 'output' | 'code';
+  line?: number;
+}
+
 export interface LessonView {
+  pointers?: LessonPointer[];
   progress: LessonProgress;
   stage: number;
   stageCount: number;
@@ -100,6 +108,7 @@ interface Step {
   next?: LessonStepId;
   code?: string;
   actions?: LessonAction[];
+  pointers?: LessonPointer[];
   success?: string;
   skill?: string;
   /** تلميحات متدرجة، تظهر واحدة في كل مرة عند الطلب. */
@@ -120,6 +129,7 @@ const STEPS: Record<LessonStepId, Step> = {
   welcome: {
     stage: 1, kind: 'info', next: 'tea', code: HELLO_PROGRAM, taskLabel: 'اقرأ ثم اضغط «التالي».',
     actions: [{ type: 'highlight_range', range: { line: 5, from: 5, to: 21 } }],
+    pointers: [{ phrase: 'في المحرر أمامك', target: 'editor' }, { phrase: 'ما يهمنا هو المكان', target: 'code', line: 5 }],
     say: [
       'أهلاً بك! أنا المعلم عمرو، وسأكون معك خطوة بخطوة.',
       'لن أفترض أنك تعرف شيئاً عن البرمجة. سنبدأ من الفكرة نفسها.',
@@ -143,7 +153,8 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 3
   first_run: {
     stage: 2, kind: 'run', next: 'which_line', code: HELLO_PROGRAM, taskLabel: 'اضغط «تشغيل».', skill: 'run-program',
-    actions: [{ type: 'spotlight', target: 'run_button' }, { type: 'highlight_range', range: { line: 5, from: 5, to: 21 } }],
+    actions: [{ type: 'highlight_range', range: { line: 5, from: 5, to: 21 } }],
+    pointers: [{ phrase: 'محرر الكود', target: 'editor' }, { phrase: 'وهذا زر التشغيل', target: 'run_button' }, { phrase: 'مساحة النتيجة', target: 'output' }, { phrase: 'السطر المضاء', target: 'code', line: 5 }, { phrase: 'اضغط زر «تشغيل»', target: 'run_button' }],
     say: [
       'الآن أمامك أول برنامج.',
       'هذه المساحة التي تحتوي على الكتابة تسمى **محرر الكود**. هنا نكتب التعليمات.',
@@ -166,6 +177,7 @@ const STEPS: Record<LessonStepId, Step> = {
   name_task: {
     stage: 3, kind: 'run', next: 'math_guess', code: HELLO_PROGRAM, taskLabel: 'اجعل الكمبيوتر يعرض اسمك.', skill: 'change-text',
     actions: [mark('Hello')],
+    pointers: [{ phrase: 'انظر إلى هذا السطر', target: 'code', line: 5 }, { phrase: 'اضغط «تشغيل»', target: 'run_button' }],
     say: [
       'الآن جاء دورك.',
       'البرنامج يعرض كلمة `Hello`، لكننا نريد أن يعرض اسمك بدلاً منها.',
@@ -192,6 +204,7 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 7
   math_run: {
     stage: 4, kind: 'run', next: 'math_task', code: MATH_PROGRAM, taskLabel: 'شغّل البرنامج.',
+    pointers: [{ phrase: 'اضغط «تشغيل»', target: 'run_button' }],
     say: 'الآن اضغط «تشغيل» وقارن النتيجة بتوقعك.',
     success: 'ظهرت `2+3` كما هي!\n\nلم يحسب الكمبيوتر العملية؛ بل عرض الرموز الموجودة بين علامتي الاقتباس حرفاً حرفاً.\n\nإذن، عندما نكتب نصاً بين علامتي الاقتباس `"`، فإن الكمبيوتر يعرضه كما كتبناه.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
@@ -219,12 +232,14 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 9
   semi_break: {
     stage: 5, kind: 'run', next: 'semi_fix', code: BROKEN_PROGRAM, taskLabel: 'شغّل وراقب.',
+    pointers: [{ phrase: 'اضغط «تشغيل» أولاً', target: 'run_button' }],
     say: 'إليك برنامجاً يبدو قريباً جداً من البرنامج السابق.\n\nلكن يوجد فيه خطأ صغير يمنع تشغيله.\n\nلا تحاول إصلاحه الآن.\n\nاضغط «تشغيل» أولاً، وراقب ما يحدث.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
   },
   // المشهد 10
   semi_fix: {
     stage: 5, kind: 'run', next: 'lines_guess', code: BROKEN_PROGRAM, taskLabel: 'أضف العلامة الناقصة.', skill: 'semicolon',
+    pointers: [{ phrase: 'انظر إلى هذا السطر', target: 'code', line: 5 }, { phrase: 'وقارنه بالسطر التالي', target: 'code', line: 6 }],
     say: [
       'لم يعمل البرنامج.',
       'لا تقلق، هذا أمر طبيعي أثناء البرمجة.',
@@ -254,6 +269,7 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 12
   lines_run: {
     stage: 6, kind: 'run', next: 'endl_task', code: TWO_LINES_PROGRAM, taskLabel: 'شغّل وشاهد.',
+    pointers: [{ phrase: 'اضغط «تشغيل»', target: 'run_button' }],
     say: 'اضغط «تشغيل» وشاهد بنفسك.',
     success: 'لاحظ أن الكلمتين ظهرتا متصلتين.\n\nلماذا؟\n\nلأن الكمبيوتر نفّذ أمر العرض الأول، ثم نفّذ الثاني مباشرة.\n\nانتبه إلى نقطة مهمة: كتابة كل أمر في سطر مستقل داخل الكود لا تعني بالضرورة أن النتيجة ستظهر في سطر مستقل.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
@@ -262,6 +278,7 @@ const STEPS: Record<LessonStepId, Step> = {
   endl_task: {
     stage: 6, kind: 'run', next: 'add_task', code: TWO_LINES_PROGRAM, taskLabel: 'اجعل Welcome أسفل Hello.', skill: 'new-line',
     actions: [mark('cout << "Hello";')],
+    pointers: [{ phrase: 'انظر إلى الأمر الأول', target: 'code', line: 5 }, { phrase: 'ثم شغّل البرنامج', target: 'run_button' }],
     say: [
       'نريد الآن أن تظهر النتيجة هكذا:',
       block('Hello\nWelcome'),
@@ -541,6 +558,8 @@ function outputFeedback(progress: LessonProgress, code: string, lines: string[])
 
 // ---------- الانتقال ----------
 
+export const lessonPointers = (progress: LessonProgress) => (progress.passed ? [] : STEPS[progress.step].pointers ?? []);
+
 export const lessonRunAllowed = (progress: LessonProgress) => STEPS[progress.step].kind === 'run' && !progress.passed;
 
 function view(progress: LessonProgress, extra: Partial<LessonView> = {}): LessonView {
@@ -549,6 +568,7 @@ function view(progress: LessonProgress, extra: Partial<LessonView> = {}): Lesson
     progress, stage: step.stage, stageCount: FIRST_WORD_STAGE_COUNT, stageTitle: STAGE_TITLES[step.stage - 1],
     taskLabel: progress.passed ? 'اضغط «التالي».' : step.taskLabel,
     runAllowed: lessonRunAllowed(progress),
+    pointers: lessonPointers(progress),
     ...extra,
   };
 }
