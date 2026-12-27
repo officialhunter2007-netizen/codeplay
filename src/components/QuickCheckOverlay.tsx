@@ -119,7 +119,8 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
                 whileTap={reducedMotion ? undefined : { scale: 0.985 }}
               >
                 <span className="quick-check-overlay__marker" aria-hidden="true">{optionMarkers[index] ?? index + 1}</span>
-                <span className="quick-check-overlay__answer" dir="auto">
+                {/* الجملة العربية تُقرأ من اليمين ولو بدأت بكلمة إنجليزية، والكود وحده من اليسار. */}
+                <span className="quick-check-overlay__answer" dir={/[\u0600-\u06FF]/.test(option.label) ? 'rtl' : 'ltr'}>
                   <TeacherInlineText text={option.label} />
                   {option.output !== undefined && (
                     <pre className="quick-check-overlay__output" dir="auto">{option.output}</pre>

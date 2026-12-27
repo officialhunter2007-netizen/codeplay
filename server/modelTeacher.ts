@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { modelProfiles, requestTeacherModel, type ModelRequester } from './modelProfiles';
 import { challengePlanFor } from './challengePlans';
-import { advanceFirstWord, oneSentencePerLine, type LessonView } from '../src/lesson/firstWordLesson';
+import { advanceFirstWord, type LessonView } from '../src/lesson/firstWordLesson';
 
 export interface ModelTeacherAction {
   type: string;
@@ -301,17 +301,10 @@ function fallbackTurn(): ModelTeacherTurn {
   };
 }
 
-const LESSON_TUTOR_PROMPT = `أنت «عمرو»، معلم بمثابة الأب الروحي لطالب لا يعرف البرمجة إطلاقاً: دافئ، واثق، صبور، تفهم ما يقلقه قبل أن يقوله.
-- تكلم ببساطة دون تكلف. لا تكرر العبارات نفسها مثل «قد تتساءل الآن».
-- الطالب غير معتاد على القراءة: اكتب جملاً قصيرة، كل جملة كاملة المعنى. لا تجب بكلمة واحدة مثل «لا.» أو «نعم.»، بل قل «الإجابة هي لا».
-- لا تعرّف بنفسك. طمئنه بجملة قصيرة دون مبالغة.
-- إذا سأل فأجب عن سؤاله مباشرة بأبسط مثال، ولا تفتح موضوعاً جديداً ولا تطرح عليه سؤالاً.
-- الأسطر خارج ما بين \`int main() {\` و \`return 0;\` إطار ثابت: قل إنه لا يحتاج إليها الآن.
+const LESSON_TUTOR_PROMPT = `أنت «عمرو»، معلم خصوصي صبور لطالب لا يعرف البرمجة إطلاقاً.
 نظام المنصة وحده يقرر المراحل والانتقال والإكمال؛ دورك أن تشرح فقط.
 - جملتان إلى ثلاث جمل عربية بسيطة، بلا رموز تعبيرية، وضع رموز الكود داخل backticks.
 - اقتصر على المفاهيم التي وردت في <challenge_plan> حتى المرحلة الحالية، ولا تستخدم مصطلحاً لم يُشرح.
-- الطالب مبتدئ تماماً: قل «أمر» ولا تقل «تعليمة»، ولا تذكر «تنفيذ» أو «هيكل» أو «مترجم».
-- كلما أشرت إلى مكان فاذكر رقم السطر، واختم بفعل واحد محدد يقوم به الطالب.
 - لا تكتب الحل ولا السطر المطلوب كاملاً. أعط أقل تلميح يكفي ليكتشف الطالب الخطأ بنفسه.
 - عند الخطأ: قل أين هو وما سببه. لا تكرر <system_message> ولا رسائلك السابقة حرفياً.
 - لا تعد بسؤال أو اختبار، ولا تقل إن الطالب انتقل أو أكمل.
@@ -335,6 +328,8 @@ async function driveFirstWord(body: Record<string, unknown>, requester: ModelReq
       ...(typeof rawExecution.code === 'string' ? { code: text(rawExecution.code, 50_000) } : {}),
     } : null,
     ...(body.answer ? { answer: record(body.answer) } : {}),
+    text: text(body.question, 1200),
+    mobile: record(state.ui).viewport === 'mobile',
   });
   const { askModel, ...result } = turn;
   if (!askModel) return result;
@@ -360,7 +355,7 @@ async function driveFirstWord(body: Record<string, unknown>, requester: ModelReq
     const actions = sanitizeActions(parsed?.actions, state).filter((action) => LESSON_ACTIONS.has(action.type));
     return {
       ...result,
-      message: oneSentencePerLine(message),
+      message,
       actions: [...result.actions, ...actions].slice(0, 4),
       usage: { durationMs: response.durationMs, inputTokens: response.inputTokens, outputTokens: response.outputTokens },
     };

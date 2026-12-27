@@ -1,6 +1,11 @@
 @layer components {
   .quick-check-overlay {
-    --quiz-accent: var(--primary);
+    /* البطاقة داكنة في الوضعين: ألوان نصها ثابتة ولا تتبدل مع وضع الصفحة. */
+    --quiz-text: var(--output-text);
+    --quiz-muted: var(--output-muted);
+    --quiz-surface: var(--output-surface);
+    --quiz-well: var(--output-bg);
+    --quiz-accent: var(--output-accent);
     --quiz-accent-strong: var(--primary-strong);
     --quiz-gold: var(--highlight);
     position: fixed;
@@ -75,8 +80,8 @@
     overflow: auto;
     border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
     border-radius: 36px 12px 36px 12px;
-    color: var(--primary-contrast);
-    background: linear-gradient(145deg, color-mix(in srgb, var(--editor-bg) 98%, transparent), color-mix(in srgb, var(--editor-bg) 98%, transparent));
+    color: var(--quiz-text);
+    background: var(--quiz-surface);
     box-shadow: 0 34px 90px -28px color-mix(in srgb, var(--editor-bg) 82%, transparent), inset 0 1px 0 color-mix(in srgb, var(--primary-contrast) 10%, transparent), 0 0 50px -30px var(--quiz-accent-strong);
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent;
@@ -123,28 +128,40 @@
   }
 
   .quick-check-overlay__header > div > span {
-    color: var(--text-muted);
+    color: var(--quiz-muted);
     font-size: var(--font-xs);
   }
 
   .quick-check-overlay__prompt {
     margin: 22px 0 20px;
-    color: var(--primary-contrast);
+    color: var(--quiz-text);
     font-size: clamp(19px, 2vw, 25px);
     font-weight: 750;
     line-height: 1.8;
     overflow-wrap: anywhere;
   }
 
-  .quick-check-overlay__prompt code,
-  .quick-check-overlay__answer code {
-    padding: 2px 7px;
-    border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
-    border-radius: 7px;
-    color: var(--quiz-gold);
-    background: color-mix(in srgb, var(--editor-bg) 42%, transparent);
-    font-family: var(--font-code);
+  /* مربع واحد حول الكود في السؤال والاختيارات، بألوان ثابتة على البطاقة الداكنة. */
+  .quick-check-overlay__card {
+    --coach-code-text: var(--quiz-text);
+    --coach-code-bg: var(--quiz-well);
+    --coach-code-border: var(--quiz-accent);
+  }
+
+  .quick-check-overlay__card .teacher-code-phrase > bdi {
+    display: inline-block;
+  }
+
+  .quick-check-overlay__card .teacher-code-token code {
+    padding: 0;
+    border: 0;
+    background: none;
     font-size: var(--font-sm);
+  }
+
+  /* أسطر الاختيارات قصيرة: تبقى في سطر واحد حتى على الهاتف. */
+  .quick-check-overlay__answer .teacher-code-token code {
+    white-space: nowrap;
   }
 
   .quick-check-overlay__code {
@@ -154,8 +171,8 @@
     overflow: auto;
     border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
     border-radius: 16px 6px 16px 6px;
-    color: var(--primary-contrast);
-    background: color-mix(in srgb, var(--editor-bg) 72%, transparent);
+    color: var(--quiz-text);
+    background: var(--quiz-well);
     font-family: var(--font-code);
     font-size: 14px;
     line-height: 1.65;
@@ -180,10 +197,10 @@
     align-items: center;
     gap: 12px;
     padding: 10px 13px;
-    border: 1px solid color-mix(in srgb, var(--primary) 19%, transparent);
+    border: 1px solid color-mix(in srgb, var(--quiz-accent) 34%, transparent);
     border-radius: 17px 7px 17px 7px;
-    color: var(--primary-contrast);
-    background: color-mix(in srgb, var(--primary-contrast) 4%, transparent);
+    color: var(--quiz-text);
+    background: color-mix(in srgb, var(--quiz-text) 6%, transparent);
     font: inherit;
     font-size: 16px;
     line-height: 1.6;
@@ -218,6 +235,7 @@
 
   .quick-check-overlay__answer {
     min-width: 0;
+    text-align: right;
     overflow-wrap: anywhere;
   }
 
@@ -226,8 +244,8 @@
     padding: 10px 12px;
     border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
     border-radius: 10px;
-    color: var(--primary-contrast);
-    background: color-mix(in srgb, var(--editor-bg) 45%, transparent);
+    color: var(--quiz-text);
+    background: var(--quiz-well);
     font-family: var(--font-code);
     font-size: 14px;
     line-height: 1.75;
@@ -243,7 +261,7 @@
 
   .quick-check-overlay__help {
     margin: 16px 0 0;
-    color: var(--text-muted);
+    color: var(--quiz-muted);
     font-size: var(--font-xs);
     text-align: center;
   }
