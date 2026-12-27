@@ -20,6 +20,8 @@ import './styles/lesson.css';
 import './styles/coach.css';
 import './styles/design-system.css';
 import './styles/reviewers.css';
+import './styles/challenge-theme.css';
+import './styles/challenge-desktop.css';
 import { installTelemetry } from './engine/telemetry';
 
 installTelemetry();
