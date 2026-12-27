@@ -83,8 +83,8 @@ describe('مشاهد التحدي الأول', () => {
 
   it('يقدّم في اللغز: موضع الخطأ، ثم تلميحاً، ثم الحل، دون انتقال تلقائي', () => {
     start(); send('next');
-    pick('a'); expect(turn.message).toContain('راجع ترتيب الخطوات');
-    pick('a'); expect(turn.message).toContain('قبل صب الماء');
+    pick('a'); expect(turn.message).toContain('تتبّع الخطوات');
+    pick('a'); expect(turn.message).toContain('بعد كل خطوة');
     pick('c'); expect(turn.message).toContain('الإجابة الصحيحة');
     send('next'); expect(step()).toBe('tea');
   });
@@ -135,6 +135,47 @@ describe('مشاهد التحدي الأول', () => {
     at('project', PROJECT_SKELETON);
     send('run', { code: PROJECT, execution: { ok: true, stdout: 'سارة\n7+2\n9', code: 'old' } });
     expect(turn.lesson.progress.passed).toBe(false);
+  });
+
+  it('يعرّف عمرو بنفسه ويقفل التشغيل خارج مهام التشغيل', () => {
+    start();
+    expect(turn.message).toContain('أنا المعلم عمرو');
+    expect(turn.lesson.runAllowed).toBe(false);
+    send('next');
+    expect(turn.lesson.runAllowed).toBe(false);
+    pick('b'); send('next');
+    expect(turn.lesson.runAllowed).toBe(true);
+    run('Hello');
+    expect(turn.lesson.runAllowed).toBe(false);
+  });
+
+  const watchTurn = (step: LessonStepId, studentCode: string, reply: string) => driveModelTeacher(
+    { trigger: 'watch', watch: 'edit', lesson: { v: 3, step, baseCode: HELLO_PROGRAM }, challengeBrief: { id: 'first-word' }, state: { code: studentCode } },
+    async () => ({ text: reply, inputTokens: 1, outputTokens: 1, durationMs: 1 }),
+  );
+
+  it('المراقبة: النموذج يتدخل أو يصمت دون تغيير الدرس', async () => {
+    const edited = program('cout << "x";');
+    const spoken = await watchTurn('welcome', edited, JSON.stringify({ speak: true, message: 'غيّرت السطر قبل وقته.', actions: [{ type: 'run_code' }] }));
+    expect(spoken.message).toBe('غيّرت السطر قبل وقته.');
+    expect(spoken.actions).toEqual([]);
+    expect(spoken.lesson).toBeUndefined();
+    const quiet = await watchTurn('name_task', edited, JSON.stringify({ speak: false }));
+    expect(quiet.silent).toBe(true);
+    const broken = await watchTurn('name_task', edited, 'not json');
+    expect(broken.silent).toBe(true);
+    const unchanged = await watchTurn('name_task', HELLO_PROGRAM, JSON.stringify({ speak: true, message: 'لا' }));
+    expect(unchanged.silent).toBe(true);
+  });
+
+  it('كل خيط يبدأ من عبارة موجودة فعلاً في رسالة المشهد', () => {
+    for (const id of ['welcome', 'first_run', 'name_task', 'math_run', 'semi_break', 'semi_fix', 'lines_run', 'endl_task'] as LessonStepId[]) {
+      at(id, HELLO_PROGRAM);
+      send('start');
+      const text = turn.message.replace(/[`*]/g, '');
+      expect(turn.lesson.pointers!.length > 0, id).toBe(true);
+      for (const pointer of turn.lesson.pointers!) expect(text, id).toContain(pointer.phrase);
+    }
   });
 
   it('لا يسمح للنموذج بالكتابة أو الإكمال أو تغيير المرحلة', async () => {

@@ -1,5 +1,5 @@
 import { telemetrySessionId } from './telemetry';
-import type { LessonProgress, LessonView } from '../lesson/firstWordLesson';
+import type { LessonProgress, LessonView, LessonWatchKind } from '../lesson/firstWordLesson';
 import type { Challenge, ExecutionResult, Scene } from '../types/scene';
 
 export interface ModelTeacherAction {
@@ -34,8 +34,10 @@ export interface ModelTeacherHistoryEntry {
 }
 
 export interface ModelTeacherRequest {
-  trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline';
+  trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline' | 'watch';
   question?: string;
+  watch?: LessonWatchKind;
+  previousCode?: string;
   challengeBrief: Record<string, unknown>;
   state: ModelTeacherState;
   history: ModelTeacherHistoryEntry[];
@@ -50,6 +52,7 @@ export interface ModelTeacherResponse {
   usage?: { durationMs: number; inputTokens: number; outputTokens: number };
   nextReady?: boolean;
   fallback?: boolean;
+  silent?: boolean;
   lesson?: LessonView;
 }
 
@@ -125,6 +128,7 @@ export async function driveModelTeacher(request: ModelTeacherRequest): Promise<M
     });
     if (!response.ok) throw new Error('model_teacher_unavailable');
     const data = await response.json() as Partial<ModelTeacherResponse>;
+    if (data.silent) return { message: '', emotion: 'calm', actions: [], silent: true };
     const message = typeof data.message === 'string' ? data.message.trim() : '';
     if (!message) throw new Error('model_teacher_empty');
     return {
