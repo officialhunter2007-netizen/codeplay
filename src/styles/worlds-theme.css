@@ -1,0 +1,78 @@
+/* صفحة العوالم: فضاء ليلي، ولكل لغة كوكب سطحه من كودها. */
+.galaxy {
+  --sky: #070b1d;
+  --sky-glow: #1b1f52;
+  --star: #dfe6ff;
+  --ink: #f3f6ff;
+  --ink-soft: #b7c0e0;
+  --line: rgba(255, 255, 255, 0.14);
+  --shade: rgba(3, 5, 18, 0.88);
+  --gloss: rgba(255, 255, 255, 0.3);
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  color: var(--ink);
+  background: radial-gradient(80% 60% at 50% 0%, var(--sky-glow), var(--sky) 75%);
+}
+.galaxy > :not(.galaxy__stars) { position: relative; }
+.galaxy .track-header .brand-word { color: var(--ink); }
+.galaxy .track-back, .galaxy .theme-toggle { color: var(--ink); border-color: var(--line); background: transparent; }
+.galaxy .theme-toggle { display: none; }
+.galaxy__stars { position: absolute; inset: 0; pointer-events: none; opacity: 0.55; background-image: radial-gradient(var(--star) 1px, transparent 1.6px), radial-gradient(var(--star) 0.7px, transparent 1.2px); background-size: 137px 149px, 83px 97px; background-position: 0 0, 41px 57px; animation: stars-breathe 5s ease-in-out infinite; }
+
+.galaxy__main { padding-block: 4px 48px; text-align: center; }
+.galaxy__main > h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.4; }
+.galaxy__lead { margin: 0 0 12px; color: var(--ink-soft); }
+.galaxy__worlds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+
+.planet-card { --tone: #5b8cff; --tone-deep: #152a72; --on-tone: #081029; display: flex; flex-direction: column; align-items: center; }
+.planet-card--python { --tone: #ffd45c; --tone-deep: #1d4f86; }
+.planet-card--js { --tone: #b9a24a; --tone-deep: #35301a; }
+.planet-card h2 { margin: 6px 0 0; font-size: 1.6rem; }
+.planet-card > p { min-height: 3.4em; max-width: 30ch; margin: 2px 0 10px; color: var(--ink-soft); line-height: 1.7; }
+.planet-card__progress { display: grid; gap: 4px; width: min(240px, 100%); margin-block-end: 14px; color: var(--ink-soft); }
+.planet-card__progress > span { height: 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.planet-card__progress i { display: block; height: 100%; background: var(--tone); }
+.planet-card button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 220px; min-height: 50px; padding-inline: 22px; border: 0; border-radius: 999px; color: var(--on-tone); background: var(--tone); box-shadow: 0 14px 36px -14px var(--tone); font: inherit; font-weight: 700; cursor: pointer; transition: transform 0.2s ease; }
+.planet-card button:hover { transform: translateY(-3px); }
+.planet-card button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.planet-card__soon { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 50px; margin-block-start: auto; padding-inline: 22px; border: 1px dashed var(--line); border-radius: 999px; color: var(--ink-soft); }
+
+.planet { --size: clamp(180px, 20vw, 260px); position: relative; width: 100%; height: calc(var(--size) + 70px); display: grid; place-items: center; cursor: pointer; }
+.planet-card--js .planet { cursor: default; filter: saturate(0.6) brightness(0.8); }
+.planet__globe { position: relative; width: var(--size); height: var(--size); overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--tone), var(--tone-deep) 68%); box-shadow: 0 0 60px -8px var(--tone); animation: planet-float 7s ease-in-out infinite; transition: scale 0.4s ease; }
+.planet-card:hover .planet__globe { scale: 1.05; }
+.planet-card--js:hover .planet__globe { scale: 1; }
+/* الظل واللمعة هما ما يجعل الدائرة كرة. */
+.planet__globe::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 24%, var(--gloss), transparent 30%), radial-gradient(circle at 36% 34%, transparent 48%, var(--shade) 78%); }
+.planet-card--cpp .planet__globe::after { background: radial-gradient(circle at 30% 22%, var(--gloss), transparent 24%), radial-gradient(circle at 46% 44%, transparent 60%, var(--shade) 84%); }
+.planet__art { width: 100%; height: 100%; object-fit: cover; }
+.planet__surface { position: absolute; inset-inline-start: 0; top: 0; margin: 0; padding: 0 16px; color: var(--ink); font-family: var(--font-code); font-size: var(--font-body); line-height: 2; white-space: pre; text-align: left; opacity: 0.55; transform: rotate(-12deg); animation: planet-spin 16s linear infinite; }
+.planet__orbit { position: absolute; width: calc(var(--size) * 1.42); height: calc(var(--size) * 0.42); border: 2px solid var(--tone); border-radius: 50%; rotate: -14deg; pointer-events: none; animation: planet-float 7s ease-in-out infinite; }
+.planet__orbit--back { opacity: 0.35; clip-path: inset(0 0 50% 0); }
+.planet__orbit--front { z-index: 1; clip-path: inset(50% 0 0 0); }
+.planet__moon { position: absolute; z-index: 2; padding: 5px 12px; border: 1px solid var(--tone); border-radius: 999px; color: var(--ink); background: var(--sky); font-family: var(--font-code); font-size: var(--font-sm); animation: moon-drift 6s ease-in-out infinite; }
+.planet__moon--a { top: 14%; right: 9%; }
+.planet__moon--b { bottom: 12%; left: 9%; animation-delay: -3s; }
+
+@media (max-width: 860px) {
+  .galaxy__worlds { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .planet { --size: 220px; }
+  .planet-card > p { min-height: 0; }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .galaxy__main > h1 { font-size: 1.9rem; }
+  .galaxy__lead { margin-block-end: 0; }
+  .planet { --size: clamp(160px, 100vh - 500px, 240px); height: calc(var(--size) + 40px); }
+  .planet-card > p { min-height: 0; margin-block-end: 6px; }
+  .planet-card__progress { margin-block-end: 8px; }
+  .planet-card button { min-height: 44px; }
+}
+
+@keyframes stars-breathe { 50% { opacity: 0.3; } }
+@keyframes planet-float { 50% { translate: 0 -10px; } }
+@keyframes planet-spin { from { translate: 0 0; } to { translate: 0 -50%; } }
+@keyframes moon-drift { 50% { translate: 0 -14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .galaxy__stars, .planet__globe, .planet__orbit, .planet__surface, .planet__moon { animation: none; }
+}

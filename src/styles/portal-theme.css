@@ -60,17 +60,16 @@ body:has(.reviewer-session-bar) :is(.portal, .home-screen) { padding-block-start
 .play-window__teacher { position: absolute; inset-block-end: 14px; right: 8%; }
 .play-window__teacher .ramez-avatar { width: 108px; height: 108px; }
 
-/* الشعار المجسّم */
-.emblem { position: relative; width: 230px; height: 290px; display: grid; place-items: center; perspective: 1000px; touch-action: pan-y; }
-.emblem__tilt { transform-style: preserve-3d; transform: rotateX(var(--tilt-x, 4deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.25s ease-out; }
-.emblem__body { display: grid; transform-style: preserve-3d; animation: emblem-enter 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, emblem-sway 7s ease-in-out 1.6s infinite; }
-.emblem__body > * { grid-area: 1 / 1; width: 200px; }
-.emblem__side { transform: translateZ(calc(var(--depth) * -1.6px)); filter: brightness(0.55) saturate(1.3); user-select: none; }
-.emblem__face { transform: translateZ(1px); user-select: none; }
-.emblem__shine { transform: translateZ(2px); height: 100%; pointer-events: none; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.7) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; animation: emblem-shine 5s ease-in-out 1.8s infinite; }
+/* مداران حول قبعة التخرج */
 .emblem__ring { position: absolute; width: 290px; height: 290px; border-radius: 50%; border: 2px solid transparent; border-block-start-color: var(--fcit-blue); border-inline-end-color: var(--fcit-green); animation: portal-spin 12s linear infinite; }
 .emblem__ring--inner { width: 250px; height: 250px; border-block-start-color: var(--fcit-gold); border-inline-end-color: transparent; animation-duration: 8s; animation-direction: reverse; }
-.emblem__floor { position: absolute; inset-block-end: -6px; width: 170px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, var(--fcit-blue), transparent); opacity: 0.55; animation: emblem-floor 7s ease-in-out infinite; }
+
+/* الشعار المجسّم: لوحة WebGL */
+.emblem { position: relative; width: 100%; height: 340px; display: grid; place-items: center; touch-action: pan-y; cursor: grab; }
+.emblem:active { cursor: grabbing; }
+.emblem canvas { position: absolute; inset: 0; }
+.emblem img { width: 200px; }
+.campus__hero .emblem { width: min(100%, 760px); height: clamp(340px, 56vh, 520px); }
 
 .circuit { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
 .circuit__wire { stroke: var(--fcit-blue); stroke-width: 1; opacity: 0.22; }
@@ -79,7 +78,6 @@ body:has(.reviewer-session-bar) :is(.portal, .home-screen) { padding-block-start
 /* صفحة الجامعة */
 .campus__hero { position: relative; display: grid; justify-items: center; padding: 30px 16px 40px; overflow: hidden; color: var(--door-text); text-align: center; background: radial-gradient(90% 100% at 50% 0%, var(--night-2), var(--night) 75%); }
 .campus__hero > :not(.circuit) { position: relative; }
-.campus__hero .emblem { transform: scale(1.12); margin-block: 14px 30px; }
 .campus__hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.4; }
 .campus__hero p { margin: 4px 0 0; color: var(--door-muted); font-size: 1.125rem; }
 .campus__gallery { position: relative; flex: 1; min-height: calc(100vh - 76px); padding: 28px 16px 48px; overflow: hidden; color: var(--door-text); text-align: center; background: radial-gradient(90% 70% at 50% 0%, var(--night-2), var(--night) 75%); }
@@ -87,7 +85,7 @@ body:has(.reviewer-session-bar) :is(.portal, .home-screen) { padding-block-start
 .campus__gallery > h1 { margin: 0 0 28px; font-size: clamp(1.75rem, 4vw, 2.75rem); }
 .campus__gallery .circuit, .campus__hero .circuit { inset-inline-start: max(0px, calc(50% - 400px)); width: min(100%, 800px); height: 380px; mask-image: radial-gradient(closest-side, black 55%, transparent); }
 .campus__universities { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin: 0; padding: 0; list-style: none; }
-.campus__universities li { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px); padding: 20px 20px 24px; border: 1px solid var(--edge); border-radius: 28px; background: var(--glass); cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.campus__universities li { display: flex; flex-direction: column; align-items: center; width: min(100%, 440px); padding: 12px 12px 24px; overflow: hidden; border: 1px solid var(--edge); border-radius: 28px; background: var(--glass); cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
 .campus__universities li:hover, .campus__universities li:focus-within { transform: translateY(-6px); box-shadow: 0 30px 70px -28px var(--fcit-blue); }
 .campus__universities h2 { margin: 16px 0 0; font-size: 1.5rem; }
 .campus__universities p { margin: 4px 0 18px; color: var(--door-muted); }
@@ -107,19 +105,14 @@ body:has(.reviewer-session-bar) :is(.portal, .home-screen) { padding-block-start
   .door__stage { height: 310px; }
 }
 
-@keyframes emblem-enter { from { opacity: 0; transform: rotateY(-360deg) scale(0.4); } to { opacity: 1; transform: rotateY(-20deg) scale(1); } }
-@keyframes emblem-sway { 0%, 100% { transform: rotateY(-20deg) translateY(0); } 50% { transform: rotateY(20deg) translateY(-12px); } }
-@keyframes emblem-shine { 0%, 45% { background-position: 160% 0; } 80%, 100% { background-position: -60% 0; } }
-@keyframes emblem-floor { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.8); } }
 @keyframes portal-spin { to { transform: rotate(360deg); } }
 @keyframes portal-blink { 50% { opacity: 0; } }
 @keyframes circuit-run { from { stroke-dashoffset: 128; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .emblem__body, .emblem__shine, .emblem__ring, .emblem__floor, .circuit__pulse, .play-window__out i { animation: none; }
-  .emblem__body { transform: rotateY(-16deg); }
-  .emblem__shine, .circuit__pulse { display: none; }
-  .door, .play-window, .emblem__tilt { transition: none; }
+  .emblem__ring, .circuit__pulse, .play-window__out i { animation: none; }
+  .circuit__pulse { display: none; }
+  .door, .play-window { transition: none; }
 }
 
 /* شاشة الحاسوب القصيرة: البابان وزر الدخول ظاهران دون تمرير. */
