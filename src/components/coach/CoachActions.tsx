@@ -9,7 +9,6 @@ interface CoachActionsProps {
   nextDisabled?: boolean;
   nextDisabledHint?: string;
   nextAvailable?: boolean;
-  menu?: ReactNode;
   onPrevious: () => void;
   onNext: () => void;
   onReveal?: () => void;
@@ -17,7 +16,7 @@ interface CoachActionsProps {
   onRetry: () => void;
 }
 
-export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = false, nextDisabledHint, nextAvailable = false, menu, onPrevious, onNext, onReveal, onHint, onRetry }: CoachActionsProps) {
+export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = false, nextDisabledHint, nextAvailable = false, onPrevious, onNext, onReveal, onHint, onRetry }: CoachActionsProps) {
   const disabled = status === 'thinking';
   const runPending = nextDisabled && status === 'awaiting_task';
   const previous = canGoBack && ['awaiting_next', 'idle', 'error'].includes(status);
@@ -56,16 +55,11 @@ export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = 
       <div className="coach-primary-slot">
         {disabled ? <button type="button" className="coach-primary" disabled aria-label="عمرو يفكر">{primary}</button> : primary}
       </div>
-      {menu && (
-        <span className="coach-actions-menu">
-          {hintAvailable && (
-            <button type="button" className="coach-icon-action coach-hint-action" onClick={onHint} aria-label="تلميح" title="تلميح">
-              <Lightbulb size={18} aria-hidden="true" />
-            </button>
-          )}
-          {menu}
-        </span>
-      )}
+      {hintAvailable ? (
+        <button type="button" className="coach-icon-action coach-hint-action" onClick={onHint} aria-label="تلميح" title="تلميح">
+          <Lightbulb size={18} aria-hidden="true" />
+        </button>
+      ) : <span />}
     </div>
   );
 }

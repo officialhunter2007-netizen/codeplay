@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useReducer, useRef, useState, type ReactNode 
 import { ChevronLeft, HelpCircle, Lightbulb, MessageCircle } from 'lucide-react';
 import RamezAvatar from './RamezAvatar';
 import { TeacherInlineText } from './TeacherText';
-import { spokenTeacherMessage, teacherMessagePlainText } from './TeacherRichText';
+import { teacherMessagePlainText } from './TeacherRichText';
 import { withNextAction } from './coach/nextAction';
 import type { Emotion, WaitSpec } from '../types/scene';
 import type { SheetState } from './coach/CoachSheet';
@@ -10,8 +10,6 @@ import { CoachSheet } from './coach/CoachSheet';
 import { CoachConversation } from './coach/CoachConversation';
 import { CoachActions } from './coach/CoachActions';
 import { CoachAsk } from './coach/CoachAsk';
-import { CoachMenu } from './coach/CoachMenu';
-import { appendCoachHistory, loadCoachHistory, saveCoachHistory } from '../state/coachHistory';
 import { coachMachineReducer } from '../state/coachMachine';
 
 interface Choice { id: string; label: string; next?: string }
@@ -29,7 +27,6 @@ export interface TeacherLayerProps {
   forceCompact?: boolean;
   taskLabel?: string;
   sceneKey: string | number;
-  historyKey?: string;
   studentTyping?: boolean;
   /** عمرو يكتب في المحرر: تنزل الورقة الموسّعة حتى يُرى ما يكتب. */
   teacherTyping?: boolean;
@@ -43,9 +40,7 @@ export interface TeacherLayerProps {
   onReadingChange?: (reading: boolean) => void;
   onNext: () => void;
   onPrevious: () => void;
-  onReplay: () => void;
   onChoice: (id: string) => void;
-  onHide: () => void;
   onShow: () => void;
   onDontUnderstand: () => void;
   onRetry?: () => void;
@@ -68,7 +63,6 @@ function TeacherLayer({
   forceCompact = false,
   taskLabel,
   sceneKey,
-  historyKey = 'first-word',
   studentTyping = false,
   teacherTyping = false,
   interaction,
@@ -81,9 +75,7 @@ function TeacherLayer({
   onReadingChange,
   onNext,
   onPrevious,
-  onReplay,
   onChoice,
-  onHide,
   onShow,
   onDontUnderstand,
   onRetry,
@@ -94,10 +86,8 @@ function TeacherLayer({
     && typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [activeMessage, setActiveMessage] = useState(message);
-  const [history, setHistory] = useState<string[]>(() => loadCoachHistory(historyKey));
   const [revealedCount, setRevealedCount] = useState(reducedMotion ? withNextAction(message, waiting).length : 0);
   const [revealing, setRevealing] = useState(Boolean(message) && !reducedMotion);
-  const [speaking, setSpeaking] = useState(false);
   const [sheet, setSheet] = useState<SheetState>(compact || forceCompact ? 'collapsed' : 'peek');
   const [machine, dispatch] = useReducer(coachMachineReducer, { status: 'idle' });
   const activeRef = useRef(message);
@@ -105,7 +95,6 @@ function TeacherLayer({
   const revealFrameRef = useRef(0);
   const revealStartRef = useRef(0);
   const revealStartCountRef = useRef(0);
-  const historyKeyRef = useRef(historyKey);
   const shellRef = useRef<HTMLElement>(null);
   // The engine's current wait owns the action suffix; message text stays raw.
   const displayMessage = useMemo(() => withNextAction(activeMessage, waiting), [activeMessage, waiting]);
@@ -113,17 +102,6 @@ function TeacherLayer({
   useEffect(() => {
     activeRef.current = activeMessage;
   }, [activeMessage]);
-
-  useEffect(() => {
-    if (historyKeyRef.current === historyKey) return;
-    historyKeyRef.current = historyKey;
-    setHistory(loadCoachHistory(historyKey));
-    activeRef.current = '';
-    setActiveMessage(message);
-    countRef.current = 0;
-    setRevealedCount(0);
-    setRevealing(Boolean(message) && !reducedMotion);
-  }, [historyKey, message, reducedMotion]);
 
   useEffect(() => {
     const previous = activeRef.current;
@@ -142,19 +120,12 @@ function TeacherLayer({
       return;
     }
     if (previous && previous.startsWith(message)) return;
-    if (previous) {
-      setHistory((items) => appendCoachHistory(items, previous));
-    }
     activeRef.current = message;
     countRef.current = 0;
     setRevealedCount(0);
     setActiveMessage(message);
     setRevealing(!reducedMotion);
   }, [message, reducedMotion, studentTyping]);
-
-  useEffect(() => {
-    saveCoachHistory(historyKey, appendCoachHistory(history, displayMessage));
-  }, [history, displayMessage, historyKey]);
 
   useEffect(() => {
     if (!displayMessage) {
@@ -259,42 +230,10 @@ function TeacherLayer({
     else dispatch({ type: 'idle' });
   }, [connectionError, chatBusy, revealing, interaction, choices.length, waitingForNext, waiting]);
 
-  useEffect(() => {
-    return () => {
-      cancelAnimationFrame(revealFrameRef.current);
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-    };
-  }, []);
+  useEffect(() => () => cancelAnimationFrame(revealFrameRef.current), []);
 
-  const toggleSpeech = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(spokenTeacherMessage(displayMessage));
-    utterance.lang = 'ar-SA';
-    utterance.rate = 0.95;
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
-  };
-
-  const fullHistory = useMemo(() => appendCoachHistory(history, displayMessage), [history, displayMessage]);
   const visibleMessage = reducedMotion ? displayMessage : Array.from(displayMessage).slice(0, revealedCount).join('');
   const compactMode = compact || forceCompact;
-
-  const menu = (
-    <CoachMenu
-      messages={fullHistory}
-      speaking={speaking}
-      onReplay={onReplay}
-      onToggleSpeech={toggleSpeech}
-      onHide={onHide}
-    />
-  );
 
   if (!visible) {
     return (
@@ -357,7 +296,6 @@ function TeacherLayer({
           hintAvailable={hintAvailable}
           nextDisabled={waiting?.event === 'run'}
           nextAvailable={nextAlwaysAvailable}
-          menu={menu}
           onPrevious={onPrevious}
           onNext={onNext}
           onReveal={revealAll}
@@ -386,7 +324,6 @@ function sameTeacherProps(previous: TeacherLayerProps, next: TeacherLayerProps):
     && previous.openSheetSignal === next.openSheetSignal
     && previous.taskLabel === next.taskLabel
     && previous.sceneKey === next.sceneKey
-    && previous.historyKey === next.historyKey
     && previous.studentTyping === next.studentTyping
     && previous.teacherTyping === next.teacherTyping
     && previous.interaction === next.interaction

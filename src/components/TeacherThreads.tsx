@@ -39,7 +39,8 @@ function targetRect(pointer: LessonPointer): DOMRect | null {
 }
 
 function measure(pointer: LessonPointer): Thread | null {
-  if (window.innerWidth < MIN_WIDTH) return null;
+  // والهاتف عرضاً كذلك: المساحة ضيقة والخيط يقطع الكود.
+  if (window.innerWidth < MIN_WIDTH || window.innerHeight <= 480) return null;
   const block = blockFor(pointer.phrase);
   const panel = block?.closest('[data-coach-dock]')?.getBoundingClientRect();
   const to = targetRect(pointer);
