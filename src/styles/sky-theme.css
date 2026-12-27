@@ -1,0 +1,60 @@
+/* سماء الخريطة والملف: امتداد لفضاء صفحة العوالم، وتبقى ألوان القشرة كلها من هنا. */
+.sky {
+  --page-bg: #070b1d;
+  --sky-glow: #1b2056;
+  --surface: #101634;
+  --surface-soft: #1a2147;
+  --header-bg: rgba(9, 13, 33, 0.94);
+  --border: rgba(160, 175, 235, 0.18);
+  --text: #f3f6ff;
+  --text-soft: #b4bedf;
+  --text-muted: #b4bedf;
+  --primary-soft: #222a5c;
+  --primary: #9db0ff;
+  --star: #dfe6ff;
+  --gold: #ffc857;
+  --flame: #ff9d5c;
+  --ink-on-tone: #070b1d;
+  --cta: #ffc857;
+  --cta-glow: rgba(255, 200, 87, 0.55);
+  --shade: rgba(3, 5, 18, 0.85);
+  --gloss: rgba(255, 255, 255, 0.28);
+  --lift: rgba(2, 4, 16, 0.5);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  color: var(--text);
+  color-scheme: dark;
+  background: radial-gradient(90% 640px at 50% 0%, var(--sky-glow), var(--page-bg) 100%) var(--page-bg);
+}
+:root[data-theme='light'] .sky {
+  --page-bg: #eef1fc;
+  --sky-glow: #d7defc;
+  --surface: #ffffff;
+  --surface-soft: #e4e9fa;
+  --header-bg: rgba(255, 255, 255, 0.95);
+  --border: rgba(40, 52, 120, 0.16);
+  --text: #141a3a;
+  --text-soft: #4d577f;
+  --text-muted: #4d577f;
+  --primary-soft: #e4e9ff;
+  --primary: #3347b8;
+  --star: #8d9ad6;
+  --gold: #9a6500;
+  --flame: #b4500f;
+  --lift: rgba(40, 52, 120, 0.14);
+  color-scheme: light;
+}
+.sky__stars { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5; background-image: radial-gradient(var(--star) 1px, transparent 1.6px), radial-gradient(var(--star) 0.7px, transparent 1.2px); background-size: 137px 149px, 83px 97px; background-position: 0 0, 41px 57px; }
+.sky [data-tone='0'] { --tone: #6f9bff; }
+.sky [data-tone='1'] { --tone: #b193ff; }
+.sky [data-tone='2'] { --tone: #45d6bd; }
+.sky [data-tone='3'] { --tone: #ffb45c; }
+:root[data-theme='light'] .sky [data-tone='0'] { --tone: #2f5bd0; }
+:root[data-theme='light'] .sky [data-tone='1'] { --tone: #6c45c9; }
+:root[data-theme='light'] .sky [data-tone='2'] { --tone: #0b7a68; }
+:root[data-theme='light'] .sky [data-tone='3'] { --tone: #a35400; }
+.sky .brand-word { color: var(--text); }
+.sky .round-icon-button { color: var(--text); background: transparent; }
+.sky button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.sky .mobile-bottom-nav button.active { color: var(--primary); }

@@ -1,0 +1,56 @@
+/* ملف الطالب: لوحة واحدة للهوية والأرقام، ثم تبويبان: ما تعلمته، والإنجازات. */
+.profile-screen.sky .simple-page-header { border-color: var(--border); }
+.profile-screen.sky .profile-main { max-width: 1080px; padding-block: 20px 64px; }
+.profile-screen.sky .profile-hero-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) var(--space-6); padding: 24px 28px; border-radius: 28px; color: var(--text); background: linear-gradient(120deg, color-mix(in srgb, var(--world-primary) 40%, var(--surface)), var(--surface) 75%); }
+.profile-screen.sky .profile-hero-card::after { content: none; }
+.profile-screen.sky .large-profile-avatar { width: 76px; height: 76px; border: 3px solid var(--gold); border-radius: 50%; color: var(--text); background: var(--surface-soft); }
+.profile-identity h2 { margin: 0; font-size: var(--font-title); }
+.profile-screen.sky .profile-identity p { margin: 2px 0 0; color: var(--text-soft); font-size: var(--font-body); line-height: 1.7; }
+.profile-screen.sky .profile-stats { display: flex; gap: var(--space-8); margin: 0; }
+.profile-screen.sky .profile-stats > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; padding: 0; border: 0; background: none; }
+.profile-stats dt { color: var(--text-soft); font-size: var(--font-sm); }
+.profile-stats dd { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 var(--font-display) var(--font-code); }
+.profile-stats dd svg { color: var(--gold); }
+.profile-stats > div:nth-child(2) svg { color: var(--flame); }
+.profile-stats > div:nth-child(3) svg { color: var(--primary); }
+
+.profile-tabs { display: flex; gap: var(--space-2); width: fit-content; margin: var(--space-6) auto; padding: 5px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.profile-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding-inline: 22px; border-radius: 999px; color: var(--text-soft); font-weight: 600; }
+.profile-tabs button[aria-current] { color: var(--page-bg); background: var(--text); }
+.profile-tabs span { font-weight: 500; }
+
+.profile-screen.sky .profile-columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.profile-screen.sky .concept-list { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.profile-screen.sky .concept-card { border-radius: 20px; }
+.profile-screen.sky .concept-card > div { min-width: 0; }
+.profile-screen.sky .profile-empty { padding-block: 56px; border-radius: 24px; background: var(--surface); }
+.profile-screen.sky .profile-empty > svg { color: var(--primary); }
+.profile-screen.sky .profile-empty .primary-button { color: var(--ink-on-tone); background: var(--cta); box-shadow: 0 16px 36px -18px var(--cta-glow); }
+.profile-screen.sky .profile-settings { margin: 0; padding: 22px; border-radius: 24px; }
+.profile-screen.sky .profile-settings .profile-interests button { width: auto; justify-content: center; min-height: 40px; padding-inline: 16px; border-radius: 999px; }
+.profile-screen.sky .profile-interests > div { gap: var(--space-2); }
+
+.achievement-groups { display: grid; gap: var(--space-8); }
+.achievement-groups h2 { margin: 0 0 var(--space-3); color: var(--tone); font-size: var(--font-title); }
+.profile-screen.sky .achievement-list { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-3); }
+.profile-screen.sky .achievement-card { flex-direction: column; justify-content: flex-start; gap: 6px; padding: 20px 14px 14px; border-radius: 22px; text-align: center; opacity: 1; }
+.profile-screen.sky .achievement-card > span { flex: 0 0 auto; width: 68px; height: 68px; border: 2px dashed var(--border); border-radius: 50%; color: var(--text-soft); background: var(--surface-soft); }
+.profile-screen.sky .achievement-card.is-earned { border-color: var(--tone); }
+.profile-screen.sky .achievement-card.is-earned > span { border: 0; color: var(--ink-on-tone); background: var(--gold); box-shadow: 0 0 34px -6px var(--cta-glow); }
+.profile-screen.sky .achievement-card h3 { margin: 6px 0 0; font-size: var(--font-body); }
+.profile-screen.sky .achievement-card p { font-size: var(--font-sm); }
+.profile-screen.sky .achievement-card > small { display: inline-flex; align-items: center; gap: 4px; margin: auto 0 0; padding-block-start: 6px; font-size: var(--font-xs); }
+.profile-screen.sky .achievement-card.is-earned > small { color: var(--tone); }
+
+@media (max-width: 760px) {
+  .profile-screen.sky .profile-hero-card { grid-template-columns: auto minmax(0, 1fr); padding: 18px; }
+  .profile-screen.sky .profile-stats { grid-column: 1 / -1; justify-content: space-around; gap: var(--space-2); padding-block-start: var(--space-3); border-top: 1px solid var(--border); }
+  .profile-screen.sky .profile-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .profile-screen.sky .profile-main { width: calc(100% - 28px); padding-block-end: 110px; }
+  .profile-screen.sky .large-profile-avatar { width: 58px; height: 58px; }
+  .profile-tabs { width: 100%; }
+  .profile-tabs button { flex: 1; padding-inline: 8px; }
+  .profile-screen.sky .achievement-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

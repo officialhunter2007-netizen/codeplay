@@ -1,5 +1,9 @@
-import { ArrowRight, Award, BookOpenCheck, Check, Code2, Flame, Medal, Moon, Search, Star, Sun, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Award, BookOpenCheck, Check, Code2, Flame, Medal, Moon, Search, Star, Sun, Trophy, UserRound, Volume2, VolumeX } from 'lucide-react';
 import Logo from '../components/Logo';
+import { getWorldPack } from '../packs';
+import { journeyRegions } from '../journeyRegions';
+import '../styles/sky-theme.css';
+import '../styles/profile-theme.css';
 import MobileNav from '../components/MobileNav';
 import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
@@ -259,9 +263,19 @@ interface ProfileScreenProps {
   initialTab?: 'profile' | 'achievements';
   onBack: () => void;
   onMap: () => void;
+  onProfile: () => void;
+  onAchievements: () => void;
 }
 
-export default function ProfileScreen({ initialTab = 'profile', onBack, onMap }: ProfileScreenProps) {
+interface Achievement {
+  id: string;
+  title: string;
+  body: string;
+  earned: boolean;
+  icon: typeof Code2;
+}
+
+export default function ProfileScreen({ initialTab = 'profile', onBack, onMap, onProfile, onAchievements }: ProfileScreenProps) {
   const concepts = useProgressStore((state) => state.concepts);
   const completions = useProgressStore((state) => state.completions);
   const learningEvents = useProgressStore((state) => state.learningEvents);
@@ -273,16 +287,27 @@ export default function ProfileScreen({ initialTab = 'profile', onBack, onMap }:
   const setTheme = useProgressStore((state) => state.setTheme);
   const setSound = useProgressStore((state) => state.setSound);
   const stars = useTotalStars();
-  const achievements = [
+  const starters: Achievement[] = [
     { id: 'program', title: 'أول «مرحبا»', body: 'شغّلت أول برنامج حقيقي', earned: concepts.includes('print-text') || concepts.includes('python-first-run') || Boolean(completions['first-word']) || Boolean(completions['python-first-word']), icon: Code2 },
     { id: 'fix', title: 'المُصلح الصغير', body: 'قرأت خطأ وأصلحته بنفسك', earned: concepts.includes('fix-semicolon'), icon: Award },
     { id: 'create', title: 'صانع المثلث', body: 'رسمت مثلث النجوم بمسافاته الصحيحة', earned: Boolean(completions['first-word']), icon: Medal },
     { id: 'hunter', title: 'المحقق الصغير', body: 'قبضت على خطأ في كود يبدو سليماً', earned: learningEvents.some((event) => event.type === 'bug_fixed'), icon: Search },
-    ...Object.entries(journeyMilestones).map(([id, milestone]) => ({
-      id, ...milestone, earned: Boolean(completions[id]), icon: Code2,
-    })),
   ];
+  const milestoneNumbers = new Map(getWorldPack('cpp').curriculum.map((item) => [item.id, item.number]));
+  const groups = [
+    { name: 'بداياتك', tone: 0, items: starters },
+    ...journeyRegions.cpp.map((region, tone) => ({
+      name: region.name,
+      tone,
+      items: Object.entries(journeyMilestones)
+        .filter(([id]) => { const number = milestoneNumbers.get(id) ?? 0; return number >= region.from && number <= region.to; })
+        .map(([id, milestone]) => ({ id, ...milestone, earned: Boolean(completions[id]), icon: Trophy })),
+    })),
+  ].filter((group) => group.items.length);
+  const all = groups.flatMap((group) => group.items);
+  const earnedCount = all.filter((item) => item.earned).length;
   const level = Math.min(19, Object.keys(completions).length + 1);
+  const showAchievements = initialTab === 'achievements';
 
   const toggleInterest = (id: string) => {
     if (id === 'none') { setInterests(['none']); return; }
@@ -291,22 +316,48 @@ export default function ProfileScreen({ initialTab = 'profile', onBack, onMap }:
   };
 
   return (
-    <div className="profile-screen" data-world="cpp">
-      <header className="simple-page-header page-shell"><div><button className="round-icon-button" onClick={onBack} aria-label={ar.back}><ArrowRight size={19} /></button><Logo /></div><h1>{initialTab === 'achievements' ? ar.achievements : ar.learningRecord}</h1><span /></header>
+    <div className="profile-screen sky" data-world="cpp">
+      <div className="sky__stars" aria-hidden="true" />
+      <header className="simple-page-header page-shell"><div><button className="round-icon-button" onClick={onBack} aria-label={ar.back}><ArrowRight size={19} /></button><Logo /></div><h1>{showAchievements ? ar.achievements : ar.learningRecord}</h1><span /></header>
       <main className="profile-main page-shell">
-        <section className="profile-hero-card"><div className="large-profile-avatar"><UserRound size={32} /></div><div><span>{ar.welcomeBack}</span><h2>صديقنا المبرمج</h2><p>{ar.profileSubtitle}</p></div><div className="profile-level"><span>المستوى</span><strong>{level.toLocaleString('ar-EG')}</strong><small>مستكشف C++</small></div></section>
-        <section className="profile-stats"><div><span className="stat-icon purple"><Star size={21} fill="currentColor" /></span><strong>{stars}</strong><small>{ar.stars}</small></div><div><span className="stat-icon orange"><Flame size={21} fill="currentColor" /></span><strong>{streak}</strong><small>{ar.dayStreak}</small></div><div><span className="stat-icon cyan"><BookOpenCheck size={21} /></span><strong>{concepts.length}</strong><small>{ar.conceptsLearned}</small></div></section>
+        <section className="profile-hero-card">
+          <div className="large-profile-avatar"><UserRound size={34} /></div>
+          <div className="profile-identity"><h2>صديقنا المبرمج</h2><p>المستوى {level}، مستكشف C++. كل محاولة هنا تقدّم حقيقي.</p></div>
+          <dl className="profile-stats">
+            <div><dt>{ar.stars}</dt><dd><Star size={20} fill="currentColor" />{stars}</dd></div>
+            <div><dt>{ar.dayStreak}</dt><dd><Flame size={20} fill="currentColor" />{streak}</dd></div>
+            <div><dt>{ar.conceptsLearned}</dt><dd><BookOpenCheck size={20} />{concepts.length}</dd></div>
+          </dl>
+        </section>
 
-        <div className="profile-columns">
-          <section className="learning-section"><div className="profile-section-title"><div><span>سجل المهارات</span><h2>{ar.learningRecord}</h2></div><BookOpenCheck size={22} /></div>
-            {concepts.length ? <div className="concept-list">{concepts.map((id) => { const detail = detailForConcept(id); return <article className="concept-card" key={id}><span className="concept-check"><Check size={16} /></span><div><h3>{detail.title}</h3><p>{detail.description}</p><code dir="ltr">{detail.example}</code></div></article>; })}</div> : <div className="profile-empty"><BookOpenCheck size={34} /><h3>أول مهارة تنتظرك</h3><p>ابدأ التحدي الأول، وستظهر هنا كل مهارة تتقنها مع مثال قصير.</p><button className="primary-button" onClick={onMap}>الذهاب إلى الرحلة</button></div>}
-          </section>
-          <aside className="achievements-section"><div className="profile-section-title"><div><span>لحظات تستحق الفرح</span><h2>{ar.achievements}</h2></div><Medal size={22} /></div><div className="achievement-list">{achievements.map(({ id, title, body, earned, icon: Icon }) => <article className={`achievement-card ${earned ? 'is-earned' : ''}`} key={id}><span><Icon size={23} /></span><div><h3>{title}</h3><p>{body}</p></div>{earned ? <Check size={16} /> : <small>قريباً</small>}</article>)}</div>
-            <div className="profile-settings"><h3>تفضيلاتك</h3><button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}><span>{theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}{theme === 'light' ? ar.darkMode : ar.lightMode}</span><i className={theme === 'dark' ? 'on' : ''}><b /></i></button><button onClick={() => setSound(!sound)}><span>{sound ? <Volume2 size={18} /> : <VolumeX size={18} />}{ar.sound}</span><i className={sound ? 'on' : ''}><b /></i></button><div className="profile-interests"><h4>أمثلة تقترب منك</h4><p>تظهر في بعض المهام فقط، والشرح يبقى محايداً.</p><div>{interests.map(([id, label]) => <button key={id} className={studentCard.interests.includes(id) ? 'is-selected' : ''} onClick={() => toggleInterest(id)} aria-pressed={studentCard.interests.includes(id)}>{label}</button>)}</div></div></div>
-          </aside>
-        </div>
+        <nav className="profile-tabs" aria-label="أقسام الملف">
+          <button aria-current={showAchievements ? undefined : 'page'} onClick={onProfile}><BookOpenCheck size={17} />ما تعلمته</button>
+          <button aria-current={showAchievements ? 'page' : undefined} onClick={onAchievements}><Medal size={17} />{ar.achievements}<span>{earnedCount} من {all.length}</span></button>
+        </nav>
+
+        {showAchievements ? (
+          <div className="achievement-groups">
+            {groups.map((group) => (
+              <section key={group.name} data-tone={group.tone}>
+                <h2>{group.name}</h2>
+                <div className="achievement-list">
+                  {group.items.map(({ id, title, body, earned, icon: Icon }) => <article className={`achievement-card ${earned ? 'is-earned' : ''}`} key={id}><span><Icon size={28} /></span><h3>{title}</h3><p>{body}</p><small>{earned ? <><Check size={14} />حصلت عليه</> : 'لم يُفتح بعد'}</small></article>)}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="profile-columns">
+            <section className="learning-section" aria-label={ar.learningRecord}>
+              {concepts.length ? <div className="concept-list">{concepts.map((id) => { const detail = detailForConcept(id); return <article className="concept-card" key={id}><span className="concept-check"><Check size={16} /></span><div><h3>{detail.title}</h3><p>{detail.description}</p><code dir="ltr">{detail.example}</code></div></article>; })}</div> : <div className="profile-empty"><BookOpenCheck size={34} /><h3>أول مهارة تنتظرك</h3><p>ابدأ التحدي الأول، وستظهر هنا كل مهارة تتقنها مع مثال قصير.</p><button className="primary-button" onClick={onMap}>الذهاب إلى الرحلة</button></div>}
+            </section>
+            <aside>
+              <div className="profile-settings"><h3>تفضيلاتك</h3><button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}><span>{theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}{theme === 'light' ? ar.darkMode : ar.lightMode}</span><i className={theme === 'dark' ? 'on' : ''}><b /></i></button><button onClick={() => setSound(!sound)}><span>{sound ? <Volume2 size={18} /> : <VolumeX size={18} />}{ar.sound}</span><i className={sound ? 'on' : ''}><b /></i></button><div className="profile-interests"><h4>أمثلة تقترب منك</h4><p>تظهر في بعض المهام فقط، والشرح يبقى محايداً.</p><div>{interests.map(([id, label]) => <button key={id} className={studentCard.interests.includes(id) ? 'is-selected' : ''} onClick={() => toggleInterest(id)} aria-pressed={studentCard.interests.includes(id)}>{label}</button>)}</div></div></div>
+            </aside>
+          </div>
+        )}
       </main>
-      <MobileNav active={initialTab} onMap={onMap} onProfile={() => {}} onAchievements={() => {}} />
+      <MobileNav active={initialTab} onMap={onMap} onProfile={onProfile} onAchievements={onAchievements} />
     </div>
   );
 }

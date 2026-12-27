@@ -1,0 +1,112 @@
+/* خريطة العالم: محطة تالية واضحة، ثم أربعة أقاليم على مسار طيران. */
+.atlas .map-header { border: 0; }
+.atlas .map-user-stats { gap: var(--space-3); }
+.atlas .map-stat { display: flex; align-items: center; gap: 6px; min-height: 38px; padding-inline: 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--gold); background: var(--surface); }
+.atlas .map-stat b { color: var(--text); font: 600 var(--font-body) var(--font-code); }
+.atlas .streak-stat { color: var(--flame); }
+.atlas .map-main { max-width: 1160px; padding-block: 8px 64px; }
+
+.atlas-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: var(--space-6) var(--space-8); align-items: center; margin-block-end: 40px; }
+.atlas-guide { display: flex; align-items: center; gap: var(--space-3); margin-block-end: var(--space-3); }
+.atlas-guide .ramez-avatar { width: 62px; height: 62px; flex: 0 0 62px; border-radius: 50%; }
+.atlas-guide p { margin: 0; padding: 10px 16px; border-radius: 18px; border-start-start-radius: 4px; background: var(--surface-soft); line-height: 1.7; }
+.atlas-mission h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.35; text-wrap: balance; }
+.atlas-mission__learn { max-width: 52ch; margin: 6px 0 var(--space-6); color: var(--text-soft); font-size: var(--font-bubble); line-height: 1.8; }
+.atlas-mission__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.atlas-mission__actions > span { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); }
+.atlas-go { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 230px; min-height: 58px; padding-inline: 28px; border-radius: 999px; color: var(--ink-on-tone); background: var(--cta); box-shadow: 0 18px 44px -16px var(--cta-glow); font-size: var(--font-subtitle); font-weight: 700; transition: translate 0.2s ease; }
+.atlas-go:hover { translate: 0 -3px; }
+
+.atlas-world { display: grid; justify-items: center; gap: var(--space-3); }
+.atlas-globe { --size: clamp(170px, 22vw, 260px); position: relative; width: var(--size); height: var(--size); overflow: hidden; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--world-primary), var(--world-primary-strong) 70%); box-shadow: 0 0 80px -14px var(--world-secondary); animation: atlas-float 8s ease-in-out infinite; }
+.atlas-globe img { width: 100%; height: 100%; object-fit: cover; }
+.atlas-globe span { color: var(--star); font-family: var(--font-code); line-height: 2; white-space: pre; text-align: left; opacity: 0.6; rotate: -12deg; }
+.atlas-globe::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, var(--gloss), transparent 26%), radial-gradient(circle at 44% 42%, transparent 56%, var(--shade) 84%); }
+.atlas-world__count { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; color: var(--text-soft); }
+.atlas-world__count strong { color: var(--text); font-size: var(--font-title); }
+
+.atlas-meter { grid-column: 1 / -1; display: flex; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.atlas-meter li { flex-basis: 0; min-width: 0; }
+.atlas-meter button { display: grid; gap: 8px; width: 100%; min-height: 44px; text-align: start; color: var(--text-soft); }
+.atlas-meter__bar { display: flex; gap: 3px; }
+.atlas-meter__bar i { flex: 1; height: 10px; border-radius: 999px; background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--border); }
+.atlas-meter__bar i.inProgress { box-shadow: inset 0 0 0 2px var(--tone); }
+.atlas-meter__bar i.completed { background: var(--tone); }
+.atlas-meter__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.atlas-meter button:hover .atlas-meter__name { color: var(--text); }
+
+.atlas .journey-map { display: grid; gap: var(--space-6); }
+.atlas-region { scroll-margin-top: 70px; padding: 22px 18px 18px; border-radius: 28px; background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 14%, var(--surface)), var(--surface) 70%); box-shadow: 0 24px 50px -34px var(--lift); }
+.atlas-region > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-inline: 10px; }
+.atlas-region h2 { margin: 0; color: var(--tone); font-size: var(--font-title); }
+.atlas-region > header p { margin: 2px 0 0; color: var(--text-soft); }
+.atlas-region > header > span { flex: none; color: var(--text-soft); }
+.atlas-track { position: relative; margin-block-start: 14px; }
+.atlas-flight { position: absolute; top: 0; inset-inline: 0; width: 100%; height: 112px; }
+.atlas-flight path { fill: none; stroke: var(--tone); stroke-width: 2.5; stroke-dasharray: 2 9; stroke-linecap: round; opacity: 0.75; vector-effect: non-scaling-stroke; }
+.atlas-track ol { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.atlas .journey-stop { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.stop-orbit { position: relative; width: 100%; height: 112px; }
+.atlas .challenge-node { position: absolute; top: 6px; left: 50%; translate: -50% 0; width: 64px; height: 64px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--ink-on-tone); background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--tone) 45%, white), var(--tone) 70%); box-shadow: 0 0 0 6px var(--surface), 0 10px 24px -8px var(--tone); cursor: pointer; transition: scale 0.2s ease; }
+:root[data-theme='light'] .atlas .challenge-node { color: white; }
+.atlas .stop-even .challenge-node { top: 42px; }
+.atlas .challenge-node:hover:not(:disabled) { scale: 1.1; }
+.atlas .node-number { position: absolute; top: -6px; inset-inline-start: -8px; min-width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 999px; color: var(--text); background: var(--page-bg); font: 600 var(--font-xs) var(--font-code); box-shadow: none; }
+.atlas .is-next .challenge-node { box-shadow: 0 0 0 6px var(--surface), 0 0 0 9px var(--cta), 0 0 34px 6px var(--cta-glow); }
+.atlas .status-completed .challenge-node { color: var(--ink-on-tone); background: var(--gold); }
+.atlas .status-locked .challenge-node { color: var(--text-soft); background: var(--surface-soft); box-shadow: 0 0 0 6px var(--surface); cursor: default; }
+.atlas .challenge-info-card { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 0; padding: 8px 6px 10px; border: 0; border-radius: 18px; text-align: center; background: transparent; box-shadow: none; transform: none; transition: background 0.2s ease; }
+.atlas .challenge-info-card:hover:not(:disabled) { background: var(--surface-soft); translate: none; }
+.atlas .challenge-info-card h3 { margin: 0; color: var(--text); font-size: var(--font-bubble); }
+.atlas .challenge-info-card p { display: -webkit-box; overflow: hidden; margin: 0; color: var(--text-soft); font-size: var(--font-sm); line-height: 1.7; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.atlas :is(.available-label, .locked-label, .node-stars) { display: inline-flex; align-items: center; gap: 3px; margin-block-start: auto; padding-block-start: 6px; color: var(--tone); font-size: var(--font-sm); font-weight: 600; }
+.atlas .locked-label { color: var(--text-soft); }
+.atlas .node-stars svg { color: var(--border); }
+.atlas .node-stars svg.earned { color: var(--gold); }
+
+.atlas .journey-finish { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: var(--space-4) 0 0; text-align: center; color: var(--text); }
+.atlas .journey-finish > span { width: 84px; height: 84px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--ink-on-tone); background: var(--cta); box-shadow: 0 0 60px -6px var(--cta-glow); }
+.atlas .journey-finish strong { margin-block-start: 6px; font-size: var(--font-title); }
+.atlas .journey-finish small { max-width: 48ch; color: var(--text-soft); font-size: var(--font-body); line-height: 1.8; }
+.atlas .journey-finish button { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; margin-block-start: var(--space-3); padding-inline: 22px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); }
+
+.atlas .challenge-preview-card { max-height: calc(100vh - 40px); overflow-y: auto; }
+
+@keyframes atlas-float { 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .atlas-globe { animation: none; } .atlas-go, .atlas .challenge-node { transition: none; } }
+
+/* على الأجهزة المتوسطة والهاتف: المسار عمودي، محطة في كل سطر. */
+@media (max-width: 900px) {
+  .atlas-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-block-end: var(--space-6); }
+  .atlas-world { display: none; }
+  .atlas-flight { display: none; }
+  .atlas-track ol { display: flex; flex-direction: column; }
+  .atlas .journey-stop { position: relative; flex-direction: row; align-items: stretch; gap: var(--space-3); }
+  .atlas .journey-stop:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 31px; top: 34px; bottom: -34px; border-inline-start: 2px dashed var(--tone); opacity: 0.6; }
+  .stop-orbit { flex: 0 0 64px; width: 64px; height: auto; min-height: 92px; }
+  .atlas .challenge-node, .atlas .stop-even .challenge-node { top: 12px; width: 54px; height: 54px; }
+  .atlas .challenge-info-card { align-items: flex-start; justify-content: center; margin-block: 3px; padding: 10px 12px; text-align: start; }
+  .atlas .challenge-info-card p { -webkit-line-clamp: 2; }
+  .atlas :is(.available-label, .locked-label, .node-stars) { padding-block-start: 2px; }
+}
+@media (max-width: 640px) {
+  .atlas .map-main { width: calc(100% - 28px); padding-block-end: 110px; }
+  .atlas .map-header { width: calc(100% - 28px); }
+  .atlas .map-world-label { display: none; }
+  .atlas .map-header { grid-template-columns: 1fr auto auto; }
+  .atlas-guide .ramez-avatar { width: 50px; height: 50px; flex-basis: 50px; }
+  .atlas-guide p { font-size: var(--font-sm); }
+  .atlas-mission { padding: 18px 16px; border-radius: 26px; background: var(--surface); box-shadow: 0 24px 50px -30px var(--lift); }
+  .atlas-mission h1 { font-size: 1.6rem; }
+  .atlas-mission__learn { margin-block-end: var(--space-4); font-size: var(--font-body); }
+  .atlas-mission__actions { gap: var(--space-2); justify-content: center; }
+  .atlas-go { width: 100%; }
+  .atlas-meter { gap: 6px; }
+  .atlas-meter__name { display: none; }
+  .atlas-meter button { min-height: 32px; }
+  .atlas-region { padding: 18px 10px 10px; border-radius: 24px; }
+  .atlas-region > header { padding-inline: 6px; }
+  .atlas-region > header p { font-size: var(--font-sm); }
+}
+
+.atlas .preview-start:not(:disabled) { color: var(--ink-on-tone); background: var(--cta); box-shadow: 0 16px 36px -18px var(--cta-glow); }

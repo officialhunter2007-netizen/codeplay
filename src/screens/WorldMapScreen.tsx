@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -35,6 +35,10 @@ import {
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import RamezAvatar from '../components/RamezAvatar';
+import cppWorld from '../assets/cpp-world.jpeg';
+import { journeyRegions } from '../journeyRegions';
+import '../styles/sky-theme.css';
+import '../styles/map-theme.css';
 import MobileNav from '../components/MobileNav';
 import { getWorldPack, type CurriculumItem, type WorldId } from '../packs';
 import { ar } from '../i18n/ar';
@@ -43,23 +47,22 @@ import { scopedStorageKey } from '../reviewers/storageScope';
 
 type NodeStatus = 'completed' | 'available' | 'inProgress' | 'locked';
 
-const formatArabicNumber = (value: number) => value.toLocaleString('ar-EG');
-
-const formatChallengeCount = (count: number): string => {
-  if (count === 1) return 'تحدٍّ واحد';
-  if (count === 2) return 'تحدّيين';
-  if (count > 10) return `${formatArabicNumber(count)} تحدياً`;
-  return `${formatArabicNumber(count)} تحديات`;
+const statusLabels: Record<NodeStatus, string> = {
+  completed: 'مكتمل',
+  available: ar.available,
+  inProgress: ar.inProgress,
+  locked: 'مقفل',
 };
 
-export const formatJourneyProgress = (completed: number, total: number): string => {
-  const totalText = formatChallengeCount(total);
-  if (completed === 0) return `أكملت ٠ من ${totalText}`;
-  if (completed === 1) return `أكملت تحدياً واحداً من ${totalText}`;
-  if (completed === 2) return `أكملت تحدّيين اثنين من ${totalText}`;
-  if (completed > 10) return `أكملت ${formatArabicNumber(completed)} تحدياً من ${totalText}`;
-  return `أكملت ${formatArabicNumber(completed)} تحديات من ${totalText}`;
-};
+/** ارتفاع مركز المحطة داخل مسار الطيران، بالتناوب ليصير المسار موجة. */
+const wave = (index: number) => (index % 2 ? 74 : 38);
+
+/** مسار يمر بمراكز المحطات من اليمين إلى اليسار. */
+const flightPath = (count: number) => Array.from({ length: count }, (_, index) => {
+  const x = (count - index) * 100 - 50;
+  if (!index) return `M${x} ${wave(0)}`;
+  return `C${x + 50} ${wave(index - 1)} ${x + 50} ${wave(index)} ${x} ${wave(index)}`;
+}).join(' ');
 
 interface WorldMapScreenProps {
   worldId: WorldId;
@@ -105,13 +108,21 @@ export default function WorldMapScreen({ worldId, onHome, onStartLesson, onProfi
   const streak = useProgressStore((state) => state.streak);
   const stars = useTotalStars();
   const [selected, setSelected] = useState<CurriculumItem | null>(null);
-  const [greeting, setGreeting] = useState(() => !sessionStorage.getItem(scopedStorageKey('codeplay-map-greeted')));
   const journey = calculateChallengeProgress(completions, playableChallengeIds);
-  const completedPlayableCount = journey.completed;
-  const overallProgress = journey.percentage;
   const selectedIsPlayable = selected
     ? pack.challenges.some((challenge) => challenge.id === selected.id)
     : false;
+  const regions = journeyRegions[worldId]
+    .map((region, tone) => ({ ...region, tone, items: curriculumItems.filter((item) => item.number >= region.from && item.number <= region.to) }))
+    .filter((region) => region.items.length);
+  const finalItem = curriculumItems.at(-1);
+
+  useEffect(() => {
+    if (!selected) return undefined;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setSelected(null); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [selected]);
 
   const statusFor = (challenge: CurriculumItem): NodeStatus => {
     if (completions[challenge.id]) return 'completed';
@@ -125,64 +136,113 @@ export default function WorldMapScreen({ worldId, onHome, onStartLesson, onProfi
     if (statusFor(challenge) !== 'locked') setSelected(challenge);
   };
 
-  const startChallenge = () => {
-    if (!selected || !selectedIsPlayable || statusFor(selected) === 'locked') return;
-    pack.setActiveChallenge(selected.id);
+  const launch = (challenge: CurriculumItem) => {
+    pack.setActiveChallenge(challenge.id);
     onStartLesson();
   };
 
-  const dismissGreeting = () => {
-    sessionStorage.setItem(scopedStorageKey('codeplay-map-greeted'), '1');
-    setGreeting(false);
+  const startChallenge = () => {
+    if (!selected || !selectedIsPlayable || statusFor(selected) === 'locked') return;
+    launch(selected);
   };
 
+  // المحطة التالية: ما بدأه الطالب ولم يكمله، وإلا أول محطة متاحة.
+  const next = curriculumItems.find((item) => item.id === session?.challengeId && statusFor(item) === 'inProgress')
+    ?? curriculumItems.find((item) => statusFor(item) === 'inProgress')
+    ?? curriculumItems.find((item) => statusFor(item) === 'available');
+  const nextStarted = next ? statusFor(next) === 'inProgress' : false;
+
   return (
-    <div className="map-screen" data-world={worldId}>
+    <div className="map-screen atlas sky" data-world={worldId}>
+      <div className="sky__stars" aria-hidden="true" />
       <header className="map-header page-shell">
         <div className="map-header-start"><button className="round-icon-button" onClick={onHome} aria-label={ar.back}><ArrowRight size={19} /></button><Logo /></div>
         <div className="map-world-label"><span className="world-mini-icon">{pack.languageLabel}</span><div><strong>{pack.worldName}</strong><small>{pack.worldTitle}</small></div></div>
-        <div className="map-user-stats"><span className="map-stat streak-stat"><Flame size={18} fill="currentColor" /><b>{streak}</b><small>{ar.dayStreak}</small></span><span className="map-stat"><Star size={18} fill="currentColor" /><b>{stars}</b><small>{ar.stars}</small></span><button className="profile-avatar" onClick={onProfile} aria-label={ar.profile}><UserRound size={19} /></button></div>
+        <div className="map-user-stats">
+          <span className="map-stat streak-stat" title={ar.dayStreak}><Flame size={17} fill="currentColor" /><b>{streak}</b><span className="sr-only">{ar.dayStreak}</span></span>
+          <span className="map-stat" title={ar.stars}><Star size={17} fill="currentColor" /><b>{stars}</b><span className="sr-only">{ar.stars}</span></span>
+          <button className="profile-avatar" onClick={onProfile} aria-label={ar.profile}><UserRound size={19} /></button>
+        </div>
       </header>
 
       <main className="map-main page-shell">
-        <section className="journey-intro">
-          <div><span className="journey-eyebrow"><Sparkles size={15} />مسار المستكشف</span><h1>{ar.mapTitle}</h1><p>{ar.mapSubtitle}</p></div>
-          <div className="journey-overall-progress"><div><span>تقدم العالم</span><strong>{formatArabicNumber(overallProgress)}٪</strong></div><div className="overall-progress-track"><motion.span animate={{ width: `${overallProgress}%` }} /></div><small>{formatJourneyProgress(completedPlayableCount, journey.total)}</small></div>
-        </section>
-
-        {greeting && (
-          <motion.div className="map-teacher-note" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <RamezAvatar emotion="happy" compact />
-            <div><strong>أهلاً بك في {pack.worldName}!</strong><p>اختر النقطة المضيئة، وسأكون معك داخل الدرس خطوة بخطوة.</p></div>
-            <button onClick={dismissGreeting} aria-label="إغلاق"><X size={16} /></button>
-          </motion.div>
-        )}
-
-        <section className="journey-map" aria-label={`خريطة تحديات ${pack.languageLabel}`}>
-          <div className="journey-path-line" aria-hidden="true"><svg viewBox="0 0 100 1200" preserveAspectRatio="none"><path d="M50 0 C78 80 22 140 50 220 C78 300 22 360 50 440 C78 520 22 580 50 660 C78 740 22 800 50 880 C78 960 22 1040 50 1200" /></svg></div>
-          {curriculumItems.map((challenge, index) => {
-            const status = statusFor(challenge);
-            const completion = completions[challenge.id];
-            return (
-              <motion.div className={`journey-stop status-${status} ${index % 2 ? 'stop-even' : 'stop-odd'}`} key={challenge.id} initial={{ y: 14 }} whileInView={{ y: 0 }} viewport={{ once: true, margin: '-30px' }} transition={{ delay: Math.min(index * 0.035, 0.2) }}>
-                <div className="stop-inner">
-                  <button className="challenge-node" onClick={() => openChallenge(challenge)} disabled={status === 'locked'} aria-label={`${challenge.number}. ${challenge.title} — ${status}`}>
-                    {status === 'locked' ? <LockKeyhole size={22} /> : status === 'completed' ? <Check size={27} strokeWidth={3} /> : <ChallengeIcon name={challenge.icon} size={25} />}
-                    {status === 'available' && <span className="node-pulse" />}
-                    <span className="node-number">{challenge.number}</span>
-                  </button>
-                  <button className="challenge-info-card" onClick={() => openChallenge(challenge)} disabled={status === 'locked'}>
-                    <span className="challenge-card-number">التحدي {challenge.number} · {challenge.duration}</span>
-                    <h3>{challenge.shortTitle}</h3>
-                    <p>{challenge.learn}</p>
-                    {status === 'completed' ? <div className="node-stars">{[1, 2, 3].map((star) => <Star key={star} size={14} className={star <= (completion?.stars ?? 0) ? 'earned' : ''} fill="currentColor" />)}</div> : status === 'locked' ? <span className="locked-label"><LockKeyhole size={12} />أكمل التحدي السابق</span> : <span className="available-label">{status === 'inProgress' ? ar.inProgress : ar.available}<ChevronLeft size={14} /></span>}
-                  </button>
+        <section className="atlas-hero">
+          <div className="atlas-mission">
+            <div className="atlas-guide">
+              <RamezAvatar emotion="happy" compact />
+              <p>{next ? (nextStarted ? 'محطتك تنتظرك حيث تركتها. نكمل؟' : journey.completed ? 'أحسنت! هذه محطتك التالية.' : `أهلاً بك في ${pack.worldName}! نبدأ من هنا، وأنا معك خطوة بخطوة.`) : 'أنهيت كل المحطات. فخور بك!'}</p>
+            </div>
+            {next ? (
+              <>
+                <h1>{next.title}</h1>
+                <p className="atlas-mission__learn">{next.learn}</p>
+                <div className="atlas-mission__actions">
+                  <button className="atlas-go" onClick={() => launch(next)}><Play size={18} fill="currentColor" />{nextStarted ? 'أكمل الآن' : 'انطلق الآن'}</button>
+                  <span><Clock3 size={15} />{next.duration}</span>
                 </div>
-              </motion.div>
-            );
-          })}
-          <div className="journey-finish"><span><Trophy size={25} /></span><strong>{curriculumItems.at(-1)?.title}</strong><small>مشروعك الختامي: {curriculumItems.at(-1)?.learn}</small></div>
+              </>
+            ) : <h1>اكتملت رحلتك</h1>}
+          </div>
+
+          <div className="atlas-world">
+            <div className="atlas-globe" aria-hidden="true">
+              {worldId === 'cpp' ? <img src={cppWorld} alt="" /> : <span dir="ltr">{'print("مرحبا")\nname = input()\nfor i in range(3):\n    print(name)'}</span>}
+            </div>
+            <p className="atlas-world__count"><strong>{journey.completed} من {journey.total}</strong><span>محطة مكتملة</span></p>
+          </div>
+
+          <ol className="atlas-meter" aria-label={`أنجزت ${journey.completed} من ${journey.total}`}>
+            {regions.map((region) => (
+              <li key={region.name} data-tone={region.tone} style={{ flexGrow: region.items.length }}>
+                <button onClick={() => document.getElementById(`region-${region.tone}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                  <span className="atlas-meter__bar">{region.items.map((item) => <i key={item.id} className={statusFor(item)} />)}</span>
+                  <span className="atlas-meter__name">{region.name}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
         </section>
+
+        <div className="journey-map" aria-label={`خريطة تحديات ${pack.languageLabel}`}>
+          {regions.map((region) => (
+            <section className="atlas-region" id={`region-${region.tone}`} data-tone={region.tone} key={region.name} aria-labelledby={`region-title-${region.tone}`}>
+              <header>
+                <div><h2 id={`region-title-${region.tone}`}>{region.name}</h2><p>{region.goal}</p></div>
+                <span>{region.items.filter((item) => completions[item.id]).length} من {region.items.length}</span>
+              </header>
+              <div className="atlas-track">
+                <svg className="atlas-flight" viewBox={`0 0 ${region.items.length * 100} 112`} preserveAspectRatio="none" aria-hidden="true"><path d={flightPath(region.items.length)} /></svg>
+                <ol>
+                  {region.items.map((challenge, index) => {
+                    const status = statusFor(challenge);
+                    const completion = completions[challenge.id];
+                    return (
+                      <li className={`journey-stop status-${status} ${index % 2 ? 'stop-even' : 'stop-odd'} ${challenge.id === next?.id ? 'is-next' : ''}`} key={challenge.id}>
+                        <div className="stop-orbit">
+                          <button className="challenge-node" onClick={() => openChallenge(challenge)} disabled={status === 'locked'} aria-label={`${challenge.number}. ${challenge.title} — ${statusLabels[status]}`}>
+                            {status === 'locked' ? <LockKeyhole size={22} /> : status === 'completed' ? <Check size={27} strokeWidth={3} /> : <ChallengeIcon name={challenge.icon} size={25} />}
+                            <span className="node-number">{challenge.number}</span>
+                          </button>
+                        </div>
+                        <button className="challenge-info-card" onClick={() => openChallenge(challenge)} disabled={status === 'locked'}>
+                          <h3>{challenge.shortTitle}</h3>
+                          <p>{challenge.learn}</p>
+                          {status === 'completed' ? <span className="node-stars">{[1, 2, 3].map((star) => <Star key={star} size={14} className={star <= (completion?.stars ?? 0) ? 'earned' : ''} fill="currentColor" />)}</span> : status === 'locked' ? <span className="locked-label"><LockKeyhole size={12} />أكمل التحدي السابق</span> : <span className="available-label">{statusLabels[status]}<ChevronLeft size={14} /></span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </section>
+          ))}
+          <div className="journey-finish">
+            <span><Trophy size={30} /></span>
+            <strong>{finalItem?.title}</strong>
+            <small>مشروعك الختامي: {finalItem?.learn}</small>
+            <button onClick={onAchievements}>شاهد إنجازاتك<ChevronLeft size={16} /></button>
+          </div>
+        </div>
       </main>
 
       {selected && (
@@ -190,10 +250,10 @@ export default function WorldMapScreen({ worldId, onHome, onStartLesson, onProfi
           <motion.section className="challenge-preview-card" role="dialog" aria-modal="true" aria-labelledby="challenge-preview-title" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} onClick={(event) => event.stopPropagation()}>
             <button className="modal-close" onClick={() => setSelected(null)} aria-label="إغلاق"><X size={19} /></button>
             <div className="preview-challenge-icon"><ChallengeIcon name={selected.icon} size={31} /><span>{selected.number}</span></div>
-            <span className="preview-eyebrow">التحدي {selected.number} · {selected.duration}</span>
+            <span className="preview-eyebrow">التحدي {selected.number}</span>
             <h2 id="challenge-preview-title">{selected.title}</h2>
             <p>{selected.learn}</p>
-            <div className="preview-meta"><span><Clock3 size={16} />{selected.duration}</span><span><Sparkles size={16} />من ١ إلى ٣ نجوم</span></div>
+            <div className="preview-meta"><span><Clock3 size={16} />{selected.duration}</span><span><Sparkles size={16} />من 1 إلى 3 نجوم</span></div>
             {selectedIsPlayable ? (
               <button className="primary-button preview-start" onClick={startChallenge}><Play size={18} fill="currentColor" />{sessions?.[selected.id] || session?.challengeId === selected.id ? ar.continue : ar.start}</button>
             ) : (

@@ -142,7 +142,7 @@ function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: (
       break;
     case 'profile':
     case 'achievements':
-      view = <ProfileScreen initialTab={screen} onBack={() => navigate('map')} onMap={() => navigate('map')} />;
+      view = <ProfileScreen initialTab={screen} onBack={() => navigate('map')} onMap={() => navigate('map')} onProfile={() => navigate('profile')} onAchievements={() => navigate('achievements')} />;
       break;
     case 'codeplay':
       view = <CodePlayScreen onEnterWorld={enterWorld} onBack={() => navigate('home')} />;
