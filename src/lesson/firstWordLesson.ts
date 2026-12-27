@@ -525,25 +525,36 @@ function targetLines(progress: LessonProgress): string[] | null {
   }
 }
 
-/** يحسب الكمبيوتر الناتج فعلاً، ولم يُكتب الرقم في الكود. */
-const computed = (code: string, digit: string) => {
-  const source = stripComments(code).replace(/return\s+0\s*;/, '');
-  return !stripStrings(source).includes(digit) && !literals(source).some((text) => text.trim() === digit);
-};
+/*
+ * المقصود من كل مهمة هو الفكرة لا النص الحرفي: أي اسم وأي أرقام وأي كلمة مضافة تُقبل،
+ * وحالة الأحرف والمسافات لا تهم.
+ */
+const ARITHMETIC = /\d\s*[+\-*/]\s*\d/;
+const isNumber = (line: string) => /^-?\d+(\.\d+)?$/.test(line);
+/** في الكود عملية حسابية خارج علامتي الاقتباس، فالكمبيوتر هو من حسبها. */
+const calculates = (code: string) => ARITHMETIC.test(stripStrings(stripComments(code)));
+/** السطر الظاهر كتبه الطالب نصاً بين علامتي اقتباس. */
+const quoted = (code: string, line: string) => literals(code).some((text) => squash(text) === squash(line));
 
 function meetsGoal(progress: LessonProgress, code: string, lines: string[]): boolean {
   if (coutCount(code) === 0) return false;
-  if (progress.step === 'name_task') {
-    const [text] = literals(code);
-    return lines.length === 1 && Boolean(text?.trim()) && normalize(text) !== 'hello' && normalize(lines[0]) === normalize(text);
+  switch (progress.step) {
+    case 'name_task':
+      return lines.length === 1 && quoted(code, lines[0]) && normalize(lines[0]) !== 'hello';
+    case 'semi_fix':
+      return lines.length === 1 && quoted(code, lines[0]) && !lines[0].includes(';');
+    case 'math_task':
+      return lines.length === 1 && isNumber(lines[0]) && calculates(code);
+    case 'project':
+      return lines.length === 3 && quoted(code, lines[0]) && ARITHMETIC.test(lines[1]) && quoted(code, lines[1])
+        && isNumber(lines[2]) && calculates(code);
+    default: {
+      const target = targetLines(progress);
+      if (!target || lines.length !== target.length) return false;
+      // السطر المضاف في add_task يختار الطالب كلمته.
+      return target.every((line, index) => (progress.step === 'add_task' && index === 2) || squash(lines[index]) === squash(line));
+    }
   }
-  const target = targetLines(progress);
-  if (!target || lines.length !== target.length) return false;
-  const same = progress.step === 'project' ? squash : normalize;
-  const matches = target.every((line, index) => same(lines[index]) === same(line));
-  if (progress.step === 'math_task') return matches && computed(code, '5');
-  if (progress.step === 'project') return matches && computed(code, '9');
-  return matches;
 }
 
 /** أخطاء الكتابة الشائعة: رد ثابت ودقيق يحدد السطر. */
@@ -591,15 +602,18 @@ function knownMistake(code: string, step: LessonStepId): { message: string; line
 /** البرنامج يعمل لكن النتيجة ليست المطلوبة. */
 function outputFeedback(progress: LessonProgress, code: string, lines: string[]): string {
   const target = targetLines(progress);
-  const same = progress.step === 'project' ? squash : normalize;
+  const same = squash;
   const shown = lines.join('\n');
   const wanted = target && target.length > 1 ? `\n\nالمطلوب:\n${block(target.join('\n'))}` : '';
   if (shown.includes('endl')) return 'ظهرت كلمة `endl` في النتيجة لأنها بين علامتي الاقتباس. نريد استخدامها كأمر للانتقال إلى سطر جديد، لا كنص معروض.';
   if (progress.step === 'semi_fix' && shown.includes(';')) return 'ظهرت العلامة ضمن النص، لأنك وضعتها داخل علامتي الاقتباس. انقلها إلى خارج علامتي الاقتباس، لتصبح نهاية الأمر.';
-  if (progress.step === 'math_task' && shown === '5') return 'ظهرت النتيجة المطلوبة، لكنك كتبت `5` بنفسك. تذكّر أن المطلوب هو أن يحسب الكمبيوتر `2+3`.';
+  if (progress.step === 'math_task' && isNumber(shown)) return 'ظهر رقم، لكنك كتبته بنفسك. المطلوب أن تكتب العملية دون علامتي اقتباس، ليحسبها الكمبيوتر.';
   if (progress.step === 'name_task') return `الكود يعمل، لكن النتيجة لا تطابق المطلوب بعد. المطلوب أن يظهر اسمك وحده مكان \`Hello\`.`;
-  if (target && lines.length === target.length && target.every((line, index) => same(lines[index]) === same(line)) && progress.step === 'project') {
-    return 'ظهرت النتيجة المطلوبة، لكنك كتبت `9` بنفسك. تذكّر أن المطلوب هو أن يحسب الكمبيوتر `7+2`.';
+  if (progress.step === 'project') {
+    if (lines.length !== 3) return `البرنامج يعمل، ونحتاج ثلاثة أسطر بالضبط: اسمك، ثم عملية كما هي، ثم عملية يحسبها الكمبيوتر.${wanted}`;
+    if (!ARITHMETIC.test(lines[1])) return 'السطر الثاني يجب أن يعرض العملية كما هي، مثل `7+2`. ضعها بين علامتي الاقتباس.';
+    if (isNumber(lines[2])) return `ظهرت نتيجة، لكنك كتبت \`${lines[2]}\` بنفسك. اكتب في السطر الثالث العملية دون علامتي اقتباس، ليحسبها الكمبيوتر.`;
+    return 'السطر الثالث يجب أن يحسبه الكمبيوتر. اكتب فيه العملية دون علامتي اقتباس.';
   }
   if (target && lines.length > target.length) return `ظهرت نتيجة إضافية. راجع الأوامر المكتوبة واحذف الأمر الذي لم تطلبه المهمة.${wanted}`;
   if (target && target.some((line, index) => lines[index] !== undefined && same(lines[index]) === same(line))) {
