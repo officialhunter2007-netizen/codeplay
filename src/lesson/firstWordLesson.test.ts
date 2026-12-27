@@ -144,7 +144,7 @@ describe('مشاهد التحدي الأول', () => {
     run('سارة\n7+2\n9', program('cout << "سارة" << endl;', 'cout << "7+2" << endl;', 'cout << 9;'));
     expect(turn.message).toContain('كتبت `9` بنفسك');
     run('سارة\n7+2\n9\nx', program('cout << "x";'));
-    expect(turn.message).toContain('نتيجة إضافية');
+    expect(turn.message).toContain('ثلاثة أسطر بالضبط');
     run('سارةendl', program('cout << "سارةendl";'));
     expect(turn.message).toContain('ظهرت كلمة `endl`');
     expect(turn.lesson.progress.passed).toBe(false);
