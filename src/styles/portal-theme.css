@@ -1,0 +1,150 @@
+/* البوابة والمسار الجامعي. ألوان الباب الجامعي من شعار الكلية: الأزرق والأخضر والذهبي. */
+.portal {
+  --fcit-blue: #1f97f4;
+  --fcit-green: #1aa84f;
+  --fcit-gold: #f7ba0b;
+  --night: #081029;
+  --night-2: #0f1d46;
+  --play: #6366e8;
+  --play-night: #14142f;
+  --play-night-2: #26235c;
+  --door-text: #f3f6ff;
+  --door-muted: #bcc6e4;
+  --glass: rgba(255, 255, 255, 0.07);
+  --edge: rgba(255, 255, 255, 0.14);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text);
+  background: var(--page-bg);
+}
+
+.track-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 76px; }
+.track-header__actions { display: flex; align-items: center; gap: var(--space-2); }
+.track-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding-inline: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); background: var(--surface); font: inherit; cursor: pointer; }
+/* شريط المراجع يطفو أعلى الصفحة، فلا يغطي الشعار. */
+body:has(.reviewer-session-bar) :is(.portal, .home-screen) { padding-block-start: 52px; }
+
+.portal__main { padding-block: var(--space-3) 48px; }
+.portal__intro { text-align: center; margin-block-end: 28px; }
+.portal__intro h1 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.4; }
+.portal__intro p { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--font-body); }
+.portal__doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+.door { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 28px 32px; overflow: hidden; border: 1px solid var(--edge); border-radius: 28px; color: var(--door-text); text-align: center; transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.door--play { background: radial-gradient(120% 80% at 50% 0%, var(--play-night-2), var(--play-night) 70%); }
+.door--campus { background: radial-gradient(120% 80% at 50% 0%, var(--night-2), var(--night) 70%); }
+.door:hover, .door:focus-within { transform: translateY(-6px); }
+.door--play:hover, .door--play:focus-within { box-shadow: 0 30px 70px -28px var(--play); }
+.door--campus:hover, .door--campus:focus-within { box-shadow: 0 30px 70px -28px var(--fcit-blue); }
+.door__stage { position: relative; width: calc(100% + 56px); height: 340px; display: grid; place-items: center; }
+.door h2 { margin: 0; font-size: 1.75rem; }
+.door p { max-width: 34ch; margin: var(--space-2) 0 20px; color: var(--door-muted); line-height: 1.8; }
+.door__enter { margin-block-start: auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 52px; min-width: 220px; border: 0; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+.door__enter:focus-visible { outline: 3px solid var(--door-text); outline-offset: 3px; }
+.door--play .door__enter { color: var(--door-text); background: var(--play); }
+.door--campus .door__enter { color: var(--night); background: var(--fcit-gold); }
+.door__enter svg { transition: transform 0.25s ease; }
+.door__enter:hover svg { transform: translateX(-4px); }
+
+/* نافذة المحرر المجسّمة */
+.play-window { width: min(330px, 76%); border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; background: var(--play-night); text-align: left; transform: perspective(900px) rotateY(16deg) rotateX(7deg); box-shadow: -18px 26px 0 -8px var(--glass), 0 34px 50px -22px var(--play); transition: transform 0.6s ease; }
+.door--play:hover .play-window { transform: perspective(900px) rotateY(0deg) rotateX(0deg); }
+.play-window__bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-block-end: 1px solid var(--edge); color: var(--door-muted); font-family: var(--font-code); font-size: var(--font-sm); }
+.play-window__bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--edge); }
+.play-window__bar span { margin-inline-start: auto; }
+.play-window pre { margin: 0; padding: 18px; font-family: var(--font-code); font-size: var(--font-body); line-height: 1.9; }
+.play-window pre b { color: var(--fcit-blue); }
+.play-window pre em { color: var(--fcit-gold); font-style: normal; }
+.play-window__out { padding: 10px 18px; border-block-start: 1px solid var(--edge); background: var(--glass); font-family: var(--font-code); }
+.play-window__out i { display: inline-block; width: 8px; height: 1em; margin-inline-start: 4px; vertical-align: text-bottom; background: var(--door-text); animation: portal-blink 1.1s steps(1) infinite; }
+.play-window__teacher { position: absolute; inset-block-end: 14px; right: 8%; }
+.play-window__teacher .ramez-avatar { width: 108px; height: 108px; }
+
+/* الشعار المجسّم */
+.emblem { position: relative; width: 230px; height: 290px; display: grid; place-items: center; perspective: 1000px; touch-action: pan-y; }
+.emblem__tilt { transform-style: preserve-3d; transform: rotateX(var(--tilt-x, 4deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.25s ease-out; }
+.emblem__body { display: grid; transform-style: preserve-3d; animation: emblem-enter 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, emblem-sway 7s ease-in-out 1.6s infinite; }
+.emblem__body > * { grid-area: 1 / 1; width: 200px; }
+.emblem__side { transform: translateZ(calc(var(--depth) * -1.6px)); filter: brightness(0.55) saturate(1.3); user-select: none; }
+.emblem__face { transform: translateZ(1px); user-select: none; }
+.emblem__shine { transform: translateZ(2px); height: 100%; pointer-events: none; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.7) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; animation: emblem-shine 5s ease-in-out 1.8s infinite; }
+.emblem__ring { position: absolute; width: 290px; height: 290px; border-radius: 50%; border: 2px solid transparent; border-block-start-color: var(--fcit-blue); border-inline-end-color: var(--fcit-green); animation: portal-spin 12s linear infinite; }
+.emblem__ring--inner { width: 250px; height: 250px; border-block-start-color: var(--fcit-gold); border-inline-end-color: transparent; animation-duration: 8s; animation-direction: reverse; }
+.emblem__floor { position: absolute; inset-block-end: -6px; width: 170px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, var(--fcit-blue), transparent); opacity: 0.55; animation: emblem-floor 7s ease-in-out infinite; }
+
+.circuit { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.circuit__wire { stroke: var(--fcit-blue); stroke-width: 1; opacity: 0.22; }
+.circuit__pulse { stroke: var(--fcit-gold); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 8 120; animation: circuit-run 5s linear infinite; }
+
+/* صفحة الجامعة */
+.campus__hero { position: relative; display: grid; justify-items: center; padding: 30px 16px 40px; overflow: hidden; color: var(--door-text); text-align: center; background: radial-gradient(90% 100% at 50% 0%, var(--night-2), var(--night) 75%); }
+.campus__hero > :not(.circuit) { position: relative; }
+.campus__hero .emblem { transform: scale(1.12); margin-block: 14px 30px; }
+.campus__hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.4; }
+.campus__hero p { margin: 4px 0 0; color: var(--door-muted); font-size: 1.125rem; }
+.campus__gallery { position: relative; flex: 1; min-height: calc(100vh - 76px); padding: 28px 16px 48px; overflow: hidden; color: var(--door-text); text-align: center; background: radial-gradient(90% 70% at 50% 0%, var(--night-2), var(--night) 75%); }
+.campus__gallery > :not(.circuit) { position: relative; }
+.campus__gallery > h1 { margin: 0 0 28px; font-size: clamp(1.75rem, 4vw, 2.75rem); }
+.campus__gallery .circuit, .campus__hero .circuit { inset-inline-start: max(0px, calc(50% - 400px)); width: min(100%, 800px); height: 380px; mask-image: radial-gradient(closest-side, black 55%, transparent); }
+.campus__universities { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin: 0; padding: 0; list-style: none; }
+.campus__universities li { display: flex; flex-direction: column; align-items: center; width: min(100%, 340px); padding: 20px 20px 24px; border: 1px solid var(--edge); border-radius: 28px; background: var(--glass); cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.campus__universities li:hover, .campus__universities li:focus-within { transform: translateY(-6px); box-shadow: 0 30px 70px -28px var(--fcit-blue); }
+.campus__universities h2 { margin: 16px 0 0; font-size: 1.5rem; }
+.campus__universities p { margin: 4px 0 18px; color: var(--door-muted); }
+.campus__universities button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 180px; min-height: 48px; border: 0; border-radius: 999px; color: var(--night); background: var(--fcit-gold); font: inherit; font-weight: 700; cursor: pointer; }
+.campus__universities button:focus-visible { outline: 3px solid var(--door-text); outline-offset: 3px; }
+.campus__departments { padding-block: 36px 60px; }
+.campus__departments h2 { margin: 0 0 16px; font-size: 1.5rem; }
+.campus__empty { margin: 0; padding: 32px 20px; border: 1px dashed var(--border); border-radius: 18px; color: var(--text-muted); text-align: center; }
+.campus__departments ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.campus__departments li { padding: 20px; border: 1px solid var(--border); border-inline-start: 4px solid var(--fcit-blue); border-radius: 14px; background: var(--surface); }
+.campus__departments li h3 { margin: 0; }
+.campus__departments li p { margin: 6px 0 0; color: var(--text-muted); }
+
+@media (max-width: 820px) {
+  .portal__doors { grid-template-columns: minmax(0, 1fr); }
+  .portal__intro { margin-block-end: 20px; }
+  .door__stage { height: 310px; }
+}
+
+@keyframes emblem-enter { from { opacity: 0; transform: rotateY(-360deg) scale(0.4); } to { opacity: 1; transform: rotateY(-20deg) scale(1); } }
+@keyframes emblem-sway { 0%, 100% { transform: rotateY(-20deg) translateY(0); } 50% { transform: rotateY(20deg) translateY(-12px); } }
+@keyframes emblem-shine { 0%, 45% { background-position: 160% 0; } 80%, 100% { background-position: -60% 0; } }
+@keyframes emblem-floor { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.8); } }
+@keyframes portal-spin { to { transform: rotate(360deg); } }
+@keyframes portal-blink { 50% { opacity: 0; } }
+@keyframes circuit-run { from { stroke-dashoffset: 128; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem__body, .emblem__shine, .emblem__ring, .emblem__floor, .circuit__pulse, .play-window__out i { animation: none; }
+  .emblem__body { transform: rotateY(-16deg); }
+  .emblem__shine, .circuit__pulse { display: none; }
+  .door, .play-window, .emblem__tilt { transition: none; }
+}
+
+/* شاشة الحاسوب القصيرة: البابان وزر الدخول ظاهران دون تمرير. */
+@media (min-width: 821px) and (max-height: 860px) {
+  .track-header { min-height: 64px; }
+  .portal__main { padding-block: 0 16px; }
+  .portal__intro { margin-block-end: 14px; }
+  .portal__intro h1 { font-size: 2rem; }
+  .portal__intro p { margin-block-start: 0; }
+  .door { padding-block-end: 20px; }
+  .door__stage { height: clamp(200px, 100vh - 440px, 340px); }
+  .door__stage > :not(.circuit) { zoom: 0.78; }
+  .door p { margin-block: 2px 12px; max-width: 52ch; }
+  .door__enter { min-height: 46px; }
+}
+
+/* قبعة التخرج المجسّمة على باب الجامعة */
+.cap { position: relative; width: 290px; height: 290px; display: grid; place-items: center; }
+.cap svg { position: relative; width: 250px; overflow: visible; animation: cap-float 6s ease-in-out infinite; filter: drop-shadow(0 22px 18px var(--night)); }
+.cap__top { fill: var(--fcit-blue); }
+.cap__edge { fill: var(--play-night-2); }
+.cap__base { fill: var(--night-2); stroke: var(--fcit-blue); stroke-width: 2; }
+.cap__cord { fill: none; stroke: var(--fcit-gold); stroke-width: 4; stroke-linecap: round; }
+.cap__gold { fill: var(--fcit-gold); }
+.cap__tassel { transform-origin: 196px 98px; animation: cap-swing 3s ease-in-out infinite; }
+@keyframes cap-float { 0%, 100% { transform: translateY(6px) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes cap-swing { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .cap svg, .cap__tassel { animation: none; } .campus__universities li { transition: none; } }

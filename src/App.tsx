@@ -19,11 +19,13 @@ import SessionRecorder from './recording/SessionRecorder';
 const WorldMapScreen = lazy(() => import('./screens/WorldMapScreen'));
 const LessonScreen = lazy(() => import('./screens/LessonScreen'));
 const ProfileScreen = lazy(() => import('./screens/ProfileScreen'));
+const CodePlayScreen = lazy(() => import('./screens/CodePlayScreen'));
+const UniversityScreen = lazy(() => import('./screens/UniversityScreen'));
 const StyleGuideScreen = lazy(() => import('./screens/StyleGuideScreen'));
 const AdminDashboard = lazy(() => import('./reviewers/AdminDashboard'));
 
-type Screen = 'home' | 'map' | 'lesson' | 'profile' | 'achievements' | 'styleguide';
-const screens: Screen[] = ['home', 'map', 'lesson', 'profile', 'achievements', 'styleguide'];
+type Screen = 'home' | 'codeplay' | 'university' | 'map' | 'lesson' | 'profile' | 'achievements' | 'styleguide';
+const screens: Screen[] = ['home', 'codeplay', 'university', 'map', 'lesson', 'profile', 'achievements', 'styleguide'];
 
 const screenFromHash = (): Screen => {
   const value = window.location.hash.slice(1) as Screen;
@@ -133,7 +135,7 @@ function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: (
   let view;
   switch (screen) {
     case 'map':
-      view = <WorldMapScreen worldId={worldId} onHome={() => navigate('home')} onStartLesson={() => navigate('lesson')} onProfile={() => navigate('profile')} onAchievements={() => navigate('achievements')} />;
+      view = <WorldMapScreen worldId={worldId} onHome={() => navigate('codeplay')} onStartLesson={() => navigate('lesson')} onProfile={() => navigate('profile')} onAchievements={() => navigate('achievements')} />;
       break;
     case 'lesson':
       view = <LessonScreen worldId={worldId} onExit={() => navigate('map')} />;
@@ -142,11 +144,17 @@ function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: (
     case 'achievements':
       view = <ProfileScreen initialTab={screen} onBack={() => navigate('map')} onMap={() => navigate('map')} />;
       break;
+    case 'codeplay':
+      view = <CodePlayScreen onEnterWorld={enterWorld} onBack={() => navigate('home')} />;
+      break;
+    case 'university':
+      view = <UniversityScreen onBack={() => navigate('home')} />;
+      break;
     case 'styleguide':
       view = <StyleGuideScreen onBack={() => navigate('map')} />;
       break;
     default:
-      view = <HomeScreen onEnterWorld={enterWorld} />;
+      view = <HomeScreen onCodePlay={() => navigate('codeplay')} onUniversity={() => navigate('university')} />;
   }
 
   return (
