@@ -371,7 +371,7 @@ const QUESTIONS: Record<string, Question> = {
   which_line: {
     id: 'which_line', correct: 'b', code: HELLO_PROGRAM,
     prompt: 'أي سطر يحتوي على أمر عرض كلمة `Hello`؟',
-    options: choices('#include <iostream>', 'cout << "Hello";', 'return 0;'),
+    options: choices('`#include <iostream>`', '`cout << "Hello";`', '`return 0;`'),
     why: 'ابحث عن السطر الذي يحتوي على نفس الكلمة التي ظهرت في النتيجة.',
   },
   math_guess: {
