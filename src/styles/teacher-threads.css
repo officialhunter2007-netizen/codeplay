@@ -1,3 +1,4 @@
+/* خيط هادئ: يظهر ويختفي بتدرّج بطيء، دون وميض أو حركة متكررة. */
 .teacher-threads {
   position: fixed;
   inset: 0;
@@ -6,61 +7,53 @@
   overflow: visible;
   pointer-events: none;
   z-index: 60;
+  opacity: 0;
+  transition: opacity 0.7s ease;
 }
 
+.teacher-threads.is-visible { opacity: 1; }
+/* الانتقال المباشر بين عبارتين يتلاشى هو أيضاً. */
+.teacher-threads g { animation: teacher-thread-fade 0.7s ease both; }
+
 .teacher-threads path,
-.teacher-threads rect,
-.teacher-thread-ring {
+.teacher-threads rect {
   fill: none;
   stroke: var(--highlight);
   stroke-linecap: round;
 }
 
-.teacher-thread-line { stroke-width: 2; }
-.teacher-thread-glow { stroke-width: 8; opacity: 0.18; }
-.teacher-thread-line,
-.teacher-thread-glow {
-  stroke-dasharray: 1;
-  animation: teacher-thread-draw 0.6s ease-out both;
-}
-/* ومضة تسير من العبارة نحو الهدف. */
-.teacher-threads .teacher-thread-spark {
-  stroke: var(--info);
-  stroke-width: 4;
-  stroke-dasharray: 0.08 1.08;
-  animation: teacher-thread-spark 1.8s ease-in-out 0.6s infinite both;
-}
 .teacher-threads .teacher-thread-frame {
-  stroke-width: 1.5;
-  animation: teacher-thread-pulse 1.8s ease-in-out 0.5s infinite both;
+  fill: color-mix(in srgb, var(--highlight) 6%, transparent);
+  stroke-width: 1;
+  opacity: 0.55;
 }
-.teacher-thread-dot { fill: var(--highlight); animation: teacher-thread-appear 0.2s 0.55s both; }
-.teacher-thread-ring {
+
+.teacher-thread-line {
   stroke-width: 1.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: teacher-thread-ripple 1.8s ease-out 0.6s infinite both;
+  opacity: 0.7;
+  stroke-dasharray: 1;
+  animation: teacher-thread-draw 1.4s ease-in-out both;
+}
+
+.teacher-thread-dot { fill: var(--highlight); opacity: 0.8; }
+
+[data-coach-dock] .teacher-message :is(p, li) {
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.7s ease;
 }
 
 [data-coach-dock] .teacher-message [data-thread-source='true'] {
-  text-decoration: underline;
-  text-decoration-color: var(--highlight);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  text-decoration-color: color-mix(in srgb, var(--highlight) 60%, transparent);
   cursor: pointer;
 }
 
+@keyframes teacher-thread-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes teacher-thread-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes teacher-thread-spark { from { stroke-dashoffset: 0.08; } to { stroke-dashoffset: -1; } }
-@keyframes teacher-thread-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-@keyframes teacher-thread-appear { from { opacity: 0; } to { opacity: 1; } }
-@keyframes teacher-thread-ripple {
-  from { opacity: 0.9; transform: scale(1); }
-  to { opacity: 0; transform: scale(3.2); }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .teacher-threads * { animation: none !important; }
-  .teacher-threads .teacher-thread-spark,
-  .teacher-thread-ring { display: none; }
+  .teacher-threads { transition: none; }
+  .teacher-threads g,
+  .teacher-thread-line { animation: none !important; }
 }
