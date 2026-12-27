@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('the C++ world card presents the cpp artwork as a loaded 3D centerpiece', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
-  await page.goto('/#home');
+  await page.goto('/#codeplay');
   const art = page.locator('.cpp-world-card .cpp-world-art');
   await expect(art).toBeVisible({ timeout: 20_000 });
   const details = await art.evaluate((image) => {

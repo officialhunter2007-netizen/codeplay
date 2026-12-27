@@ -78,6 +78,21 @@ describe('مشاهد التحدي الأول', () => {
     expect(turn.lesson.complete).toBe(true);
   });
 
+  it('يتساهل في الأرقام والأسماء والكلمات ما دامت الفكرة صحيحة', () => {
+    const cases: Array<[LessonStepId, string, string[]]> = [
+      ['math_task', '10', ['cout << 2+8;']],
+      ['semi_fix', 'Hi', ['cout << "Hi";']],
+      ['add_task', 'Hello\nWelcome\nbye', ['cout << "Hello" << endl;', 'cout << "Welcome" << endl;', 'cout << "bye";']],
+      ['bugs', 'i found\nThe  bugs', ['cout << "i found" << endl;', 'cout << "The  bugs" << endl;']],
+      ['project', 'amr\n2+8\n10', ['cout << "amr"<<endl;', 'cout << "2+8"<<endl;', 'cout << 2+8<<endl;']],
+    ];
+    for (const [id, stdout, body] of cases) {
+      at(id, HELLO_PROGRAM);
+      run(stdout, program(...body));
+      expect(turn.lesson.progress.passed, id).toBe(true);
+    }
+  });
+
   it('لا يتجاوز مشهداً فيه مهمة قبل إنجازها', () => {
     at('name_task', HELLO_PROGRAM);
     send('next');
@@ -128,10 +143,8 @@ describe('مشاهد التحدي الأول', () => {
     at('project', PROJECT_SKELETON);
     run('سارة\n7+2\n9', program('cout << "سارة" << endl;', 'cout << "7+2" << endl;', 'cout << 9;'));
     expect(turn.message).toContain('كتبت `9` بنفسك');
-    run('علي\n7+2\n9', program('cout << "علي" << endl;', 'cout << "7+2" << endl;', 'cout << 7+2;'));
-    expect(turn.message).toContain('بعض الأوامر صحيحة');
     run('سارة\n7+2\n9\nx', program('cout << "x";'));
-    expect(turn.message).toContain('نتيجة إضافية');
+    expect(turn.message).toContain('ثلاثة أسطر بالضبط');
     run('سارةendl', program('cout << "سارةendl";'));
     expect(turn.message).toContain('ظهرت كلمة `endl`');
     expect(turn.lesson.progress.passed).toBe(false);
