@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { driveModelTeacher } from '../../server/modelTeacher';
 import {
   advanceFirstWord, ADD_PROGRAM, BROKEN_PROGRAM, BUGGY_PROGRAM, HELLO_PROGRAM, MATH_PROGRAM, PROJECT_SKELETON,
-  type LessonEvent, type LessonStepId, type LessonTurn,
+  type LessonEvent, type LessonProgress, type LessonStepId, type LessonTurn,
 } from './firstWordLesson';
 
 let turn: LessonTurn;
@@ -219,7 +219,7 @@ describe('مشاهد التحدي الأول', () => {
     );
     expect(result.message).toBe('شرح');
     expect(result.actions).toEqual([]);
-    expect(result.lesson?.progress.step).toBe('project');
+    expect((result.lesson?.progress as LessonProgress | undefined)?.step).toBe('project');
     expect(result.lesson?.complete).toBeUndefined();
   });
 });

@@ -55,6 +55,7 @@ import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type Quic
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
 import { TeacherThreads } from '../components/TeacherThreads';
 import { FIRST_WORD_STAGE_COUNT, lessonPointers as pointersFor, lessonRunAllowed, type LessonPointer, type LessonProgress } from '../lesson/firstWordLesson';
+import { VARIABLES_STAGE_COUNT, variablesRunAllowed, type VariablesProgress } from '../lesson/variablesLesson';
 import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
 import { bugBanks, questionBanks } from '../packs/cpp/curriculum/checks';
@@ -479,8 +480,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     outputLineLimit: 200,
   };
   const isCppFirstWord = activeChallenge.id === 'first-word';
+  const isCppVariables = activeChallenge.id === 'variables';
+  const isManagedLesson = isCppFirstWord || isCppVariables;
   const isFirstWordChallenge = isCppFirstWord || activeChallenge.id === 'python-first-word';
-  const lessonRef = useRef<LessonProgress | null>(null);
+  const isRunGated = isManagedLesson || isFirstWordChallenge;
+  const lessonRef = useRef<LessonProgress | VariablesProgress | null>(null);
+  const managedRunAllowed = (progress: LessonProgress | VariablesProgress) => 'lesson' in progress ? variablesRunAllowed(progress) : lessonRunAllowed(progress);
   // المعلم لا يراقب الكتابة ولا السكون: يرد فقط على ما يطلبه الطالب، ومنه محاولة تشغيل مقفلة.
   const runBlockedRef = useRef<() => void>(() => undefined);
   const blockedCallsRef = useRef({ step: '', calls: 0 });
@@ -503,7 +508,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const [hydrated, setHydrated] = useState(() => useProgressStore.persist.hasHydrated());
   const [flagsLoaded, setFlagsLoaded] = useState(false);
   const modelOnlyRef = useRef(false);
-  const stageCount = isCppFirstWord ? (modelOnlyRef.current ? FIRST_WORD_STAGE_COUNT : 9) : Math.max(1, activeChallenge.scenes.length);
+  const stageCount = isCppFirstWord ? (modelOnlyRef.current ? FIRST_WORD_STAGE_COUNT : 9) : isCppVariables && modelOnlyRef.current ? VARIABLES_STAGE_COUNT : Math.max(1, activeChallenge.scenes.length);
   const modelTurnGenerationRef = useRef(0);
   const modelTurnCountRef = useRef(0);
   const modelTourStepRef = useRef(0);
@@ -1817,7 +1822,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       }
       if (runningRef.current) return;
     }
-    if (!automatic && isFirstWordChallenge && !runUnlockedRef.current) return;
+    if (!automatic && isRunGated && !runUnlockedRef.current) return;
     if (predictionSession && !automatic && !skipPrediction) {
       logEvent('prediction.run_while_hidden', { scene: currentSceneRef.current.id });
       const predictionRun = predictionRunRef.current;
@@ -2294,10 +2299,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
   async function answerBlockedRun(): Promise<void> {
     const lesson = lessonRef.current;
-    if (!isCppFirstWord || !modelOnlyRef.current || !lesson || document.hidden) return;
+    if (!isManagedLesson || !modelOnlyRef.current || !lesson || document.hidden) return;
     if (modelBusyRef.current || runningRef.current || teacherTypingRef.current || quickCheck || pendingModelCard) return;
     const seen = blockedCallsRef.current;
-    if (seen.step !== lesson.step) Object.assign(seen, { step: lesson.step, calls: 0 });
+    const lessonKey = 'step' in lesson ? lesson.step : `variables:${lesson.scene}:${lesson.phase}`;
+    if (seen.step !== lessonKey) Object.assign(seen, { step: lessonKey, calls: 0 });
     // حد أعلى لكل مشهد يضبط كلفة النموذج.
     if (seen.calls >= 3) return;
     seen.calls += 1;
@@ -2360,7 +2366,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       challengeBrief: buildModelChallengeBrief(activeChallenge, activeChallenge.starterCode, worldId),
       state,
       history: modelHistoryRef.current.slice(-14),
-      ...(isCppFirstWord ? { lesson: lessonRef.current, ...(options?.answer ? { answer: options.answer } : {}) } : {}),
+      ...(isManagedLesson ? { lesson: lessonRef.current, ...(options?.answer ? { answer: options.answer } : {}) } : {}),
     });
     if (turnId !== modelTurnGenerationRef.current) return;
     const lesson = response.lesson;
@@ -2376,7 +2382,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       editorRef.current?.clearHighlights();
       setOutputHighlighted(false);
       setTargetView(undefined, '', false);
-      lesson.progress.skills.forEach((skill) => useProgressStore.getState().learnConcept(skill));
+      if ('skills' in lesson.progress) lesson.progress.skills.forEach((skill) => useProgressStore.getState().learnConcept(skill));
       if (lesson.setCode !== undefined) {
         const nextCode = lesson.setCode;
         // ناتج المرحلة السابقة لا يخص الكود الجديد.
@@ -2398,7 +2404,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setMessage(response.message, emotion, 'diagnostic');
     if (lesson) setLessonPointers(lesson.pointers ?? []);
     // انقطاع الاتصال لا يُسقط زر «التالي» المتاح في درس المراحل.
-    const nextReady = response.nextReady === true || (response.fallback === true && isCppFirstWord && wasNextReady);
+    const nextReady = response.nextReady === true || (response.fallback === true && isManagedLesson && wasNextReady);
     modelNextReadyRef.current = nextReady;
     setModelNextReady(nextReady);
     progressRef.current = { sceneId: 'model', stepIndex: modelTurnCountRef.current };
@@ -2415,7 +2421,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         attempts: attemptsRef.current,
         stage: stageRef.current,
         nextReady,
-        ...(lessonRef.current ? { lesson: lessonRef.current } : {}),
+        ...(lessonRef.current ? { lesson: lessonRef.current as LessonProgress } : {}),
         history: modelHistoryRef.current.map((entry) => ({ role: entry.role, text: entry.text })),
         lastActions: lastModelActionsRef.current,
       },
@@ -2948,12 +2954,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       editorRef.current?.setEditable(true);
       const resume = persistedResume ?? initialSession.current;
       // جلسة قديمة للتحدي الأول بلا سجل مراحل تبدأ من جديد.
-      const resumeModel = resume?.sceneId === 'model' && (!isCppFirstWord || resume.model?.lesson?.v === 3) ? resume : undefined;
-      lessonRef.current = resumeModel?.model?.lesson ?? null;
-      if (isCppFirstWord && lessonRef.current) {
-        runUnlockedRef.current = lessonRunAllowed(lessonRef.current);
+      const savedLesson = resume?.model?.lesson as unknown as { v?: number; lesson?: string } | undefined;
+      const validSavedLesson = isCppFirstWord ? savedLesson?.v === 3 : isCppVariables ? savedLesson?.v === 1 && savedLesson.lesson === 'variables' : true;
+      const resumeModel = resume?.sceneId === 'model' && (!isManagedLesson || validSavedLesson) ? resume : undefined;
+      lessonRef.current = (resumeModel?.model?.lesson as LessonProgress | VariablesProgress | undefined) ?? null;
+      if (isManagedLesson && lessonRef.current) {
+        runUnlockedRef.current = managedRunAllowed(lessonRef.current);
         setRunUnlocked(runUnlockedRef.current);
-        setLessonPointers(pointersFor(lessonRef.current));
+        setLessonPointers(isCppFirstWord ? pointersFor(lessonRef.current as LessonProgress) : []);
       }
       if (resumeModel) {
         const saved = resumeModel.model;
@@ -3087,7 +3095,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           attempts: attemptsRef.current,
           stage: stageRef.current,
           nextReady: modelNextReadyRef.current,
-          ...(lessonRef.current ? { lesson: lessonRef.current } : {}),
+        ...(lessonRef.current ? { lesson: lessonRef.current as LessonProgress } : {}),
           history: modelHistoryRef.current.map((entry) => ({ role: entry.role, text: entry.text })),
           lastActions: lastModelActionsRef.current,
         },
@@ -3213,7 +3221,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }, []);
 
   const handleRunShortcut = useCallback(() => {
-    if (isFirstWordChallenge && !runUnlockedRef.current) {
+    if (isRunGated && !runUnlockedRef.current) {
       runBlockedRef.current();
       return;
     }
@@ -3526,7 +3534,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             <div className="editor-actions">
               <button className="reset-code-button" onClick={() => void resetCode()} disabled={running || teacherTyping || lessonActionsLocked} title={ar.reset}><RotateCcw size={16} /><span>{ar.reset}</span></button>
               <button className="reveal-code-button" onClick={() => { editorRef.current?.unblur(); setOutputBlurred(false); }} disabled={lessonActionsLocked} title={ar.showCode} aria-label={ar.showCode}><Eye size={17} /></button>
-              <button className="run-button" data-spotlight="run_button" onClick={() => void runCode()} disabled={running || teacherTyping || (isFirstWordChallenge && !runUnlocked)} title={isFirstWordChallenge && !runUnlocked ? ar.runWaitingForTeacher : ar.run}>
+    <button className="run-button" data-spotlight="run_button" onClick={() => void runCode()} disabled={running || teacherTyping || (isRunGated && !runUnlocked)} title={isRunGated && !runUnlocked ? ar.runWaitingForTeacher : ar.run}>
                 {running ? <LoaderCircle className="spin" size={18} /> : <Play size={17} fill="currentColor" />}
                 <span>{running ? ar.running : ar.run}</span>
                 <kbd dir="ltr">⌘ ↵</kbd>
@@ -3559,7 +3567,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             running={running}
             diagnostic={result && !result.ok ? outputDiagnostic : null}
             modelOnly={modelOnlyRef.current}
-            runLocked={isFirstWordChallenge && !runUnlocked}
+          runLocked={isRunGated && !runUnlocked}
             code={code}
             language={worldId}
             stdin={awaitingInput ? interactiveInput : stdin}
