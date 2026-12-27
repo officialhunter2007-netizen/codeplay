@@ -1,10 +1,12 @@
 /*
- * ألوان شاشة التحدي على الكمبيوتر.
+ * ألوان شاشة التحدي على الكمبيوتر والهاتف.
  * الشاشة داكنة في وضعي التطبيق معاً، فتُعرَّف هنا كل الرموز التي تعتمد عليها
  * حتى لا يرث جزء منها لون النص الفاتح على خلفية داكنة أو العكس.
  */
-@media (min-width: 1024px) {
-  div.lesson-screen {
+@media (min-width: 1024px), (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
+  div.lesson-screen,
+  body:has(div.lesson-screen) .reviewer-session-bar,
+  body:has(div.lesson-screen) .reviewer-mic-button {
     color-scheme: dark;
 
     --bg: #090d18;

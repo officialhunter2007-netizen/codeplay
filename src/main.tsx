@@ -22,6 +22,7 @@ import './styles/design-system.css';
 import './styles/reviewers.css';
 import './styles/challenge-theme.css';
 import './styles/challenge-desktop.css';
+import './styles/challenge-mobile.css';
 import { installTelemetry } from './engine/telemetry';
 
 installTelemetry();
