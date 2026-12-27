@@ -91,6 +91,8 @@ export interface LessonEvent {
   watch?: LessonWatchKind;
   /** على الهاتف تكون خانة السؤال خلف زر «وسّع». */
   mobile?: boolean;
+  /** حكم النموذج بأن محاولة رفضتها القاعدة تحقق المهمة. يضبطه الخادم وحده. */
+  accepted?: boolean;
 }
 
 export interface LessonTurn {
@@ -100,7 +102,7 @@ export interface LessonTurn {
   actions: LessonAction[];
   nextReady: boolean;
   /** يُطلب من النموذج صياغة الرد؛ الرسالة الحالية هي البديل عند تعذره. */
-  askModel?: { reason: 'error' | 'question' | 'watch'; task: string };
+  askModel?: { reason: 'error' | 'question' | 'watch'; task: string; judge?: boolean };
 }
 
 interface Step {

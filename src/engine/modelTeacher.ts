@@ -93,7 +93,7 @@ function summarizeCheck(condition: unknown, depth = 0): unknown {
 
 export function buildModelChallengeBrief(challenge: Challenge, starterCode: string, language: string): Record<string, unknown> {
   // التحدي الأول يديره مدير المراحل؛ لا تُرسل المشاهد القديمة المتعارضة معه.
-  if (challenge.id === 'first-word' || challenge.id === 'variables') return { language, id: challenge.id, title: challenge.title };
+  if (challenge.id === 'first-word' || (challenge.id === 'variables' && language !== 'python')) return { language, id: challenge.id, title: challenge.title };
   return {
     language,
     id: challenge.id,

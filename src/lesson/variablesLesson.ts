@@ -28,6 +28,8 @@ interface Phase {
   ask?: Q;
   /** سؤال توقّع: يُقبل أي جواب، والتشغيل يبيّن النتيجة. */
   guess?: Q;
+  /** خطوة تشغيل دون تعديل، فلا مجال لاجتهاد في قبول غيرها. */
+  observe?: boolean;
   /** null = نجاح، وإلا رسالة تحدد الخطأ الفعلي. */
   check?: (lines: string[], code: string) => string | null;
   success?: string; help?: string[];
@@ -38,8 +40,15 @@ interface Scene { stage: number; phases: Phase[] }
 const clean = (c: string) => c.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 const noStr = (c: string) => c.replace(/"(?:\\.|[^"\\\n])*"/g, '""');
 const has = (c: string, re: RegExp) => re.test(clean(c));
+/* المقصود هو الفكرة لا النص الحرفي: حالة الأحرف والمسافات وعلامة الترقيم الأخيرة لا تهم. */
+const loose = (line: string) => line.toLowerCase().replace(/\s+/g, '').replace(/[.!]+$/, '');
 const same = (lines: string[], ...want: string[]) => lines.length === want.length
-  && want.every((w, i) => lines[i].replace(/\s+/g, ' ') === w);
+  && want.every((w, i) => loose(lines[i]) === loose(w));
+/** ثلاثة أسطر متطابقة باسم جديد غير Ali، أياً كان. */
+const renamed = (l: string[]) => need(
+  [!l.some((line) => loose(line) === 'ali'), 'ما زال `Ali` يظهر في النتيجة. غيّره في كل موضع.'],
+  [l.length === 3, 'نحتاج ثلاثة أسطر في النتيجة، كما كان البرنامج.'],
+  [new Set(l.map(loose)).size === 1, 'الأسماء الثلاثة ليست متطابقة. انظر أيها يختلف.']);
 const decl = (c: string, type: string, name: string) => has(c, new RegExp(`\\b${type}\\s+${name}\\s*=`));
 const prints = (c: string, name: string) => new RegExp(`<<\\s*${name}\\b`).test(noStr(clean(c)));
 const times = (c: string, re: RegExp) => (noStr(clean(c)).match(re) ?? []).length;
@@ -51,7 +60,7 @@ const SCENES: Scene[] = [
     code: main('cout << "Ali" << endl;', 'cout << "Ali" << endl;', 'cout << "Ali" << endl;'),
     say: 'أمامك برنامج يعرض الاسم نفسه ثلاث مرات.\n\nوصلتك الآن مهمة: غيّر الاسم إلى `Mona` في جميع النتائج.\n\nنفّذ التعديل، ولا تغيّر أي شيء آخر في البرنامج.',
     task: 'غيّر الاسم إلى Mona ثم شغّل.',
-    check: (l) => need([same(l, 'Mona', 'Mona', 'Mona'), 'المطلوب `Mona` في الأسطر الثلاثة. انظر أي سطر ما زال مختلفاً.']),
+    check: renamed,
     success: 'تم التعديل.\n\nلاحظ أنك اضطررت إلى تغيير الاسم في ثلاثة مواضع مختلفة. هذا مقبول في مثال صغير، لكنه يصبح مزعجاً عندما تتكرر المعلومة في أجزاء كثيرة.\n\nهل يمكننا جعل الاسم يُكتب مرة واحدة فقط؟',
     help: ['في البرنامج ثلاثة أسطر طباعة.', 'غيّر ما بين علامتي الاقتباس في كل سطر.', '`cout << "Mona" << endl;` ثلاث مرات.'],
   }] },
@@ -65,8 +74,8 @@ const SCENES: Scene[] = [
     say: 'الآن غيّر `Ali` في السطر الأول إلى `Mona`، ثم شغّل.', task: 'غيّر السطر الأول فقط ثم شغّل.',
     check: (l, c) => need(
       [times(c, /<<\s*name\b/g) === 3, 'لا تلمس أسطر الطباعة الثلاثة: يجب أن تبقى تستخدم `name`.'],
-      [has(c, /string\s+name\s*=\s*"Mona"/), 'غيّر القيمة في السطر الأول إلى `Mona`.'],
-      [same(l, 'Mona', 'Mona', 'Mona'), 'المطلوب ثلاثة أسطر فيها `Mona`.']),
+      [has(c, /string\s+name\s*=\s*"/), 'غيّر الاسم بين علامتي الاقتباس في السطر الأول.'],
+      [renamed(l) === null, renamed(l) ?? '']),
     success: 'غيّرت القيمة في موضع واحد فقط، فتغيّرت النتائج الثلاث.\n\nهذه الفكرة تسمى **المتغيرات**. المتغير يسمح لنا بتخزين قيمة تحت اسم معين، ثم استخدام هذا الاسم في أماكن مختلفة داخل البرنامج.',
     help: ['السطر الأول هو `string name = "Ali";`.', 'غيّر الكلمة التي بين علامتي الاقتباس فيه.', '`string name = "Mona";`'],
   }] },
@@ -86,7 +95,7 @@ const SCENES: Scene[] = [
     { code: main('string name = "Mona";', '', 'cout << name << endl;', 'cout << "name" << endl;'), task: 'توقّع النتيجة.',
       say: 'هنا لدينا سطران متشابهان. لكن أحدهما يستخدم المتغير، والآخر يعرض كلمة مكتوبة بين علامتي اقتباس.\n\nقبل التشغيل، توقّع النتيجة.',
       guess: { prompt: 'ماذا سيظهر؟', options: ['Mona ثم Mona', 'Mona ثم name', 'name ثم name'], correct: 1, why: '' } },
-    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.',
+    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.', observe: true,
       check: (l) => need([same(l, 'Mona', 'name'), 'لا تغيّر البرنامج في هذه الخطوة، شغّله كما هو.']),
       success: 'الفرق هو علامات الاقتباس.\n\nعندما تكتب `name` دون علامات اقتباس، تأخذ القيمة الموجودة داخل المتغير. أما `"name"` فتطلب عرض كلمة name نفسها.\n\nأتقن هذه النقطة؛ الخلط بينهما من الأخطاء الشائعة.' },
   ] },
@@ -119,7 +128,7 @@ const SCENES: Scene[] = [
     { code: main('string textNumber = "12";', 'int number = 12;', '', 'cout << textNumber << endl;', 'cout << number + 3 << endl;'),
       say: 'لاحظ الرقم 12. في السطر الأول توجد علامتا اقتباس، وفي الثاني لا توجد.\n\nتوقع نتيجة كل سطر طباعة قبل التشغيل.', task: 'توقّع السطرين.',
       guess: { prompt: 'ماذا سيطبع السطران؟', options: ['12 ثم 15', '15 ثم 15', '12 ثم 12', 'رسالة خطأ ثم 15'], correct: 0, why: '' } },
-    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.',
+    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.', observe: true,
       check: (l) => need([same(l, '12', '15'), 'شغّل البرنامج كما هو دون تعديل.']),
       success: 'القيمتان تبدوان متشابهتين، لكن نوع البيانات مختلف. الأولى نص، والثانية عدد يمكن استخدامه مباشرة في العمليات الحسابية.\n\nوهذا يقودنا إلى نوع بيانات جديد.' },
   ] },
@@ -154,7 +163,7 @@ const SCENES: Scene[] = [
     { code: main('int score = 4;', '', 'score = 10;', '', 'cout << score << endl;'), task: 'توقّع القيمة.',
       say: 'اقرأ السطرين بالترتيب. في البداية وضعنا 4 في المتغير، ثم وضعنا 10 في المتغير نفسه.\n\nما القيمة التي ستظهر؟',
       guess: { prompt: 'ما القيمة التي ستظهر؟', options: ['4', '10', '14'], correct: 1, why: '' } },
-    { say: 'شغّل وتتبّع القيمة.', task: 'شغّل البرنامج.',
+    { say: 'شغّل وتتبّع القيمة.', task: 'شغّل البرنامج.', observe: true,
       check: (l) => need([same(l, '10'), 'شغّل البرنامج كما هو.']),
       success: 'القيمة الأولى: 4\n\nبعد التعليمة الثانية: 10\n\nالقيمة الجديدة حلّت محل القديمة. علامة `=` هنا لا تجمع القيمتين، بل تسند قيمة جديدة إلى المتغير.' },
   ] },
@@ -163,7 +172,7 @@ const SCENES: Scene[] = [
     { code: main('int score = 10;', '', 'score = score + 4;', '', 'cout << score << endl;'), task: 'توقّع القيمة.',
       say: 'هذا السطر مختلف: `score = score + 4;`\n\nفي البداية قيمة `score` تساوي 10. ما القيمة التي سيحسبها الكمبيوتر؟',
       guess: { prompt: 'ماذا سيظهر؟', options: ['4', '10', '14', '104'], correct: 2, why: '' } },
-    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.',
+    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.', observe: true,
       check: (l) => need([same(l, '14'), 'شغّل البرنامج كما هو.']),
       success: 'القيمة الحالية: 10\n\nالحساب: 10 + 4 = 14\n\nالقيمة الجديدة المحفوظة: 14\n\nنقرأ الطرف الأيمن أولاً، ثم نحفظ الناتج في `score`.' },
   ] },
@@ -184,7 +193,7 @@ const SCENES: Scene[] = [
     { code: main('int score = 10;', '', 'cout << score << endl;', '', 'score = score + 3;', '', 'cout << score << endl;'), task: 'اختر الناتج.',
       say: 'توقع النتيجة قبل التشغيل. تذكّر أن الكمبيوتر ينفّذ كل تعليمة عندما يصل إليها.',
       guess: { prompt: 'ماذا سيظهر؟', options: ['10 ثم 13', '13 ثم 10', '13 ثم 13', '10 ثم 10'], correct: 0, why: '' } },
-    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.',
+    { say: 'شغّل وقارن.', task: 'شغّل البرنامج.', observe: true,
       check: (l) => need([same(l, '10', '13'), 'شغّل البرنامج كما هو أولاً.']),
       success: 'ظهر 10 قبل التحديث، و13 بعده.\n\nاضغط «التالي» لتحدٍّ ثانٍ.' },
     { say: 'أريد الآن ظهور 13 في السطرين، مع الاحتفاظ بقيمة البداية وعملية الجمع كما هما.\n\nلا تحذف أي تعليمة. غيّر ترتيب التعليمات فقط.', task: 'رتّب ليظهر 13 مرتين.',
@@ -237,7 +246,7 @@ const SCENES: Scene[] = [
       success: 'صحيح. اضغط «التالي»: سأغيّر القيم في التعريفات فقط.',
       help: ['لكل سطر متغير يناسب عنوانه.', 'بلا علامتي اقتباس.', '`name` ثم `age` ثم `average`.'] },
     { code: main('string name = "Ahmed";', 'int age = 18;', 'double average = 95.5;', '', 'cout << "Name: " << name << endl;', 'cout << "Age: " << age << endl;', 'cout << "Average: " << average << endl;'),
-      say: 'غيّرت `name` إلى Ahmed، و`age` إلى 18، و`average` إلى 95.5 في تعريفاتها فقط. شغّل.', task: 'شغّل البرنامج.',
+      say: 'غيّرت `name` إلى Ahmed، و`age` إلى 18، و`average` إلى 95.5 في تعريفاتها فقط. شغّل.', task: 'شغّل البرنامج.', observe: true,
       check: (l) => need([same(l, 'Name: Ahmed', 'Age: 18', 'Average: 95.5'), 'شغّل البرنامج كما هو.']),
       success: 'تغيّرت النتيجة كلها. اضغط «التالي».' },
     { say: 'سؤال أخير في هذا المشهد.', task: 'أجب.',
@@ -262,7 +271,7 @@ const SCENES: Scene[] = [
       success: 'المتغيرات الثلاثة جاهزة.', help: ['ثلاثة أسطر تعريف.', 'النوع ثم الاسم ثم القيمة ثم `;`.', '```cpp\nstring name = "Mona";\nint age = 14;\ndouble average = 91.5;\n```'] },
     { task: 'الخطوة 2: اعرض البيانات.', say: 'الخطوة 2: اطبع القيم الثلاث بهذا الشكل، بقيمك أنت:\n\n' + block('Name: Mona\nAge: 14\nAverage: 91.5'),
       check: (l, c) => need([prints(c, 'name') && prints(c, 'age') && prints(c, 'average'), 'استخدم المتغيرات في أوامر الطباعة.'],
-        [l.length === 3 && /^Name: \S/.test(l[0]) && /^Age: \d+$/.test(l[1]) && /^Average: [\d.]+$/.test(l[2]), 'المطلوب ثلاثة أسطر تبدأ بـ `Name: ` و`Age: ` و`Average: `.']),
+        [l.length === 3 && /^name\s*:\s*\S/i.test(l[0]) && /^age\s*:\s*\d+$/i.test(l[1]) && /^average\s*:\s*[\d.]+$/i.test(l[2]), 'المطلوب ثلاثة أسطر تبدأ بـ `Name: ` و`Age: ` و`Average: `.']),
       success: 'البطاقة ظهرت.', help: ['كل سطر: عنوان نصي ثم المتغير.', 'ضع مسافة بعد النقطتين داخل النص.', '```cpp\ncout << "Name: " << name << endl;\ncout << "Age: " << age << endl;\ncout << "Average: " << average << endl;\n```'] },
     { task: 'الخطوة 3: غيّر القيم.', say: 'غيّر الاسم إلى `Ahmed`، والعمر إلى `18`، والمعدل إلى `95.5`. لا تلمس أوامر الطباعة.',
       check: (l, c) => need([prints(c, 'name') && prints(c, 'age') && prints(c, 'average'), 'لا تلمس أوامر الطباعة.'],
@@ -374,11 +383,14 @@ function ran(p: VariablesProgress, event: LessonEvent): VariablesTurn {
   if (!x || (x.code !== undefined && x.code !== event.code)) return reply(p, 'تغيّر الكود بعد هذا التشغيل. اضغط «تشغيل» مرة أخرى.');
   if (!phase.check || p.passed) return reply(p, p.passed ? 'اضغط «التالي» عندما تكون جاهزاً.' : phase.say);
   const lines = (x.stdout ?? '').replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
-  const problem = x.ok ? phase.check(lines, event.code) : null;
+  // `accepted`: رأى النموذج الكود والناتج وحكم بأن فكرة المهمة تحققت.
+  const problem = x.ok && !event.accepted ? phase.check(lines, event.code) : null;
   if (x.ok && !problem) {
     const next = { ...p, passed: true };
     const g = SCENES[p.scene].phases[p.phase - 1]?.guess ? guessLine(next) : null;
-    const message = g ? `${g.mine}\n${g.real}\n${g.verdict}\n\n${phase.success}` : phase.success!;
+    // في المشهد الثاني قد يختار الطالب اسماً غير Mona.
+    const real = g && p.scene === 1 && lines[0] ? g.real.replace('Mona', lines[0]) : g?.real;
+    const message = g ? `${g.mine}\n${real}\n${g.verdict}\n\n${phase.success}` : phase.success!;
     return reply(next, message, done(next) ? { taskLabel: 'أكملت التحدي الثاني.' } : {}, { emotion: 'proud', actions: [{ type: 'highlight_output' }] });
   }
   const failed = { ...p, fails: p.fails + 1, mistakes: p.mistakes + 1 };
@@ -392,8 +404,11 @@ function ran(p: VariablesProgress, event: LessonEvent): VariablesTurn {
     const line = found?.line ?? (reported > 0 ? reported : 6);
     actions = [{ type: 'highlight_range', range: { line, from: 1, to: (event.code.split('\n')[line - 1]?.length ?? 0) + 1 } }, { type: 'annotate_output', message: why, line }];
   }
+  // برنامج يعمل ورفضته القاعدة: النموذج يرى كل شيء ويحكم. لا يشمل ذلك كوداً لم يتغير.
+  const judge = x.ok && !phase.observe && event.code.trim() !== p.baseCode.trim();
   return reply(failed, [why, more].filter(Boolean).join('\n\n'), {}, {
-    emotion: 'empathetic', actions, ...(failed.fails < 3 ? { askModel: { reason: 'error' as const, task: phase.task } } : {}),
+    emotion: 'empathetic', actions,
+    ...(judge || failed.fails < 3 ? { askModel: { reason: 'error' as const, task: judge ? `${phase.say}\n${phase.task}` : phase.task, ...(judge ? { judge } : {}) } } : {}),
   });
 }
 

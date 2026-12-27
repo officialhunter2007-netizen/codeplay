@@ -480,7 +480,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     outputLineLimit: 200,
   };
   const isCppFirstWord = activeChallenge.id === 'first-word';
-  const isCppVariables = activeChallenge.id === 'variables';
+  const isCppVariables = activeChallenge.id === 'variables' && worldId !== 'python';
   const isManagedLesson = isCppFirstWord || isCppVariables;
   const isFirstWordChallenge = isCppFirstWord || activeChallenge.id === 'python-first-word';
   const isRunGated = isManagedLesson || isFirstWordChallenge;

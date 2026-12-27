@@ -21,24 +21,25 @@ export interface ModelTeacherTurn {
   lesson?: LessonView | VariablesTurn['lesson'];
 }
 
-/** التحدي الثاني: مدير المشاهد يملك الانتقال والتحقق، والنموذج يشرح فقط. */
+/** التحدي الثاني: مدير المشاهد يملك الانتقال، والنموذج يشرح ويحكم فيما رفضته القاعدة وهو يعمل. */
 async function driveVariables(body: Record<string, unknown>, requester: ModelRequester): Promise<ModelTeacherTurn> {
   const state = record(body.state);
   const rawExecution = state.execution ? record(state.execution) : null;
-  const turn = advanceVariables(body.lesson, {
+  const event = {
     trigger: text(body.trigger, 30) || 'start',
     code: text(state.code, 50_000),
     execution: rawExecution ? {
       ok: rawExecution.ok === true,
       stdout: text(rawExecution.stdout, 8000),
       compileOutput: text(rawExecution.compileOutput, 4000),
-      code: text(state.code, 50_000),
+      ...(typeof rawExecution.code === 'string' ? { code: text(rawExecution.code, 50_000) } : {}),
     } : null,
     ...(body.answer ? { answer: record(body.answer) } : {}),
     text: text(body.question, 1200),
     ...(['edit', 'idle', 'run_blocked'].includes(text(body.watch, 20)) ? { watch: text(body.watch, 20) as LessonWatchKind } : {}),
     mobile: record(state.ui).viewport === 'mobile',
-  });
+  };
+  const turn = advanceVariables(body.lesson, event);
   const { askModel, ...result } = turn;
   const watching = askModel?.reason === 'watch';
   const silence: ModelTeacherTurn = { message: '', emotion: 'calm', actions: [], silent: true };
@@ -67,9 +68,15 @@ async function driveVariables(body: Record<string, unknown>, requester: ModelReq
     `<system_message>${turn.message}</system_message>`,
   ].join('\n');
   try {
-    const response = await requester(watching ? LESSON_WATCH_PROMPT : LESSON_TUTOR_PROMPT, user, { ...modelProfiles.deepseek, maxTokens: 700, jsonObject: true });
+    const prompt = watching ? LESSON_WATCH_PROMPT : askModel.judge ? LESSON_JUDGE_PROMPT : LESSON_TUTOR_PROMPT;
+    const response = await requester(prompt, user, { ...modelProfiles.deepseek, maxTokens: 700, jsonObject: true });
     const parsed = parseJsonObject(response.text);
     const message = cleanMessage(text(parsed?.message, 1200));
+    // القبول يعيد تشغيل مدير المشاهد نفسه، فيبقى الانتقال والنجوم بيده.
+    if (askModel.judge && parsed?.accept === true) {
+      const { askModel: _unused, ...passed } = advanceVariables(body.lesson, { ...event, accepted: true });
+      return { ...passed, usage: { durationMs: response.durationMs, inputTokens: response.inputTokens, outputTokens: response.outputTokens } };
+    }
     if (watching && (parsed?.speak !== true || !message)) return silence;
     if (!message) return result;
     const actions = sanitizeActions(parsed?.actions, state).filter((action) => LESSON_ACTIONS.has(action.type));
@@ -384,6 +391,14 @@ const LESSON_TUTOR_PROMPT = `${LESSON_RULES}
 - لا تكرر رسائلك السابقة حرفياً.
 أعد JSON فقط: {"message":"...","actions":[]}`;
 
+const LESSON_JUDGE_PROMPT = `${LESSON_TUTOR_PROMPT}
+
+مهمة إضافية الآن: برنامج الطالب يعمل، لكن فحصاً آلياً حرفياً رفضه. انظر إلى المهمة <lesson_context>.task والكود والناتج، واحكم أنت.
+- اقبل {"accept":true} إن تحققت الفكرة التعليمية للمهمة، ولو اختلفت حالة الأحرف أو المسافات أو الأسماء أو القيم المختارة أو الصياغة المكافئة أو زاد نص لا يضر.
+- ارفض إن تجاوز الفكرة: كتب الناتج بيده بدل أن يحسبه، أو كتب القيمة نصاً بدل استخدام المتغير، أو استخدم نوعاً غير مناسب، أو حذف تعليمة مطلوبة، أو لم يحقق المطلوب.
+- عند الرفض اذكر الفرق الحقيقي في ناتجه هو. لا تدّعِ اختلافاً غير موجود.
+أعد JSON فقط: {"accept":true} أو {"accept":false,"message":"...","actions":[]}`;
+
 const LESSON_WATCH_PROMPT = `${LESSON_RULES}
 أنت الآن تراقب الطالب وهو يعمل، ولم يطلب منك شيئاً. السبب في watch:
 - edit: عدّل الكود ثم توقف لحظة.
@@ -469,7 +484,8 @@ export async function driveModelTeacher(
   const question = text(body.question, 1200).trim();
   const challengeBrief = record(body.challengeBrief);
   if (challengeBrief.id === 'first-word') return driveFirstWord(body, requester);
-  if (challengeBrief.id === 'variables') return driveVariables(body, requester);
+  // معرّف `variables` موجود في مسار Python أيضاً.
+  if (challengeBrief.id === 'variables' && challengeBrief.language !== 'python') return driveVariables(body, requester);
   const state = record(body.state);
   const history = Array.isArray(body.history) ? body.history.slice(-14) : [];
   const plan = challengePlanFor(challengeBrief.id);
