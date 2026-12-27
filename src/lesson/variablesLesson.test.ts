@@ -48,25 +48,34 @@ describe('مرونة التحدي الثاني', () => {
   });
 });
 
-describe('المشهد الأول: الخطر يُرى لا يُقال', () => {
-  it('ينسى سطراً، فيتوقّع الطالب ثم يشغّل ويرى اسمين دون خطأ', () => {
-    const renamedRun = run(printed('Mona'), 'Mona\nMona\nMona\n');
-    const forgot = advanceVariables(renamedRun.lesson.progress, { trigger: 'next', code: printed('Mona'), execution: null });
-    const code = forgot.lesson.setCode!;
-    expect(code.split('\n')[forgot.lesson.pointers![0].line! - 1]).toContain('Mona');
-    expect(forgot.lesson.runAllowed).toBe(false);
+describe('التكرار يُحَسّ قبل أن يُحَلّ', () => {
+  const lines = (...names: string[]) => main(...names.map((n) => `cout << "${n}" << endl;`));
+  const send = (progress: unknown, trigger: 'next' | 'run' | 'answer', code: string, stdout = '') => advanceVariables(progress, {
+    trigger, code, execution: trigger === 'run' ? { ok: true, stdout, code } : null,
+  });
 
-    const asked = advanceVariables(forgot.lesson.progress, { trigger: 'next', code, execution: null });
+  it('ستة تعديلات باليد، ثم تعديل واحد بالمتغير', () => {
+    const first = run(printed('Mona'), 'Mona\nMona\nMona\n');
+    const big = send(first.lesson.progress, 'next', printed('Mona'));
+    expect(big.lesson.setCode!.split('"Mona"')).toHaveLength(7);
+
+    const names = ['Sara', 'Sara', 'Sara', 'Sara', 'Sara', 'Mona'];
+    const missed = send(big.lesson.progress, 'run', lines(...names), names.join('\n'));
+    expect(missed.message).toContain('فاتك سطر واحد');
+
+    const all = Array<string>(6).fill('Sara');
+    const done = send(missed.lesson.progress, 'run', lines(...all), all.join('\n'));
+    expect(done.message).toContain('مزعج');
+
+    const smart = send(done.lesson.progress, 'next', lines(...all));
+    expect(smart.lesson.progress.scene).toBe(1);
+    const asked = send(smart.lesson.progress, 'next', smart.lesson.setCode!);
     const guessed = advanceVariables(asked.lesson.progress, {
-      trigger: 'answer', code, execution: null, answer: { questionId: asked.lesson.question!.id, optionId: 'a' },
+      trigger: 'answer', code: smart.lesson.setCode!, execution: null, answer: { questionId: asked.lesson.question!.id, optionId: 'b' },
     });
-    expect(guessed.lesson.runAllowed).toBe(true);
-
-    const seen = advanceVariables(guessed.lesson.progress, { trigger: 'run', code, execution: { ok: true, stdout: 'Sara\nSara\nMona\n', code } });
-    expect(seen.lesson.progress.passed).toBe(true);
-    expect(seen.message).toContain('لا خطأ ولا تحذير');
-
-    const following = advanceVariables(seen.lesson.progress, { trigger: 'next', code, execution: null });
-    expect(following.lesson.progress.scene).toBe(1);
+    const code = smart.lesson.setCode!.replace('"Sara"', '"Omar"');
+    const solved = send(guessed.lesson.progress, 'run', code, Array<string>(6).fill('Omar').join('\n'));
+    expect(solved.lesson.progress.passed).toBe(true);
+    expect(solved.message).toContain('توقّعك صحيح');
   });
 });

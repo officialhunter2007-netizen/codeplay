@@ -2,7 +2,7 @@
  * مدير مشاهد التحدي الثاني (variables): 20 مشهداً في 10 مراحل، بنمط firstWordLesson.
  * النظام يقرر الانتقال والتحقق؛ لا يضيف أي عنصر واجهة: محرر، تشغيل، التالي، وبطاقة سؤال.
  */
-import type { LessonAction, LessonEvent, LessonQuestion, LessonPointer, LessonTurn } from './firstWordLesson';
+import type { LessonAction, LessonEvent, LessonQuestion, LessonTurn } from './firstWordLesson';
 
 export const VARIABLES_STAGE_COUNT = 10;
 const STAGES = ['اكتشف المشكلة', 'كيف يعمل المتغير', 'استخدم المتغيرات', 'ليست كلها نصوصاً', 'متغيرات رقمية',
@@ -33,8 +33,6 @@ interface Phase {
   /** null = نجاح، وإلا رسالة تحدد الخطأ الفعلي. */
   check?: (lines: string[], code: string) => string | null;
   success?: string; help?: string[];
-  /** خيوط من عبارات الرسالة إلى الجزء المقصود، عند الشرح وعند النجاح. */
-  pointers?: LessonPointer[]; successPointers?: LessonPointer[];
 }
 interface Scene { stage: number; phases: Phase[] }
 
@@ -63,35 +61,37 @@ const SCENES: Scene[] = [
     say: 'أمامك برنامج يعرض الاسم نفسه ثلاث مرات.\n\nوصلتك الآن مهمة: غيّر الاسم إلى `Mona` في جميع النتائج.\n\nنفّذ التعديل، ولا تغيّر أي شيء آخر في البرنامج.',
     task: 'غيّر الاسم إلى Mona ثم شغّل.',
     check: renamed,
-    success: 'تم التعديل. لكن لاحظ: الاسم معلومة **واحدة**، ومع ذلك عدّلته **ثلاث مرات**.\n\nقد تقول: وما المشكلة؟ اضغط «التالي» لترى ماذا يحدث حين يُنسى سطر واحد.',
+    success: 'تم التعديل. ثلاثة تعديلات من أجل اسم واحد.\n\nثلاثة أسطر أمرها سهل. لكن ماذا لو كبر البرنامج؟ اضغط «التالي» وجرّب بنفسك.',
     help: ['في البرنامج ثلاثة أسطر طباعة.', 'غيّر ما بين علامتي الاقتباس في كل سطر.', '`cout << "Mona" << endl;` ثلاث مرات.'],
   }, {
-    code: main('cout << "Sara" << endl;', 'cout << "Sara" << endl;', 'cout << "Mona" << endl;'),
-    say: 'انظر إلى المحرر: صار الاسم `Sara`. عدّلت سطرين، ونسيت الثالث عمداً.\n\nقبل أن نشغّل: ماذا سيفعل الحاسوب برأيك؟',
-    task: 'سجّل توقعك.',
-    guess: { prompt: 'ماذا سيحدث عند التشغيل؟', correct: 2, why: '', options: ['يتوقف ويعرض رسالة خطأ', 'ينتبه ويصلح السطر المنسي', 'يعمل ويعرض اسمين مختلفين'] },
-    pointers: [{ phrase: 'ونسيت الثالث', target: 'code', line: 8 }],
-  }, {
-    say: 'اضغط «تشغيل»، وانظر: هل سينبّهك إلى السطر المنسي؟', task: 'شغّل البرنامج كما هو.', observe: true,
-    pointers: [{ phrase: 'اضغط «تشغيل»', target: 'run_button' }],
-    check: (l) => need([same(l, 'Sara', 'Sara', 'Mona'), 'شغّل البرنامج كما هو دون تعديل. إن غيّرته فاضغط «إعادة الضبط».']),
-    success: 'لا خطأ ولا تحذير: البرنامج يعمل، لكنه **خاطئ**.\n\nالحاسوب لا يعرف أن الأسطر الثلاثة تقصد شخصاً واحداً. ولو كانت مئة سطر، فقد لا تنتبه أنت أيضاً.\n\nفماذا لو كتبنا الاسم مرة واحدة، وجعلنا كل الأسطر تأخذه من هناك؟',
-    successPointers: [{ phrase: 'البرنامج يعمل', target: 'output' }],
+    code: main(...Array<string>(6).fill('cout << "Mona" << endl;')),
+    say: 'انظر إلى المحرر: كبر البرنامج، وصار الاسم `Mona` في **ستة** أسطر.\n\nوصلك طلب جديد: الاسم الصحيح `Sara`. غيّره في كل الأسطر.',
+    task: 'غيّر Mona إلى Sara في الأسطر الستة ثم شغّل.',
+    check: (l) => {
+      const left = l.filter((line) => loose(line) === 'mona').length;
+      return need(
+        [left === 0, left === 1 ? 'فاتك سطر واحد ما زال فيه `Mona`. ابحث عنه.' : `ما زال \`Mona\` في ${left} من الأسطر. أكملها.`],
+        [l.length === 6, 'نحتاج ستة أسطر في النتيجة، كما كان البرنامج.'],
+        [new Set(l.map(loose)).size === 1, 'الأسماء ليست متطابقة. انظر أيها يختلف.']);
+    },
+    success: 'أخيراً! **ستة** تعديلات من أجل اسم **واحد**. مزعج، أليس كذلك؟\n\nوالتطبيقات الحقيقية تذكر اسمك في مئات الأماكن. فهل ستعدّلها واحداً واحداً كلما تغيّر الاسم؟\n\nلا. يوجد حل يجعلك تعدّل **مرة واحدة** فقط.',
+    help: ['كل سطر من الستة فيه الاسم.', 'غيّر ما بين علامتي الاقتباس في كل سطر.', '`cout << "Sara" << endl;` ست مرات.'],
   }] },
   // 2
   { stage: 1, phases: [{
-    code: main('string name = "Ali";', '', 'cout << name << endl;', 'cout << name << endl;', 'cout << name << endl;'),
-    say: 'انظر إلى المحرر: كتبت لك البرنامج بطريقة أخرى.\n\nالسطر الأول يحفظ `Ali` مرة واحدة تحت اسم `name`. وأسطر الطباعة لم تعد تكتب `Ali`، بل تكتب `name`.\n\nستغيّر السطر الأول فقط إلى `Mona`. لكن قبل ذلك، ماذا تتوقع أن يظهر؟',
+    code: main('string name = "Sara";', '', ...Array<string>(6).fill('cout << name << endl;')),
+    say: 'انظر إلى المحرر: البرنامج نفسه بأسطره الستة، لكن بطريقة أذكى.\n\nالسطر الأول يحفظ `Sara` مرة واحدة تحت اسم `name`. وأسطر الطباعة تكتب `name` بدل الاسم.\n\nجاءك طلب جديد: الاسم `Omar`. هذه المرة ستغيّر السطر الأول فقط. ماذا تتوقع أن يظهر؟',
     task: 'سجّل توقعك.',
-    guess: { prompt: 'بعد تغيير السطر الأول فقط، ماذا سيظهر؟', correct: 1, why: '', options: ['Ali ثلاث مرات', 'Mona ثلاث مرات', 'Mona مرة ثم Ali مرتين'] },
+    guess: { prompt: 'بعد تغيير السطر الأول فقط، ماذا سيظهر؟', correct: 1, why: '', options: ['Sara ست مرات', 'Omar ست مرات', 'Omar مرة ثم Sara خمس مرات'] },
   }, {
-    say: 'الآن غيّر `Ali` في السطر الأول إلى `Mona`، ثم شغّل.', task: 'غيّر السطر الأول فقط ثم شغّل.',
+    say: 'الآن غيّر `Sara` في السطر الأول إلى `Omar`، ثم شغّل.', task: 'غيّر السطر الأول فقط ثم شغّل.',
     check: (l, c) => need(
-      [times(c, /<<\s*name\b/g) === 3, 'لا تلمس أسطر الطباعة الثلاثة: يجب أن تبقى تستخدم `name`.'],
+      [times(c, /<<\s*name\b/g) === 6, 'لا تلمس أسطر الطباعة: يجب أن تبقى تستخدم `name`.'],
       [has(c, /string\s+name\s*=\s*"/), 'غيّر الاسم بين علامتي الاقتباس في السطر الأول.'],
-      [renamed(l) === null, renamed(l) ?? '']),
-    success: 'عدّلت موضعاً **واحداً**، فتغيّرت الأسطر الثلاثة معاً.\n\nلأن أسطر الطباعة لا تحمل الاسم نفسه، بل تأخذه من `name` في كل مرة. فلا يمكن أن تنسى أحدها، ولو كانت مئة سطر.\n\nهذا هو **المتغير**: قيمة نحفظها مرة واحدة تحت اسم، ثم نستخدم الاسم أينما احتجنا إليها.',
-    help: ['السطر الأول هو `string name = "Ali";`.', 'غيّر الكلمة التي بين علامتي الاقتباس فيه.', '`string name = "Mona";`'],
+      [!l.some((line) => loose(line) === 'sara'), 'ما زال `Sara` يظهر. غيّره في السطر الأول.'],
+      [l.length === 6 && new Set(l.map(loose)).size === 1, 'المطلوب ستة أسطر باسم واحد.']),
+    success: 'تعديل **واحد** بدل ستة، وتغيّرت الأسطر كلها.\n\nولو كانت ألف سطر، لبقي تعديلاً واحداً.\n\nهذا هو **المتغير**: قيمة نحفظها مرة واحدة تحت اسم، ثم نستخدم الاسم أينما احتجنا إليها.',
+    help: ['السطر الأول هو `string name = "Sara";`.', 'غيّر الكلمة التي بين علامتي الاقتباس فيه.', '`string name = "Omar";`'],
   }] },
   // 3
   { stage: 2, phases: [
@@ -353,7 +353,7 @@ function enter(p: VariablesProgress, scene: number, phase: number, code: string)
   const target = SCENES[scene].phases[phase];
   const next: VariablesProgress = { ...p, scene, phase, passed: false, fails: 0, nudges: 0, baseCode: target.code ?? code };
   if (scene !== p.scene) delete next.guess;
-  return reply(next, target.say, { pointers: target.pointers ?? [], ...(target.code && target.code !== code ? { setCode: target.code } : {}) });
+  return reply(next, target.say, target.code && target.code !== code ? { setCode: target.code } : {});
 }
 
 const guessLine = (p: VariablesProgress) => {
@@ -402,10 +402,10 @@ function ran(p: VariablesProgress, event: LessonEvent): VariablesTurn {
   if (x.ok && !problem) {
     const next = { ...p, passed: true };
     const g = SCENES[p.scene].phases[p.phase - 1]?.guess ? guessLine(next) : null;
-    // في المشهد الثاني قد يختار الطالب اسماً غير Mona.
-    const real = g && p.scene === 1 && lines[0] ? g.real.replace('Mona', lines[0]) : g?.real;
+    // في المشهد الثاني قد يختار الطالب اسماً غير Omar.
+    const real = g && p.scene === 1 && lines[0] ? g.real.replace('Omar', lines[0]) : g?.real;
     const message = g ? `${g.mine}\n${real}\n${g.verdict}\n\n${phase.success}` : phase.success!;
-    return reply(next, message, { pointers: phase.successPointers ?? [], ...(done(next) ? { taskLabel: 'أكملت التحدي الثاني.' } : {}) }, { emotion: 'proud', actions: [{ type: 'highlight_output' }] });
+    return reply(next, message, done(next) ? { taskLabel: 'أكملت التحدي الثاني.' } : {}, { emotion: 'proud', actions: [{ type: 'highlight_output' }] });
   }
   const failed = { ...p, fails: p.fails + 1, mistakes: p.mistakes + 1 };
   const found = x.ok ? null : diagnose(event.code);
