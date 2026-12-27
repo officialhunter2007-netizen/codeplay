@@ -57,3 +57,6 @@
   .teacher-threads g,
   .teacher-thread-line { animation: none !important; }
 }
+
+/* الهاتف: الخيط يبدأ داخل لوح المعلم فيُرسم فوقه. */
+@media (max-width: 899px) { .teacher-threads { z-index: calc(var(--z-sheet) + 5); } }

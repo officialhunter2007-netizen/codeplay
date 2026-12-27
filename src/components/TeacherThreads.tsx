@@ -9,8 +9,9 @@ const GAP_MS = 900;
 /** انتظار قصير قبل الاستجابة للمؤشر حتى لا يظهر خيط مع كل حركة عابرة. */
 const HOVER_MS = 350;
 const LINGER_MS = 1500;
-/** دون هذا العرض تكون رسالة المعلم في لوح سفلي يغطي الأهداف، فلا نرسم خيوطاً. */
-const MIN_WIDTH = 900;
+/** دون هذا العرض تكون رسالة المعلم في لوح سفلي، فيُرسم الخيط صاعداً من الهامش. */
+const NARROW = 900;
+const EDGE = 8;
 
 interface Thread {
   path: string;
@@ -39,12 +40,15 @@ function targetRect(pointer: LessonPointer): DOMRect | null {
 }
 
 function measure(pointer: LessonPointer): Thread | null {
-  // والهاتف عرضاً كذلك: المساحة ضيقة والخيط يقطع الكود.
-  if (window.innerWidth < MIN_WIDTH || window.innerHeight <= 480) return null;
+  const narrow = window.innerWidth < NARROW;
+  // الهاتف عرضاً: المساحة ضيقة والخيط يقطع الكود.
+  if (window.innerHeight <= 480) return null;
   const block = blockFor(pointer.phrase);
-  const panel = block?.closest('[data-coach-dock]')?.getBoundingClientRect();
-  const to = targetRect(pointer);
-  if (!block || !panel || !to || !to.width || !to.height) return null;
+  const dock = block?.closest('[data-coach-dock]');
+  // في الهاتف نعتمد الجزء القابل للتمرير من الرسالة، لا اللوح كله.
+  const panel = ((narrow && block?.closest('.coach-conversation')) || dock)?.getBoundingClientRect();
+  let to = targetRect(pointer);
+  if (!block || !dock || !panel || !to || !to.width || !to.height) return null;
   // حدود النص نفسه لا الفقرة كلها، فيبدأ الخيط ملاصقاً للعبارة.
   const words = document.createRange();
   words.selectNodeContents(block);
@@ -54,18 +58,36 @@ function measure(pointer: LessonPointer): Thread | null {
   // العبارة خارج الجزء الظاهر من الرسالة بعد التمرير.
   if (y < panel.top || y > panel.bottom) return null;
 
-  // يخرج الخيط من جهة العبارة الأقرب إلى الهدف وينتهي عند طرفه المقابل.
-  const toRight = to.left + to.width / 2 > from.left + from.width / 2;
+  if (narrow) {
+    // لا خيط إلى هدف يغطيه لوح المعلم أو مُرِّر خارج المحرر.
+    if (to.top >= dock.getBoundingClientRect().top - 4) return null;
+    if (pointer.target === 'code') {
+      const view = document.querySelector('.editor-canvas')?.getBoundingClientRect();
+      if (!view || to.top < view.top - 2 || to.bottom > view.bottom + 2) return null;
+    }
+    const left = Math.max(EDGE, to.left);
+    const right = Math.min(window.innerWidth - EDGE - 6, to.right);
+    to = new DOMRect(left, to.top, right - left, to.height);
+  }
+
+  // على الشاشة العريضة يخرج من جهة العبارة الأقرب إلى الهدف، وفي الهاتف من الهامش الأيمن.
+  const toRight = narrow || to.left + to.width / 2 > from.left + from.width / 2;
   const start = { x: toRight ? from.right + 4 : from.left - 4, y };
   const end = {
-    x: toRight ? to.left - 6 : to.right + 6,
+    x: narrow ? to.right + 6 : toRight ? to.left - 6 : to.right + 6,
     y: pointer.target === 'output' ? to.top + Math.min(24, to.height / 2)
       : pointer.target === 'editor' ? to.top + Math.min(to.height / 2, 140) : to.top + to.height / 2,
   };
   const bend = Math.max(28, Math.abs(end.x - start.x) * 0.5) * (toRight ? 1 : -1);
   const round = (value: number) => Math.round(value);
+  // في الهاتف يصعد الخيط في الهامش ثم يدخل أفقياً إلى هدفه، فلا يقطع كوداً ولا نصاً.
+  const gutter = window.innerWidth - 4;
+  const turn = Math.max(0, Math.min(8, gutter - start.x, gutter - end.x, (start.y - end.y) / 2));
+  const path = narrow
+    ? `M ${round(start.x)} ${round(start.y)} Q ${gutter} ${round(start.y)} ${gutter} ${round(start.y - turn)} V ${round(end.y + turn)} Q ${gutter} ${round(end.y)} ${round(gutter - turn)} ${round(end.y)} H ${round(end.x)}`
+    : `M ${round(start.x)} ${round(start.y)} C ${round(start.x + bend)} ${round(start.y)}, ${round(end.x - bend)} ${round(end.y)}, ${round(end.x)} ${round(end.y)}`;
   return {
-    path: `M ${round(start.x)} ${round(start.y)} C ${round(start.x + bend)} ${round(start.y)}, ${round(end.x - bend)} ${round(end.y)}, ${round(end.x)} ${round(end.y)}`,
+    path,
     end: { x: round(end.x), y: round(end.y) },
     frame: { x: round(to.left) - 4, y: round(to.top) - 4, width: round(to.width) + 8, height: round(to.height) + 8 },
   };
