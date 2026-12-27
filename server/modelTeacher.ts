@@ -328,6 +328,8 @@ async function driveFirstWord(body: Record<string, unknown>, requester: ModelReq
       ...(typeof rawExecution.code === 'string' ? { code: text(rawExecution.code, 50_000) } : {}),
     } : null,
     ...(body.answer ? { answer: record(body.answer) } : {}),
+    text: text(body.question, 1200),
+    mobile: record(state.ui).viewport === 'mobile',
   });
   const { askModel, ...result } = turn;
   if (!askModel) return result;

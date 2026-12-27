@@ -1,14 +1,14 @@
 /**
- * مدير مراحل التحدي الأول (first-word).
- * النظام هو من يقرر الانتقال والإكمال؛ النموذج يشرح ويساعد فقط ولا يغيّر التقدم.
- * وحدة نقية يستعملها الخادم (القرار) والعميل (الأنواع).
+ * مدير مشاهد التحدي الأول (first-word): 18 مشهداً في 10 مراحل.
+ * النظام هو من يقرر الانتقال والتحقق والإكمال؛ النموذج يساعد في الأسئلة الحرة والأخطاء غير المعروفة فقط.
+ * وحدة نقية يستعملها الخادم (القرار) والعميل (الأنواع). لا تعتمد على أي عنصر واجهة خاص.
  */
 
 export const FIRST_WORD_STAGE_COUNT = 10;
 
 const STAGE_TITLES = [
-  'ما البرنامج؟', 'أول تشغيل', 'أين الأمر؟', 'اكتب اسمك', 'لغز العلامتين',
-  'المحقق', 'سطر جديد', 'خطآن مختبئان', 'برنامجك أنت', 'التحقق من الفهم',
+  'ما الذي يجعل الكمبيوتر يعمل؟', 'أول تشغيل', 'اعرض ما تختاره', 'عرض أم حساب؟', 'لماذا لا يعمل؟',
+  'شكل النتيجة', 'اكتشف الأخطاء', 'برنامجك الأول', 'هل فهمت؟', 'إكمال التحدي',
 ];
 
 const program = (...body: string[]) => [
@@ -19,27 +19,29 @@ export const HELLO_PROGRAM = program('cout << "Hello";');
 export const MATH_PROGRAM = program('cout << "2+3";');
 export const BROKEN_PROGRAM = program('cout << "Hello"');
 export const TWO_LINES_PROGRAM = program('cout << "Hello";', 'cout << "Welcome";');
+export const ADD_PROGRAM = program('cout << "Hello" << endl;', 'cout << "Welcome" << endl;', '');
 export const BUGGY_PROGRAM = program('Cout << "I found" << endl;', 'cout << "the bugs << endl;');
-export const PROJECT_SKELETON = program('', '// Write your statements here', '');
-/** مثال لناتج البرنامج الأخير؛ السطر الأول اسم الطالب ويقبل أي نص. */
-export const PROJECT_LINES = ['Sara', '7+2', '9'];
-export const PROJECT_TARGET = 'اسمك\n7+2\n9';
+export const PROJECT_SKELETON = program('', '');
 
 export type LessonStepId =
   | 'welcome' | 'tea' | 'first_run' | 'which_line' | 'name_task' | 'math_guess' | 'math_run' | 'math_task'
   | 'semi_break' | 'semi_fix' | 'lines_guess' | 'lines_run' | 'endl_task' | 'add_task' | 'bugs' | 'project' | 'quiz' | 'done';
 
 export interface LessonProgress {
-  v: 2;
+  v: 3;
   step: LessonStepId;
   passed: boolean;
+  /** محاولات خاطئة في المشهد الحالي. */
   fails: number;
+  /** مجموع الأخطاء في التحدي كله. */
   mistakes: number;
+  /** عدد التلميحات التي طلبها الطالب في المشهد الحالي. */
   nudges: number;
   skills: string[];
+  /** كود المشهد الأصلي الذي يعيده زر إعادة الضبط. */
   baseCode: string;
-  /** توقع الطالب قبل التشغيل، ليُقارن بالنتيجة. */
-  guess?: string;
+  /** الاسم الذي عرضه الطالب بنفسه، ويُطلب منه في برنامجه الأخير. */
+  name?: string;
   quiz: { queue: string[]; correct: string[]; missed: string[] };
 }
 
@@ -60,8 +62,6 @@ export interface LessonView {
   taskLabel: string;
   setCode?: string;
   question?: LessonQuestion;
-  /** ناتج مطلوب يبقى ظاهراً طوال المهمة مهما تغيرت رسالة المعلم. */
-  target?: string;
   complete?: boolean;
 }
 
@@ -70,6 +70,10 @@ export interface LessonEvent {
   code: string;
   execution: { ok: boolean; stdout?: string; compileOutput?: string; code?: string } | null;
   answer?: { questionId?: string; optionId?: string };
+  /** نص ما كتبه الطالب في خانة السؤال. */
+  text?: string;
+  /** على الهاتف تكون خانة السؤال خلف زر «وسّع». */
+  mobile?: boolean;
 }
 
 export interface LessonTurn {
@@ -79,311 +83,452 @@ export interface LessonTurn {
   actions: LessonAction[];
   nextReady: boolean;
   /** يُطلب من النموذج صياغة الرد؛ الرسالة الحالية هي البديل عند تعذره. */
-  askModel?: { reason: 'error' | 'question' | 'help'; task: string };
+  askModel?: { reason: 'error' | 'question'; task: string };
 }
 
 interface Step {
   stage: number;
   kind: 'info' | 'run' | 'question' | 'done';
   say: string;
-  task?: string;
   taskLabel: string;
   next?: LessonStepId;
   code?: string;
   actions?: LessonAction[];
   success?: string;
   skill?: string;
-  /** تلميحات متدرجة: من سؤال يدفع للتفكير إلى خطوة صغيرة محددة. */
+  /** تلميحات متدرجة، تظهر واحدة في كل مرة عند الطلب. */
   help?: string[];
+  /** يظهر بعد المحاولة الخاطئة الثالثة. */
+  solution?: string;
 }
 
+const block = (text: string) => `\`\`\`\n${text}\n\`\`\``;
+const cpp = (text: string) => `\`\`\`cpp\n${text}\n\`\`\``;
 const mark = (anchor: string): LessonAction => ({ type: 'highlight_text', anchor, line: 5 });
-const spot = (target: string): LessonAction => ({ type: 'spotlight', target });
+const hintOffer = (mobile?: boolean) => (mobile
+  ? 'إن أردت تلميحاً فاضغط «وسّع»، ثم اكتب «تلميح» في خانة «اسأل عمرو».'
+  : 'إن أردت تلميحاً فاكتب «تلميح» في خانة «اسأل عمرو».');
 
 const STEPS: Record<LessonStepId, Step> = {
+  // المشهد 1
   welcome: {
-    stage: 1, kind: 'info', next: 'tea', taskLabel: 'اضغط «التالي».',
-    say: 'أهلاً بك! الآلة الحاسبة واللعبة وتطبيق الرسائل، كلها «برامج». والبرنامج قائمة أوامر مكتوبة ينفذها الجهاز. اليوم ستكتب برنامجك الأول. اضغط «التالي»، وأمامك لغز صغير.',
+    stage: 1, kind: 'info', next: 'tea', code: HELLO_PROGRAM, taskLabel: 'اقرأ ثم اضغط «التالي».',
+    say: [
+      'أهلاً بك.',
+      'لن أفترض أنك تعرف شيئاً عن البرمجة. سنبدأ من الفكرة نفسها.',
+      'عندما تفتح تطبيق الآلة الحاسبة وتكتب `2 + 3` ثم تضغط زر المساواة، يعرض التطبيق النتيجة `5`.',
+      'كيف عرف التطبيق ماذا يفعل؟',
+      'لأن هناك تعليمات مكتوبة مسبقاً تخبره كيف يتصرف. هذه التعليمات تكوّن ما نسميه **برنامجاً**.',
+      'هناك ثلاثة مصطلحات ستحتاج إلى معرفتها:',
+      '- **البرنامج:** مجموعة تعليمات تجعل الكمبيوتر يؤدي مهمة معينة.\n- **الكود:** التعليمات التي نكتبها لنحدد ما يجب على الكمبيوتر فعله.\n- **لغة البرمجة:** اللغة ذات القواعد التي نستخدمها لكتابة الكود.',
+      'سنستخدم في هذا التحدي لغة اسمها `C++`.',
+      'لا تحتاج إلى حفظ هذه التعريفات الآن. ستفهمها أكثر عندما تبدأ بالتجربة.',
+    ].join('\n\n'),
   },
+  // المشهد 2
   tea: {
     stage: 1, kind: 'question', next: 'first_run', taskLabel: 'حلّ اللغز.', skill: 'code-is-instructions',
-    say: 'اللغز الأول.',
+    say: 'قبل أن نكتب أي كود، هناك فكرة مهمة يجب أن تفهمها.\n\nالكمبيوتر ينفّذ التعليمات التي نعطيها له، ولا يخمّن الخطوات الناقصة.\n\nلنختبر ذلك.',
+    success: 'صحيح.\n\nلاحظ أمرين:\n\nالأول: يجب أن تكون التعليمات واضحة.\n\nالثاني: يجب أن يكون ترتيبها صحيحاً.\n\nوهذه من أهم أفكار البرمجة: إعطاء الكمبيوتر تعليمات واضحة ومرتبة.',
+    help: ['فكر في الخطوة التي يجب تنفيذها قبل صب الماء.'],
   },
+  // المشهد 3
   first_run: {
     stage: 2, kind: 'run', next: 'which_line', code: HELLO_PROGRAM, taskLabel: 'اضغط «تشغيل».', skill: 'run-program',
-    actions: [spot('run_button')],
-    say: 'في الأعلى برنامج جاهز، ومكان كتابته اسمه «المحرر». لا تحاول فهمه الآن. اضغط زر «تشغيل» لينفذه الكمبيوتر، ثم انظر في «النتيجة».',
-    task: 'اضغط زر «تشغيل».',
-    success: 'ظهرت `Hello` في «النتيجة». البرنامج أمر، والكمبيوتر نفذه. والآن: أي سطر فعل ذلك برأيك؟',
-    help: ['زر «تشغيل» أعلى المحرر. اضغطه مرة واحدة.', 'إن غيّرت شيئاً في المحرر فاضغط زر إعادة الضبط، ثم «تشغيل».'],
+    actions: [{ type: 'spotlight', target: 'run_button' }],
+    say: [
+      'الآن أمامك أول برنامج.',
+      'هذه المساحة التي تحتوي على الكتابة تسمى **محرر الكود**. هنا نكتب التعليمات.',
+      'وهذا زر التشغيل. عندما تضغطه، يحاول الكمبيوتر تنفيذ البرنامج.',
+      'وهذه مساحة النتيجة. هنا سترى ما ينتجه البرنامج.',
+      'وضعت لك برنامجاً جاهزاً. لا تغيّر أي شيء الآن.',
+      'اضغط زر «تشغيل» وشاهد النتيجة.',
+    ].join('\n\n'),
+    success: 'ظهرت كلمة `Hello`.\n\nما حدث ببساطة: كانت هناك تعليمات مكتوبة، ضغطت تشغيل، فنفّذ الكمبيوتر التعليمات وأظهر النتيجة.\n\nلقد شغّلت أول برنامج لك.',
+    help: ['ابحث عن زر «تشغيل» في واجهة العمل واضغطه مرة واحدة. لا تحتاج إلى تعديل الكود.'],
   },
+  // المشهد 4
   which_line: {
-    stage: 3, kind: 'question', next: 'name_task', taskLabel: 'ابحث عن السطر.',
-    say: 'فكّر قبل أن تختار.',
+    stage: 2, kind: 'question', next: 'name_task', taskLabel: 'ابحث عن السطر.', skill: 'cout',
+    say: 'ظهرت كلمة `Hello` على الشاشة.\n\nلكن أي جزء من الكود طلب من الكمبيوتر عرضها؟\n\nانظر إلى البرنامج واختر السطر المسؤول.',
+    success: 'صحيح.\n\nهذا هو الأمر الذي طلب من الكمبيوتر عرض `Hello`.\n\nسنستخدم هذا الأمر كثيراً. اسمه `cout`.\n\nلا تحتاج إلى فهم جميع الرموز الموجودة بجانبه الآن؛ سنفهمها بالتدريج.',
+    help: ['ابحث عن السطر الذي يحتوي على نفس الكلمة التي ظهرت في النتيجة.'],
   },
+  // المشهد 5
   name_task: {
-    stage: 4, kind: 'run', next: 'math_guess', taskLabel: 'اجعله يعرض اسمك.', skill: 'cout',
+    stage: 3, kind: 'run', next: 'math_guess', code: HELLO_PROGRAM, taskLabel: 'اجعل الكمبيوتر يعرض اسمك.', skill: 'change-text',
     actions: [mark('Hello')],
-    say: 'دورك: اجعل الكمبيوتر يعرض اسمك. انقر في السطر 5 بعد حرف `o`، وامسح `Hello` بزر المسح، واكتب اسمك مكانها ثم اضغط «تشغيل». اترك العلامتين `"` كما هما.',
-    task: 'امسح Hello واكتب اسمك بين العلامتين، ثم شغّل.',
-    success: 'أنت من قرر ما يظهر. `cout` تعني «اعرض»، و`<<` تسلّمها الشيء الذي تعرضه.',
+    say: [
+      'الآن جاء دورك.',
+      'البرنامج يعرض كلمة `Hello`، لكننا نريد أن يعرض اسمك بدلاً منها.',
+      'انظر إلى هذا السطر:',
+      cpp('cout << "Hello";'),
+      'الكلمة `Hello` هي النص الذي يظهر على الشاشة.',
+      'اتبع الخطوات:',
+      '1. انقر بعد آخر حرف في كلمة `Hello`.\n2. اضغط زر الحذف `Backspace` خمس مرات حتى تختفي الكلمة.\n3. اكتب اسمك مكانها.\n4. اترك علامتي الاقتباس `"` والفاصلة المنقوطة `;` كما هما.\n5. اضغط «تشغيل».',
+    ].join('\n\n'),
+    success: 'ظهر اسمك!\n\nأنت الآن غيّرت تعليمة داخل البرنامج، وأصبحت أنت من يحدد النص الذي يعرضه الكمبيوتر.\n\nلاحظ أن الأمر `cout` بقي كما هو، والذي تغيّر هو النص فقط.',
     help: [
-      'أين الكلمة التي ظهرت في النتيجة؟ هي التي تغيّرها.',
-      'غيّر ما بين العلامتين `"` فقط.',
-      'مثال: لعرض `Ali` يصبح السطر `cout << "Ali";`.',
-      'خطوة أصغر: انقر بعد حرف `o`، واضغط زر المسح خمس مرات، ثم اكتب حرفاً واحداً وشغّل.',
+      'ابحث عن كلمة `Hello` في محرر الكود.',
+      'غيّر كلمة `Hello` فقط، واترك بقية السطر.',
+      'يجب أن يبقى اسمك بين علامتي الاقتباس.',
+      'مثال: `cout << "Ali";`',
     ],
+    solution: `السطر يكون بهذا الشكل، واسمك مكان \`Ali\`:\n\n${cpp('cout << "Ali";')}\n\nالعلامتان تجعلان الكمبيوتر يعرض الاسم كما كتبته.`,
   },
+  // المشهد 6
   math_guess: {
-    stage: 5, kind: 'question', next: 'math_run', code: MATH_PROGRAM, taskLabel: 'خمّن الناتج.',
-    say: 'خمّن قبل أن تشغّل.',
+    stage: 4, kind: 'question', next: 'math_run', code: MATH_PROGRAM, taskLabel: 'توقّع النتيجة قبل التشغيل.',
+    say: 'لدينا الآن برنامج آخر.\n\nقبل تشغيله، اقرأ السطر الموجود في المنتصف وتوقّع ما سيظهر.\n\nلا تشغّل البرنامج بعد. اختر إجابتك أولاً.',
   },
+  // المشهد 7
   math_run: {
-    stage: 5, kind: 'run', next: 'math_task', taskLabel: 'شغّل واختبر توقعك.',
-    say: 'الآن اضغط «تشغيل» لترى: هل صدق توقعك؟',
-    task: 'اضغط «تشغيل» دون تغيير الكود.',
-    success: 'ظهر `2+3` كما هو، لا `5`. ما بين علامتي `"` ينسخه الكمبيوتر حرفاً حرفاً ولا يفكر فيه.',
+    stage: 4, kind: 'run', next: 'math_task', code: MATH_PROGRAM, taskLabel: 'شغّل البرنامج.',
+    say: 'الآن اضغط «تشغيل» وقارن النتيجة بتوقعك.',
+    success: 'ظهرت `2+3` كما هي!\n\nلم يحسب الكمبيوتر العملية؛ بل عرض الرموز الموجودة بين علامتي الاقتباس حرفاً حرفاً.\n\nإذن، عندما نكتب نصاً بين علامتي الاقتباس `"`، فإن الكمبيوتر يعرضه كما كتبناه.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
   },
+  // المشهد 8
   math_task: {
-    stage: 5, kind: 'run', next: 'semi_break', taskLabel: 'اجعله يحسب.', skill: 'quotes',
-    say: 'لغز: اجعل الكمبيوتر يعرض `5` دون أن تكتب الرقم 5 بيدك. ما الذي ستغيّره في السطر 5؟',
-    task: 'اجعل الناتج 5 دون كتابة الرقم 5.',
-    success: 'حللت اللغز! مع العلامتين ينسخ، ودونهما يحسب.',
+    stage: 4, kind: 'run', next: 'semi_break', code: MATH_PROGRAM, taskLabel: 'اجعل الكمبيوتر يحسب 2+3.', skill: 'quotes',
+    say: [
+      'الآن أريد منك شيئاً مختلفاً.',
+      'في المرة السابقة ظهر `2+3` كما هو.',
+      'هذه المرة نريد من الكمبيوتر أن يحسب العملية ويعرض النتيجة `5`.',
+      'ما الذي يجب تغييره؟',
+      'تذكّر: علامات الاقتباس تجعل الكمبيوتر يعرض النص كما هو.',
+      'احذف علامتي الاقتباس المحيطتين بالعملية، واترك بقية السطر كما هو، ثم اضغط «تشغيل».',
+    ].join('\n\n'),
+    success: 'ممتاز.\n\nالآن أصبحت تعرف الفرق:\n\n- `cout << "2+3";` يعرض `2+3`.\n- `cout << 2+3;` يحسب العملية ويعرض `5`.\n\nعلامات الاقتباس هنا تصنع فرقاً كبيراً.',
     help: [
-      'تذكّر: ماذا تقول العلامتان `"` للكمبيوتر؟',
-      'العلامتان تقولان: انسخ ولا تحسب. وأنت تريده أن يحسب.',
-      'مثال: `cout << 4+4;` يعرض `8`.',
-      'خطوة أصغر: امسح العلامة `"` التي قبل الرقم 2، ثم التي بعد الرقم 3.',
+      'تذكّر ماذا حدث عندما كانت العملية بين علامتي الاقتباس.',
+      'أنت تريد الحساب، وليس عرض النص كما هو.',
+      'احذف علامتي الاقتباس، واحدة قبل الرقم 2 والأخرى بعد الرقم 3.',
+      'يجب أن يصبح السطر هكذا: `cout << 2+3;`',
     ],
+    solution: `الحل:\n\n${cpp('cout << 2+3;')}\n\nدون علامتي الاقتباس يحسب الكمبيوتر العملية أولاً ثم يعرض الناتج.`,
   },
+  // المشهد 9
   semi_break: {
-    stage: 6, kind: 'run', next: 'semi_fix', code: BROKEN_PROGRAM, taskLabel: 'شغّل وراقب.',
-    say: 'قضية للمحقق: هذا البرنامج يبدو سليماً، لكن فيه شيئاً ناقصاً. اضغط «تشغيل» وانظر ماذا سيحدث.',
-    task: 'اضغط «تشغيل» دون تغيير الكود.',
-  },
-  semi_fix: {
-    stage: 6, kind: 'run', next: 'lines_guess', taskLabel: 'جد الناقص.', skill: 'semicolon',
-    say: 'لم يعمل. هذه رسالة خطأ، ومعناها أن الكمبيوتر لم يفهم. الدليل في السطر 6: انظر إلى آخره، ثم انظر إلى آخر السطر 5. ما الفرق؟ أصلحه وشغّل.',
-    task: 'أضف العلامة الناقصة في آخر السطر 5 ثم شغّل.',
-    success: 'أصبت. `;` تعني «انتهى الأمر»، مثل النقطة في آخر الجملة. وقد أصلحت خطأك الأول.',
-    help: [
-      'قارن آخر السطر 5 بآخر السطر 6.',
-      'السطر 6 ينتهي بعلامة غير موجودة في آخر السطر 5.',
-      'العلامة هي الفاصلة المنقوطة `;`.',
-      'خطوة أصغر: انقر في آخر السطر 5 بعد العلامة `"`، ثم اكتب `;`.',
-    ],
-  },
-  lines_guess: {
-    stage: 7, kind: 'question', next: 'lines_run', code: TWO_LINES_PROGRAM, taskLabel: 'خمّن الناتج.',
-    say: 'أمران هذه المرة. خمّن.',
-  },
-  lines_run: {
-    stage: 7, kind: 'run', next: 'endl_task', taskLabel: 'شغّل واختبر توقعك.',
-    say: 'اضغط «تشغيل» وقارن النتيجة بتوقعك.',
-    task: 'اضغط «تشغيل» دون تغيير الكود.',
-    success: 'ظهرت `HelloWelcome` ملتصقة. الكمبيوتر ينفذ الأمرين بالترتيب من الأعلى، لكنه لا ينزل سطراً إلا إذا طلبت.',
+    stage: 5, kind: 'run', next: 'semi_fix', code: BROKEN_PROGRAM, taskLabel: 'شغّل وراقب.',
+    say: 'إليك برنامجاً يبدو قريباً جداً من البرنامج السابق.\n\nلكن يوجد فيه خطأ صغير يمنع تشغيله.\n\nلا تحاول إصلاحه الآن.\n\nاضغط «تشغيل» أولاً، وراقب ما يحدث.',
     help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
   },
+  // المشهد 10
+  semi_fix: {
+    stage: 5, kind: 'run', next: 'lines_guess', code: BROKEN_PROGRAM, taskLabel: 'أضف العلامة الناقصة.', skill: 'semicolon',
+    say: [
+      'لم يعمل البرنامج.',
+      'لا تقلق، هذا أمر طبيعي أثناء البرمجة.',
+      'الرسالة تعني أن هناك شيئاً ناقصاً في كتابة الكود.',
+      'انظر إلى هذا السطر:',
+      cpp('cout << "Hello"'),
+      'وقارنه بالسطر التالي:',
+      cpp('return 0;'),
+      'لاحظ أن السطر الثاني ينتهي بعلامة `;`، بينما الأول لا ينتهي بها.',
+      'في C++ نضع هذه العلامة في نهاية التعليمة.',
+      'أضف `;` بعد علامة الاقتباس الأخيرة في السطر الأول، ثم شغّل البرنامج مرة أخرى.',
+    ].join('\n\n'),
+    success: 'تم إصلاح الخطأ.\n\nتعلمت الآن علامة مهمة في C++: `;`\n\nتسمى الفاصلة المنقوطة، وتوضع في نهاية التعليمة لتحديد انتهائها.\n\nستحتاج إليها في معظم أوامر الكتابة التي ستتعلمها.',
+    help: [
+      'انظر إلى نهاية السطر الذي يحتوي على `cout`.',
+      'قارِن نهايته بنهاية `return 0;`.',
+      'العلامة الناقصة هي `;`.',
+      'أضفها بعد علامة الاقتباس الأخيرة، وليس داخل النص.',
+    ],
+    solution: `السطر الصحيح:\n\n${cpp('cout << "Hello";')}\n\nالعلامة \`;\` تخبر الكمبيوتر أن التعليمة انتهت.`,
+  },
+  // المشهد 11
+  lines_guess: {
+    stage: 6, kind: 'question', next: 'lines_run', code: TWO_LINES_PROGRAM, taskLabel: 'توقّع النتيجة قبل التشغيل.',
+    say: 'هذه المرة لدينا أمران لعرض النص.\n\nاقرأهما من الأعلى إلى الأسفل.\n\nقبل التشغيل، توقّع شكل النتيجة.',
+  },
+  // المشهد 12
+  lines_run: {
+    stage: 6, kind: 'run', next: 'endl_task', code: TWO_LINES_PROGRAM, taskLabel: 'شغّل وشاهد.',
+    say: 'اضغط «تشغيل» وشاهد بنفسك.',
+    success: 'لاحظ أن الكلمتين ظهرتا متصلتين.\n\nلماذا؟\n\nلأن الكمبيوتر نفّذ أمر العرض الأول، ثم نفّذ الثاني مباشرة.\n\nانتبه إلى نقطة مهمة: كتابة كل أمر في سطر مستقل داخل الكود لا تعني بالضرورة أن النتيجة ستظهر في سطر مستقل.',
+    help: ['لا تغيّر شيئاً الآن. اضغط «تشغيل» فقط.'],
+  },
+  // المشهد 13
   endl_task: {
-    stage: 7, kind: 'run', next: 'add_task', taskLabel: 'افصل الكلمتين.', skill: 'new-line',
-    say: 'كلمة السر للنزول إلى سطر جديد هي `endl`. تُرسل هكذا: `<< endl`. أين تضعها لتنزل `Welcome` تحت `Hello`؟ جرّب وشغّل.',
-    task: 'ضع << endl لتظهر Welcome تحت Hello.',
-    success: 'ممتاز. وضعت النزول في المكان الصحيح تماماً.',
+    stage: 6, kind: 'run', next: 'add_task', code: TWO_LINES_PROGRAM, taskLabel: 'اجعل Welcome أسفل Hello.', skill: 'new-line',
+    actions: [mark('cout << "Hello";')],
+    say: [
+      'نريد الآن أن تظهر النتيجة هكذا:',
+      block('Hello\nWelcome'),
+      'في C++ توجد كلمة خاصة تساعدنا على الانتقال إلى السطر التالي، وهي: `endl`',
+      'نكتبها بعد النص، باستخدام `<<`.',
+      'انظر إلى الأمر الأول.',
+      'أضف `<< endl` بعد كلمة `Hello` وقبل الفاصلة المنقوطة `;`.',
+      'ثم شغّل البرنامج.',
+    ].join('\n\n'),
+    success: 'صحيح.\n\n`endl` تنقل الإخراج إلى بداية السطر التالي.\n\nأصبحت تعرف كيف تتحكم في مكان ظهور النص، وليس النص نفسه فقط.',
     help: [
-      'النزول يجب أن يحدث بعد `Hello` وقبل `Welcome`. أي سطر هو المسؤول؟',
-      'ضعها في السطر 5، قبل `;`.',
-      'مثال: `cout << "Cat" << endl;`.',
-      'خطوة أصغر: انقر في السطر 5 بعد العلامة `"` الثانية، واكتب `<< endl`.',
+      'نريد الانتقال إلى السطر التالي بعد عرض `Hello`.',
+      'يجب أن يحدث ذلك في الأمر الأول، قبل عرض `Welcome`.',
+      'ضع `<< endl` بعد علامة الاقتباس الأخيرة في السطر الأول.',
+      'الشكل الصحيح: `cout << "Hello" << endl;`',
     ],
+    solution: `السطر الأول يكون هكذا:\n\n${cpp('cout << "Hello" << endl;')}\n\n\`endl\` تنقل ما بعدها إلى سطر جديد.`,
   },
+  // المشهد 14
   add_task: {
-    stage: 7, kind: 'run', next: 'bugs', taskLabel: 'أضف أمراً من عندك.', skill: 'multiple-statements',
-    say: 'الآن اكتب أمراً كاملاً من عندك: سطراً ثالثاً قبل `return 0;` يعرض أي كلمة تحبها، ويظهر وحده في سطر. تذكّر ما ينتهي به كل أمر.',
-    task: 'أضف أمراً ثالثاً يعرض كلمة في سطر وحدها.',
-    success: 'كتبت أمراً كاملاً من الصفر. هكذا تُبنى البرامج: أمر بعد أمر.',
+    stage: 6, kind: 'run', next: 'bugs', code: ADD_PROGRAM, taskLabel: 'أضف أمراً يعرض Done.', skill: 'multiple-statements',
+    say: [
+      'لقد تعلمت حتى الآن كيف تعرض نصاً، وكيف تنتقل إلى سطر جديد.',
+      'حان دورك لكتابة أمر جديد.',
+      'أضف تعليمة ثالثة تجعل الكمبيوتر يعرض كلمة `Done` في سطر مستقل.',
+      'اكتب الأمر في المساحة الفارغة الموجودة قبل `return 0;`.',
+      'تذكّر أن كل أمر عرض يحتاج إلى `cout`، وأنه ينتهي بعلامة `;`.',
+    ].join('\n\n'),
+    success: 'ممتاز.\n\nأضفت تعليمة جديدة إلى برنامج موجود، وحددت بنفسك ما يجب أن يظهر.\n\nأنت الآن لا تكتفي بتشغيل برنامج جاهز؛ بل بدأت في بناء برنامجك.',
     help: [
-      'انسخ شكل السطر 5، وغيّر الكلمة.',
-      'ينقصك سطر `endl` أيضاً إن ظهرت كلمتك ملتصقة: ضع `<< endl` في السطر 6.',
-      'مثال: `cout << "Tea" << endl;`.',
-      'خطوة أصغر: انقر في آخر السطر 6، واضغط Enter، واكتب `cout` ثم أكمل.',
+      'يجب أن تضيف سطراً جديداً قبل `return 0;`.',
+      'ابدأ بالأمر `cout`.',
+      'اكتب النص `Done` بين علامتي اقتباس.',
+      'استخدم هذا الشكل: `cout << "Done";`',
     ],
+    solution: `اكتب هذا السطر قبل \`return 0;\`:\n\n${cpp('cout << "Done";')}\n\nيظهر في سطر مستقل لأن الأمر الذي قبله ينتهي بـ \`endl\`.`,
   },
+  // المشهد 15
   bugs: {
-    stage: 8, kind: 'run', next: 'project', code: BUGGY_PROGRAM, taskLabel: 'أصلح الخطأين.', skill: 'debugging',
-    say: 'قضية أصعب: في هذا البرنامج خطآن، وكلاهما من أشياء تعرفها. المطلوب أن يظهر `I found` ثم `the bugs` تحتها. ابحث وأصلح ثم شغّل.',
-    task: 'أصلح الخطأين حتى يعمل البرنامج.',
-    success: 'أصلحت الخطأين بنفسك. بقيت خطوة: برنامج من صنعك.',
+    stage: 7, kind: 'run', next: 'project', code: BUGGY_PROGRAM, taskLabel: 'أصلح الخطأين.', skill: 'debugging',
+    say: [
+      'وصلنا إلى تحدٍّ جديد.',
+      'هذا البرنامج يحتوي على خطأين.',
+      'كلاهما مرتبط بأشياء تعلمتها في المشاهد السابقة.',
+      'المطلوب أن تجعل النتيجة تظهر هكذا:',
+      block('I found\nthe bugs'),
+      'ابحث عن الخطأين، وأصلحهما، ثم شغّل البرنامج.',
+    ].join('\n\n'),
+    success: 'أصلحت الخطأين بنجاح.\n\nالخطأ الأول كان في كتابة اسم الأمر: كتبت `Cout` بدلاً من `cout`. لاحظ أن C++ تفرّق بين الحروف الكبيرة والصغيرة.\n\nوالخطأ الثاني كان في علامات الاقتباس؛ لم تُغلق العبارة النصية بشكل صحيح.\n\nأصبحت قادراً على اكتشاف بعض أخطاء الكود وإصلاحها بنفسك.',
     help: [
-      'اقرأ السطر 5 حرفاً حرفاً، ثم عُدّ العلامات `"` في السطر 6.',
-      'الكمبيوتر يفرق بين الحرف الكبير والصغير. وكل نص يحتاج علامتين.',
-      'الأمر اسمه `cout` بحرف صغير. والنص يُغلق بعلامة `"` قبل `<< endl`.',
-      'خطوة أصغر: أصلح أول حرف في السطر 5 وشغّل، ثم انظر إلى السطر 6.',
+      'راجع اسم أمر العرض في السطر الأول، ثم راجع علامات الاقتباس في السطر الثاني.',
+      'هل كتبت `cout` بالطريقة نفسها في السطرين؟ وهل لكل نص علامتا اقتباس؟',
+      'الصحيح هو `cout` بحرف `c` صغير، ويجب إغلاق النص بعلامة اقتباس قبل `<< endl`.',
+      `السطران بعد الإصلاح:\n\n${cpp('cout << "I found" << endl;\ncout << "the bugs" << endl;')}`,
     ],
+    solution: `السطران بعد الإصلاح:\n\n${cpp('cout << "I found" << endl;\ncout << "the bugs" << endl;')}\n\n\`cout\` تُكتب بحروف صغيرة، وكل نص يبدأ بعلامة اقتباس وينتهي بها.`,
   },
+  // المشهد 16
   project: {
-    stage: 9, kind: 'run', next: 'quiz', code: PROJECT_SKELETON, taskLabel: 'اكتب برنامجك.', skill: 'independent-program',
-    say: 'برنامجك أنت. اجعله يعرض ثلاثة أسطر: اسمك، ثم `7+2` كما هي، ثم ناتجها يحسبه الكمبيوتر. لا تكتب الرقم 9 بيدك. اكتب مكان التعليق.',
-    task: 'اعرض اسمك، ثم 7+2، ثم ناتجها محسوباً.',
-    success: 'هذا برنامجك، من أول حرف إلى آخره. بقيت أربعة ألغاز قصيرة.',
+    stage: 8, kind: 'run', next: 'quiz', code: PROJECT_SKELETON, taskLabel: 'اكتب برنامجك: اسمك، ثم 7+2، ثم ناتجها.', skill: 'independent-program',
+    say: [
+      'الآن ستكتب برنامجاً بنفسك.',
+      'لن أعطيك الأوامر جاهزة هذه المرة، لكنك تعرف كل ما تحتاج إليه.',
+      'المطلوب أن تجعل البرنامج يعرض ثلاث نتائج، كل واحدة في سطر مستقل:',
+      '1. اسمك.\n2. العملية `7+2` كما هي، دون حساب.\n3. ناتج العملية بعد أن يحسبها الكمبيوتر.',
+      'يجب أن تكون النتيجة بهذا الشكل:',
+      block('اسمك\n7+2\n9'),
+      'هناك شرط مهم: لا تكتب الرقم `9` بيدك. اجعل الكمبيوتر يحسبه.',
+      'اكتب الأوامر الثلاثة في المساحة الفارغة داخل البرنامج.',
+    ].join('\n\n'),
+    success: 'نجحت!\n\nكتبت برنامجاً يحتوي على ثلاثة أوامر، وتحكمت في النصوص، واستخدمت الحساب، ونظمت النتائج في أسطر مستقلة.\n\nهذا هو أول برنامج كتبته بنفسك.',
     help: [
-      'ابدأ بسطر اسمك وحده، وشغّل.',
-      'تحتاج ثلاثة أوامر. متى ينسخ الكمبيوتر، ومتى يحسب؟',
-      'مثال: `cout << "1+1" << endl;` ينسخ، و`cout << 1+1 << endl;` يحسب.',
-      'خطوة أصغر: اكتب `cout << "` ثم اسمك ثم `" << endl;` فقط.',
+      'ابدأ بالسطر الأول فقط. استخدم `cout` لعرض اسمك بين علامتي الاقتباس.',
+      'استخدم `endl` بعد الاسم حتى يظهر السطر التالي تحته.',
+      'في السطر الثاني ضع `7+2` بين علامتي الاقتباس، وفي الثالث اكتب العملية دون علامتي اقتباس.',
+      `مثال توضيحي:\n\n${cpp('cout << "Ali" << endl;\ncout << "7+2" << endl;\ncout << 7+2 << endl;')}`,
     ],
+    solution: `هذا شكل الحل، واسمك مكان \`Ali\`:\n\n${cpp('cout << "Ali" << endl;\ncout << "7+2" << endl;\ncout << 7+2 << endl;')}\n\nما بين العلامتين يُعرض كما هو، وما دونهما يُحسب.`,
   },
-  quiz: { stage: 10, kind: 'question', next: 'done', taskLabel: 'حلّ الألغاز.', say: 'أربعة ألغاز. يكفيك حل ثلاثة.' },
+  // المشهد 17
+  quiz: {
+    stage: 9, kind: 'question', next: 'done', taskLabel: 'أجب عن الأسئلة.',
+    say: 'قبل أن ننهي التحدي، أريد التأكد من أنك فهمت ما تعلمته.\n\nأمامك أربعة أسئلة قصيرة.\n\nيكفي أن تجيب عن ثلاثة منها إجابة صحيحة لإكمال التقييم.\n\nاقرأ كل سؤال جيداً، وتوقّع النتيجة قبل الإجابة.',
+    help: ['اقرأ الكود من الأعلى إلى الأسفل، وانتبه: هل توجد علامتا اقتباس؟ وهل يوجد `endl` أو `;`؟'],
+  },
+  // المشهد 18
   done: {
-    stage: 10, kind: 'done', taskLabel: 'أكملت التحدي.',
-    say: 'رائع! بدأت دون أن تعرف ما البرنامج، وها أنت تكتب واحداً وتصلح أخطاءه بنفسك.',
+    stage: 10, kind: 'done', taskLabel: 'أكملت التحدي الأول.',
+    say: [
+      'أحسنت.',
+      'عندما بدأت هذا التحدي، لم تكن تعرف ما البرنامج أو الكود.',
+      'والآن أصبحت قادراً على:',
+      '- فهم معنى البرنامج والكود.\n- تشغيل برنامج ورؤية نتيجته.\n- استخدام `cout` لعرض النصوص.\n- التمييز بين عرض النص وتنفيذ عملية حسابية.\n- استخدام `;` لإنهاء التعليمة.\n- استخدام `endl` للانتقال إلى سطر جديد.\n- اكتشاف أخطاء بسيطة وإصلاحها.\n- كتابة برنامج صغير بنفسك.',
+      'هذه هي البداية الصحيحة للبرمجة: أن تفهم ما تكتبه، ولماذا تكتبه، وما النتيجة التي تتوقعها.',
+    ].join('\n\n'),
   },
 };
 
 interface Question extends LessonQuestion {
   correct: string;
   why: string;
-  /** سؤال توقع: لا خطأ فيه، والنتيجة تأتي من التشغيل. */
+  /** سؤال توقع: يُقبل أي جواب، والتشغيل هو الذي يبيّن النتيجة. */
   guess?: boolean;
 }
+
+const choices = (...labels: string[]) => labels.map((label, index) => ({ id: 'abc'[index], label }));
 
 const QUESTIONS: Record<string, Question> = {
   tea: {
     id: 'tea', correct: 'b',
-    prompt: 'آلة تنفذ الأوامر بالترتيب وحرفياً ولا تخمّن شيئاً. أي قائمة تصنع كوب شاي؟',
-    options: [
-      { id: 'a', label: 'صبّ الماء، ضع الشاي في الكوب، اغلِ الماء' },
-      { id: 'b', label: 'اغلِ الماء، ضع الشاي في الكوب، صبّ الماء' },
-      { id: 'c', label: 'اصنع لي شاياً لذيذاً' },
-    ],
-    why: 'الآلة لا تخمّن: «اصنع شاياً» لا تقول لها كيف، والترتيب مهم لأن الماء يُغلى قبل أن يُصبّ.',
+    prompt: 'تريد إعداد كوب شاي. أي مجموعة تعليمات تعطي نتيجة منطقية؟',
+    options: choices('اسكب الماء، ثم اغله، ثم ضع الشاي.', 'اغْلِ الماء، ضع كيس الشاي في الكوب، اسكب الماء، ثم انتظر.', 'اصنع لي شايًا جيدًا.'),
+    why: 'راجع ترتيب الخطوات. هل تستطيع تنفيذ التعليمات بالترتيب الذي اخترته والحصول على كوب شاي؟',
   },
   which_line: {
-    id: 'which_line', correct: 'c', code: HELLO_PROGRAM,
-    prompt: 'ظهرت `Hello`. أي سطر أمر الكمبيوتر بعرضها؟',
-    options: [{ id: 'a', label: 'السطر 1' }, { id: 'b', label: 'السطر 4' }, { id: 'c', label: 'السطر 5' }, { id: 'd', label: 'السطر 6' }],
-    why: 'ابحث عن السطر الذي فيه الكلمة نفسها التي ظهرت.',
+    id: 'which_line', correct: 'b', code: HELLO_PROGRAM,
+    prompt: 'أي سطر يحتوي على أمر عرض كلمة `Hello`؟',
+    options: choices('#include <iostream>', 'cout << "Hello";', 'return 0;'),
+    why: 'ابحث عن السطر الذي يحتوي على نفس الكلمة التي ظهرت في النتيجة.',
   },
   math_guess: {
     id: 'math_guess', correct: 'b', code: 'cout << "2+3";', guess: true,
-    prompt: 'ماذا سيظهر برأيك؟',
-    options: [{ id: 'a', label: '5' }, { id: 'b', label: '2+3' }, { id: 'c', label: 'رسالة خطأ' }],
-    why: '',
+    prompt: 'ماذا سيظهر على الشاشة؟', options: choices('5', '2+3', 'رسالة خطأ'), why: '',
   },
   lines_guess: {
     id: 'lines_guess', correct: 'a', code: 'cout << "Hello";\ncout << "Welcome";', guess: true,
-    prompt: 'ماذا سيظهر برأيك؟',
-    options: [{ id: 'a', label: 'HelloWelcome في سطر واحد' }, { id: 'b', label: 'Hello ثم Welcome تحتها' }, { id: 'c', label: 'Welcome وحدها' }],
-    why: '',
+    prompt: 'ماذا سيظهر على الشاشة؟', options: choices('HelloWelcome في سطر واحد.', 'Hello ثم Welcome تحتها.', 'Welcome وحدها.'), why: '',
   },
   print: {
-    id: 'print', correct: 'a', code: 'cout << "4+4";', prompt: 'ماذا يظهر؟',
-    options: [{ id: 'a', label: '4+4' }, { id: 'b', label: '8' }, { id: 'c', label: 'لا شيء' }],
-    why: 'ما بين علامتي `"` يُنسخ كما هو.',
+    id: 'print', correct: 'a', code: 'cout << "4+4";', prompt: 'ماذا سيظهر؟', options: choices('4+4', '8', 'لا شيء'),
+    why: 'العلامتان `"` تحيطان بالنص. لذلك يعرض الكمبيوتر `4+4` كما هي، ولا يحسبها.',
   },
   calc: {
-    id: 'calc', correct: 'c', code: 'cout << 6+1;', prompt: 'ماذا يظهر؟',
-    options: [{ id: 'a', label: '6+1' }, { id: 'b', label: 'رسالة خطأ' }, { id: 'c', label: '7' }],
-    why: 'دون علامتي `"` يحسب الكمبيوتر أولاً.',
+    id: 'calc', correct: 'c', code: 'cout << 6+1;', prompt: 'ماذا سيظهر؟', options: choices('6+1', 'رسالة خطأ', '7'),
+    why: 'لا توجد علامتا اقتباس حول العملية، لذلك يحسب الكمبيوتر `6+1` ويعرض الناتج `7`.',
   },
   lines: {
-    id: 'lines', correct: 'b', code: 'cout << "Go" << endl;\ncout << "od";', prompt: 'ماذا يظهر؟',
-    options: [{ id: 'a', label: 'Good' }, { id: 'b', label: 'Go وتحتها od' }, { id: 'c', label: 'od وتحتها Go' }],
-    why: '`endl` تنزل إلى سطر جديد، والأوامر تُنفذ من الأعلى.',
+    id: 'lines', correct: 'b', code: 'cout << "Go" << endl;\ncout << "od";', prompt: 'ماذا سيظهر؟',
+    options: choices('Good في سطر واحد.', 'Go ثم od في السطر التالي.', 'od ثم Go.'),
+    why: 'الأمر الأول ينتهي بـ `endl`، لذلك تظهر `od` في السطر التالي.',
   },
   broken: {
-    id: 'broken', correct: 'a', code: 'cout << "Sun"\ncout << "Moon";', prompt: 'لماذا لا يعمل؟',
-    options: [{ id: 'a', label: 'السطر الأول بلا `;`' }, { id: 'b', label: 'الكلمتان مختلفتان' }, { id: 'c', label: 'لا يُسمح بأمرين' }],
-    why: 'كل أمر ينتهي بـ `;`.',
+    id: 'broken', correct: 'a', code: 'cout << "Sun"\ncout << "Moon";', prompt: 'لماذا لا يعمل البرنامج؟',
+    options: choices('لأن السطر الأول لا يحتوي على `;`.', 'لأن الكلمتين مختلفتان.', 'لأنه لا يُسمح بكتابة أمرين.'),
+    why: 'كل تعليمة عرض يجب أن تنتهي بالفاصلة المنقوطة `;`.',
   },
 };
 const FINAL_QUESTIONS = ['print', 'calc', 'lines', 'broken'];
 const PASS_MARK = 3;
 
 export function initialLessonProgress(): LessonProgress {
-  return { v: 2, step: 'welcome', passed: false, fails: 0, mistakes: 0, nudges: 0, skills: [], baseCode: HELLO_PROGRAM, quiz: { queue: [], correct: [], missed: [] } };
+  return { v: 3, step: 'welcome', passed: false, fails: 0, mistakes: 0, nudges: 0, skills: [], baseCode: HELLO_PROGRAM, quiz: { queue: [], correct: [], missed: [] } };
 }
 
 export function readLessonProgress(value: unknown): LessonProgress | null {
   const raw = value as Partial<LessonProgress> | null | undefined;
-  if (!raw || raw.v !== 2 || typeof raw.step !== 'string' || !Object.prototype.hasOwnProperty.call(STEPS, raw.step)) return null;
+  if (!raw || raw.v !== 3 || typeof raw.step !== 'string' || !Object.prototype.hasOwnProperty.call(STEPS, raw.step)) return null;
   const count = (n: unknown) => (typeof n === 'number' && n > 0 ? Math.min(999, Math.floor(n)) : 0);
   const ids = (list: unknown) => (Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string').slice(0, 20) : []);
   return {
-    v: 2, step: raw.step, passed: raw.passed === true,
+    v: 3, step: raw.step, passed: raw.passed === true,
     fails: count(raw.fails), mistakes: count(raw.mistakes), nudges: count(raw.nudges),
     skills: ids(raw.skills),
     baseCode: typeof raw.baseCode === 'string' ? raw.baseCode.slice(0, 5000) : HELLO_PROGRAM,
-    ...(typeof raw.guess === 'string' ? { guess: raw.guess.slice(0, 4) } : {}),
+    ...(typeof raw.name === 'string' ? { name: raw.name.slice(0, 80) } : {}),
     quiz: { queue: ids(raw.quiz?.queue), correct: ids(raw.quiz?.correct), missed: ids(raw.quiz?.missed) },
   };
 }
 
-// ---------- فحص الأدلة ----------
+// ---------- فحص الكود والنتيجة ----------
 
 const normalize = (line: string) => line.toLowerCase().replace(/[.!]+$/, '').replace(/\s+/g, ' ').trim();
-
-function distance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let i = 1; i <= a.length; i += 1) {
-    let diagonal = row[0];
-    row[0] = i;
-    for (let j = 1; j <= b.length; j += 1) {
-      const above = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diagonal = above;
-    }
-  }
-  return row[b.length];
-}
-
-/** خطأ إملائي بسيط لا يعني عدم الفهم. */
-const similar = (actual: string, expected: string) => {
-  const [a, b] = [normalize(actual), normalize(expected)];
-  return distance(a, b) <= (b.length > 10 ? 2 : 1);
-};
-
+const squash = (line: string) => normalize(line).replace(/ /g, '');
 const outputLines = (stdout: string) => stdout.replace(/\r/g, '').split('\n').map((line) => line.trim()).filter(Boolean);
 const stripComments = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-const coutCount = (code: string) => (stripComments(code).match(/\bcout\b/g) ?? []).length;
+const stripStrings = (code: string) => code.replace(/"(?:\\.|[^"\\\n])*"/g, '""');
+const literals = (code: string) => [...stripComments(code).matchAll(/"((?:\\.|[^"\\\n])*)"/g)].map((match) => match[1]);
+const coutCount = (code: string) => (stripStrings(stripComments(code)).match(/\bcout\b/g) ?? []).length;
 
-const printsExactly = (lines: string[], expected: string[]) => lines.length === expected.length && expected.every((line, index) => normalize(lines[index]) === normalize(line));
-const projectLineOk = (line: string, index: number) => (index === 0 ? line.length > 0 : normalize(line).replace(/ /g, '') === PROJECT_LINES[index]);
-
-function meetsGoal(step: LessonStepId, code: string, stdout: string): boolean {
-  const lines = outputLines(stdout);
-  const source = stripComments(code);
-  if (coutCount(code) === 0) return false;
-  switch (step) {
-    case 'first_run': return lines.length > 0;
-    case 'name_task': return lines.length > 0 && !similar(lines.join(' '), 'Hello');
-    case 'math_run': return printsExactly(lines, ['2+3']);
-    case 'math_task': return printsExactly(lines, ['5']) && !source.includes('5');
-    case 'semi_fix': return lines.length > 0;
-    case 'lines_run': return printsExactly(lines, ['HelloWelcome']);
-    case 'endl_task': return printsExactly(lines, ['Hello', 'Welcome']);
-    case 'add_task': return coutCount(code) >= 3 && lines.length >= 3;
-    case 'bugs': return lines.length === 2 && similar(lines[0], 'I found') && similar(lines[1], 'the bugs');
-    case 'project': return lines.length === PROJECT_LINES.length && lines.every(projectLineOk) && !source.includes('9');
-    default: return false;
+/** الأسطر المطلوبة في المشاهد التي لها ناتج محدد. */
+function targetLines(progress: LessonProgress): string[] | null {
+  switch (progress.step) {
+    case 'first_run': case 'semi_fix': return ['Hello'];
+    case 'math_run': return ['2+3'];
+    case 'math_task': return ['5'];
+    case 'lines_run': return ['HelloWelcome'];
+    case 'endl_task': return ['Hello', 'Welcome'];
+    case 'add_task': return ['Hello', 'Welcome', 'Done'];
+    case 'bugs': return ['I found', 'the bugs'];
+    case 'project': return [progress.name ?? 'اسمك', '7+2', '9'];
+    default: return null;
   }
 }
 
-/** أخطاء المبتدئ الشائعة: رد ثابت ودقيق دون انتظار النموذج. */
-function knownMistake(code: string): { message: string; line: number } | null {
+/** يحسب الكمبيوتر الناتج فعلاً، ولم يُكتب الرقم في الكود. */
+const computed = (code: string, digit: string) => {
+  const source = stripComments(code).replace(/return\s+0\s*;/, '');
+  return !stripStrings(source).includes(digit) && !literals(source).some((text) => text.trim() === digit);
+};
+
+function meetsGoal(progress: LessonProgress, code: string, lines: string[]): boolean {
+  if (coutCount(code) === 0) return false;
+  if (progress.step === 'name_task') {
+    const [text] = literals(code);
+    return lines.length === 1 && Boolean(text?.trim()) && normalize(text) !== 'hello' && normalize(lines[0]) === normalize(text);
+  }
+  const target = targetLines(progress);
+  if (!target || lines.length !== target.length) return false;
+  const same = progress.step === 'project' ? squash : normalize;
+  const matches = target.every((line, index) => same(lines[index]) === same(line));
+  if (progress.step === 'math_task') return matches && computed(code, '5');
+  if (progress.step === 'project') return matches && computed(code, '9');
+  return matches;
+}
+
+/** أخطاء الكتابة الشائعة: رد ثابت ودقيق يحدد السطر. */
+function knownMistake(code: string, step: LessonStepId): { message: string; line: number } | null {
   const lines = stripComments(code).split('\n');
   for (let index = 0; index < lines.length; index += 1) {
     const text = lines[index].trim();
     const line = index + 1;
-    const at = `في السطر ${line}`;
-    if (/\b(Cout|COUT|CouT)\b/.test(text)) return { line, message: `${at} خطأ صغير في اسم الأمر. C++ تفرق بين الحروف الكبيرة والصغيرة؛ انظر إلى أول حرف ثم أصلحه.` };
+    const bare = stripStrings(text);
+    if (/^(?!cout\b)[Cc][Oo][Uu][Tt]\b/.test(text)) return { line, message: 'انتبه إلى اسم الأمر. يجب أن تكتب `cout` بحرف صغير؛ لغة C++ تفرّق بين الحروف الكبيرة والصغيرة.' };
     if (!/\bcout\b/.test(text)) continue;
-    if ((text.match(/(?<!\\)"/g) ?? []).length % 2 === 1) return { line, message: `${at} علامة اقتباس واحدة فقط. النص يحتاج علامة \`"\` قبله وأخرى بعده.` };
-    if (/<<\s*(?!endl\b|std::)[A-Za-z_]/.test(text.replace(/"(?:\\.|[^"\\])*"/g, '""'))) return { line, message: `اقتربت! ${at} لا يعرف الكمبيوتر أن هذه الكلمة نص عادي. ضعها بين علامتي اقتباس.` };
-    if (/\bcout\s*(?:<(?!<)|")/.test(text)) return { line, message: `${at} ينقص الرمز \`<<\` بين \`cout\` والنص. هو مكوّن من علامتين متلاصقتين.` };
-    if (!/;\s*$/.test(text)) return { line, message: `${at} التعليمة بلا نهاية. ما العلامة التي تخبر C++ أن التعليمة انتهت؟` };
+    if ((text.match(/(?<!\\)"/g) ?? []).length % 2 === 1) {
+      return {
+        line,
+        message: step === 'math_task'
+          ? 'بقيت علامة اقتباس واحدة. عند كتابة النص، نحتاج علامتي اقتباس. لكن هذه المرة نريد إجراء عملية حسابية، لذا احذف العلامتين معاً.'
+          : 'النص يحتاج إلى علامتي اقتباس: واحدة في بدايته وأخرى في نهايته.',
+      };
+    }
+    if (/<<\s*(?!endl\b)[^\s"\d;<>()+\-*/]/.test(bare)) {
+      return {
+        line,
+        message: step === 'name_task'
+          ? 'انتبه: علامات الاقتباس جزء من كتابة النص في C++. أعد العلامتين حول اسمك.'
+          : step === 'semi_fix' || step === 'project' ? 'أنت تريد عرض النص، لذلك يجب أن تحيطه بعلامتي اقتباس.' : 'إذا أردت عرض كلمة كنص، ضعها بين علامتي اقتباس.',
+      };
+    }
+    if (/\bcout\s*(?:<(?!<)|"|\d)/.test(text)) return { line, message: 'ينقصك الرمز `<<` بين `cout` والنص الذي تريد عرضه.' };
+    if (/""\s*<?\s*\bendl\b/.test(bare.replace(/<<\s*endl/g, ''))) return { line, message: 'ينقصك الرمز `<<` قبل `endl`.' };
+    if (!/;\s*$/.test(text)) {
+      if (/;\s*"\s*$/.test(text)) {
+        return {
+          line,
+          message: step === 'semi_fix'
+            ? 'ظهرت العلامة ضمن النص، لأنك وضعتها داخل علامتي الاقتباس. انقلها إلى خارج علامتي الاقتباس، لتصبح نهاية الأمر.'
+            : 'ظهرت العلامة ضمن النص. ضعها بعد علامة الاقتباس الأخيرة.',
+        };
+      }
+      return { line, message: 'الأمر لم ينته بعد. أضف `;` في نهاية التعليمة.' };
+    }
   }
   return null;
+}
+
+/** البرنامج يعمل لكن النتيجة ليست المطلوبة. */
+function outputFeedback(progress: LessonProgress, code: string, lines: string[]): string {
+  const target = targetLines(progress);
+  const same = progress.step === 'project' ? squash : normalize;
+  const shown = lines.join('\n');
+  const wanted = target && target.length > 1 ? `\n\nالمطلوب:\n${block(target.join('\n'))}` : '';
+  if (shown.includes('endl')) return 'ظهرت كلمة `endl` في النتيجة لأنها بين علامتي الاقتباس. نريد استخدامها كأمر للانتقال إلى سطر جديد، لا كنص معروض.';
+  if (progress.step === 'semi_fix' && shown.includes(';')) return 'ظهرت العلامة ضمن النص، لأنك وضعتها داخل علامتي الاقتباس. انقلها إلى خارج علامتي الاقتباس، لتصبح نهاية الأمر.';
+  if (progress.step === 'math_task' && shown === '5') return 'ظهرت النتيجة المطلوبة، لكنك كتبت `5` بنفسك. تذكّر أن المطلوب هو أن يحسب الكمبيوتر `2+3`.';
+  if (progress.step === 'name_task') return `الكود يعمل، لكن النتيجة لا تطابق المطلوب بعد. المطلوب أن يظهر اسمك وحده مكان \`Hello\`.`;
+  if (target && lines.length === target.length && target.every((line, index) => same(lines[index]) === same(line)) && progress.step === 'project') {
+    return 'ظهرت النتيجة المطلوبة، لكنك كتبت `9` بنفسك. تذكّر أن المطلوب هو أن يحسب الكمبيوتر `7+2`.';
+  }
+  if (target && lines.length > target.length) return `ظهرت نتيجة إضافية. راجع الأوامر المكتوبة واحذف الأمر الذي لم تطلبه المهمة.${wanted}`;
+  if (target && target.some((line, index) => lines[index] !== undefined && same(lines[index]) === same(line))) {
+    return `أحسنت، بعض الأوامر صحيحة بالفعل. لا تغيّرها. أصلح الأمر الذي لا ينتج النتيجة المطلوبة فقط.${wanted}`;
+  }
+  return `الكود يعمل، لكن النتيجة لا تطابق المطلوب بعد. قارن ما ظهر على الشاشة بالنتيجة المطلوبة، وحدد أول اختلاف.${wanted}`;
 }
 
 // ---------- الانتقال ----------
@@ -393,7 +538,6 @@ function view(progress: LessonProgress, extra: Partial<LessonView> = {}): Lesson
   return {
     progress, stage: step.stage, stageCount: FIRST_WORD_STAGE_COUNT, stageTitle: STAGE_TITLES[step.stage - 1],
     taskLabel: progress.passed ? 'اضغط «التالي».' : step.taskLabel,
-    ...(progress.step === 'project' && !progress.passed ? { target: PROJECT_TARGET } : {}),
     ...extra,
   };
 }
@@ -406,160 +550,190 @@ function reply(progress: LessonProgress, message: string, options: Partial<Lesso
   return { lesson: view(progress, extra), message, emotion: 'encouraging', actions: [], nextReady: false, ...rest };
 }
 
-function enter(progress: LessonProgress, id: LessonStepId, lead = ''): LessonTurn {
+/** هل «التالي» متاح؟ المشاهد التي فيها مهمة لا تُتجاوز قبل إنجازها. */
+const canContinue = (progress: LessonProgress) => progress.passed || STEPS[progress.step].kind !== 'run';
+
+function enter(progress: LessonProgress, id: LessonStepId, code: string): LessonTurn {
   const step = STEPS[id];
   const next: LessonProgress = { ...progress, step: id, passed: false, fails: 0, nudges: 0, baseCode: step.code ?? progress.baseCode };
   if (id === 'quiz') next.quiz = { queue: [...FINAL_QUESTIONS], correct: [], missed: [] };
-  const asks = step.kind === 'question';
-  return reply(next, lead ? `${lead} ${step.say}` : step.say, {
+  return reply(next, step.say, {
     actions: step.actions ?? [],
-    nextReady: step.kind === 'info' || asks,
+    nextReady: canContinue(next),
     emotion: id === 'welcome' ? 'welcome' : id === 'done' ? 'proud' : 'calm',
-    extra: {
-      ...(step.code ? { setCode: step.code } : {}),
-      ...(asks ? { question: publicQuestion(currentQuestion(next)) } : {}),
-      ...(id === 'done' ? { complete: true } : {}),
-    },
+    // لا نعيد كتابة المحرر إن كان فيه كود المشهد نفسه، فتبقى النتيجة ظاهرة.
+    extra: step.code && step.code !== code ? { setCode: step.code } : {},
   });
+}
+
+/** سؤال البطاقة لا يغطي الشرح: يظهر عندما يضغط الطالب «التالي» بعد القراءة. */
+function ask(progress: LessonProgress): LessonTurn {
+  const question = currentQuestion(progress);
+  return reply(progress, 'اقرأ السؤال جيداً، ثم اختر.', { extra: { question: publicQuestion(question) } });
 }
 
 function answer(progress: LessonProgress, event: LessonEvent): LessonTurn {
   const question = currentQuestion(progress);
-  if (!question || event.answer?.questionId !== question.id) return repeat(progress);
+  if (STEPS[progress.step].kind !== 'question' || progress.passed || !question || event.answer?.questionId !== question.id) return repeat(progress);
   const right = event.answer.optionId === question.correct;
-  if (progress.step !== 'quiz') {
-    const step = STEPS[progress.step];
-    if (question.guess) return enter({ ...progress, guess: event.answer.optionId }, step.next!, 'سجلت توقعك.');
-    const skills = right && step.skill ? [...progress.skills, step.skill] : progress.skills;
-    const praise: Record<string, string> = {
-      tea: 'صحيح. وهذه هي البرمجة: أوامر واضحة بترتيب صحيح.',
-      which_line: 'صحيح، السطر 5. فيه `cout` ومعها الكلمة التي ظهرت. بقية الأسطر إطار ثابت، مثل ظرف الرسالة.',
-    };
-    if (right) return enter({ ...progress, skills }, step.next!, praise[question.id]);
-    if (progress.fails === 0) {
-      return reply({ ...progress, fails: 1, mistakes: progress.mistakes + 1 }, `ليست هذه. ${question.why} فكّر وحاول مرة أخرى.`, {
-        nextReady: true, emotion: 'empathetic', extra: { question: publicQuestion(question) },
-      });
-    }
-    return enter(progress, step.next!, `الجواب: ${question.options.find((option) => option.id === question.correct)!.label}.`);
-  }
+  if (progress.step === 'quiz') return answerQuiz(progress, question, right);
 
+  const step = STEPS[progress.step];
+  const skills = step.skill && !progress.skills.includes(step.skill) ? [...progress.skills, step.skill] : progress.skills;
+  if (question.guess) {
+    const message = progress.step === 'lines_guess' && right ? 'صحيح. لنختبر ذلك بالتشغيل.' : 'تم تسجيل توقعك. سنعرف النتيجة عند التشغيل.';
+    return reply({ ...progress, passed: true }, message, { nextReady: true });
+  }
+  if (right) return reply({ ...progress, passed: true, skills }, step.success!, { nextReady: true, emotion: 'proud' });
+
+  const failed = { ...progress, fails: progress.fails + 1, mistakes: progress.mistakes + 1 };
+  const solution = question.options.find((option) => option.id === question.correct)!.label;
+  const reason = progress.step === 'tea'
+    ? 'لأن الماء يُغلى أولاً، ثم يُجهَّز الكوب، ثم يُسكب الماء، وكل خطوة واضحة.'
+    : 'لأنه السطر الذي كُتبت فيه الكلمة التي ظهرت، ومعها أمر العرض `cout`.';
+  const message = failed.fails === 1 ? question.why
+    : failed.fails === 2 ? (progress.step === 'tea' ? step.help![0] : 'ابحث عن السطر الذي يبدأ بأمر العرض `cout`، وفيه كلمة `Hello`.')
+      : `الإجابة الصحيحة: «${solution}» ${reason}\n\nاختر هذه الإجابة لنكمل.`;
+  return reply(failed, message, { nextReady: true, emotion: 'empathetic' });
+}
+
+function answerQuiz(progress: LessonProgress, question: Question, right: boolean): LessonTurn {
   const quiz = {
     queue: progress.quiz.queue.slice(1),
     correct: right ? [...progress.quiz.correct, question.id] : progress.quiz.correct,
     missed: right ? progress.quiz.missed : [...progress.quiz.missed, question.id],
   };
   const mistakes = progress.mistakes + (right ? 0 : 1);
-  const feedback = right ? 'حل صحيح.' : `ليست هذه. ${question.why}`;
-  let retrain = '';
+  const feedback = right ? 'إجابة صحيحة.' : `ليست هذه. ${question.why}`;
+  if (quiz.queue.length === 0 && quiz.correct.length >= PASS_MARK) {
+    const done = enter({ ...progress, mistakes, quiz, skills: [...progress.skills, 'first-word-complete'] }, 'done', '');
+    return { ...done, message: `${feedback}\n\n${done.message}` };
+  }
+  let review = '';
   if (quiz.queue.length === 0) {
-    if (quiz.correct.length >= PASS_MARK) {
-      return enter({ ...progress, mistakes, quiz, skills: [...progress.skills, 'first-word-complete'] }, 'done', feedback);
-    }
-    retrain = ` لنراجع ما لم يثبت بعد: ${quiz.missed.map((id) => QUESTIONS[id].why).join(' ')}`;
+    review = `\n\nلنُعد الأسئلة التي أخطأت فيها فقط:\n\n${quiz.missed.map((id) => `- ${QUESTIONS[id].why}`).join('\n')}`;
     quiz.queue = quiz.missed;
     quiz.missed = [];
   }
-  return reply({ ...progress, mistakes, quiz }, `${feedback}${retrain}`, {
-    nextReady: true, emotion: right ? 'proud' : 'empathetic', extra: { question: publicQuestion(QUESTIONS[quiz.queue[0]]) },
+  return reply({ ...progress, mistakes, quiz }, `${feedback}${review}\n\nاضغط «التالي» للسؤال التالي.`, {
+    nextReady: true, emotion: right ? 'proud' : 'empathetic',
   });
 }
 
-/** «التالي» في خطوة لم تكتمل: تذكير بالمهمة دون تقدم. */
+/** رسالة المشهد من جديد دون أي تقدم. */
 function repeat(progress: LessonProgress): LessonTurn {
   const step = STEPS[progress.step];
-  if (step.kind === 'question') {
-    return reply(progress, 'اختر إجابة من البطاقة لنكمل.', { nextReady: true, extra: { question: publicQuestion(currentQuestion(progress)) } });
-  }
-  return reply(progress, `مهمتك الآن: ${step.task ?? step.taskLabel}`, { actions: step.actions ?? [], nextReady: step.kind === 'info' || progress.passed });
+  return reply(progress, progress.passed ? step.success ?? step.say : step.say, {
+    actions: progress.passed ? [] : step.actions ?? [],
+    nextReady: canContinue(progress),
+  });
 }
 
-function helpFor(progress: LessonProgress, level: number): string {
-  const step = STEPS[progress.step];
-  const help = step.help ?? [];
-  return help[Math.min(level, help.length - 1)] ?? step.task ?? step.say;
+function hint(progress: LessonProgress): LessonTurn {
+  const help = STEPS[progress.step].help;
+  if (!help || progress.passed) {
+    return reply(progress, progress.passed ? 'أنجزت هذه الخطوة. اضغط «التالي».' : 'لا تحتاج إلى تلميح هنا. اقرأ ثم اضغط «التالي».', { nextReady: canContinue(progress) });
+  }
+  const level = Math.min(progress.nudges, help.length - 1);
+  return reply({ ...progress, nudges: progress.nudges + 1 }, help[level], {
+    actions: STEPS[progress.step].actions ?? [], nextReady: canContinue(progress),
+  });
+}
+
+/** يعرض موضع الخطأ: تظليل السطر في المحرر، ورسالة بسيطة في مكان الخطأ. */
+function pointAt(code: string, line: number, note: string): LessonAction[] {
+  const length = code.split('\n')[line - 1]?.length ?? 0;
+  return [
+    { type: 'highlight_range', range: { line, from: 1, to: length + 1 } },
+    { type: 'annotate_output', message: note, line },
+  ];
 }
 
 function ran(progress: LessonProgress, event: LessonEvent): LessonTurn {
   const step = STEPS[progress.step];
   const execution = event.execution;
   if (!execution || (execution.code !== undefined && execution.code !== event.code)) {
-    return reply(progress, 'تغيّر الكود بعد هذا التشغيل. اضغط «تشغيل» مرة أخرى.', { nextReady: step.kind === 'info' || progress.passed });
+    return reply(progress, 'تغيّر الكود بعد هذا التشغيل. اضغط «تشغيل» مرة أخرى.', { nextReady: canContinue(progress) });
   }
-  const stdout = execution.stdout ?? '';
+  if (step.kind !== 'run' || progress.passed) {
+    return reply(progress, progress.passed ? 'اضغط «التالي» عندما تكون جاهزاً.' : step.say, { nextReady: canContinue(progress) });
+  }
+  const lines = outputLines(execution.stdout ?? '');
 
   if (progress.step === 'semi_break') {
-    if (!execution.ok) return { ...enter(progress, 'semi_fix'), actions: [{ type: 'highlight_output' }, { type: 'highlight_range', range: { line: 5, from: 5, to: 20 } }] };
-    return reply({ ...progress, baseCode: BROKEN_PROGRAM }, 'أضفت `;` قبل أن ترى الخطأ. أعدت لك النسخة الناقصة؛ شغّلها كما هي لتتعرف على رسالة الخطأ.', { extra: { setCode: BROKEN_PROGRAM } });
-  }
-
-  if (!execution.ok) {
-    const failed = { ...progress, fails: progress.fails + 1, mistakes: progress.mistakes + 1 };
-    const known = knownMistake(event.code);
-    const ladder = helpFor(failed, failed.fails - 1);
-    const task = step.task ?? step.taskLabel;
-    if (known && failed.fails === 1) {
-      return reply(failed, known.message, { emotion: 'empathetic', actions: [{ type: 'highlight_range', range: { line: known.line, from: 1, to: (event.code.split('\n')[known.line - 1]?.length ?? 0) + 1 } }] });
+    if (!execution.ok) {
+      const fix = enter(progress, 'semi_fix', event.code);
+      return { ...fix, actions: pointAt(event.code, 5, 'البرنامج لم يعمل: هناك شيء ناقص في السطر 5.') };
     }
-    return reply(failed, `لم يعمل البرنامج بعد، ولا بأس. ${known ? `${known.message} ` : ''}${ladder}`, { emotion: 'empathetic', askModel: { reason: 'error', task } });
+    return reply(progress, 'لا تحاول إصلاحه الآن. أعدت لك البرنامج كما كان؛ اضغط «تشغيل» وراقب ما يحدث.', { extra: { setCode: BROKEN_PROGRAM } });
   }
 
-  if (step.kind !== 'run' || progress.passed) {
-    return reply(progress, 'عمل البرنامج. اضغط «التالي» عندما تكون جاهزاً.', { nextReady: true });
+  // لم يغيّر الطالب شيئاً في مهمة تحتاج إلى تعديل.
+  const needsEdit = !['first_run', 'math_run', 'lines_run'].includes(progress.step);
+  if (needsEdit && event.code.trim() === progress.baseCode.trim()) {
+    const message = 'لم يتغير الكود بعد. راجع المطلوب، ثم جرّب التعديل.';
+    const target = targetLines(progress);
+    const wanted = target && target.length > 1 ? `\n\nالمطلوب:\n${block(target.join('\n'))}` : '';
+    return reply(progress, `${message}${wanted}`, { actions: execution.ok ? [] : [{ type: 'annotate_output', message }] });
   }
 
-  if (meetsGoal(progress.step, event.code, stdout)) {
+  if (execution.ok && meetsGoal(progress, event.code, lines)) {
     const skills = step.skill && !progress.skills.includes(step.skill) ? [...progress.skills, step.skill] : progress.skills;
-    // مقارنة التوقع بالنتيجة هي لحظة التعلم.
-    const guessed = progress.step === 'math_run' ? QUESTIONS.math_guess : progress.step === 'lines_run' ? QUESTIONS.lines_guess : null;
-    const verdict = !guessed || !progress.guess ? '' : progress.guess === guessed.correct ? 'توقعك صحيح! ' : 'توقعت غير ذلك، وهكذا نتعلم. ';
-    const named = progress.step === 'name_task' ? `ظهر «${outputLines(stdout).join(' ').slice(0, 40)}». ` : '';
-    return reply({ ...progress, passed: true, skills }, `${verdict}${named}${step.success ?? 'أحسنت.'}`, { nextReady: true, emotion: 'proud', actions: [{ type: 'highlight_output' }] });
+    const name = progress.step === 'name_task' ? { name: literals(event.code)[0].trim() } : {};
+    return reply({ ...progress, ...name, passed: true, skills }, step.success!, { nextReady: true, emotion: 'proud', actions: [{ type: 'highlight_output' }] });
+  }
+
+  // مشاهد المشاهدة فقط: أي تغيير يُعاد إلى أصله، ولا يُحسب خطأً.
+  if (!needsEdit) {
+    return reply(progress, 'لا تغيّر شيئاً في هذه الخطوة. أعدت لك البرنامج كما كان؛ اضغط «تشغيل».', { extra: { setCode: progress.baseCode } });
   }
 
   const failed = { ...progress, fails: progress.fails + 1, mistakes: progress.mistakes + 1 };
-  const hint = helpFor(failed, failed.fails - 1);
-  if (progress.step === 'project') {
-    const lines = outputLines(stdout);
-    const wrong = lines.findIndex((line, index) => index < PROJECT_LINES.length && !projectLineOk(line, index));
-    const matched = lines.slice(0, PROJECT_LINES.length).filter(projectLineOk).length;
-    const feedback = wrong >= 0 ? `قارن السطر ${wrong + 1} في النتيجة بالمطلوب. ${hint}`
-      : lines.length < PROJECT_LINES.length ? `الأسطر الصحيحة: ${matched} من 3. أضف ما بقي، وكل أمر ينتهي بـ \`<< endl;\`.`
-        : lines.length > PROJECT_LINES.length ? 'ظهر سطر زائد. احذف أمره ثم شغّل.'
-          : 'النتيجة صحيحة، لكنك كتبت 9 بيدك. اجعل الكمبيوتر يحسبها.';
-    return reply(failed, feedback);
+  const known = execution.ok ? null : knownMistake(event.code, progress.step);
+  const explanation = execution.ok ? outputFeedback(progress, event.code, lines)
+    : known?.message ?? 'البرنامج لم يعمل بعد. انظر إلى السطر المظلَّل وقارنه بما كتبته في المشاهد السابقة.';
+  // المحاولة الأولى: موضع الخطأ. الثانية: تلميح أوضح. الثالثة: الحل مع سببه.
+  const more = failed.fails === 1 ? hintOffer(event.mobile)
+    : failed.fails === 2 ? step.help?.[2] ?? ''
+      : step.solution ?? '';
+  const message = [explanation, more].filter(Boolean).join('\n\n');
+  let actions: LessonAction[] = [];
+  if (!execution.ok) {
+    const reported = Number(execution.compileOutput?.match(/\.cpp:(\d+):/)?.[1]);
+    const line = known?.line ?? (reported > 0 ? reported : 5);
+    actions = pointAt(event.code, line, known?.message ?? `هناك خطأ في السطر ${line} أو الذي قبله.`);
   }
-  if (progress.step === 'math_task' && outputLines(stdout).join('') === '5') {
-    return reply(failed, 'ظهرت 5، لكنك كتبتها بيدك. أعد `2+3` واجعل الكمبيوتر هو من يحسب.');
-  }
-  const literalEndl = stdout.includes('endl') ? 'ظهرت كلمة `endl` لأنها بين علامتي `"`، وما بينهما يُنسخ. ' : '';
-  return reply(failed, `البرنامج يعمل، لكن النتيجة ليست المطلوبة بعد. ${literalEndl}${hint}`);
+  return reply(failed, message, {
+    emotion: 'empathetic', actions,
+    ...(!execution.ok && !known ? { askModel: { reason: 'error' as const, task: step.taskLabel } } : {}),
+  });
 }
+
+const HINT_REQUEST = /تلميح|ساعدني|مساعدة|لم أفهم|لا أفهم|ما فهمت|مش فاهم/;
 
 export function advanceFirstWord(saved: unknown, event: LessonEvent): LessonTurn {
   const progress = readLessonProgress(saved);
-  if (!progress) return enter(initialLessonProgress(), 'welcome');
+  if (!progress) return enter(initialLessonProgress(), 'welcome', event.code);
   const step = STEPS[progress.step];
-  if (step.kind === 'done') return reply(progress, step.say, { emotion: 'proud', extra: { complete: true } });
+  if (step.kind === 'done') {
+    const finished = event.trigger === 'next';
+    return reply(progress, step.say, { emotion: 'proud', nextReady: !finished, extra: finished ? { complete: true } : {} });
+  }
 
   switch (event.trigger) {
     case 'answer': return answer(progress, event);
     case 'run': return ran(progress, event);
     case 'next':
-      if (step.next && (step.kind === 'info' || (step.kind === 'run' && progress.passed))) return enter(progress, step.next);
-      return repeat(progress);
-    case 'question':
-      return reply(progress, `سؤال جيد. لا أستطيع الإجابة عنه الآن، لكن مهمتك الحالية: ${step.task ?? step.taskLabel}`, {
-        nextReady: step.kind !== 'run' || progress.passed, askModel: { reason: 'question', task: step.task ?? step.say },
-      });
+      if (step.kind === 'question' && !progress.passed) return ask(progress);
+      if (step.next && canContinue(progress)) return enter(progress, step.next, event.code);
+      return progress.step === 'first_run' ? reply(progress, step.help![0], { actions: step.actions }) : repeat(progress);
     case 'hint':
-    case 'help': {
-      const helped = { ...progress, nudges: progress.nudges + 1 };
-      return reply(helped, step.help ? helpFor(helped, helped.nudges - 1) : step.say, {
-        nextReady: step.kind !== 'run' || progress.passed, actions: step.actions ?? [],
-        ...(step.help ? {} : { askModel: { reason: 'help' as const, task: step.say } }),
+    case 'help': return hint(progress);
+    case 'question':
+      if (HINT_REQUEST.test(event.text ?? '')) return hint(progress);
+      return reply(progress, `سؤال جيد. لا أستطيع الإجابة عنه الآن، لكن مهمتك الحالية: ${step.taskLabel}\n\n${hintOffer(event.mobile)}`, {
+        nextReady: canContinue(progress), askModel: { reason: 'question', task: step.say },
       });
-    }
     default: return repeat(progress);
   }
 }

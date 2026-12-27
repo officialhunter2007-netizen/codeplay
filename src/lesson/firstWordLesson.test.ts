@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { driveModelTeacher } from '../../server/modelTeacher';
 import {
-  advanceFirstWord, BROKEN_PROGRAM, HELLO_PROGRAM, PROJECT_SKELETON,
+  advanceFirstWord, ADD_PROGRAM, BROKEN_PROGRAM, BUGGY_PROGRAM, HELLO_PROGRAM, MATH_PROGRAM, PROJECT_SKELETON,
   type LessonEvent, type LessonStepId, type LessonTurn,
 } from './firstWordLesson';
 
@@ -13,8 +13,13 @@ function send(trigger: string, extra: Partial<LessonEvent> = {}) {
   if (turn.lesson.setCode !== undefined) code = turn.lesson.setCode;
   return turn;
 }
-const run = (stdout: string, source = code, ok = true) => { code = source; return send('run', { execution: { ok, stdout, code } }); };
-const pick = (optionId: string) => send('answer', { answer: { questionId: turn.lesson.question!.id, optionId } });
+function run(stdout: string, source = code) { code = source; return send('run', { execution: { ok: true, stdout, code } }); }
+function fail(source: string, compileOutput = 'main.cpp:5:1: error') { code = source; return send('run', { execution: { ok: false, stdout: '', compileOutput, code } }); }
+/** «التالي» يعرض البطاقة، ثم يختار الطالب. */
+function pick(optionId: string) {
+  if (!turn.lesson.question) send('next');
+  return send('answer', { answer: { questionId: turn.lesson.question!.id, optionId } });
+}
 const step = () => turn.lesson.progress.step;
 const program = (...lines: string[]) => HELLO_PROGRAM.replace('    cout << "Hello";', lines.map((line) => `    ${line}`).join('\n'));
 
@@ -23,80 +28,122 @@ function start() {
   code = '';
   send('start');
 }
-function at(target: LessonStepId) {
+function at(target: LessonStepId, source: string) {
   start();
-  turn.lesson.progress.step = target;
+  Object.assign(turn.lesson.progress, { step: target, baseCode: source, name: 'سارة' });
+  code = source;
 }
+const PROJECT = program('cout << "سارة" << endl;', 'cout << "7+2" << endl;', 'cout << 7+2 << endl;');
 
-describe('مدير مراحل التحدي الأول', () => {
-  it('يمشي الرحلة كاملة ولا يكمل إلا بثلاثة ألغاز من أربعة', () => {
+describe('مشاهد التحدي الأول', () => {
+  it('يمشي المشاهد الثمانية عشر كاملة حتى الإكمال', () => {
     start();
-    send('next'); pick('b');
-    run('Hello'); send('next'); pick('c');
-    run('Sara', program('cout << "Sara";')); send('next');
-    pick('a'); run('2+3'); expect(turn.message).toContain('توقعت غير ذلك'); send('next');
+    expect(turn.message).toContain('البرنامج');
+    send('next'); expect(step()).toBe('tea'); expect(turn.lesson.question).toBeUndefined();
+    pick('b'); expect(turn.message).toContain('لاحظ أمرين'); send('next');
+    run('Hello'); expect(turn.message).toContain('أول برنامج'); send('next');
+    pick('b'); send('next'); expect(step()).toBe('name_task');
+    run('سارة', program('cout << "سارة";')); expect(turn.message).toContain('ظهر اسمك'); send('next');
+    expect(code).toBe(MATH_PROGRAM);
+    pick('a'); expect(turn.message).toContain('تم تسجيل توقعك'); send('next');
+    run('2+3'); send('next');
     run('5', program('cout << 2+3;')); send('next');
-    run('', BROKEN_PROGRAM, false);
+    expect(code).toBe(BROKEN_PROGRAM);
+    fail(BROKEN_PROGRAM); expect(step()).toBe('semi_fix');
+    expect(turn.actions.map((action) => action.type)).toEqual(['highlight_range', 'annotate_output']);
     run('Hello', HELLO_PROGRAM); send('next');
-    pick('a'); run('HelloWelcome'); expect(turn.message).toContain('توقعك صحيح'); send('next');
+    pick('a'); expect(turn.message).toContain('لنختبر'); send('next');
+    run('HelloWelcome'); send('next');
     run('Hello\nWelcome', program('cout << "Hello" << endl;', 'cout << "Welcome";')); send('next');
-    run('Hello\nWelcome\nTea', program('cout << "Hello" << endl;', 'cout << "Welcome" << endl;', 'cout << "Tea";')); send('next');
+    expect(code).toBe(ADD_PROGRAM);
+    run('Hello\nWelcome\nDone', program('cout << "Hello" << endl;', 'cout << "Welcome" << endl;', 'cout << "Done";')); send('next');
+    expect(code).toBe(BUGGY_PROGRAM);
     run('I found\nthe bugs', program('cout << "I found" << endl;', 'cout << "the bugs" << endl;')); send('next');
-    expect(step()).toBe('project');
-    expect(turn.lesson.target).toContain('7+2');
-    run('Sara\n7+2\n9', program('cout << "Sara" << endl;', 'cout << "7+2" << endl;', 'cout << 7+2 << endl;')); send('next');
-    pick('a'); pick('a'); pick('b'); pick('b'); // خطآن
+    expect(code).toBe(PROJECT_SKELETON);
+    run('سارة\n7+2\n9', PROJECT); send('next');
+    expect(step()).toBe('quiz');
+    pick('a'); pick('a'); pick('a'); pick('b'); // خطآن: لا اجتياز
     expect(turn.lesson.complete).toBeUndefined();
-    expect(turn.lesson.question?.id).toBe('calc');
-    pick('c'); pick('a');
+    expect(turn.message).toContain('أخطأت فيها فقط');
+    pick('c'); pick('b'); pick('a');
+    expect(step()).toBe('done');
+    expect(turn.lesson.complete).toBeUndefined();
+    send('next');
     expect(turn.lesson.complete).toBe(true);
   });
 
-  it('لا يتقدم بزر «التالي» قبل إنجاز المهمة', () => {
-    at('name_task');
+  it('لا يتجاوز مشهداً فيه مهمة قبل إنجازها', () => {
+    at('name_task', HELLO_PROGRAM);
     send('next');
     expect(step()).toBe('name_task');
-    run('Hello', HELLO_PROGRAM);
+    run('Hello');
+    expect(turn.message).toContain('لم يتغير الكود بعد');
     expect(turn.lesson.progress.passed).toBe(false);
   });
 
-  it('لا يقبل كتابة الجواب باليد في ألغاز الحساب', () => {
-    at('math_task');
+  it('يقدّم في اللغز: موضع الخطأ، ثم تلميحاً، ثم الحل، دون انتقال تلقائي', () => {
+    start(); send('next');
+    pick('a'); expect(turn.message).toContain('راجع ترتيب الخطوات');
+    pick('a'); expect(turn.message).toContain('قبل صب الماء');
+    pick('c'); expect(turn.message).toContain('الإجابة الصحيحة');
+    send('next'); expect(step()).toBe('tea');
+  });
+
+  it('يعطي تلميحاً واحداً في كل طلب', () => {
+    at('math_task', MATH_PROGRAM);
+    send('question', { text: 'أريد تلميح' });
+    expect(turn.message).toContain('تذكّر ماذا حدث');
+    expect(turn.askModel).toBeUndefined();
+    send('help');
+    expect(turn.message).toContain('أنت تريد الحساب');
+  });
+
+  it.each([
+    ['bugs', 'Cout << "I found" << endl;', 'بحرف صغير'],
+    ['add_task', 'cout << "Done;', 'علامتي اقتباس'],
+    ['add_task', 'cout << Done;', 'ضعها بين علامتي اقتباس'],
+    ['add_task', 'cout "Done";', 'ينقصك الرمز `<<`'],
+    ['add_task', 'cout << "Done"', 'لم ينته بعد'],
+    ['add_task', 'cout << "Done;"', 'ضمن النص'],
+    ['name_task', 'cout << سارة;', 'أعد العلامتين حول اسمك'],
+    ['math_task', 'cout << 2+3";', 'احذف العلامتين معاً'],
+    ['semi_fix', 'cout << "Hello;"', 'انقلها إلى خارج'],
+  ] as Array<[LessonStepId, string, string]>)('%s: %s', (target, line, expected) => {
+    at(target, HELLO_PROGRAM);
+    fail(program(line));
+    expect(turn.message).toContain(expected);
+    expect(turn.actions[0].type).toBe('highlight_range');
+  });
+
+  it('يفحص الكود والنتيجة معاً', () => {
+    at('math_task', MATH_PROGRAM);
     run('5', program('cout << 5;'));
-    expect(turn.lesson.progress.passed).toBe(false);
-    at('project');
-    run('Sara\n7+2\n9', program('cout << "Sara" << endl;', 'cout << "7+2" << endl;', 'cout << 9;'));
-    expect(turn.message).toContain('بيدك');
+    expect(turn.message).toContain('بنفسك');
+    at('project', PROJECT_SKELETON);
+    run('سارة\n7+2\n9', program('cout << "سارة" << endl;', 'cout << "7+2" << endl;', 'cout << 9;'));
+    expect(turn.message).toContain('كتبت `9` بنفسك');
+    run('علي\n7+2\n9', program('cout << "علي" << endl;', 'cout << "7+2" << endl;', 'cout << 7+2;'));
+    expect(turn.message).toContain('بعض الأوامر صحيحة');
+    run('سارة\n7+2\n9\nx', program('cout << "x";'));
+    expect(turn.message).toContain('نتيجة إضافية');
+    run('سارةendl', program('cout << "سارةendl";'));
+    expect(turn.message).toContain('ظهرت كلمة `endl`');
     expect(turn.lesson.progress.passed).toBe(false);
   });
 
   it('يرفض نتيجة تشغيل تعود لنسخة قديمة من الكود', () => {
-    at('project');
-    send('run', { code: PROJECT_SKELETON, execution: { ok: true, stdout: 'x', code: 'old' } });
+    at('project', PROJECT_SKELETON);
+    send('run', { code: PROJECT, execution: { ok: true, stdout: 'سارة\n7+2\n9', code: 'old' } });
     expect(turn.lesson.progress.passed).toBe(false);
   });
 
-  it('يبقي لغز الفاصلة حتى يرى الطالب الخطأ', () => {
-    at('semi_break');
-    run('Hello', HELLO_PROGRAM);
-    expect(step()).toBe('semi_break');
-    expect(turn.lesson.setCode).toBe(BROKEN_PROGRAM);
-  });
-
-  it('يشرح الخطأ الشائع دون أن يكتب الحل', () => {
-    at('name_task');
-    run('', program('cout << Sara;'), false);
-    expect(turn.message).toContain('علامتي اقتباس');
-    expect(turn.message).not.toContain('cout << "Sara"');
-  });
-
   it('لا يسمح للنموذج بالكتابة أو الإكمال أو تغيير المرحلة', async () => {
-    const reply = JSON.stringify({ message: 'تلميح', complete: true, actions: [{ type: 'write_code', text: 'x' }, { type: 'complete_lesson' }, { type: 'set_stage', value: 10 }] });
+    const reply = JSON.stringify({ message: 'شرح', complete: true, actions: [{ type: 'write_code', text: 'x' }, { type: 'complete_lesson' }, { type: 'set_stage', value: 10 }] });
     const result = await driveModelTeacher(
-      { trigger: 'question', question: 'ساعدني', lesson: { v: 2, step: 'project' }, challengeBrief: { id: 'first-word' }, state: { code: PROJECT_SKELETON, execution: { ok: true } } },
+      { trigger: 'question', question: 'ما معنى cout؟', lesson: { v: 3, step: 'project' }, challengeBrief: { id: 'first-word' }, state: { code: PROJECT_SKELETON, execution: { ok: true } } },
       async () => ({ text: reply, inputTokens: 1, outputTokens: 1, durationMs: 1 }),
     );
-    expect(result.message).toBe('تلميح');
+    expect(result.message).toBe('شرح');
     expect(result.actions).toEqual([]);
     expect(result.lesson?.progress.step).toBe('project');
     expect(result.lesson?.complete).toBeUndefined();
