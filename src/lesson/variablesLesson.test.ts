@@ -47,3 +47,26 @@ describe('مرونة التحدي الثاني', () => {
     expect(turn.askModel?.judge).toBeUndefined();
   });
 });
+
+describe('المشهد الأول: الخطر يُرى لا يُقال', () => {
+  it('ينسى سطراً، فيتوقّع الطالب ثم يشغّل ويرى اسمين دون خطأ', () => {
+    const renamedRun = run(printed('Mona'), 'Mona\nMona\nMona\n');
+    const forgot = advanceVariables(renamedRun.lesson.progress, { trigger: 'next', code: printed('Mona'), execution: null });
+    const code = forgot.lesson.setCode!;
+    expect(code.split('\n')[forgot.lesson.pointers![0].line! - 1]).toContain('Mona');
+    expect(forgot.lesson.runAllowed).toBe(false);
+
+    const asked = advanceVariables(forgot.lesson.progress, { trigger: 'next', code, execution: null });
+    const guessed = advanceVariables(asked.lesson.progress, {
+      trigger: 'answer', code, execution: null, answer: { questionId: asked.lesson.question!.id, optionId: 'a' },
+    });
+    expect(guessed.lesson.runAllowed).toBe(true);
+
+    const seen = advanceVariables(guessed.lesson.progress, { trigger: 'run', code, execution: { ok: true, stdout: 'Sara\nSara\nMona\n', code } });
+    expect(seen.lesson.progress.passed).toBe(true);
+    expect(seen.message).toContain('لا خطأ ولا تحذير');
+
+    const following = advanceVariables(seen.lesson.progress, { trigger: 'next', code, execution: null });
+    expect(following.lesson.progress.scene).toBe(1);
+  });
+});

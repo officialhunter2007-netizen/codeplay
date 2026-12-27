@@ -2,7 +2,7 @@
  * مدير مشاهد التحدي الثاني (variables): 20 مشهداً في 10 مراحل، بنمط firstWordLesson.
  * النظام يقرر الانتقال والتحقق؛ لا يضيف أي عنصر واجهة: محرر، تشغيل، التالي، وبطاقة سؤال.
  */
-import type { LessonAction, LessonEvent, LessonQuestion, LessonTurn } from './firstWordLesson';
+import type { LessonAction, LessonEvent, LessonQuestion, LessonPointer, LessonTurn } from './firstWordLesson';
 
 export const VARIABLES_STAGE_COUNT = 10;
 const STAGES = ['اكتشف المشكلة', 'كيف يعمل المتغير', 'استخدم المتغيرات', 'ليست كلها نصوصاً', 'متغيرات رقمية',
@@ -33,6 +33,8 @@ interface Phase {
   /** null = نجاح، وإلا رسالة تحدد الخطأ الفعلي. */
   check?: (lines: string[], code: string) => string | null;
   success?: string; help?: string[];
+  /** خيوط من عبارات الرسالة إلى الجزء المقصود، عند الشرح وعند النجاح. */
+  pointers?: LessonPointer[]; successPointers?: LessonPointer[];
 }
 interface Scene { stage: number; phases: Phase[] }
 
@@ -61,8 +63,20 @@ const SCENES: Scene[] = [
     say: 'أمامك برنامج يعرض الاسم نفسه ثلاث مرات.\n\nوصلتك الآن مهمة: غيّر الاسم إلى `Mona` في جميع النتائج.\n\nنفّذ التعديل، ولا تغيّر أي شيء آخر في البرنامج.',
     task: 'غيّر الاسم إلى Mona ثم شغّل.',
     check: renamed,
-    success: 'تم التعديل. لكن لاحظ: الاسم معلومة **واحدة**، ومع ذلك عدّلته **ثلاث مرات**.\n\nولو ظهر في مئة سطر لعدّلته مئة مرة. وإن نسيت سطراً واحداً، عرض البرنامج اسمين مختلفين دون أي رسالة خطأ، لأن الحاسوب لا يعرف أن المقصود بها شيء واحد.\n\nفماذا لو كتبنا الاسم مرة واحدة، وجعلنا كل الأسطر تأخذه من هناك؟',
+    success: 'تم التعديل. لكن لاحظ: الاسم معلومة **واحدة**، ومع ذلك عدّلته **ثلاث مرات**.\n\nقد تقول: وما المشكلة؟ اضغط «التالي» لترى ماذا يحدث حين يُنسى سطر واحد.',
     help: ['في البرنامج ثلاثة أسطر طباعة.', 'غيّر ما بين علامتي الاقتباس في كل سطر.', '`cout << "Mona" << endl;` ثلاث مرات.'],
+  }, {
+    code: main('cout << "Sara" << endl;', 'cout << "Sara" << endl;', 'cout << "Mona" << endl;'),
+    say: 'انظر إلى المحرر: صار الاسم `Sara`. عدّلت سطرين، ونسيت الثالث عمداً.\n\nقبل أن نشغّل: ماذا سيفعل الحاسوب برأيك؟',
+    task: 'سجّل توقعك.',
+    guess: { prompt: 'ماذا سيحدث عند التشغيل؟', correct: 2, why: '', options: ['يتوقف ويعرض رسالة خطأ', 'ينتبه ويصلح السطر المنسي', 'يعمل ويعرض اسمين مختلفين'] },
+    pointers: [{ phrase: 'ونسيت الثالث', target: 'code', line: 8 }],
+  }, {
+    say: 'اضغط «تشغيل»، وانظر: هل سينبّهك إلى السطر المنسي؟', task: 'شغّل البرنامج كما هو.', observe: true,
+    pointers: [{ phrase: 'اضغط «تشغيل»', target: 'run_button' }],
+    check: (l) => need([same(l, 'Sara', 'Sara', 'Mona'), 'شغّل البرنامج كما هو دون تعديل. إن غيّرته فاضغط «إعادة الضبط».']),
+    success: 'لا خطأ ولا تحذير: البرنامج يعمل، لكنه **خاطئ**.\n\nالحاسوب لا يعرف أن الأسطر الثلاثة تقصد شخصاً واحداً. ولو كانت مئة سطر، فقد لا تنتبه أنت أيضاً.\n\nفماذا لو كتبنا الاسم مرة واحدة، وجعلنا كل الأسطر تأخذه من هناك؟',
+    successPointers: [{ phrase: 'البرنامج يعمل', target: 'output' }],
   }] },
   // 2
   { stage: 1, phases: [{
@@ -339,7 +353,7 @@ function enter(p: VariablesProgress, scene: number, phase: number, code: string)
   const target = SCENES[scene].phases[phase];
   const next: VariablesProgress = { ...p, scene, phase, passed: false, fails: 0, nudges: 0, baseCode: target.code ?? code };
   if (scene !== p.scene) delete next.guess;
-  return reply(next, target.say, target.code && target.code !== code ? { setCode: target.code } : {});
+  return reply(next, target.say, { pointers: target.pointers ?? [], ...(target.code && target.code !== code ? { setCode: target.code } : {}) });
 }
 
 const guessLine = (p: VariablesProgress) => {
@@ -391,7 +405,7 @@ function ran(p: VariablesProgress, event: LessonEvent): VariablesTurn {
     // في المشهد الثاني قد يختار الطالب اسماً غير Mona.
     const real = g && p.scene === 1 && lines[0] ? g.real.replace('Mona', lines[0]) : g?.real;
     const message = g ? `${g.mine}\n${real}\n${g.verdict}\n\n${phase.success}` : phase.success!;
-    return reply(next, message, done(next) ? { taskLabel: 'أكملت التحدي الثاني.' } : {}, { emotion: 'proud', actions: [{ type: 'highlight_output' }] });
+    return reply(next, message, { pointers: phase.successPointers ?? [], ...(done(next) ? { taskLabel: 'أكملت التحدي الثاني.' } : {}) }, { emotion: 'proud', actions: [{ type: 'highlight_output' }] });
   }
   const failed = { ...p, fails: p.fails + 1, mistakes: p.mistakes + 1 };
   const found = x.ok ? null : diagnose(event.code);
