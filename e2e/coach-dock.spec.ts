@@ -544,12 +544,6 @@ cout << "علي" << endl;
     expect(request.beats?.some((beat) => beat.kind === 'action_review')).toBe(false);
   }
 
-  await page.getByRole('button', { name: 'خيارات عمرو' }).click();
-  await page.getByRole('menuitem', { name: 'سجل الرسائل' }).click();
-  const historyListItem = page.locator('.coach-history-dialog .coach-text-list li').first();
-  await expect(historyListItem).toBeVisible();
-  expect(await historyListItem.evaluate((element) => getComputedStyle(element).display)).toBe('list-item');
-  expect(await historyListItem.evaluate((element) => getComputedStyle(element).borderBlockEndWidth)).toBe('0px');
 });
 
 test('run shares only the current source with the teacher, never the execution result', async ({ page }) => {

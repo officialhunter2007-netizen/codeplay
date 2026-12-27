@@ -58,8 +58,7 @@
     background: var(--stage-accent);
   }
 
-  .lesson-screen .coach-icon-action,
-  .lesson-screen .coach-menu-trigger { border: 0; color: var(--text-muted); background: var(--surface-2); }
+  .lesson-screen .coach-icon-action { border: 0; color: var(--text-muted); background: var(--surface-2); }
 
   .lesson-screen .coach-shell .coach-actions { gap: var(--space-2); align-items: center; }
   .lesson-screen .coach-shell .coach-primary-slot { justify-content: center; }
@@ -73,8 +72,7 @@
     font-size: var(--font-sm);
   }
 
-  .lesson-screen .coach-shell .coach-actions .coach-icon-action,
-  .lesson-screen .coach-shell .coach-actions .coach-menu-trigger {
+  .lesson-screen .coach-shell .coach-actions .coach-icon-action {
     width: 40px;
     height: 40px;
     min-height: 40px;
@@ -111,6 +109,16 @@
     background: var(--stage-accent);
     box-shadow: none;
   }
+}
+
+/* ───────── الهاتف: الصفحة ثابتة، ولا يتحرك إلا ما له تمرير خاص ─────────
+   سحب الصفحة نفسها يغيّر ارتفاع نافذة المتصفح فتهتز الواجهة كلها. */
+@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) and (max-width: 1023px) {
+  html:has(.lesson-screen),
+  body:has(.lesson-screen) { overflow: hidden; overscroll-behavior: none; }
+  body:has(.lesson-screen) { min-height: 0; }
+  .lesson-screen .coach-conversation { overflow-anchor: none; }
+  .lesson-screen .completion-card { max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
 }
 
 /* ───────── الهاتف عرضاً: أزرار بحجم يناسب اللمس ───────── */
@@ -230,47 +238,31 @@
   .lesson-screen .stdin-entry textarea { height: 40px; min-height: 40px; }
   .lesson-screen .stdin-entry button { width: auto; height: 40px; min-height: 40px; flex: 0 0 auto; flex-direction: row; gap: 4px; padding-inline: var(--space-3); white-space: nowrap; font-size: var(--font-xs); }
 
-  /* ─── شريط المراجع: سطر خافت فوق الواجهة ─── */
-  body:has(.reviewer-session-bar) .lesson-screen:not(.is-keyboard-open) { padding-block-start: 36px; }
-
+  /* ─── شريط المراجع أثناء التحدي: نقطة التسجيل وزر الصوت فقط، داخل الشريط العلوي.
+     الاسم و«حذف تقدمي» و«خروج» تبقى في بقية الصفحات (زر الرجوع يوصل إليها). ─── */
   body:has(.lesson-screen) .reviewer-session-bar {
-    top: calc(2px + env(safe-area-inset-top));
-    right: var(--space-3);
-    left: 52px;
+    top: calc(20px + env(safe-area-inset-top));
+    right: auto;
+    left: 44px;
     max-width: none;
-    height: 32px;
-    justify-content: space-between;
-    gap: var(--space-2);
+    height: 8px;
+    min-height: 0;
+    gap: 0;
     padding: 0;
     border: 0;
     background: transparent;
     box-shadow: none;
     backdrop-filter: none;
+    pointer-events: none;
   }
 
-  body:has(.lesson-screen) .reviewer-session-name { max-width: none; flex: 1 1 auto; gap: 4px; padding: 0; font-size: var(--font-xs); }
-  body:has(.lesson-screen) .reviewer-session-name strong { color: var(--text-muted); font-weight: var(--weight-medium); }
-  body:has(.lesson-screen) .reviewer-session-name > svg { display: none; }
-  body:has(.lesson-screen) .reviewer-rec-state { display: inline-flex; flex: 0 0 auto; padding: 0; font-size: var(--font-xs); }
+  body:has(.lesson-screen) .reviewer-session-name,
+  body:has(.lesson-screen) .reviewer-session-bar button { display: none; }
 
-  body:has(.lesson-screen) .reviewer-session-bar button {
-    position: relative;
-    min-width: 32px;
-    min-height: 32px;
-    flex: 0 0 auto;
-    justify-content: center;
-    gap: 4px;
-    padding-inline: 4px;
-    color: var(--text-muted);
-    background: transparent;
-    font-size: var(--font-xs);
-    white-space: nowrap;
-  }
-
-  body:has(.lesson-screen) .reviewer-session-bar button::after { content: ''; position: absolute; inset: -4px 0; }
+  body:has(.lesson-screen) .reviewer-rec-state { display: inline-flex; padding: 0; gap: 0; font-size: 0; }
 
   body:has(.lesson-screen) .reviewer-mic-button {
-    top: calc(2px + env(safe-area-inset-top));
+    top: calc(8px + env(safe-area-inset-top));
     bottom: auto;
     left: var(--space-2);
     width: 32px;
@@ -293,6 +285,11 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* مكان النقطة وزر الصوت محجوز في طرف الشريط العلوي. */
+  body:has(.reviewer-mic-button) .lesson-screen:not(.is-keyboard-open) .lesson-topbar { padding-inline-end: 56px; }
+  body:has(.reviewer-session-bar):not(:has(.reviewer-mic-button)) .lesson-screen:not(.is-keyboard-open) .lesson-topbar { padding-inline-end: 24px; }
+  body:has(.lesson-screen):not(:has(.reviewer-mic-button)) .reviewer-session-bar { left: var(--space-3); }
 
   /* أثناء الكتابة تُخلى الشاشة للكود. */
   body:has(.lesson-screen.is-keyboard-open) .reviewer-session-bar,
@@ -462,5 +459,4 @@
   .lesson-screen .coach-shell.is-sheet-peek .coach-sheet-controls::before { content: none; }
   .lesson-screen:not(.is-keyboard-open) .lesson-heading h1 { font-size: var(--font-sm); }
   .lesson-screen .file-tab span:not(.cpp-file-icon) { display: none; }
-  body:has(.lesson-screen) .reviewer-session-name strong { display: none; }
 }

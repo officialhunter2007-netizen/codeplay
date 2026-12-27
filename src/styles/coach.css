@@ -75,12 +75,6 @@
     margin-bottom: 0;
   }
 
-  /* actions-menu: زر القائمة في شريط الأدوات */
-  .coach-actions-menu {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
 
   .coach-status {
     min-height: 28px;
@@ -107,20 +101,6 @@
 
   .coach-shell[data-coach-status='thinking'] .coach-status i { background: var(--warning); }
   .coach-shell[data-coach-status='error'] .coach-status i { background: var(--danger); }
-
-  .coach-menu-trigger {
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
-    display: inline-grid;
-    place-items: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    color: var(--text);
-    background: transparent;
-  }
-
-  .coach-menu-trigger:hover { background: var(--surface-2); }
 
   .coach-conversation-wrap {
     grid-area: conversation;
@@ -171,39 +151,6 @@
   .coach-task-card svg { flex: 0 0 auto; color: var(--primary); margin-top: 2px; }
   .coach-task-card span { color: var(--text-muted); font-size: var(--font-xs); }
   .coach-task-card p { display: -webkit-box; margin: 2px 0 0; overflow: hidden; font-size: var(--font-sm); line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-
-  .coach-history {
-    min-width: 0;
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border: 0;
-    background: transparent;
-    overflow: visible;
-  }
-
-  .coach-history-item {
-    width: 100%;
-    min-height: 44px;
-    display: -webkit-box;
-    padding: 6px 8px;
-    overflow: hidden;
-    border: 0;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-    background: transparent;
-    font-size: var(--font-sm);
-    line-height: 1.6;
-    text-align: start;
-    cursor: pointer;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .coach-history-item.is-expanded { display: block; color: var(--text); background: var(--surface-2); }
-  .coach-history-item:hover { background: var(--surface-2); }
 
   .coach-active-message { min-width: 0; padding-block-end: 4px; }
 
@@ -657,25 +604,6 @@
     .quick-check-example .learning-code { max-height: 32dvh; }
   }
 
-  .coach-new-message {
-    position: absolute;
-    inset-block-end: 8px;
-    inset-inline-start: 50%;
-    transform: translateX(50%);
-    z-index: var(--z-coach-badge);
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding-inline: 12px;
-    border: 1px solid var(--primary);
-    border-radius: var(--radius-pill);
-    color: var(--primary-contrast);
-    background: var(--primary);
-    font-size: var(--font-xs);
-    box-shadow: var(--shadow-md);
-  }
-
   .coach-actions {
     grid-area: actions;
     order: 0;
@@ -869,91 +797,6 @@
     order: 0;
   }
 
-  .coach-menu-layer {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-coach-menu);
-  }
-
-  .coach-menu-backdrop {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: transparent;
-  }
-
-  .coach-menu {
-    position: fixed;
-    inset-block-start: max(12px, env(safe-area-inset-top));
-    inset-inline-end: 12px;
-    width: min(300px, calc(100vw - 24px));
-    display: grid;
-    gap: 2px;
-    max-height: calc(100dvh - 24px - env(safe-area-inset-top));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 6px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .coach-menu button {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    background: transparent;
-    font-size: var(--font-sm);
-    text-align: start;
-  }
-
-  .coach-menu button:hover:not(:disabled),
-  .coach-menu button:focus-visible { background: var(--surface-2); }
-  .coach-menu button:disabled { color: var(--text-muted); }
-
-  .coach-dialog {
-    position: fixed;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    width: min(520px, calc(100vw - 24px));
-    max-height: min(70dvh, 560px);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-    transform: translate(50%, -50%);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .coach-dialog > header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .coach-dialog h2 { margin: 0; font-size: var(--font-subtitle); }
-  .coach-dialog > header button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); background: transparent; }
-  .coach-history-dialog { margin: 0; padding: 0; list-style: none; overflow-y: auto; }
-  .coach-history-dialog > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-block-end: 1px solid var(--border); }
-  .coach-history-dialog > li > span { color: var(--text-muted); font-size: var(--font-xs); }
-  .coach-history-message { min-width: 0; font-size: var(--font-sm); line-height: 1.7; }
-  .coach-history-message .coach-rich-text { gap: 6px; }
-  .coach-history-message .coach-code-block { max-height: 12rem; font-size: var(--font-xs); }
-  .coach-history-dialog p, .coach-dialog-copy p { margin: 0; font-size: var(--font-sm); line-height: 1.7; }
-  .coach-dialog-copy { display: grid; gap: 8px; }
-
   .teacher-layer.is-collapsed { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: var(--surface); }
   .teacher-recall { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-circle); background: var(--surface-2); }
   .teacher-recall .ramez-avatar { width: 100%; height: 100%; }
@@ -968,9 +811,7 @@
   @media (prefers-reduced-motion: reduce) {
     .teacher-layer.coach-shell { transition: none; }
     .coach-caret,
-    .coach-thinking-dots i,
-    .coach-menu,
-    .coach-dialog { animation: none; transition: none; }
+    .coach-thinking-dots i { animation: none; transition: none; }
   }
 
   @media (max-width: 1023px) and (min-height: 481px) {
@@ -1154,7 +995,7 @@
 
     .coach-shell.is-sheet-peek > .coach-ask { display: none; }
     .coach-shell.is-sheet-peek .coach-status { display: none; }
-    .coach-shell.is-sheet-peek .coach-menu-trigger { width: 44px; height: 44px; }
+
     .coach-shell.is-sheet-peek .coach-actions { gap: 6px; }
     .coach-shell.is-sheet-peek .coach-icon-action,
     .coach-shell.is-sheet-peek .coach-secondary,
@@ -1164,7 +1005,6 @@
     .coach-shell.is-sheet-expanded > .coach-ask { display: block; }
     .coach-shell.is-sheet-expanded .coach-collapsed-preview { display: none; }
 
-    .teacher-layer.coach-shell .coach-menu-trigger { flex-shrink: 0; }
     .teacher-layer.coach-shell .coach-ask .director-chat-head { display: none; }
   }
 
@@ -1196,7 +1036,4 @@
     }
   }
 
-  [dir='ltr'] .coach-dialog {
-    transform: translate(-50%, -50%);
-  }
 }

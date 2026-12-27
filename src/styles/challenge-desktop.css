@@ -471,8 +471,7 @@
     box-shadow: none;
   }
 
-  .lesson-screen .coach-icon-action,
-  .lesson-screen .coach-menu-trigger {
+  .lesson-screen .coach-icon-action {
     width: 50px;
     height: 50px;
     flex: 0 0 50px;
@@ -481,8 +480,7 @@
     background: var(--surface-2);
   }
 
-  .lesson-screen .coach-icon-action:hover:not(:disabled),
-  .lesson-screen .coach-menu-trigger:hover { border-color: var(--stage-accent); }
+  .lesson-screen .coach-icon-action:hover:not(:disabled) { border-color: var(--stage-accent); }
 
   .lesson-screen .coach-ask .director-chat {
     padding: var(--space-3) 0 0;
@@ -566,8 +564,7 @@
   .lesson-screen .coach-message-meta { margin-block-end: var(--space-2); padding-block-end: var(--space-2); }
   .lesson-screen .coach-message-avatar { width: 36px; height: 36px; flex-basis: 36px; }
   .lesson-screen .coach-primary { min-height: 44px; }
-  .lesson-screen .coach-icon-action,
-  .lesson-screen .coach-menu-trigger { width: 44px; height: 44px; flex-basis: 44px; }
+  .lesson-screen .coach-icon-action { width: 44px; height: 44px; flex-basis: 44px; }
   .lesson-screen .coach-ask .director-chat { padding-block-start: var(--space-2); }
   body:has(.lesson-screen) .reviewer-session-bar,
   body:has(.lesson-screen) .reviewer-mic-button { top: 8px; }

@@ -3588,7 +3588,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           emotion={emotion}
           waitingForNext={waiting?.event === 'next'}
           waiting={waiting}
-          historyKey={activeChallenge.id}
           chatBusy={chatBusy}
           choices={choices}
           canGoBack={engineRef.current?.canGoBack ?? false}
@@ -3608,9 +3607,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           onReadingChange={handleReadingChange}
           onNext={handleNext}
           onPrevious={() => { logEvent('teacher.previous_clicked', { scene: currentSceneRef.current.id }); engineRef.current?.previous(); }}
-          onReplay={() => { logEvent('teacher.replay_clicked', { scene: currentSceneRef.current.id }); engineRef.current?.replay(); }}
           onChoice={(id) => { logEvent('teacher.choice_clicked', { scene: currentSceneRef.current.id, id }); engineRef.current?.choose(id); }}
-          onHide={() => setTeacherVisible(false)}
           onShow={() => setTeacherVisible(true)}
           nextAlwaysAvailable={modelOnlyRef.current && modelNextReady}
           openSheetSignal={modelSheetSignal}
