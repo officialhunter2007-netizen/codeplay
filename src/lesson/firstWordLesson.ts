@@ -1,6 +1,6 @@
 /**
  * مدير مشاهد التحدي الأول (first-word): 18 مشهداً في 10 مراحل.
- * النظام هو من يقرر الانتقال والتحقق والإكمال؛ النموذج يساعد في الأسئلة الحرة والأخطاء غير المعروفة فقط.
+ * النظام هو من يقرر الانتقال والتحقق والإكمال وإتاحة زر التشغيل؛ النموذج يراقب الطالب ويشرح ويتدخل بالكلام والإبراز فقط.
  * وحدة نقية يستعملها الخادم (القرار) والعميل (الأنواع). لا تعتمد على أي عنصر واجهة خاص.
  */
 
@@ -60,10 +60,14 @@ export interface LessonView {
   stageCount: number;
   stageTitle: string;
   taskLabel: string;
+  /** زر التشغيل متاح فقط حين تكون المهمة الحالية تشغيلاً لم يُنجز بعد. */
+  runAllowed: boolean;
   setCode?: string;
   question?: LessonQuestion;
   complete?: boolean;
 }
+
+export type LessonWatchKind = 'edit' | 'idle' | 'run_blocked';
 
 export interface LessonEvent {
   trigger: string;
@@ -72,6 +76,8 @@ export interface LessonEvent {
   answer?: { questionId?: string; optionId?: string };
   /** نص ما كتبه الطالب في خانة السؤال. */
   text?: string;
+  /** سبب المراقبة عند trigger=watch. */
+  watch?: LessonWatchKind;
   /** على الهاتف تكون خانة السؤال خلف زر «وسّع». */
   mobile?: boolean;
 }
@@ -83,7 +89,7 @@ export interface LessonTurn {
   actions: LessonAction[];
   nextReady: boolean;
   /** يُطلب من النموذج صياغة الرد؛ الرسالة الحالية هي البديل عند تعذره. */
-  askModel?: { reason: 'error' | 'question'; task: string };
+  askModel?: { reason: 'error' | 'question' | 'watch'; task: string };
 }
 
 interface Step {
@@ -113,8 +119,9 @@ const STEPS: Record<LessonStepId, Step> = {
   // المشهد 1
   welcome: {
     stage: 1, kind: 'info', next: 'tea', code: HELLO_PROGRAM, taskLabel: 'اقرأ ثم اضغط «التالي».',
+    actions: [{ type: 'highlight_range', range: { line: 5, from: 5, to: 21 } }],
     say: [
-      'أهلاً بك.',
+      'أهلاً بك! أنا المعلم عمرو، وسأكون معك خطوة بخطوة.',
       'لن أفترض أنك تعرف شيئاً عن البرمجة. سنبدأ من الفكرة نفسها.',
       'عندما تفتح تطبيق الآلة الحاسبة وتكتب `2 + 3` ثم تضغط زر المساواة، يعرض التطبيق النتيجة `5`.',
       'كيف عرف التطبيق ماذا يفعل؟',
@@ -122,26 +129,27 @@ const STEPS: Record<LessonStepId, Step> = {
       'هناك ثلاثة مصطلحات ستحتاج إلى معرفتها:',
       '- **البرنامج:** مجموعة تعليمات تجعل الكمبيوتر يؤدي مهمة معينة.\n- **الكود:** التعليمات التي نكتبها لنحدد ما يجب على الكمبيوتر فعله.\n- **لغة البرمجة:** اللغة ذات القواعد التي نستخدمها لكتابة الكود.',
       'سنستخدم في هذا التحدي لغة اسمها `C++`.',
-      'لا تحتاج إلى حفظ هذه التعريفات الآن. ستفهمها أكثر عندما تبدأ بالتجربة.',
+      'في المحرر أمامك برنامج صغير، وقد تبدو رموزه كثيرة. معظمها **هيكل ثابت** يتكرر حول تعليماتنا، فلا تحاول حفظه أو فهمه الآن.',
+      'ما يهمنا هو المكان بين `{` و`return 0;`. هناك نكتب ما نريده من الكمبيوتر، وقد أضأت لك السطر الموجود فيه.',
     ].join('\n\n'),
   },
   // المشهد 2
   tea: {
     stage: 1, kind: 'question', next: 'first_run', taskLabel: 'حلّ اللغز.', skill: 'code-is-instructions',
-    say: 'قبل أن نكتب أي كود، هناك فكرة مهمة يجب أن تفهمها.\n\nالكمبيوتر ينفّذ التعليمات التي نعطيها له، ولا يخمّن الخطوات الناقصة.\n\nلنختبر ذلك.',
-    success: 'صحيح.\n\nلاحظ أمرين:\n\nالأول: يجب أن تكون التعليمات واضحة.\n\nالثاني: يجب أن يكون ترتيبها صحيحاً.\n\nوهذه من أهم أفكار البرمجة: إعطاء الكمبيوتر تعليمات واضحة ومرتبة.',
-    help: ['فكر في الخطوة التي يجب تنفيذها قبل صب الماء.'],
+    say: 'قبل أن نكتب أي كود، هناك فكرة مهمة يجب أن تفهمها.\n\nالكمبيوتر ينفّذ التعليمات واحدة بعد الأخرى بالترتيب، ولا يخمّن ما تقصده.\n\nلنرَ إن كنت تستطيع أن تفكر مثله.',
+    success: 'صحيح، لقد فكرت مثل الكمبيوتر.\n\nلاحظ أمرين:\n\nالأول: التعليمات تُنفَّذ بالترتيب، واحدة بعد الأخرى.\n\nالثاني: قد تلغي تعليمةٌ لاحقة ما فعلته تعليمة سابقة.\n\nلذلك نقرأ البرنامج خطوة خطوة، ولا نقفز إلى النتيجة.',
+    help: ['لا تجمع الأرقام كلها مباشرة. اكتب ما على اللوحة بعد كل خطوة.'],
   },
   // المشهد 3
   first_run: {
     stage: 2, kind: 'run', next: 'which_line', code: HELLO_PROGRAM, taskLabel: 'اضغط «تشغيل».', skill: 'run-program',
-    actions: [{ type: 'spotlight', target: 'run_button' }],
+    actions: [{ type: 'spotlight', target: 'run_button' }, { type: 'highlight_range', range: { line: 5, from: 5, to: 21 } }],
     say: [
       'الآن أمامك أول برنامج.',
       'هذه المساحة التي تحتوي على الكتابة تسمى **محرر الكود**. هنا نكتب التعليمات.',
       'وهذا زر التشغيل. عندما تضغطه، يحاول الكمبيوتر تنفيذ البرنامج.',
       'وهذه مساحة النتيجة. هنا سترى ما ينتجه البرنامج.',
-      'وضعت لك برنامجاً جاهزاً. لا تغيّر أي شيء الآن.',
+      'البرنامج جاهز، وكل ما عليك أن تتذكره أن السطر المضاء هو التعليمة التي سينفذها. لا تغيّر أي شيء الآن.',
       'اضغط زر «تشغيل» وشاهد النتيجة.',
     ].join('\n\n'),
     success: 'ظهرت كلمة `Hello`.\n\nما حدث ببساطة: كانت هناك تعليمات مكتوبة، ضغطت تشغيل، فنفّذ الكمبيوتر التعليمات وأظهر النتيجة.\n\nلقد شغّلت أول برنامج لك.',
@@ -364,9 +372,9 @@ const choices = (...labels: string[]) => labels.map((label, index) => ({ id: 'ab
 const QUESTIONS: Record<string, Question> = {
   tea: {
     id: 'tea', correct: 'b',
-    prompt: 'تريد إعداد كوب شاي. أي مجموعة تعليمات تعطي نتيجة منطقية؟',
-    options: choices('اسكب الماء، ثم اغله، ثم ضع الشاي.', 'اغْلِ الماء، ضع كيس الشاي في الكوب، اسكب الماء، ثم انتظر.', 'اصنع لي شايًا جيدًا.'),
-    why: 'راجع ترتيب الخطوات. هل تستطيع تنفيذ التعليمات بالترتيب الذي اخترته والحصول على كوب شاي؟',
+    prompt: 'روبوت أمامه لوحة فارغة، وينفّذ بالترتيب: (1) اكتب 5. (2) امسح اللوحة واكتب 2. (3) أضف 3 إلى العدد المكتوب. ما الذي على اللوحة في النهاية؟',
+    options: choices('10', '5', '8'),
+    why: 'تتبّع الخطوات واحدة واحدة. ماذا بقي على اللوحة بعد الخطوة الثانية؟',
   },
   which_line: {
     id: 'which_line', correct: 'b', code: HELLO_PROGRAM,
@@ -533,11 +541,14 @@ function outputFeedback(progress: LessonProgress, code: string, lines: string[])
 
 // ---------- الانتقال ----------
 
+export const lessonRunAllowed = (progress: LessonProgress) => STEPS[progress.step].kind === 'run' && !progress.passed;
+
 function view(progress: LessonProgress, extra: Partial<LessonView> = {}): LessonView {
   const step = STEPS[progress.step];
   return {
     progress, stage: step.stage, stageCount: FIRST_WORD_STAGE_COUNT, stageTitle: STAGE_TITLES[step.stage - 1],
     taskLabel: progress.passed ? 'اضغط «التالي».' : step.taskLabel,
+    runAllowed: lessonRunAllowed(progress),
     ...extra,
   };
 }
@@ -589,7 +600,7 @@ function answer(progress: LessonProgress, event: LessonEvent): LessonTurn {
   const failed = { ...progress, fails: progress.fails + 1, mistakes: progress.mistakes + 1 };
   const solution = question.options.find((option) => option.id === question.correct)!.label;
   const reason = progress.step === 'tea'
-    ? 'لأن الماء يُغلى أولاً، ثم يُجهَّز الكوب، ثم يُسكب الماء، وكل خطوة واضحة.'
+    ? 'لأن الخطوة الثانية مسحت العدد 5 وكتبت 2، ثم أضافت الخطوة الثالثة 3.'
     : 'لأنه السطر الذي كُتبت فيه الكلمة التي ظهرت، ومعها أمر العرض `cout`.';
   const message = failed.fails === 1 ? question.why
     : failed.fails === 2 ? (progress.step === 'tea' ? step.help![0] : 'ابحث عن السطر الذي يبدأ بأمر العرض `cout`، وفيه كلمة `Hello`.')
@@ -674,7 +685,10 @@ function ran(progress: LessonProgress, event: LessonEvent): LessonTurn {
     const message = 'لم يتغير الكود بعد. راجع المطلوب، ثم جرّب التعديل.';
     const target = targetLines(progress);
     const wanted = target && target.length > 1 ? `\n\nالمطلوب:\n${block(target.join('\n'))}` : '';
-    return reply(progress, `${message}${wanted}`, { actions: execution.ok ? [] : [{ type: 'annotate_output', message }] });
+    return reply(progress, `${message}${wanted}`, {
+      actions: execution.ok ? [] : [{ type: 'annotate_output', message }],
+      askModel: { reason: 'error', task: step.taskLabel },
+    });
   }
 
   if (execution.ok && meetsGoal(progress, event.code, lines)) {
@@ -685,7 +699,9 @@ function ran(progress: LessonProgress, event: LessonEvent): LessonTurn {
 
   // مشاهد المشاهدة فقط: أي تغيير يُعاد إلى أصله، ولا يُحسب خطأً.
   if (!needsEdit) {
-    return reply(progress, 'لا تغيّر شيئاً في هذه الخطوة. أعدت لك البرنامج كما كان؛ اضغط «تشغيل».', { extra: { setCode: progress.baseCode } });
+    return reply(progress, 'لا تغيّر شيئاً في هذه الخطوة. أعدت لك البرنامج كما كان؛ اضغط «تشغيل».', {
+      extra: { setCode: progress.baseCode }, askModel: { reason: 'error', task: step.taskLabel },
+    });
   }
 
   const failed = { ...progress, fails: progress.fails + 1, mistakes: progress.mistakes + 1 };
@@ -705,14 +721,26 @@ function ran(progress: LessonProgress, event: LessonEvent): LessonTurn {
   }
   return reply(failed, message, {
     emotion: 'empathetic', actions,
-    ...(!execution.ok && !known ? { askModel: { reason: 'error' as const, task: step.taskLabel } } : {}),
+    // النموذج يصوغ الرد حسب ما كتبه الطالب فعلاً. بعد المحاولة الثالثة يبقى الحل الثابت كاملاً.
+    ...(failed.fails < 3 ? { askModel: { reason: 'error' as const, task: step.taskLabel } } : {}),
   });
 }
 
 const HINT_REQUEST = /تلميح|ساعدني|مساعدة|لم أفهم|لا أفهم|ما فهمت|مش فاهم/;
 
+/** مراقبة صامتة: لا تغيّر التقدم أبداً، والنموذج وحده يقرر إن كان الموقف يستحق الكلام. */
+function watch(progress: LessonProgress, event: LessonEvent): LessonTurn {
+  const unchangedEdit = event.watch === 'edit' && event.code.trim() === progress.baseCode.trim();
+  return reply(progress, '', {
+    nextReady: canContinue(progress),
+    ...(unchangedEdit || STEPS[progress.step].kind === 'done' ? {} : { askModel: { reason: 'watch' as const, task: STEPS[progress.step].say } }),
+  });
+}
+
 export function advanceFirstWord(saved: unknown, event: LessonEvent): LessonTurn {
   const progress = readLessonProgress(saved);
+  // المراقبة بلا تقدم محفوظ لا تبدأ الدرس من جديد.
+  if (event.trigger === 'watch') return watch(progress ?? initialLessonProgress(), progress ? event : { ...event, watch: 'edit', code: HELLO_PROGRAM });
   if (!progress) return enter(initialLessonProgress(), 'welcome', event.code);
   const step = STEPS[progress.step];
   if (step.kind === 'done') {
