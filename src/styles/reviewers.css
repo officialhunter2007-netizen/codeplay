@@ -891,3 +891,6 @@
 @media (max-width: 640px) {
   .reviewer-rec-state { display: none; }
 }
+
+/* شريط المدقق عائم: نفسح له فوق ترويسة كل صفحة ليست شاشة درس. */
+body:has(.reviewer-session-bar) :is(.sky, .galaxy) { padding-block-start: 52px; }

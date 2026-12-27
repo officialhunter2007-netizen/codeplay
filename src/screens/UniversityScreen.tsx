@@ -4,6 +4,7 @@ import TrackHeader from '../components/TrackHeader';
 import Emblem3D from '../components/Emblem3D';
 import CircuitTraces from '../components/CircuitTraces';
 import { universities } from '../universities';
+import '../styles/sky-theme.css';
 import '../styles/portal-theme.css';
 
 /** المسار الجامعي: شعارات الجامعات، ثم أقسام الجامعة المختارة. البيانات كلها من universities.ts. */
@@ -13,7 +14,8 @@ export default function UniversityScreen({ onBack }: { onBack: () => void }) {
 
   if (!university) {
     return (
-      <div className="portal campus">
+      <div className="portal campus sky">
+        <div className="sky__stars" aria-hidden="true" />
         <TrackHeader onBack={onBack} />
         <main className="campus__gallery">
           <CircuitTraces />
@@ -34,7 +36,8 @@ export default function UniversityScreen({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="portal campus">
+    <div className="portal campus sky">
+      <div className="sky__stars" aria-hidden="true" />
       <TrackHeader onBack={() => setId(null)} />
       <main>
         <section className="campus__hero">

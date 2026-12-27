@@ -3,6 +3,7 @@ import GraduationCap3D from '../components/GraduationCap3D';
 import CircuitTraces from '../components/CircuitTraces';
 import RamezAvatar from '../components/RamezAvatar';
 import { ArrowLeft } from 'lucide-react';
+import '../styles/sky-theme.css';
 import '../styles/portal-theme.css';
 
 interface HomeScreenProps {
@@ -13,7 +14,8 @@ interface HomeScreenProps {
 /** مفترق الطريقين: كل باب يُري ما خلفه. */
 export default function HomeScreen({ onCodePlay, onUniversity }: HomeScreenProps) {
   return (
-    <div className="portal">
+    <div className="portal sky">
+      <div className="sky__stars" aria-hidden="true" />
       <TrackHeader />
       <main className="portal__main page-shell">
         <div className="portal__intro">

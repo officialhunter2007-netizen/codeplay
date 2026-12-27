@@ -1,67 +1,77 @@
-import { motion } from 'framer-motion';
-import { ArrowLeft, Code2 } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import TrackHeader from '../components/TrackHeader';
 import cppWorldArt from '../assets/cpp-world.jpeg';
 import { ar } from '../i18n/ar';
-import { appConfig } from '../config';
 import curriculum from '../packs/cpp/curriculum/challenges.json';
 import pythonCurriculum from '../packs/python/curriculum/challenges.json';
 import type { WorldId } from '../packs';
 import { calculateChallengeProgress, useProgressStore } from '../store/useProgressStore';
+import '../styles/worlds-theme.css';
 
-/** مسار CodePlay: اختيار العالم. */
+interface World {
+  key: 'cpp' | 'python' | 'js';
+  name: string;
+  description: string;
+  /** سطح الكوكب: أسطر من لغة العالم نفسه. */
+  surface: string;
+  moons: [string, string];
+  id?: WorldId;
+  challenges?: string[];
+}
+
+const worlds: World[] = [
+  { key: 'cpp', id: 'cpp', name: ar.cppWorld, description: ar.cppDescription, challenges: curriculum.map((item) => item.id), moons: ['cout <<', '{ }'], surface: '' },
+  { key: 'python', id: 'python', name: 'عالم Python', description: ar.pythonDescription, challenges: pythonCurriculum.map((item) => item.id), moons: ['print()', 'def'], surface: 'name = input()\nfor i in range(5):\n    print(name)\nif score > 90:\n    win = True\ndef greet(who):\n    return who\nitems = [1, 2, 3]' },
+  { key: 'js', name: 'عالم JavaScript', description: ar.jsDescription, moons: ['=>', 'let'], surface: 'const hero = {};\nbutton.onclick = () => {\n  score += 1;\n};\nconsole.log(score);\nlet map = [];\nawait load();\nexport default app;' },
+];
+
+/** مسار CodePlay: كل لغة كوكب تدخله. */
 export default function CodePlayScreen({ onEnterWorld, onBack }: { onEnterWorld: (world: WorldId) => void; onBack: () => void }) {
   const completions = useProgressStore((state) => state.completions);
-  const journey = calculateChallengeProgress(completions, curriculum.map((challenge) => challenge.id));
-  const completed = journey.completed > 0;
-  const pythonJourney = calculateChallengeProgress(completions, pythonCurriculum.map((challenge) => challenge.id));
 
   return (
-    <div className="home-screen" data-world="cpp">
+    <div className="galaxy">
+      <span className="galaxy__stars" aria-hidden="true" />
       <TrackHeader onBack={onBack} />
-      <main>
-        <section className="worlds-section page-shell" id="worlds">
-          <div className="section-heading"><span>{ar.chooseWorld}</span><h2>مغامرة مختلفة في كل لغة</h2><p>{ar.worldSubtitle}</p></div>
-          <div className="world-cards">
-            <motion.button className="world-card cpp-world-card" onClick={() => onEnterWorld('cpp')} whileHover={{ y: -5 }}>
-              <div className="world-card-top"><span className="world-number">العالم 01</span><span className="world-live"><i />{ar.activeWorld}</span></div>
-              <div className="world-visual cpp-visual">
-                <div className="world-grid" />
-                <span className="cpp-giant" dir="ltr">C++</span>
-                <div className="cpp-art-stage" aria-hidden="true">
-                  <span className="cpp-art-glow" />
-                  <span className="cpp-art-orbit orbit-a" />
-                  <span className="cpp-art-orbit orbit-b" />
-                  <img className="cpp-world-art" src={cppWorldArt} alt="" draggable={false} decoding="async" />
+      <main className="galaxy__main page-shell">
+        <h1>اختر عالمك</h1>
+        <p className="galaxy__lead">{ar.worldSubtitle}</p>
+        <ul className="galaxy__worlds">
+          {worlds.map((world) => {
+            const progress = world.challenges ? calculateChallengeProgress(completions, world.challenges) : null;
+            const open = () => world.id && onEnterWorld(world.id);
+            return (
+              <li key={world.key} className={`planet-card planet-card--${world.key}`}>
+                <div className="planet" onClick={open} aria-hidden="true">
+                  <span className="planet__orbit planet__orbit--back" />
+                  <div className="planet__globe">
+                    {world.key === 'cpp'
+                      ? <img className="planet__art" src={cppWorldArt} alt="" draggable={false} />
+                      : <pre className="planet__surface" dir="ltr">{`${world.surface}\n${world.surface}`}</pre>}
+                  </div>
+                  <span className="planet__orbit planet__orbit--front" />
+                  <span className="planet__moon planet__moon--a" dir="ltr">{world.moons[0]}</span>
+                  <span className="planet__moon planet__moon--b" dir="ltr">{world.moons[1]}</span>
                 </div>
-                <span className="visual-code-tag tag-one" dir="ltr">cout &lt;&lt;</span><span className="visual-code-tag tag-two" dir="ltr">{'{ }'}</span>
-              </div>
-              <div className="world-card-content"><div><h3>{ar.cppWorld}</h3><p>{ar.cppDescription}</p></div><span className="world-arrow"><ArrowLeft size={20} /></span></div>
-              <div className="world-progress-row"><div><span className={completed ? 'is-complete' : ''} /></div><small>{completed ? `${journey.percentage.toLocaleString('ar-EG')}٪ مكتمل` : 'أول تحدٍّ بانتظارك'}</small></div>
-            </motion.button>
-
-            <motion.button className="world-card python-world-card" onClick={() => onEnterWorld('python')} whileHover={{ y: -5 }}>
-              <div className="world-card-top"><span className="world-number">العالم 02</span><span className="world-live"><i />{ar.activeWorld}</span></div>
-              <div className="world-visual future-visual"><span className="language-orb" dir="ltr">Py</span><div className="future-planet" /></div>
-              <div className="world-card-content"><div><h3>عالم Python</h3><p>{ar.pythonDescription}</p></div><span className="world-arrow"><ArrowLeft size={20} /></span></div>
-              <div className="world-progress-row"><div><span className={pythonJourney.completed ? 'is-complete' : ''} /></div><small>{pythonJourney.completed ? `${pythonJourney.percentage.toLocaleString('ar-EG')}٪ مكتمل` : '٤ تحديات عملية بانتظارك'}</small></div>
-            </motion.button>
-
-            <div className="world-card future-world-card js-world-card" aria-disabled="true">
-              <div className="world-card-top"><span className="world-number">العالم 03</span><span className="soon-pill">{ar.comingSoon}</span></div>
-              <div className="world-visual future-visual"><span className="language-orb" dir="ltr">JS</span><div className="future-planet" /></div>
-              <div className="world-card-content"><div><h3>عالم JavaScript</h3><p>{ar.jsDescription}</p></div><Code2 size={23} /></div>
-              <div className="world-card-bottom-note">معلم جديد ومغامرة جديدة</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="how-section page-shell" id="how-it-works">
-          <div><span className="section-mini-title">طريقة {appConfig.name}</span><h2>ثلاث خطوات،<br />وتكتب برنامجك الأول.</h2></div>
-          <div className="how-steps">
-            {[['01', 'اكتب', 'محرر بسيط ومهمة صغيرة، بلا فيديوهات طويلة.'], ['02', 'جرّب', 'شغّل الكود وشاهد نتيجته الحقيقية فوراً.'], ['03', 'اكتشف', 'عمرو يضيء لك الطريق ويحتفل بما صنعت.']].map(([number, title, body]) => <div className="how-step" key={number}><span>{number}</span><div><h3>{title}</h3><p>{body}</p></div></div>)}
-          </div>
-        </section>
+                <h2>{world.name}</h2>
+                <p>{world.description}</p>
+                {progress ? (
+                  <>
+                    <div className="planet-card__progress">
+                      <span role="progressbar" aria-label={`تقدمك في ${world.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percentage}>
+                        <i style={{ inlineSize: `${progress.percentage}%` }} />
+                      </span>
+                      <small>أنجزت {progress.completed} من {world.challenges!.length}</small>
+                    </div>
+                    <button onClick={open}>{progress.completed > 0 ? 'تابع في ' : 'ادخل '}{world.name}<ArrowLeft size={18} aria-hidden="true" /></button>
+                  </>
+                ) : (
+                  <span className="planet-card__soon"><Lock size={16} aria-hidden="true" />{ar.comingSoon}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </main>
     </div>
   );

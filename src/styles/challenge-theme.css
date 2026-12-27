@@ -86,21 +86,21 @@
 }
 
 /*
- * لوحة ألوان المحرر على الهاتف فقط: خلفية أهدأ ميلًا إلى الأزرق الفحمي،
- * ونصّ ورموز أكثر راحة للعين. لا تغيّر هذه القاعدة أي مقاس أو تخطيط.
+ * لوحة ألوان المحرر على الهاتف فقط: أزرق فحمي أدفأ قليلًا، وفصل لطيف
+ * بين أرقام الأسطر والمحرر، ورموز أوضح قليلًا. لا تغيّر هذه القاعدة أي مقاس أو تخطيط.
  */
 @media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
   div.lesson-screen {
-    --editor-bg: #111827;
-    --editor-gutter: #111827;
-    --editor-text: #e5eaf6;
-    --editor-selection: #324b72;
-    --editor-active-line: #1c2940;
-    --code-keyword: #8cb7f5;
-    --code-string: #f5b590;
-    --code-number: #c1e3a5;
-    --code-comment: #8494b2;
-    --code-function: #f7d98a;
-    --code-operator: #cbd3e6;
+    --editor-bg: #131b2c;
+    --editor-gutter: #0f1625;
+    --editor-text: #e7ebf5;
+    --editor-selection: #365074;
+    --editor-active-line: #1e2d45;
+    --code-keyword: #93bdf8;
+    --code-string: #f7b58f;
+    --code-number: #c7e5ae;
+    --code-comment: #8b9bb8;
+    --code-function: #f8dc92;
+    --code-operator: #cfd7e8;
   }
 }
