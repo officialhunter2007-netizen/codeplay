@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { modelProfiles, requestTeacherModel, type ModelRequester } from './modelProfiles';
 import { challengePlanFor } from './challengePlans';
 import { advanceFirstWord, type LessonView, type LessonWatchKind } from '../src/lesson/firstWordLesson';
+import { advanceVariables, type VariablesTurn } from '../src/lesson/variablesLesson';
 
 export interface ModelTeacherAction {
   type: string;
@@ -17,7 +18,70 @@ export interface ModelTeacherTurn {
   fallback?: boolean;
   /** نتيجة مراقبة لا تستدعي أي كلام. */
   silent?: boolean;
-  lesson?: LessonView;
+  lesson?: LessonView | VariablesTurn['lesson'];
+}
+
+/** التحدي الثاني: مدير المشاهد يملك الانتقال والتحقق، والنموذج يشرح فقط. */
+async function driveVariables(body: Record<string, unknown>, requester: ModelRequester): Promise<ModelTeacherTurn> {
+  const state = record(body.state);
+  const rawExecution = state.execution ? record(state.execution) : null;
+  const turn = advanceVariables(body.lesson, {
+    trigger: text(body.trigger, 30) || 'start',
+    code: text(state.code, 50_000),
+    execution: rawExecution ? {
+      ok: rawExecution.ok === true,
+      stdout: text(rawExecution.stdout, 8000),
+      compileOutput: text(rawExecution.compileOutput, 4000),
+      code: text(state.code, 50_000),
+    } : null,
+    ...(body.answer ? { answer: record(body.answer) } : {}),
+    text: text(body.question, 1200),
+    ...(['edit', 'idle', 'run_blocked'].includes(text(body.watch, 20)) ? { watch: text(body.watch, 20) as LessonWatchKind } : {}),
+    mobile: record(state.ui).viewport === 'mobile',
+  });
+  const { askModel, ...result } = turn;
+  const watching = askModel?.reason === 'watch';
+  const silence: ModelTeacherTurn = { message: '', emotion: 'calm', actions: [], silent: true };
+  if (body.trigger === 'watch' && !watching) return silence;
+  if (!askModel) return result;
+  const user = [
+    `<challenge_plan>${challengePlanFor('variables') ?? ''}</challenge_plan>`,
+    `<lesson_context>${JSON.stringify({
+      stage: turn.lesson.stage,
+      stageTitle: turn.lesson.stageTitle,
+      task: askModel.task,
+      reason: askModel.reason,
+      runAllowed: turn.lesson.runAllowed,
+      passed: turn.lesson.progress.passed,
+      ...(watching ? {
+        watch: text(body.watch, 20),
+        editExpected: turn.lesson.progress.passed && turn.nextReady,
+        originalCode: turn.lesson.progress.baseCode,
+        previousCode: text(body.previousCode, 5000),
+      } : {}),
+      studentQuestion: text(body.question, 1200),
+      code: text(state.code, 5000),
+      execution: rawExecution,
+      history: Array.isArray(body.history) ? body.history.slice(-6) : [],
+    })}</lesson_context>`,
+    `<system_message>${turn.message}</system_message>`,
+  ].join('\n');
+  try {
+    const response = await requester(watching ? LESSON_WATCH_PROMPT : LESSON_TUTOR_PROMPT, user, { ...modelProfiles.deepseek, maxTokens: 700, jsonObject: true });
+    const parsed = parseJsonObject(response.text);
+    const message = cleanMessage(text(parsed?.message, 1200));
+    if (watching && (parsed?.speak !== true || !message)) return silence;
+    if (!message) return result;
+    const actions = sanitizeActions(parsed?.actions, state).filter((action) => LESSON_ACTIONS.has(action.type));
+    return {
+      ...(watching ? { emotion: 'encouraging' } : result),
+      message,
+      actions: [...result.actions, ...actions].slice(0, 4),
+      usage: { durationMs: response.durationMs, inputTokens: response.inputTokens, outputTokens: response.outputTokens },
+    };
+  } catch {
+    return watching ? silence : result;
+  }
 }
 
 const EMOTIONS = new Set(['encouraging', 'thinking', 'empathetic', 'proud', 'playful', 'welcome', 'calm']);
@@ -405,6 +469,7 @@ export async function driveModelTeacher(
   const question = text(body.question, 1200).trim();
   const challengeBrief = record(body.challengeBrief);
   if (challengeBrief.id === 'first-word') return driveFirstWord(body, requester);
+  if (challengeBrief.id === 'variables') return driveVariables(body, requester);
   const state = record(body.state);
   const history = Array.isArray(body.history) ? body.history.slice(-14) : [];
   const plan = challengePlanFor(challengeBrief.id);

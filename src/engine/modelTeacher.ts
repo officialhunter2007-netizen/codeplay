@@ -1,5 +1,6 @@
 import { telemetrySessionId } from './telemetry';
 import type { LessonProgress, LessonView, LessonWatchKind } from '../lesson/firstWordLesson';
+import type { VariablesProgress, VariablesTurn } from '../lesson/variablesLesson';
 import type { Challenge, ExecutionResult, Scene } from '../types/scene';
 
 export interface ModelTeacherAction {
@@ -41,7 +42,7 @@ export interface ModelTeacherRequest {
   challengeBrief: Record<string, unknown>;
   state: ModelTeacherState;
   history: ModelTeacherHistoryEntry[];
-  lesson?: LessonProgress | null;
+  lesson?: LessonProgress | VariablesProgress | null;
   answer?: { questionId: string; optionId: string };
 }
 
@@ -53,7 +54,7 @@ export interface ModelTeacherResponse {
   nextReady?: boolean;
   fallback?: boolean;
   silent?: boolean;
-  lesson?: LessonView;
+  lesson?: LessonView | VariablesTurn['lesson'];
 }
 
 function summarizeCheck(condition: unknown, depth = 0): unknown {
@@ -92,7 +93,7 @@ function summarizeCheck(condition: unknown, depth = 0): unknown {
 
 export function buildModelChallengeBrief(challenge: Challenge, starterCode: string, language: string): Record<string, unknown> {
   // التحدي الأول يديره مدير المراحل؛ لا تُرسل المشاهد القديمة المتعارضة معه.
-  if (challenge.id === 'first-word') return { language, id: challenge.id, title: challenge.title };
+  if (challenge.id === 'first-word' || challenge.id === 'variables') return { language, id: challenge.id, title: challenge.title };
   return {
     language,
     id: challenge.id,
