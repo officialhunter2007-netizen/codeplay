@@ -54,6 +54,7 @@ import type { CodeRange, HighlightAnchor, ProgrammingLanguage } from '../types/s
 import type { EditorSelection } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets, findAnchorOffsets, lineColumnToOffset } from '../engine/ranges';
 import { logEvent } from '../engine/telemetry';
+import { TYPING, teacherDiff, typePause, typingScale, type OffsetEdit } from './teacherTyping';
 
 export interface EditorScopeEdit {
   line: number;
@@ -102,6 +103,8 @@ interface CodeEditorProps {
   onSelectionChange?: (selection: EditorSelection) => void;
   onGhostDecision?: (accepted: boolean) => void;
   onPasteNotice?: (count: number) => void;
+  /** المعلم يكتب الآن. finalCode هو الكود بعد انتهائه. */
+  onTeacherTyping?: (active: boolean, finalCode?: string) => void;
   readOnly?: boolean;
 }
 
@@ -407,14 +410,16 @@ function readSelection(view: EditorView): EditorSelection {
 }
 
 const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEditor(
-  { initialCode, language = 'cpp', onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, readOnly = false },
+  { initialCode, language = 'cpp', onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, onTeacherTyping, readOnly = false },
   forwardedRef,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView>();
   const typingGeneration = useRef(0);
-  const callbacksRef = useRef({ onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice });
-  callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice };
+  const callbacksRef = useRef({ onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, onTeacherTyping });
+  callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, onTeacherTyping };
+  /** رقم الكتابة الجارية للمعلم، و0 حين لا يكتب. */
+  const typingLockRef = useRef(0);
   const setTeacherStage = (stage?: 'preparing' | 'editing') => {
     const host = containerRef.current;
     if (!host) return;
@@ -465,6 +470,8 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       lockField,
       ghostField,
       lockedRangeFilter,
+      // أثناء كتابة المعلم لا تتداخل معها ضغطات الطالب.
+      EditorState.changeFilter.of((transaction) => typingLockRef.current === 0 || Boolean(transaction.annotation(teacherEdit))),
       EditorView.domEventHandlers({
         paste(event) {
           const pasted = event.clipboardData?.getData('text/plain') ?? '';
@@ -548,6 +555,80 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /**
+   * يكتب التعديلات أمام الطالب: يضيء الموضع، يمسح حرفاً حرفاً، ثم يكتب حرفاً حرفاً.
+   * المواضع مرتبة تصاعدياً ومحسوبة على الكود الحالي.
+   */
+  const typeEdits = async (view: EditorView, edits: OffsetEdit[], generation: number, leadIn: number) => {
+    const isCurrent = () => generation === typingGeneration.current && viewRef.current === view;
+    const scale = typingScale(edits);
+    const pause = (milliseconds: number) => new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
+    const step = (milliseconds: number) => pause(Math.max(TYPING.minStep, milliseconds * scale));
+    const original = view.state.doc.toString();
+    const finalCode = [...edits].reverse().reduce((code, edit) => code.slice(0, edit.from) + edit.insert + code.slice(edit.to), original);
+    const written: HighlightSpec[] = [];
+    let delta = 0;
+    let firstChange = true;
+    const annotations = () => [teacherEdit.of(true), Transaction.addToHistory.of(firstChange)];
+
+    typingLockRef.current = generation;
+    callbacksRef.current.onTeacherTyping?.(true, finalCode);
+    setTeacherStage('editing');
+    try {
+      for (let editIndex = 0; editIndex < edits.length; editIndex += 1) {
+        if (!isCurrent()) return;
+        const item = edits[editIndex];
+        const from = item.from + delta;
+        const to = item.to + delta;
+        if (from < 0 || to < from || to > view.state.doc.length) return;
+        const effects: StateEffect<unknown>[] = [annotationEffect.of(null), EditorView.scrollIntoView(from, { y: 'center' })];
+        effects.push(highlightEffect.of(to > from ? [{ from, to, style: 'glow' }] : []));
+        view.dispatch({ effects, selection: { anchor: to } });
+        await pause(editIndex === 0 ? leadIn : TYPING.settle);
+
+        for (let position = to; position > from; position -= 1) {
+          if (!isCurrent()) return;
+          view.dispatch({
+            changes: { from: position - 1, to: position, insert: '' },
+            selection: { anchor: position - 1 },
+            annotations: annotations(),
+            scrollIntoView: true,
+          });
+          firstChange = false;
+          await step(TYPING.delete);
+        }
+
+        let position = from;
+        for (const character of Array.from(item.insert)) {
+          if (!isCurrent()) return;
+          view.dispatch({
+            changes: { from: position, insert: character },
+            selection: { anchor: position + character.length },
+            annotations: annotations(),
+            scrollIntoView: true,
+          });
+          firstChange = false;
+          position += character.length;
+          await step(typePause(character));
+        }
+
+        if (position > from) written.push({ from, to: position, style: 'soft' });
+        delta += item.insert.length - (item.to - item.from);
+      }
+      if (!isCurrent()) return;
+      view.dispatch({ effects: highlightEffect.of(written) });
+    } finally {
+      if (typingLockRef.current === generation) {
+        typingLockRef.current = 0;
+        setTeacherStage();
+        callbacksRef.current.onTeacherTyping?.(false);
+      }
+    }
+  };
+
+  const prefersReducedMotion = () => typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   useImperativeHandle(forwardedRef, () => ({
     getCode: () => viewRef.current?.state.doc.toString() ?? '',
     getSelection: () => viewRef.current ? readSelection(viewRef.current) : { line: 1, column: 1, from: 0, to: 0, selectedText: '' },
@@ -556,8 +637,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       if (!view) return;
       const generation = ++typingGeneration.current;
       setTeacherStage();
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (mode === 'instant' || reduceMotion) {
+      if (mode === 'instant' || prefersReducedMotion()) {
         const selection = view.state.selection.main;
         const scrollTop = view.scrollDOM.scrollTop;
         const scrollLeft = view.scrollDOM.scrollLeft;
@@ -571,21 +651,9 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         return;
       }
 
-      view.dispatch({
-        changes: { from: 0, to: view.state.doc.length, insert: '' },
-        annotations: [teacherEdit.of(true), Transaction.addToHistory.of(true)],
-      });
-      for (let index = 0; index < code.length; index += 1) {
-        if (generation !== typingGeneration.current || !viewRef.current) return;
-        view.dispatch({
-          changes: { from: view.state.doc.length, insert: code[index] },
-          selection: { anchor: index + 1 },
-          annotations: [teacherEdit.of(true), Transaction.addToHistory.of(false)],
-          scrollIntoView: true,
-        });
-        const pause = /[.;{}\n]/.test(code[index]) ? 52 : 30;
-        await new Promise((resolve) => setTimeout(resolve, pause));
-      }
+      // يتغير المختلف فقط، وببطء يتابعه الطالب.
+      const edits = teacherDiff(view.state.doc.toString(), code);
+      if (edits.length) await typeEdits(view, edits, generation, 800);
     },
     prepareEdit: (range) => {
       const view = viewRef.current;
@@ -613,50 +681,12 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         return;
       }
       const generation = ++typingGeneration.current;
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTeacherStage(mode === 'instant' || reduceMotion ? undefined : 'editing');
-      if (mode === 'instant' || reduceMotion) {
+      if (mode === 'instant' || prefersReducedMotion()) {
+        setTeacherStage();
         view.dispatch({ changes: { ...offsets, insert: text }, annotations: teacherEdit.of(true) });
         return;
       }
-
-      const isCurrent = () => generation === typingGeneration.current && viewRef.current === view;
-      const pause = (milliseconds: number) => new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
-      view.dispatch({ effects: [
-        highlightEffect.of([{ ...offsets, style: 'glow' }]),
-        annotationEffect.of(null),
-      ] });
-      view.dispatch({ effects: EditorView.scrollIntoView(offsets.from, { y: 'center' }) });
-      await pause(480);
-
-      for (let position = offsets.to; position > offsets.from; position -= 1) {
-        if (!isCurrent()) return;
-        view.dispatch({
-          changes: { from: position - 1, to: position, insert: '' },
-          selection: { anchor: position - 1 },
-          annotations: teacherEdit.of(true),
-          scrollIntoView: true,
-        });
-        await pause(105);
-      }
-      for (let index = 0; index < text.length; index += 1) {
-        if (!isCurrent()) return;
-        const position = offsets.from + index;
-        view.dispatch({
-          changes: { from: position, insert: text[index] },
-          selection: { anchor: position + 1 },
-          annotations: teacherEdit.of(true),
-          scrollIntoView: true,
-        });
-        await pause(/[.;{}\n]/.test(text[index]) ? 165 : 110);
-      }
-      if (!isCurrent()) return;
-      setTeacherStage();
-      view.dispatch({ effects: [highlightEffect.of([{
-        from: offsets.from,
-        to: offsets.from + text.length,
-        style: 'soft',
-      }])] });
+      await typeEdits(view, [{ ...offsets, insert: text }], generation, 480);
     },
     applyEdits: async (edits, mode = 'instant') => {
       const view = viewRef.current;
@@ -683,10 +713,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         }
       }
       const generation = ++typingGeneration.current;
-      const reduceMotion = typeof window !== 'undefined'
-        && typeof window.matchMedia === 'function'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (mode === 'instant' || reduceMotion) {
+      if (mode === 'instant' || prefersReducedMotion()) {
         setTeacherStage();
         view.dispatch({
           changes: resolved.map(({ from, to, insert }) => ({ from, to, insert })),
@@ -700,78 +727,8 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         return;
       }
 
-      setTeacherStage('editing');
-      const isCurrent = () => generation === typingGeneration.current && viewRef.current === view;
-      const pause = (milliseconds: number) => new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
-      let delta = 0;
-      let firstChange = true;
-      for (let editIndex = 0; editIndex < resolved.length; editIndex += 1) {
-        if (!isCurrent()) return;
-        const item = resolved[editIndex];
-        const from = item.from + delta;
-        const to = item.to + delta;
-        const currentLength = view.state.doc.length;
-        if (from < 0 || to < from || to > currentLength) {
-          setTeacherStage();
-          return;
-        }
-        if (view.state.doc.sliceString(from, to) === item.insert) {
-          delta += item.insert.length - (to - from);
-          continue;
-        }
-        const highlightFrom = Math.max(0, Math.min(from, currentLength));
-        const highlightTo = Math.max(highlightFrom, Math.min(to, currentLength));
-        const effects = [EditorView.scrollIntoView(highlightFrom, { y: 'center' })];
-        if (highlightTo > highlightFrom) effects.unshift(highlightEffect.of([{ from: highlightFrom, to: highlightTo, style: 'glow' }]));
-        view.dispatch({ effects });
-        await pause(180);
-        if (!isCurrent()) return;
-
-        const deletePause = item.to - item.from > 24 ? 30 : 42;
-        for (let position = to; position > from; position -= 1) {
-          if (!isCurrent()) return;
-          view.dispatch({
-            changes: { from: position - 1, to: position, insert: '' },
-            selection: { anchor: position - 1 },
-            annotations: [teacherEdit.of(true), Transaction.addToHistory.of(firstChange)],
-            scrollIntoView: true,
-          });
-          firstChange = false;
-          await pause(deletePause);
-        }
-        if (!isCurrent()) return;
-
-        for (let index = 0; index < item.insert.length; index += 1) {
-          if (!isCurrent()) return;
-          const character = item.insert[index];
-          const position = from + index;
-          view.dispatch({
-            changes: { from: position, insert: character },
-            selection: { anchor: position + 1 },
-            annotations: [teacherEdit.of(true), Transaction.addToHistory.of(firstChange)],
-            scrollIntoView: true,
-          });
-          firstChange = false;
-          const typePause = character === '\n'
-            ? 150
-            : /[.;,،؛:{}()]/.test(character)
-              ? 110
-              : /\s/.test(character)
-                ? 45
-                : 48;
-          await pause(typePause);
-        }
-        if (!isCurrent()) return;
-
-        delta += item.insert.length - (to - from);
-        const resultFrom = from;
-        const resultTo = from + item.insert.length;
-        const softEffects = [EditorView.scrollIntoView(resultFrom, { y: 'center' })];
-        if (resultTo > resultFrom) softEffects.unshift(highlightEffect.of([{ from: resultFrom, to: resultTo, style: 'soft' }]));
-        view.dispatch({ effects: softEffects });
-        await pause(editIndex === resolved.length - 1 ? 240 : 220);
-      }
-      if (isCurrent()) setTeacherStage();
+      const changed = resolved.filter((item) => code.slice(item.from, item.to) !== item.insert);
+      if (changed.length) await typeEdits(view, changed, generation, 200);
     },
     insertAt: (line, text) => {
       const view = viewRef.current;

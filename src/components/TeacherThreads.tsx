@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LessonPointer } from '../lesson/firstWordLesson';
 import '../styles/teacher-threads.css';
 
-const STEP_MS = 2600;
+/** مهلة بعد انتهاء الكلام، ثم مدة كل خيط، ثم فاصل قبل التالي. */
+const START_MS = 900;
+const HOLD_MS = 5000;
+const GAP_MS = 900;
+/** انتظار قصير قبل الاستجابة للمؤشر حتى لا يظهر خيط مع كل حركة عابرة. */
+const HOVER_MS = 350;
+const LINGER_MS = 1500;
 /** دون هذا العرض تكون رسالة المعلم في لوح سفلي يغطي الأهداف، فلا نرسم خيوطاً. */
 const MIN_WIDTH = 900;
 
@@ -38,7 +44,11 @@ function measure(pointer: LessonPointer): Thread | null {
   const panel = block?.closest('[data-coach-dock]')?.getBoundingClientRect();
   const to = targetRect(pointer);
   if (!block || !panel || !to || !to.width || !to.height) return null;
-  const from = block.getBoundingClientRect();
+  // حدود النص نفسه لا الفقرة كلها، فيبدأ الخيط ملاصقاً للعبارة.
+  const words = document.createRange();
+  words.selectNodeContents(block);
+  const box = words.getBoundingClientRect();
+  const from = box.width ? box : block.getBoundingClientRect();
   const y = from.top + Math.min(16, from.height / 2);
   // العبارة خارج الجزء الظاهر من الرسالة بعد التمرير.
   if (y < panel.top || y > panel.bottom) return null;
@@ -61,80 +71,146 @@ function measure(pointer: LessonPointer): Thread | null {
 }
 
 /**
- * خيط مضيء من العبارة إلى الجزء الذي تقصده. خيط واحد في كل لحظة حتى لا تتشابك:
- * يتقدم مع ظهور الشرح، ثم يعيد الطالب أي خيط بالمرور على عبارته أو لمسها.
+ * خيط من العبارة إلى الجزء الذي تقصده. خيط واحد في كل لحظة حتى لا تتشابك:
+ * يمر على العبارات مرة واحدة بهدوء بعد انتهاء الكلام ثم يختفي،
+ * ويعيده الطالب بالمرور على العبارة أو لمسها.
  */
-export function TeacherThreads({ pointers, hidden }: { pointers: LessonPointer[]; hidden: boolean }) {
-  const [index, setIndex] = useState(0);
+export function TeacherThreads({ pointers: incoming, hidden }: { pointers: LessonPointer[]; hidden: boolean }) {
+  // المحتوى نفسه لا يعيد العرض من أوله.
+  const key = JSON.stringify(incoming);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pointers = useMemo(() => incoming, [key]);
+  const [auto, setAuto] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const [thread, setThread] = useState<Thread | null>(null);
-  const shownAt = useRef(0);
+  const [thread, setThread] = useState<(Thread & { id: number }) | null>(null);
+  const [visible, setVisible] = useState(false);
+  const shown = useRef(0);
+  const active = hidden ? null : picked ?? auto;
 
   useEffect(() => {
-    setIndex(0);
+    shown.current = 0;
+    setAuto(null);
     setPicked(null);
+    setVisible(false);
     setThread(null);
-    shownAt.current = 0;
   }, [pointers]);
 
-  const active = picked ?? index;
-
+  // العرض التلقائي: كل عبارة مرة واحدة.
   useEffect(() => {
-    if (hidden || pointers.length === 0) {
-      setThread(null);
+    if (hidden || picked !== null) {
+      setAuto(null);
+      return;
+    }
+    let timer = 0;
+    const next = (delay: number) => {
+      timer = window.setTimeout(() => {
+        const index = shown.current;
+        const pointer = pointers[index];
+        if (!pointer) return;
+        if (!blockFor(pointer.phrase)) {
+          next(GAP_MS);
+          return;
+        }
+        setAuto(index);
+        timer = window.setTimeout(() => {
+          setAuto(null);
+          shown.current = index + 1;
+          next(GAP_MS);
+        }, HOLD_MS);
+      }, delay);
+    };
+    next(START_MS);
+    return () => window.clearTimeout(timer);
+  }, [pointers, hidden, picked]);
+
+  // متابعة موضع الخيط الحالي. عند الاختفاء يبقى شكله حتى يكتمل التلاشي.
+  useEffect(() => {
+    const current = active === null ? undefined : pointers[active];
+    if (active === null || !current) {
+      setVisible(false);
       return;
     }
     let frame = 0;
+    let lostAt = 0;
+    let drawn = false;
     const tick = (now: number) => {
-      const current = pointers[active];
-      const next = current ? measure(current) : null;
-      setThread((previous) => (previous?.path === next?.path && previous?.frame.width === next?.frame.width ? previous : next));
-      if (next && !shownAt.current) shownAt.current = now;
-      // لا ننتقل قبل أن تظهر العبارة التالية فعلاً.
-      const following = pointers[index + 1];
-      if (picked === null && following && shownAt.current && now - shownAt.current >= STEP_MS && blockFor(following.phrase)) {
-        shownAt.current = 0;
-        setIndex(index + 1);
+      const next = measure(current);
+      if (next) {
+        lostAt = 0;
+        setThread((previous) => (previous?.id === active && previous.path === next.path && previous.frame.width === next.frame.width
+          ? previous : { ...next, id: active }));
+        // الظهور بعد رسم الإطار الأول حتى يعمل التدرّج.
+        if (drawn) setVisible(true);
+        drawn = true;
+      } else {
+        // تعذّر قياس عابر لا يخفي الخيط حتى لا يومض.
+        lostAt ||= now;
+        if (now - lostAt > 400) setVisible(false);
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [pointers, hidden, active, index, picked]);
+  }, [pointers, active]);
 
   useEffect(() => {
     if (pointers.length === 0) return;
-    const pick = (event: Event) => {
+    let intent = 0;
+    let linger = 0;
+    const find = (event: Event) => {
       const block = (event.target as Element | null)?.closest?.('[data-coach-dock] .teacher-message :is(p, li)');
-      const found = block ? pointers.findIndex((pointer) => block.textContent?.includes(pointer.phrase)) : -1;
-      if (found >= 0) setPicked(found);
+      return block ? pointers.findIndex((pointer) => block.textContent?.includes(pointer.phrase)) : -1;
     };
-    document.addEventListener('pointerover', pick);
-    document.addEventListener('click', pick);
+    const release = (delay: number) => {
+      window.clearTimeout(linger);
+      linger = window.setTimeout(() => setPicked(null), delay);
+    };
+    const over = (event: Event) => {
+      const found = find(event);
+      window.clearTimeout(intent);
+      if (found < 0) return;
+      window.clearTimeout(linger);
+      intent = window.setTimeout(() => setPicked(found), HOVER_MS);
+    };
+    const out = (event: Event) => {
+      if (find(event) < 0) return;
+      window.clearTimeout(intent);
+      release(LINGER_MS);
+    };
+    const click = (event: Event) => {
+      const found = find(event);
+      if (found < 0) return;
+      window.clearTimeout(intent);
+      setPicked(found);
+      release(HOLD_MS);
+    };
+    document.addEventListener('pointerover', over);
+    document.addEventListener('pointerout', out);
+    document.addEventListener('click', click);
     return () => {
-      document.removeEventListener('pointerover', pick);
-      document.removeEventListener('click', pick);
+      window.clearTimeout(intent);
+      window.clearTimeout(linger);
+      document.removeEventListener('pointerover', over);
+      document.removeEventListener('pointerout', out);
+      document.removeEventListener('click', click);
     };
   }, [pointers]);
 
   // تعليم العبارة التي يخرج منها الخيط.
   useEffect(() => {
-    const block = thread && pointers[active] ? blockFor(pointers[active].phrase) : undefined;
+    const block = visible && active !== null && pointers[active] ? blockFor(pointers[active].phrase) : undefined;
     block?.setAttribute('data-thread-source', 'true');
     return () => block?.removeAttribute('data-thread-source');
-  }, [thread, pointers, active]);
+  }, [visible, pointers, active]);
 
   if (!thread) return null;
   return (
-    <svg className="teacher-threads" aria-hidden="true">
+    <svg className={`teacher-threads${visible ? ' is-visible' : ''}`} aria-hidden="true">
       {/* المفتاح يعيد رسم الخيط عند الانتقال إلى عبارة جديدة. */}
-      <g key={active}>
+      <g key={thread.id}>
         <rect className="teacher-thread-frame" {...thread.frame} rx="10" />
-        <path className="teacher-thread-glow" d={thread.path} pathLength={1} />
         <path className="teacher-thread-line" d={thread.path} pathLength={1} />
-        <path className="teacher-thread-spark" d={thread.path} pathLength={1} />
-        <circle className="teacher-thread-ring" cx={thread.end.x} cy={thread.end.y} r="5" />
-        <circle className="teacher-thread-dot" cx={thread.end.x} cy={thread.end.y} r="4" />
+        <circle className="teacher-thread-dot" cx={thread.end.x} cy={thread.end.y} r="3" />
       </g>
     </svg>
   );

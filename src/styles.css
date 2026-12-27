@@ -1023,21 +1023,14 @@ mark.diff-same { color: inherit; background: transparent; }
 .cm-teacher-insertion-point.cm-teacher-soft { border-inline-start-color: var(--info); box-shadow: var(--legacy-shadow-047); }
 .cm-teacher-insertion-point.cm-teacher-error { border-inline-start-color: var(--danger); box-shadow: var(--legacy-shadow-048); }
 .code-editor-host { position: relative; }
-.code-editor-host[data-teacher-stage] .cm-editor { animation: teacher-editor-frame 1.35s ease-in-out infinite; }
-.code-editor-host[data-teacher-stage]::after { position: absolute; z-index: var(--z-sheet); bottom: 14px; left: 14px; max-width: calc(100% - 28px); padding: 8px 13px; border: 1px solid color-mix(in srgb, var(--info) 70%, transparent); border-radius: var(--legacy-radius-006); color: var(--editor-text); background: color-mix(in srgb, var(--editor-gutter) 88%, transparent); box-shadow: var(--shadow-lg); backdrop-filter: blur(12px); direction: rtl; font: 600 var(--font-xs)/1.5 var(--font-ui); white-space: nowrap; pointer-events: none; animation: teacher-stage-arrive .24s ease-out both, teacher-stage-badge 1.35s ease-in-out infinite; }
-.code-editor-host[data-teacher-stage='preparing']::after { content: 'عمرو يتدخل الآن — يجهّز موضع الإصلاح…'; }
-.code-editor-host[data-teacher-stage='editing']::after { content: 'عمرو يتدخل الآن — يكتب الإصلاح حرفاً حرفاً…'; border-color: color-mix(in srgb, var(--highlight) 72%, transparent); }
-.code-editor-host[data-teacher-stage]::before { content: ''; position: absolute; z-index: var(--z-coach-menu); top: 0; bottom: 0; left: 0; width: 32%; border-inline-end: 1px solid color-mix(in srgb, var(--highlight) 58%, transparent); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--info) 8%, transparent), color-mix(in srgb, var(--highlight) 22%, transparent), color-mix(in srgb, var(--info) 8%, transparent), transparent); box-shadow: var(--shadow-md); pointer-events: none; animation: teacher-editor-scan 1.25s linear infinite; }
-.code-editor-host[data-teacher-stage='editing']::before { animation-duration: .85s; }
-.code-editor-host[data-teacher-stage] .cm-teacher-glow { animation: teacher-editor-target .85s ease-in-out infinite; }
-.code-editor-host[data-teacher-stage='editing'] .cm-teacher-glow { background: color-mix(in srgb, var(--info) 24%, transparent); box-shadow: var(--shadow-md); }
-@keyframes teacher-stage-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes teacher-stage-badge { 0%, 100% { box-shadow: var(--shadow-md); } 50% { box-shadow: var(--shadow-md); } }
-@keyframes teacher-editor-frame { 0%, 100% { box-shadow: var(--shadow-md); } 50% { box-shadow: var(--shadow-md); } }
-@keyframes teacher-editor-scan { 0% { transform: translateX(-110%); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(420%); opacity: 0; } }
-@keyframes teacher-editor-target { 0%, 100% { background: color-mix(in srgb, var(--highlight) 18%, transparent); box-shadow: var(--shadow-md); } 50% { background: color-mix(in srgb, var(--highlight) 34%, transparent); box-shadow: var(--shadow-md); } }
+/* إشارة هادئة أثناء تعديل المعلم: شارة صغيرة وإضاءة ثابتة، دون وميض أو مسح ضوئي. */
+.code-editor-host[data-teacher-stage]::after { position: absolute; z-index: var(--z-sheet); bottom: 14px; left: 14px; max-width: calc(100% - 28px); padding: 8px 13px; border: 1px solid color-mix(in srgb, var(--info) 70%, transparent); border-radius: var(--legacy-radius-006); color: var(--editor-text); background: color-mix(in srgb, var(--editor-gutter) 88%, transparent); box-shadow: var(--shadow-lg); direction: rtl; font: 500 var(--font-xs)/1.5 var(--font-ui); white-space: nowrap; pointer-events: none; animation: teacher-stage-arrive .8s ease both; }
+.code-editor-host[data-teacher-stage='preparing']::after { content: 'عمرو يجهّز موضع التعديل…'; }
+.code-editor-host[data-teacher-stage='editing']::after { content: 'عمرو يكتب الآن، تابِع معه'; border-color: color-mix(in srgb, var(--highlight) 55%, transparent); }
+.code-editor-host[data-teacher-stage] .cm-teacher-glow { background: color-mix(in srgb, var(--highlight) 18%, transparent); }
+@keyframes teacher-stage-arrive { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 640px) { .code-editor-host[data-teacher-stage]::after { bottom: 10px; left: 10px; max-width: calc(100% - 20px); font-size: var(--legacy-font-018); } }
-@media (prefers-reduced-motion: reduce) { .code-editor-host[data-teacher-stage] .cm-editor, .code-editor-host[data-teacher-stage]::before, .code-editor-host[data-teacher-stage]::after, .code-editor-host[data-teacher-stage] .cm-teacher-glow { animation: none; } .code-editor-host[data-teacher-stage]::before { opacity: .35; transform: translateX(155%); } }
+@media (prefers-reduced-motion: reduce) { .code-editor-host[data-teacher-stage]::after { animation: none; } }
 .spotlight-overlay.is-explain { z-index: var(--legacy-z-007); }
 .spotlight-overlay.is-explain [data-spotlight-coach-window] { filter: drop-shadow(0 0 0.75rem var(--highlight)); }
 }

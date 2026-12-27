@@ -54,8 +54,7 @@ import { driveModelTeacher, buildModelChallengeBrief, type ModelTeacherAction, t
 import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
 import { TeacherThreads } from '../components/TeacherThreads';
-import { CodeChangeCue, changedLines, CHANGE_SETTLE_MS, CHANGE_WARNING_MS, type CodeChange } from '../components/CodeChangeCue';
-import { FIRST_WORD_STAGE_COUNT, lessonPointers as pointersFor, lessonRunAllowed, type LessonPointer, type LessonProgress, type LessonWatchKind } from '../lesson/firstWordLesson';
+import { FIRST_WORD_STAGE_COUNT, lessonPointers as pointersFor, lessonRunAllowed, type LessonPointer, type LessonProgress } from '../lesson/firstWordLesson';
 import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
 import { bugBanks, questionBanks } from '../packs/cpp/curriculum/checks';
@@ -482,23 +481,23 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const isCppFirstWord = activeChallenge.id === 'first-word';
   const isFirstWordChallenge = isCppFirstWord || activeChallenge.id === 'python-first-word';
   const lessonRef = useRef<LessonProgress | null>(null);
-  // مراقبة المعلم للطالب في التحدي الأول.
-  const watchRef = useRef<(kind: LessonWatchKind) => void>(() => undefined);
-  const editWatchTimerRef = useRef<number>();
-  const idleWatchTimerRef = useRef<number>();
-  const watchSeqRef = useRef(0);
-  const watchStateRef = useRef({ step: '', calls: 0, idleDone: false, code: '' });
+  // المعلم لا يراقب الكتابة ولا السكون: يرد فقط على ما يطلبه الطالب، ومنه محاولة تشغيل مقفلة.
+  const runBlockedRef = useRef<() => void>(() => undefined);
+  const blockedCallsRef = useRef({ step: '', calls: 0 });
   const modelBusyRef = useRef(false);
   /** رسالة التدخل لا تقفل المحرر أثناء ظهورها، حتى لا تضيع ضغطات الطالب. */
   const watchMessageRef = useRef('');
   const [lessonTaskLabel, setLessonTaskLabel] = useState('');
   const [lessonPointers, setLessonPointers] = useState<LessonPointer[]>([]);
-  const [codeChange, setCodeChange] = useState<CodeChange | null>(null);
-  useEffect(() => {
-    if (codeChange?.phase !== 'after') return;
-    const timer = window.setTimeout(() => setCodeChange(null), CHANGE_SETTLE_MS);
-    return () => window.clearTimeout(timer);
-  }, [codeChange]);
+  // أثناء كتابة المعلم: التشغيل وإعادة الضبط يتوقفان، والحفظ يأخذ الكود النهائي.
+  const [teacherTyping, setTeacherTyping] = useState(false);
+  const teacherTypingRef = useRef(false);
+  const typingTargetRef = useRef<string | null>(null);
+  const handleTeacherTyping = useCallback((active: boolean, finalCode?: string) => {
+    teacherTypingRef.current = active;
+    typingTargetRef.current = active ? finalCode ?? null : null;
+    setTeacherTyping(active);
+  }, []);
   const savedSession = useProgressStore((state) => state.session);
   const savedSessions = useProgressStore((state) => state.sessions);
   const [hydrated, setHydrated] = useState(() => useProgressStore.persist.hasHydrated());
@@ -1157,7 +1156,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const ghost = ghostRef.current;
     if (!ghost) return;
     if (accepted) {
-      void mutationQueueRef.current?.run(() => editorRef.current?.editRange(ghost.range, ghost.text));
+      void mutationQueueRef.current?.run(() => editorRef.current?.editRange(ghost.range, ghost.text, 'typewriter'));
       setNotice('طُبّق الإصلاح. يمكنك التراجع بفعل «إلغاء» في المحرر.');
       useProgressStore.getState().recordLearningEvent('ghost_accepted', { error: ghost.errorId ?? 'teacher' });
     } else {
@@ -1809,6 +1808,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   async function runCode(autoInput?: string, skipPrediction = false, automatic = false): Promise<void> {
+    if (teacherTypingRef.current) return;
     if (runningRef.current) {
       if (!automatic) return;
       const deadline = Date.now() + 30_000;
@@ -2138,7 +2138,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       if (!content) return;
       if (snapshot.code !== codeRef.current) return;
       if (demoBackupRef.current === null) demoBackupRef.current = codeRef.current;
-      const mode = action.mode === 'typewriter' ? 'typewriter' : 'instant';
+      const mode = 'typewriter';
       setNotice('عمرو يعرض مثالاً؛ كودك السابق محفوظ.');
       await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(content, mode));
       logEvent('teacher.demo', { action: 'write_code', length: content.length, mode });
@@ -2146,14 +2146,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       if (snapshot.code !== codeRef.current) return;
       if (demoBackupRef.current === null) demoBackupRef.current = codeRef.current;
       setNotice('أفرغ عمرو المحرر للمثال؛ كودك السابق محفوظ.');
-      await mutationQueueRef.current?.run(async () => editorRef.current?.setCode('', 'instant'));
+      await mutationQueueRef.current?.run(async () => editorRef.current?.setCode('', 'typewriter'));
       logEvent('teacher.demo', { action: 'clear_code' });
     } else if (action.type === 'restore_code') {
       const backup = demoBackupRef.current;
       if (backup === null) return;
       keepOutputOnTeacherEditRef.current = true;
       try {
-        await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(backup, 'instant'));
+        await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(backup, 'typewriter'));
       } finally {
         keepOutputOnTeacherEditRef.current = false;
       }
@@ -2292,40 +2292,29 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     };
   }
 
-  function armIdleWatch(): void {
-    window.clearTimeout(idleWatchTimerRef.current);
-    idleWatchTimerRef.current = window.setTimeout(() => watchRef.current('idle'), 45_000);
-  }
-
-  async function watchStudent(kind: LessonWatchKind): Promise<void> {
+  async function answerBlockedRun(): Promise<void> {
     const lesson = lessonRef.current;
     if (!isCppFirstWord || !modelOnlyRef.current || !lesson || document.hidden) return;
-    if (modelBusyRef.current || runningRef.current || quickCheck || pendingModelCard) return;
-    const seen = watchStateRef.current;
-    if (seen.step !== lesson.step) Object.assign(seen, { step: lesson.step, calls: 0, idleDone: false, code: lesson.baseCode });
+    if (modelBusyRef.current || runningRef.current || teacherTypingRef.current || quickCheck || pendingModelCard) return;
+    const seen = blockedCallsRef.current;
+    if (seen.step !== lesson.step) Object.assign(seen, { step: lesson.step, calls: 0 });
     // حد أعلى لكل مشهد يضبط كلفة النموذج.
-    if (seen.calls >= 8) return;
-    if (kind === 'edit' && codeRef.current === seen.code) return;
-    if (kind === 'idle' && (seen.idleDone || lesson.passed)) return;
-    if (kind === 'idle') seen.idleDone = true;
-    const previousCode = seen.code;
-    const sentCode = codeRef.current;
-    seen.code = sentCode;
+    if (seen.calls >= 3) return;
     seen.calls += 1;
-    const seq = ++watchSeqRef.current;
+    const sentCode = codeRef.current;
     const turnId = modelTurnGenerationRef.current;
     const response = await driveModelTeacher({
       trigger: 'watch',
-      watch: kind,
-      previousCode,
+      watch: 'run_blocked',
+      previousCode: lesson.baseCode,
       challengeBrief: buildModelChallengeBrief(activeChallenge, activeChallenge.starterCode, worldId),
       state: buildModelState(modelTourStepRef.current),
       history: modelHistoryRef.current.slice(-14),
       lesson,
     });
     // رد قديم: غيّر الطالب الكود أو بدأ دوراً آخر أثناء الانتظار.
-    if (response.silent || response.fallback || seq !== watchSeqRef.current
-      || turnId !== modelTurnGenerationRef.current || codeRef.current !== sentCode || runningRef.current) return;
+    if (response.silent || response.fallback || turnId !== modelTurnGenerationRef.current
+      || codeRef.current !== sentCode || runningRef.current) return;
     const emotion = (['encouraging', 'thinking', 'empathetic', 'proud', 'playful', 'welcome', 'calm'].includes(response.emotion) ? response.emotion : 'encouraging') as Emotion;
     modelHistoryRef.current = [...modelHistoryRef.current, { role: 'teacher' as const, text: response.message }].slice(-14);
     watchMessageRef.current = response.message;
@@ -2339,7 +2328,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       await applyDirectorAction(action as unknown as DirectorAction, actionSnapshot, modelActions).catch(() => undefined);
     }
   }
-  watchRef.current = (kind) => { void watchStudent(kind).catch(() => undefined); };
+  runBlockedRef.current = () => { void answerBlockedRun().catch(() => undefined); };
 
   async function runModelTurn(trigger: 'start' | 'run' | 'question' | 'hint' | 'help' | 'next' | 'answer' | 'consent' | 'decline', options?: { question?: string; execution?: ExecutionResult; answer?: { questionId: string; optionId: string } }): Promise<void> {
     if (!modelOnlyRef.current) return;
@@ -2353,8 +2342,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setChatBusy(true);
     modelBusyRef.current = true;
     watchMessageRef.current = '';
-    window.clearTimeout(editWatchTimerRef.current);
-    window.clearTimeout(idleWatchTimerRef.current);
     modelNextReadyRef.current = false;
     setModelNextReady(false);
     let tourStep = modelTourStepRef.current;
@@ -2376,14 +2363,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       ...(isCppFirstWord ? { lesson: lessonRef.current, ...(options?.answer ? { answer: options.answer } : {}) } : {}),
     });
     if (turnId !== modelTurnGenerationRef.current) return;
-    setChatBusy(false);
     const lesson = response.lesson;
     if (lesson) {
       lessonRef.current = lesson.progress;
       runUnlockedRef.current = lesson.runAllowed;
       setRunUnlocked(lesson.runAllowed);
       setLessonTaskLabel(lesson.taskLabel);
-      setLessonPointers(lesson.pointers ?? []);
       stageRef.current = lesson.stage;
       setStage(lesson.stage);
       setSceneTitle(lesson.stageTitle);
@@ -2397,26 +2382,21 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         // ناتج المرحلة السابقة لا يخص الكود الجديد.
         setResult(null);
         resultRef.current = null;
-        // لا نبدّل الكود فجأة: ننبّه أولاً، ثم نبدّل، ثم نضيء الجديد.
-        const diff = trigger !== 'start' && codeRef.current !== nextCode ? changedLines(codeRef.current, nextCode) : null;
-        if (diff) {
-          setCodeChange({ phase: 'before', ...diff.before });
-          await new Promise((resolve) => window.setTimeout(resolve, CHANGE_WARNING_MS));
-        }
+        // يكتب عمرو التغيير أمام الطالب حرفاً حرفاً، ثم تظهر رسالته. أول تحميل يكون فورياً.
         // التقدم انتقل فعلاً، فيُطبَّق الكود حتى لو بدأ دور أحدث أثناء الانتظار.
-        await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(nextCode, 'instant'));
-        setCodeChange(diff ? { phase: 'after', ...diff.after } : null);
+        await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(nextCode, trigger === 'start' ? 'instant' : 'typewriter'));
         if (turnId !== modelTurnGenerationRef.current) return;
       }
     }
+    setChatBusy(false);
     modelBusyRef.current = false;
-    armIdleWatch();
     const emotion = (['encouraging', 'thinking', 'empathetic', 'proud', 'playful', 'welcome', 'calm'].includes(response.emotion) ? response.emotion : 'encouraging') as Emotion;
     modelHistoryRef.current = [...modelHistoryRef.current, { role: 'teacher' as const, text: response.message }].slice(-14);
     modelTurnCountRef.current += 1;
     messageRef.current = response.message;
     emotionRef.current = emotion;
     setMessage(response.message, emotion, 'diagnostic');
+    if (lesson) setLessonPointers(lesson.pointers ?? []);
     // انقطاع الاتصال لا يُسقط زر «التالي» المتاح في درس المراحل.
     const nextReady = response.nextReady === true || (response.fallback === true && isCppFirstWord && wasNextReady);
     modelNextReadyRef.current = nextReady;
@@ -3086,8 +3066,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (typingTimerRef.current !== undefined) window.clearTimeout(typingTimerRef.current);
     if (sessionSaveTimerRef.current !== undefined) window.clearTimeout(sessionSaveTimerRef.current);
     if (earlyRunTimerRef.current !== undefined) window.clearTimeout(earlyRunTimerRef.current);
-    window.clearTimeout(editWatchTimerRef.current);
-    window.clearTimeout(idleWatchTimerRef.current);
   }, []);
 
   const persistSessionNow = useCallback((nextCode = codeRef.current) => {
@@ -3100,7 +3078,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       challengeId: activeChallenge.id,
       sceneId: modelOnlyRef.current ? 'model' : scene.id,
       stepIndex: progress,
-      code: nextCode,
+      code: typingTargetRef.current ?? nextCode,
       message: messageRef.current,
       emotion: emotionRef.current,
       ...(modelOnlyRef.current ? {
@@ -3200,10 +3178,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     engineRef.current?.notifyEdit();
     observerRef.current?.recordEdit(change ?? { inserted: 1, deleted: 0 });
     lastActivityRef.current = Date.now();
-    // ننتظر توقف الطالب عن الكتابة قبل أن ينظر المعلم.
-    window.clearTimeout(editWatchTimerRef.current);
-    editWatchTimerRef.current = window.setTimeout(() => watchRef.current('edit'), 3_500);
-    armIdleWatch();
     setStudentTyping(true);
     if (typingTimerRef.current) window.clearTimeout(typingTimerRef.current);
     typingTimerRef.current = window.setTimeout(() => setStudentTyping(false), 900);
@@ -3240,7 +3214,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
   const handleRunShortcut = useCallback(() => {
     if (isFirstWordChallenge && !runUnlockedRef.current) {
-      watchRef.current('run_blocked');
+      runBlockedRef.current();
       return;
     }
     void runCode();
@@ -3260,7 +3234,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const handleInteractiveSubmit = () => submitInteractiveValue(interactiveInputRef.current);
 
   const resetCode = async () => {
-    if (runningRef.current || lessonActionsLockedNow()) return;
+    if (runningRef.current || teacherTypingRef.current || lessonActionsLockedNow()) return;
     await editorRef.current?.setCode(lessonRef.current?.baseCode ?? activeChallenge.starterCode, 'instant');
     editorRef.current?.unlockRanges();
     editorRef.current?.unblur();
@@ -3550,9 +3524,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           <header className="editor-header">
             <div className="file-tab" dir="ltr"><span className="cpp-file-icon">{world.languageLabel}</span><span>{world.fileName}</span><i /></div>
             <div className="editor-actions">
-              <button className="reset-code-button" onClick={() => void resetCode()} disabled={running || lessonActionsLocked} title={ar.reset}><RotateCcw size={16} /><span>{ar.reset}</span></button>
+              <button className="reset-code-button" onClick={() => void resetCode()} disabled={running || teacherTyping || lessonActionsLocked} title={ar.reset}><RotateCcw size={16} /><span>{ar.reset}</span></button>
               <button className="reveal-code-button" onClick={() => { editorRef.current?.unblur(); setOutputBlurred(false); }} disabled={lessonActionsLocked} title={ar.showCode} aria-label={ar.showCode}><Eye size={17} /></button>
-              <button className="run-button" data-spotlight="run_button" onClick={() => void runCode()} disabled={running || (isFirstWordChallenge && !runUnlocked)} title={isFirstWordChallenge && !runUnlocked ? ar.runWaitingForTeacher : ar.run}>
+              <button className="run-button" data-spotlight="run_button" onClick={() => void runCode()} disabled={running || teacherTyping || (isFirstWordChallenge && !runUnlocked)} title={isFirstWordChallenge && !runUnlocked ? ar.runWaitingForTeacher : ar.run}>
                 {running ? <LoaderCircle className="spin" size={18} /> : <Play size={17} fill="currentColor" />}
                 <span>{running ? ar.running : ar.run}</span>
                 <kbd dir="ltr">⌘ ↵</kbd>
@@ -3573,6 +3547,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
               onGhostDecision={applyGhostDecision}
               onRun={handleRunShortcut}
               onPasteNotice={(count) => setMessage(`لصقت نصاً فيه ${count === 1 ? 'حرفاً غير مرئياً' : 'أحرفاً غير مرئية'}. راجع موضعها قبل التشغيل.`, 'thinking', 'diagnostic', 'local_template')}
+              onTeacherTyping={handleTeacherTyping}
               readOnly={!editorEditable || lessonActionsLocked}
             />
           </div>
@@ -3622,6 +3597,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           forceExpanded={Boolean(interaction) && teacherExpanded}
           forceCompact={keyboardOpen}
           studentTyping={studentTyping}
+          teacherTyping={teacherTyping}
           taskLabel={taskLabel}
           sceneKey={sceneVersion}
           interaction={interaction}
@@ -3642,8 +3618,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         />
       </main>
 
-      <CodeChangeCue change={codeChange} />
-      <TeacherThreads pointers={lessonPointers} hidden={!teacherVisible || Boolean(quickCheck) || modelIntervention || studentTyping} />
+      <TeacherThreads pointers={lessonPointers} hidden={!teacherVisible || Boolean(quickCheck) || modelIntervention || studentTyping || teacherReading || teacherTyping || chatBusy} />
       <SpotlightOverlay target={spotlight} mode={actionMode ? 'act' : 'explain'} />
       <AnimatePresence>
         {quickCheck && (

@@ -31,6 +31,8 @@ export interface TeacherLayerProps {
   sceneKey: string | number;
   historyKey?: string;
   studentTyping?: boolean;
+  /** عمرو يكتب في المحرر: تنزل الورقة الموسّعة حتى يُرى ما يكتب. */
+  teacherTyping?: boolean;
   interaction?: ReactNode;
   interactionNeedsEditor?: boolean;
   chat?: ReactNode;
@@ -68,6 +70,7 @@ function TeacherLayer({
   sceneKey,
   historyKey = 'first-word',
   studentTyping = false,
+  teacherTyping = false,
   interaction,
   interactionNeedsEditor = false,
   chat,
@@ -228,6 +231,10 @@ function TeacherLayer({
   }, [openSheetSignal, compact, forceCompact]);
 
   useEffect(() => {
+    if (teacherTyping) setSheet((current) => current === 'expanded' ? 'peek' : current);
+  }, [teacherTyping]);
+
+  useEffect(() => {
     if (sheet !== 'expanded') return;
     window.history.pushState({ ...(window.history.state ?? {}), coachSheet: true }, '');
     const onPopState = () => setSheet('peek');
@@ -381,6 +388,7 @@ function sameTeacherProps(previous: TeacherLayerProps, next: TeacherLayerProps):
     && previous.sceneKey === next.sceneKey
     && previous.historyKey === next.historyKey
     && previous.studentTyping === next.studentTyping
+    && previous.teacherTyping === next.teacherTyping
     && previous.interaction === next.interaction
     && previous.interactionNeedsEditor === next.interactionNeedsEditor
     && previous.chat === next.chat
