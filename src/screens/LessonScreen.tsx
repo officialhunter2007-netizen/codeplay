@@ -54,6 +54,7 @@ import { driveModelTeacher, buildModelChallengeBrief, type ModelTeacherAction, t
 import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
 import { TeacherThreads } from '../components/TeacherThreads';
+import { CodeChangeCue, changedLines, CHANGE_SETTLE_MS, CHANGE_WARNING_MS, type CodeChange } from '../components/CodeChangeCue';
 import { FIRST_WORD_STAGE_COUNT, lessonPointers as pointersFor, lessonRunAllowed, type LessonPointer, type LessonProgress, type LessonWatchKind } from '../lesson/firstWordLesson';
 import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
@@ -492,6 +493,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const watchMessageRef = useRef('');
   const [lessonTaskLabel, setLessonTaskLabel] = useState('');
   const [lessonPointers, setLessonPointers] = useState<LessonPointer[]>([]);
+  const [codeChange, setCodeChange] = useState<CodeChange | null>(null);
+  useEffect(() => {
+    if (codeChange?.phase !== 'after') return;
+    const timer = window.setTimeout(() => setCodeChange(null), CHANGE_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [codeChange]);
   const savedSession = useProgressStore((state) => state.session);
   const savedSessions = useProgressStore((state) => state.sessions);
   const [hydrated, setHydrated] = useState(() => useProgressStore.persist.hasHydrated());
@@ -2370,8 +2377,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     });
     if (turnId !== modelTurnGenerationRef.current) return;
     setChatBusy(false);
-    modelBusyRef.current = false;
-    armIdleWatch();
     const lesson = response.lesson;
     if (lesson) {
       lessonRef.current = lesson.progress;
@@ -2392,9 +2397,20 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         // ناتج المرحلة السابقة لا يخص الكود الجديد.
         setResult(null);
         resultRef.current = null;
+        // لا نبدّل الكود فجأة: ننبّه أولاً، ثم نبدّل، ثم نضيء الجديد.
+        const diff = trigger !== 'start' && codeRef.current !== nextCode ? changedLines(codeRef.current, nextCode) : null;
+        if (diff) {
+          setCodeChange({ phase: 'before', ...diff.before });
+          await new Promise((resolve) => window.setTimeout(resolve, CHANGE_WARNING_MS));
+        }
+        // التقدم انتقل فعلاً، فيُطبَّق الكود حتى لو بدأ دور أحدث أثناء الانتظار.
         await mutationQueueRef.current?.run(async () => editorRef.current?.setCode(nextCode, 'instant'));
+        setCodeChange(diff ? { phase: 'after', ...diff.after } : null);
+        if (turnId !== modelTurnGenerationRef.current) return;
       }
     }
+    modelBusyRef.current = false;
+    armIdleWatch();
     const emotion = (['encouraging', 'thinking', 'empathetic', 'proud', 'playful', 'welcome', 'calm'].includes(response.emotion) ? response.emotion : 'encouraging') as Emotion;
     modelHistoryRef.current = [...modelHistoryRef.current, { role: 'teacher' as const, text: response.message }].slice(-14);
     modelTurnCountRef.current += 1;
@@ -3626,6 +3642,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         />
       </main>
 
+      <CodeChangeCue change={codeChange} />
       <TeacherThreads pointers={lessonPointers} hidden={!teacherVisible || Boolean(quickCheck) || modelIntervention || studentTyping} />
       <SpotlightOverlay target={spotlight} mode={actionMode ? 'act' : 'explain'} />
       <AnimatePresence>

@@ -183,6 +183,15 @@ describe('مشاهد التحدي الأول', () => {
     expect(/[(){}\[\]<>=#]/.test(turn.lesson.question!.prompt)).toBe(false);
   });
 
+  it('يعلن تغيير الكود فقط حين يتغيّر فعلاً', () => {
+    at('name_task', HELLO_PROGRAM);
+    run('سارة', program('cout << "سارة";'));
+    send('next');
+    expect(turn.message).toContain('انظر إلى المحرر');
+    start(); send('next');
+    expect(turn.message.includes('انظر إلى المحرر')).toBe(false);
+  });
+
   it('لا يسمح للنموذج بالكتابة أو الإكمال أو تغيير المرحلة', async () => {
     const reply = JSON.stringify({ message: 'شرح', complete: true, actions: [{ type: 'write_code', text: 'x' }, { type: 'complete_lesson' }, { type: 'set_stage', value: 10 }] });
     const result = await driveModelTeacher(
