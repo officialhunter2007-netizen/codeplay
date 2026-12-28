@@ -475,7 +475,7 @@ const scenes: Scene[] = [
       { set_code: { code: inputCode, mode: 'instant' } },
       { blur: { target: 'output' } },
       { say: 'المكافأة الأخيرة مخفية: `cin >> player;` تملأ الصندوق من لوحة المفاتيح.', emotion: 'playful' },
-      { say: 'اكتب اسماً في خانة الإدخال قبل التشغيل، وسنكشف الناتج بعد نجاحك.', emotion: 'encouraging' },
+      { say: 'شغّل، ثم اكتب اسماً عندما ينتظرك البرنامج.', emotion: 'encouraging' },
       { set_editable: true },
       { spotlight: 'input_field' },
       {
@@ -488,9 +488,9 @@ const scenes: Scene[] = [
             { type: 'not', condition: { type: 'output_contains', value: 'أهلاً يا ضيف!' } },
           ),
           hints: [
-            'ستجد خانة الإدخال قرب لوحة الناتج؛ اكتب فيها اسماً بلا مسافات.',
+            'بعد التشغيل اكتب في لوحة النتيجة اسماً بلا مسافات ثم اضغط Enter.',
             'استبدل التعليق بالسطر `cin >> player;` وأبقِ علامتي `>>` بهذا الاتجاه.',
-            'الشكل الكامل هو `cin >> player;` ثم أدخل اسماً مثل `سارة` واضغط تشغيل.',
+            'الشكل الكامل هو `cin >> player;` ثم اضغط تشغيل وأدخل اسماً مثل `سارة`.',
           ],
           on_success: 'v-complete',
           on_fail: 'v-input',
