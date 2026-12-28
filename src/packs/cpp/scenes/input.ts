@@ -1,498 +1,365 @@
-import type { Challenge, Scene } from '../../../types/scene';
+import type { Challenge, CheckCondition, Scene, SceneStep } from '../../../types/scene';
 
-const starterCode = `#include <iostream>
+const program = (body: string) => `#include <iostream>
 #include <string>
 using namespace std;
 
 int main() {
-    string name = "سارة";
-    cout << "أهلاً يا " << name << "!" << endl;
+${body.split('\n').map((line) => (line ? `    ${line}` : '')).join('\n')}
     return 0;
 }
 `;
 
-const cinCode = `#include <iostream>
-#include <string>
-using namespace std;
+const starterCode = program('cout << "Welcome Sara" << endl;');
+const nameCode = program(`string name;
+cout << "Enter your name:" << endl;
+cin >> name;
+cout << "Welcome " << name << endl;`);
+const cityStarter = program(`string city;
+cout << "Enter your city:" << endl;
+// اكتب أمر الاستقبال هنا
+cout << "Your city is " << city << endl;`);
+const silentCode = program(`string name;
+cin >> name;
+cout << "Welcome " << name << endl;`);
+const wrongOrderCode = program(`string name = "Guest";
+cout << "Welcome " << name << endl;
+cout << "Enter your name:" << endl;
+cin >> name;`);
+const ageStarter = program(`int age;
+cout << "Enter your age:" << endl;
+// اكتب أمر الاستقبال هنا
+cout << "Your age is " << age << endl;`);
+const nextYearStarter = program(`int age;
+cout << "Enter your age:" << endl;
+cin >> age;
+// أكمل هنا`);
+const averageStarter = program(`double average;
+cout << "Enter your average:" << endl;
+// اكتب أمر الاستقبال هنا
+cout << "Your average is " << average << endl;`);
+const twoNumbersCode = program(`int first;
+int second;
+cout << "Enter the first number:" << endl;
+cin >> first;
+cout << "Enter the second number:" << endl;
+cin >> second;
+cout << "First: " << first << endl;
+cout << "Second: " << second << endl;`);
+const sumStarter = program(`int a;
+int b;
+cout << "Enter the first number:" << endl;
+cin >> a;
+cout << "Enter the second number:" << endl;
+cin >> b;
+// أكمل هنا`);
+const oneWordCode = program(`string name;
+cout << "Enter your full name:" << endl;
+cin >> name;
+cout << "Welcome " << name << endl;`);
+const fullNameCode = program(`string fullName;
+cout << "Enter your full name:" << endl;
+getline(cin, fullName);
+cout << "Welcome " << fullName << endl;`);
+const fullNameStarter = fullNameCode.replace('getline(cin, fullName);', '// اكتب تعليمة القراءة هنا');
+const skippedLineCode = program(`int age;
+string city;
+cout << "Enter your age:" << endl;
+cin >> age;
+cout << "Enter your city:" << endl;
+getline(cin, city);
+cout << "Age: " << age << endl;
+cout << "City: " << city << endl;`);
+const projectStarter = program(`// تعريف المتغيرات
 
-int main() {
-    string name;
-    cout << "ما اسمك؟" << endl;
-    cin >> name;
-    cout << "أهلاً يا " << name << "!" << endl;
-    return 0;
-}
-`;
+// طلب البيانات واستقبالها
 
-const cinStarter = cinCode.replace(
-  '    cin >> name;\n',
-  '    // اكتب أمر القراءة هنا\n',
-);
+// عرض النتيجة
+`);
 
-const wrongOrderCode = `#include <iostream>
-#include <string>
-using namespace std;
+const ran: CheckCondition = { type: 'ran_without_error' };
+const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
+const prints = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value });
+const all = (...conditions: CheckCondition[]): CheckCondition => ({ type: 'all', conditions });
+const tests = (...cases: Array<[string, string]>): CheckCondition => ({
+  type: 'custom_tests',
+  tests: cases.map(([input, expected], index) => ({ input, expected, hidden: index > 0 })),
+});
 
-int main() {
-    string name;
-    cout << "أهلاً يا " << name << "!" << endl;
-    cout << "ما اسمك؟" << endl;
-    cin >> name;
-    return 0;
-}
-`;
+const say = (text: string, emotion: Extract<SceneStep, { say: string }>['emotion'] = 'encouraging'): SceneStep => ({ say: text, emotion });
+const next: SceneStep = { wait_for: { event: 'next' } };
+const show = (code: string, editable: boolean): SceneStep[] => [
+  { set_code: { code, mode: 'instant' } },
+  { set_editable: editable },
+];
+const task = (check: CheckCondition, hints: string[]): SceneStep => ({
+  wait_for: { event: 'run', check, hints, hint_after_sec: 35 },
+});
+const ask = (questionId: string): SceneStep[] => [{ quick_check: { question_id: questionId } }, next];
+const mark = (anchor: string): SceneStep => ({ highlight_text: { anchor } });
 
-const twoBoxesCode = `#include <iostream>
-#include <string>
-using namespace std;
+const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
+  // المرحلة 1: اكتشاف الحاجة إلى الإدخال
+  ['welcome', 'برنامج لا يعرف إلا اسماً واحداً', [
+    ...show(starterCode, true),
+    mark('Sara'),
+    say('أمامك برنامج بسيط يعرض رسالة ترحيب. لكن لدينا تعديل مطلوب: بدلاً من `Sara` اجعل البرنامج يرحب بـ `Omar`. غيّر الاسم في الكود ثم شغّل البرنامج.', 'welcome'),
+    task(all(ran, prints('Welcome Omar\n')), ['غيّر النص الذي بين علامتي التنصيص فقط.', 'استبدل `Sara` بـ `Omar` ثم اضغط تشغيل.']),
+    say('صحيح. لقد عدّلت البرنامج وأصبح يعرض الاسم الجديد. لكن انتبه: لكي أستخدم اسماً آخر سأحتاج إلى تعديل الكود مرة أخرى. هل يمكن أن يحصل البرنامج على الاسم من الشخص الذي يستخدمه، دون تعديل الكود؟', 'thinking'),
+    next,
+  ]],
+  ['in-flexible', 'اختر طريقة تجعل البرنامج مرناً', [
+    ...show(starterCode, false),
+    say('نريد أن يعمل البرنامج مع أشخاص مختلفين: في كل تشغيل يُدخل الشخص اسمه، فتظهر له رسالة ترحيب باسمه.', 'thinking'),
+    next,
+    ...ask('in-flexible'),
+    say('نحتاج إلى أن يستقبل البرنامج المعلومات من الشخص الذي يستخدمه، ونسمي هذا **إدخال البيانات (Input)**. أنت تعرف كيف يعرض البرنامج المعلومات بـ `cout`، واليوم ستتعلم كيف يستقبلها.', 'happy'),
+    next,
+  ]],
+  // المرحلة 2: أول تجربة إدخال
+  ['in-first-run', 'اجعل البرنامج يستقبل اسمك', [
+    ...show(nameCode, false),
+    mark('cin >> name;'),
+    say('ستلاحظ سطراً جديداً: `cin >> name;`. لا تحاول حفظه الآن، سنفهمه بعد أن ترى كيف يعمل. اضغط تشغيل، وانتظر ظهور `Enter your name:`، ثم اكتب `Sara` واضغط Enter.'),
+    task(all(ran, prints('Enter your name:\nWelcome Sara\n')), ['البرنامج لم يتوقف بسبب خطأ. إنه ينتظر منك إدخال الاسم: اكتب `Sara` واضغط Enter.']),
+    say('ممتاز! كتبت اسماً أثناء تشغيل البرنامج، فاستقبله الكمبيوتر ثم استخدمه في رسالة الترحيب، ولم نغيّر أي كلمة في الكود.', 'proud'),
+    next,
+  ]],
+  ['in-second-run', 'هل يحتاج الكود إلى تغيير؟', [
+    ...show(nameCode, false),
+    say('أعد التجربة ولا تغيّر الكود إطلاقاً. شغّل البرنامج وأدخل اسماً مختلفاً: `Omar`.'),
+    task(all(ran, prints('Enter your name:\nWelcome Omar\n')), ['شغّل من جديد، وعند ظهور السؤال اكتب `Omar` واضغط Enter.']),
+    say('لاحظ الفرق: أدخلت `Sara` أولاً ثم `Omar`، والكود بقي كما هو. أصبح البرنامج يتعامل مع بيانات مختلفة أثناء التشغيل.', 'happy'),
+    next,
+  ]],
+  // المرحلة 3: فهم cin
+  ['in-which-line', 'اكتشف السطر المسؤول عن الاستقبال', [
+    ...show(nameCode, false),
+    say('البرنامج عرض سؤالاً، وانتظر إجابتك، ثم استخدمها. لكن أي سطر استقبل الاسم الذي كتبته؟', 'thinking'),
+    next,
+    ...ask('in-which-line'),
+    mark('cin >> name;'),
+    say('السطر `cin >> name;` هو المسؤول عن استقبال الاسم. `cin` هي الأداة التي نقرأ بها ما يدخله المستخدم، و`name` هو المتغير الذي نحفظ فيه القيمة.'),
+    next,
+  ]],
+  ['in-parts', 'افهم كل جزء من التعليمة', [
+    ...show(nameCode, false),
+    mark('cin'),
+    say('قبل أن نستخدم السطر بأنفسنا، لنفهم مكوّناته. أولاً `cin`: تستقبل البيانات التي يكتبها المستخدم.', 'thinking'),
+    next,
+    mark('>>'),
+    say('الرمز `>>` ينقل القيمة المقروءة إلى المتغير الموجود بعده.'),
+    next,
+    { highlight_text: { anchor: 'name;' } },
+    say('`name` هو المتغير الذي ستُحفظ فيه القيمة، و`;` تنهي التعليمة.'),
+    next,
+    say('عندما يكتب المستخدم `Sara` ويضغط Enter، تقرأ `cin` القيمة ثم تخزّنها في `name`، وبعدها يستطيع `cout << name;` عرضها. لنطابق الأجزاء.', 'happy'),
+    next,
+    ...ask('in-part-read'),
+    ...ask('in-part-arrow'),
+    ...ask('in-part-store'),
+  ]],
+  ['in-direction', 'ما الفرق بين cin وcout؟', [
+    ...show(nameCode, false),
+    say('`cout` يعرض المعلومات، و`cin` يستقبلها. أمامك ثلاث مهام: اختر التعليمة المناسبة لكل مهمة.', 'playful'),
+    next,
+    ...ask('in-show-age'),
+    ...ask('in-read-age'),
+    ...ask('in-show-hello'),
+    say('الفرق الأساسي: `cin` يستقبل البيانات، و`cout` يعرضها. لا تعتمد على اتجاه السهم وحده، بل فكّر أولاً في المطلوب من البرنامج.'),
+    next,
+  ]],
+  // المرحلة 4: كتابة أمر الاستقبال
+  ['in-city', 'أكمل السطر الناقص', [
+    ...show(cityStarter, true),
+    mark('اكتب أمر الاستقبال هنا'),
+    say('لدينا متغير جاهز اسمه `city`، والبرنامج يعرض سؤالاً لكنه لا يستقبل الإجابة. أضف تعليمة تقرأ اسم المدينة وتحفظه فيه، ثم شغّل وأدخل `Aden`.'),
+    task(all(ran, has('\\bcin\\s*>>\\s*city\\s*;'), prints('Enter your city:\nYour city is Aden\n')), [
+      'نريد استقبال قيمة من المستخدم.',
+      'استخدم الأمر الذي تعلمته قبل قليل.',
+      'اكتب `cin` ثم `>>` ثم اسم المتغير.',
+    ]),
+    say('أنت الآن لا تنسخ تعليمة جاهزة، بل تعرف متى تحتاج إلى `cin` وكيف تكتبها.', 'proud'),
+    next,
+  ]],
+  // المرحلة 5: الترتيب الصحيح
+  ['in-silent', 'برنامج يطلب الاسم بصمت', [
+    ...show(silentCode, true),
+    say('شغّل البرنامج. لاحظ أنه ينتظر إدخال قيمة دون أن يخبرك بما ينبغي كتابته.', 'thinking'),
+    task(all(ran, { type: 'output_contains', value: 'Welcome' }), ['شغّل البرنامج، ثم اكتب أي اسم واضغط Enter.']),
+    say('هل ترى المشكلة في تجربة المستخدم؟ أضف سطراً يعرض `Enter your name:` قبل أن يستقبل البرنامج الاسم، ثم شغّل.'),
+    task(all(ran, has('cout\\s*<<\\s*"Enter your name:"[^;]*;[\\s\\S]*?cin\\s*>>\\s*name\\s*;'), { type: 'output_matches_regex', pattern: '^Enter your name:\\s*Welcome \\S+\\s*$' }), [
+      'أين يجب أن يظهر السؤال: قبل القراءة أم بعدها؟',
+      'استخدم أمر العرض قبل سطر `cin`.',
+      'اكتب `cout << "Enter your name:" << endl;` قبل `cin >> name;`.',
+    ]),
+    say('البرنامج يستطيع استقبال المعلومات، لكن يجب أن يعرف المستخدم ما المطلوب منه. لذلك نعرض السؤال أولاً ثم نستقبل الإجابة.', 'proud'),
+    next,
+  ]],
+  ['in-reorder', 'هل تنفذ التعليمات بأي ترتيب؟', [
+    ...show(wrongOrderCode, false),
+    say('في البداية يحتوي المتغير على `Guest`، ثم يعرض البرنامج قيمته، وبعدها يطلب اسمك. توقّع النتيجة، ثم شغّل وأدخل `Mona`.', 'thinking'),
+    task(all(ran, prints('Welcome Guest\nEnter your name:\n')), ['شغّل البرنامج، واكتب `Mona` ثم اضغط Enter.']),
+    ...ask('in-why-guest'),
+    { set_editable: true },
+    say('رتّب التعليمات بحيث يطلب البرنامج الاسم أولاً، ثم يستقبله، ثم يعرض رسالة الترحيب. شغّل وأدخل `Mona`.'),
+    task(all(ran, has('cout\\s*<<\\s*"Enter your name:"[^;]*;[\\s\\S]*?cin\\s*>>\\s*name\\s*;[\\s\\S]*?cout\\s*<<\\s*"Welcome "\\s*<<\\s*name'), prints('Enter your name:\nWelcome Mona\n')), [
+      'ما السطر الذي يستخدم الاسم قبل أن يصل؟',
+      'انقل سطر الترحيب إلى ما بعد `cin >> name;`.',
+    ]),
+    say('يجب أن يستقبل البرنامج القيمة قبل أن يستخدمها في النتيجة. ترتيب الأوامر يحدد ما يحدث أثناء التشغيل.', 'proud'),
+    next,
+  ]],
+  // المرحلة 6: استقبال الأرقام
+  ['in-age', 'استقبل عمراً من المستخدم', [
+    ...show(ageStarter, true),
+    mark('اكتب أمر الاستقبال هنا'),
+    say('تذكّر أن `int` يستخدم للأعداد الصحيحة. استقبل العمر واحفظه في `age`، ثم شغّل وأدخل `14`.'),
+    task(all(ran, has('\\bcin\\s*>>\\s*age\\s*;'), prints('Enter your age:\nYour age is 14\n')), ['أين ستُحفظ القيمة؟ في المتغير `age`.', 'اكتب `cin >> age;` مكان التعليق.']),
+    say('أحسنت. أمر الاستقبال نفسه `cin >>` لم يتغير باختلاف المتغير؛ الذي تغيّر هو نوع البيانات التي نحفظها.', 'proud'),
+    next,
+  ]],
+  ['in-next-year', 'دع الكمبيوتر يحسب بعد الإدخال', [
+    ...show(nextYearStarter, true),
+    mark('أكمل هنا'),
+    say('البرنامج يعرف عمرك الآن. اعرض عمرك في السنة القادمة بالشكل `Next year: 15` عند إدخال `14`. لا تكتب `15` بنفسك، بل اجعل الكمبيوتر يضيف سنة إلى القيمة المستقبلة.'),
+    task(all(ran, has('\\bage\\s*\\+\\s*1\\b'), tests(['14\n', 'Enter your age:\nNext year: 15\n'], ['20\n', 'Enter your age:\nNext year: 21\n'])), [
+      'تحتاج إلى أمر عرض وعملية جمع على `age`.',
+      'ابدأ بـ `cout << "Next year: "` ثم أضف الحساب.',
+      'اكتب `cout << "Next year: " << age + 1 << endl;`.',
+    ]),
+    say('رائع. جمعت بين استقبال البيانات بـ `cin` واستخدامها في عملية حسابية. النتيجة لم تعد ثابتة، بل تعتمد على ما يدخله المستخدم.', 'proud'),
+    next,
+  ]],
+  ['in-decimal', 'استقبل قيمة عشرية', [
+    ...show(averageStarter, true),
+    mark('اكتب أمر الاستقبال هنا'),
+    say('نريد هذه المرة قيمة قد تحتوي على جزء عشري. أكمل أمر الاستقبال، ثم شغّل وأدخل `91.5`.'),
+    task(all(ran, has('\\bdouble\\s+average\\b'), has('\\bcin\\s*>>\\s*average\\s*;'), prints('Enter your average:\nYour average is 91.5\n')), ['طريقة الاستقبال هي نفسها التي استخدمتها مع العمر.', 'اكتب `cin >> average;`.']),
+    say('طريقة الاستقبال بقيت نفسها، لكن المتغير من نوع `double` فيستقبل قيمة عشرية. المهم أن يناسب نوع المتغير البيانات.', 'happy'),
+    next,
+  ]],
+  // المرحلة 7: أكثر من إدخال
+  ['in-two-values', 'اقرأ قيمتين بالترتيب', [
+    ...show(twoNumbersCode, false),
+    say('البرنامج يستقبل رقمين. توقّع قبل التشغيل: سنُدخل `8` ثم `3`.', 'thinking'),
+    next,
+    ...ask('in-two-order'),
+    { run: { auto_input: '8\n3\n' } },
+    { wait_for: { event: 'program_input_finished', check: all(ran, prints('Enter the first number:\nEnter the second number:\nFirst: 8\nSecond: 3\n')), hints: ['راقب القيمة التي ذهبت إلى كل متغير.'] } },
+    say('أول تعليمة استقبال أخذت الرقم الأول، والثانية أخذت الرقم التالي. كل `cin` تستقبل القيمة التالية المتاحة بالترتيب.', 'happy'),
+    next,
+  ]],
+  ['in-sum', 'احسب مجموع ما أدخله المستخدم', [
+    ...show(sumStarter, true),
+    mark('أكمل هنا'),
+    say('لدينا متغيران فيهما رقمان أدخلهما المستخدم. اعرض مجموعهما بالشكل `Sum: 7`. جرّب أكثر من مجموعة أرقام، ولا تكتب الناتج بنفسك.'),
+    task(all(ran, has('\\ba\\s*\\+\\s*b\\b|\\bb\\s*\\+\\s*a\\b'), tests(
+      ['3\n4\n', 'Enter the first number:\nEnter the second number:\nSum: 7\n'],
+      ['10\n5\n', 'Enter the first number:\nEnter the second number:\nSum: 15\n'],
+      ['12\n8\n', 'Enter the first number:\nEnter the second number:\nSum: 20\n'],
+    )), ['المجموع عملية على المتغيرين `a` و`b`.', 'اكتب `cout << "Sum: " << a + b << endl;`.']),
+    say('ممتاز. أصبح البرنامج يعمل على بيانات لم تكن معروفة عند كتابة الكود، وهذه هي الفائدة الأساسية من الإدخال.', 'proud'),
+    next,
+  ]],
+  // المرحلة 8: كلمة أم سطر كامل؟
+  ['in-missing-word', 'لماذا اختفى الجزء الثاني من الاسم؟', [
+    ...show(oneWordCode, false),
+    say('البرنامج يطلب الاسم الكامل. شغّله وأدخل `Sara Ahmed` ثم راقب النتيجة.', 'thinking'),
+    task(all(ran, prints('Enter your full name:\nWelcome Sara\n')), ['اكتب الكلمتين `Sara Ahmed` في سطر واحد ثم اضغط Enter.']),
+    say('لم تظهر كلمة `Ahmed`. هل المشكلة أن `string` لا يقبل المسافات، أم أن طريقة القراءة تتعامل مع النص بطريقة مختلفة؟', 'surprised'),
+    next,
+    ...ask('in-missing-word'),
+    say('`string` يستطيع تخزين نص فيه مسافات، لكن `cin >> name` تقرأ كلمة واحدة وتتوقف عند المسافة.'),
+    next,
+  ]],
+  ['in-getline', 'تعرّف على getline', [
+    ...show(fullNameCode, false),
+    mark('getline(cin, fullName);'),
+    say('نحتاج إلى أمر يقرأ السطر كاملاً. في `getline(cin, fullName);`: ‏`getline` تقرأ السطر كاملاً، و`cin` مصدر البيانات، و`fullName` المتغير الذي نحفظ فيه السطر، والفاصلة تفصل بين المصدر والمتغير.'),
+    next,
+    say('شغّل المثال وأدخل `Sara Ahmed`.'),
+    task(all(ran, prints('Enter your full name:\nWelcome Sara Ahmed\n')), ['اكتب الاسمين معاً في سطر واحد.']),
+    say('قارن عند إدخال `Sara Ahmed`: ‏`cin >> fullName;` تعطي `Sara`، أما `getline(cin, fullName);` فتعطي `Sara Ahmed`.', 'happy'),
+    next,
+  ]],
+  ['in-write-getline', 'اكتب قراءة الاسم الكامل', [
+    ...show(fullNameStarter, true),
+    mark('اكتب تعليمة القراءة هنا'),
+    say('شاهدت طريقة قراءة السطر كاملاً وفهمت أجزاءها. اكتب التعليمة بنفسك، وأدخل اسماً من كلمتين وتأكد من ظهوره كاملاً.'),
+    task(all(ran, has('\\bgetline\\s*\\(\\s*cin\\s*,\\s*fullName\\s*\\)\\s*;'), tests(
+      ['Sara Ahmed\n', 'Enter your full name:\nWelcome Sara Ahmed\n'],
+      ['Omar Ali\n', 'Enter your full name:\nWelcome Omar Ali\n'],
+    )), [
+      'لا نريد قراءة كلمة واحدة، بل السطر كاملاً.',
+      'الأمر يبدأ باسم `getline`.',
+      'داخل القوسين اكتب `cin` ثم فاصلة ثم اسم المتغير.',
+    ]),
+    say('ظهر الاسم كاملاً بمسافته.', 'proud'),
+    next,
+  ]],
+  // المرحلة 9: الجمع بين الطريقتين
+  ['in-empty-line', 'لماذا استقبل البرنامج سطراً فارغاً؟', [
+    ...show(skippedLineCode, false),
+    say('هنا طريقتان للإدخال: `cin >>` للعمر و`getline` للمدينة. شغّل البرنامج، أدخل `14` ثم اضغط Enter. هل انتظر حتى تكتب المدينة؟', 'thinking'),
+    task(all(ran, prints('Enter your age:\nEnter your city:\nAge: 14\nCity:\n')), ['أدخل العمر `14` فقط ثم راقب الناتج.']),
+    say('تجاوز البرنامج إدخال المدينة. الضغط على Enter بعد `14` ترك محرف نهاية السطر في مجرى الإدخال، فوصلت إليه `getline` وقرأته مباشرة على أنه سطر فارغ.', 'surprised'),
+    next,
+    ...ask('in-empty-line'),
+  ]],
+  ['in-fix-ws', 'أصلح طريقة القراءة', [
+    ...show(skippedLineCode, true),
+    mark('getline(cin, city);'),
+    say('الحل: `getline(cin >> ws, city);`. ‏`cin` مصدر الإدخال، و`>> ws` يتجاوز المسافات البيضاء قبل القراءة، و`getline` تقرأ السطر، و`city` تحفظه. غيّر سطر القراءة فقط، ثم أدخل `14` و`Aden`.'),
+    task(all(ran, has('\\bgetline\\s*\\(\\s*cin\\s*>>\\s*ws\\s*,\\s*city\\s*\\)\\s*;'), tests(
+      ['14\nAden\n', 'Enter your age:\nEnter your city:\nAge: 14\nCity: Aden\n'],
+      ['20\nSanaa\n', 'Enter your age:\nEnter your city:\nAge: 20\nCity: Sanaa\n'],
+    )), ['التغيير داخل قوسي `getline` فقط.', 'ضع `>> ws` بعد `cin` مباشرة.', 'السطر الصحيح: `getline(cin >> ws, city);`.']),
+    say('عالجت مشكلة ظهرت بسبب الجمع بين طريقتي الإدخال، ولا بأس إن احتجت إلى إعادة التجربة. ملاحظة: `ws` تتجاوز كل المسافات في بداية السطر، حتى المتعمدة منها، ولا تحتاج إلى تفاصيل ذلك الآن.', 'proud'),
+    next,
+  ]],
+];
 
-int main() {
-    string name;
-    int age;
-    cout << "ما اسمك؟" << endl;
-    cin >> name;
-    cout << "كم عمرك؟" << endl;
-    cin >> age;
-    cout << "أهلاً يا " << name << "، عمرك " << age << " سنة!" << endl;
-    return 0;
-}
-`;
-
-const fullNameStarter = twoBoxesCode.replace('ما اسمك؟', 'ما اسمك الكامل؟');
-
-const projectStarter = `#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-    string name;
-    int age;
-    // اسأل عن الاسم واقرأه
-    // اسأل عن العمر واقرأه
-    // اطبع البطاقة هنا
-    return 0;
-}
-`;
-
-const swapStarter = `#include <iostream>
-#include <string>
-#include <utility>
-using namespace std;
-
-int main() {
-    string first;
-    string second;
-    cout << "الاسم الأول؟" << endl;
-    cin >> first;
-    cout << "الاسم الثاني؟" << endl;
-    cin >> second;
-    // بدّل القيمتين هنا
-    cout << "الأول: " << first << endl;
-    cout << "الثاني: " << second << endl;
-    return 0;
-}
-`;
-
-const sumStarter = `#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-    int first;
-    int second;
-    cout << "الرقم الأول؟" << endl;
-    cin >> first;
-    cout << "الرقم الثاني؟" << endl;
-    cin >> second;
-    // اطبع المجموع هنا
-    return 0;
-}
-`;
-
-const runSuccessfully = { type: 'ran_without_error' } as const;
-const nameOutput = 'ما اسمك؟\nأهلاً يا سارة!\n';
-const cardOutput = 'ما اسمك؟\nكم عمرك؟\nأهلاً يا سارة، عمرك 14 سنة!\n';
-const nameOrderPattern = 'cout\\s*<<\\s*"ما اسمك؟"[\\s\\S]*?cin\\s*>>\\s*name\\s*;[\\s\\S]*?cout\\s*<<\\s*"أهلاً يا "\\s*<<\\s*name';
-const nameThenAgePattern = 'cin\\s*>>\\s*name\\s*;[\\s\\S]*?cin\\s*>>\\s*age\\s*;';
+const project: Scene = {
+  id: 'i-card-project',
+  title: 'مشروع: بطاقة بيانات المستخدم',
+  checkpoint: true,
+  goal: 'برنامج يقرأ الاسم الكامل والعمر والمعدل من المستخدم ثم يعرضها.',
+  steps: [
+    ...show(projectStarter, true),
+    { clear_highlights: true },
+    say('وصلنا إلى التطبيق النهائي، دون أي مفهوم جديد. **الخطوة 1:** أنشئ `name` من نوع `string`، و`age` من نوع `int`، و`average` من نوع `double`.'),
+    { wait_for: { event: 'edit', check: all(has('\\bstring\\s+name\\s*;'), has('\\bint\\s+age\\s*;'), has('\\bdouble\\s+average\\s*;')), hints: ['لكل متغير: النوع ثم الاسم ثم `;`.'] } },
+    say('**الخطوة 2:** اعرض `Enter your name:` مع `endl`، ثم اقرأ السطر كاملاً بـ `getline`.'),
+    { wait_for: { event: 'edit', check: has('\\bgetline\\s*\\(\\s*cin\\s*(>>\\s*ws\\s*)?,\\s*name\\s*\\)\\s*;'), hints: ['اكتب `getline(cin, name);` بعد السؤال.'] } },
+    say('**الخطوة 3:** اعرض `Enter your age:` واقرأ العمر بـ `cin`، ثم اعرض `Enter your average:` واقرأ المعدل، وكل سؤال مع `endl`.'),
+    { wait_for: { event: 'edit', check: all(has('\\bcin\\s*>>\\s*age\\b'), has('\\bcin\\s*>>[^;]*\\baverage\\s*;')), hints: ['اكتب `cin >> age;` ثم `cin >> average;` بعد سؤاليهما.'] } },
+    say('**الخطوة 4:** اعرض `Name: ` و`Age: ` و`Average: ` مع القيم، كلٌّ في سطر. ثم شغّل وأدخل `Sara Ahmed` و`14` و`91.5`.'),
+    task(all(
+      ran,
+      has('\\bgetline\\s*\\([^;]*\\bname\\s*\\)\\s*;[\\s\\S]*?\\bcin\\s*>>\\s*age\\b[\\s\\S]*?\\baverage\\s*;'),
+      tests(
+        ['Sara Ahmed\n14\n91.5\n', 'Enter your name:\nEnter your age:\nEnter your average:\nName: Sara Ahmed\nAge: 14\nAverage: 91.5\n'],
+        ['Omar Ali\n20\n85.75\n', 'Enter your name:\nEnter your age:\nEnter your average:\nName: Omar Ali\nAge: 20\nAverage: 85.75\n'],
+      ),
+    ), [
+      'اطبع كل معلومة بأمر `cout` مستقل، واستخدم المتغير خارج علامتي التنصيص.',
+      'مثال السطر الأول: `cout << "Name: " << name << endl;`.',
+      'تأكد أن الأسئلة هي: `Enter your name:` ثم `Enter your age:` ثم `Enter your average:`.',
+    ]),
+    { celebrate: { level: 'high' } },
+    { award_stars: { count: 3 } },
+    { mark_concept_learned: { concept_id: 'cin-input' } },
+    { mark_concept_learned: { concept_id: 'input-project' } },
+    say('صنعت برنامجاً يقرأ النصوص والأعداد من المستخدم ويستخدمها في إخراجه. أحسنت!', 'proud'),
+    next,
+    { complete_challenge: true },
+  ],
+};
 
 const scenes: Scene[] = [
-  {
-    id: 'welcome',
-    title: 'بطاقة لكل شخص',
-    next: 'i-arrow',
-    steps: [
-      { set_code: { code: starterCode, mode: 'instant' } },
-      { set_editable: false },
-      { highlight_text: { anchor: '"سارة"' } },
-      { say: 'هذه البطاقة تنادي «سارة» مهما كان مستخدمها. سنحوّلها إلى برنامج يسأل ويستمع، ثم نختبره مع شخصين مختلفين ليعمل لأي شخص.', emotion: 'welcome' },
-      { quick_check: { question_id: 'i-origin' } },
-      { wait_for: { event: 'next' } },
-      { clear_highlights: true },
-      { set_editable: true },
-    ],
-  },
-  {
-    id: 'i-arrow',
-    title: 'السهم الذي يملأ الصندوق',
-    next: 'i-cin-task',
-    steps: [
-      { set_code: { code: cinCode, mode: 'instant' } },
-      { set_editable: false },
-      { highlight_text: { anchor: 'cin >> name' } },
-      { say: '`cin` أداة القراءة، و`name` الصندوق الذي سيحفظ الكلمة. مع `cout` تدفع `<<` القيمة إلى الشاشة، أما `>>` هنا فتنقل المدخل من `cin` إلى `name`.', emotion: 'thinking' },
-      { quick_check: { question_id: 'i-arrow' } },
-      { wait_for: { event: 'next' } },
-      { set_editable: true },
-    ],
-  },
-  {
-    id: 'i-cin-task',
-    title: 'اكتب أمر الاستماع',
-    next: 'i-order',
-    steps: [
-      { set_code: { code: cinStarter, mode: 'instant' } },
-      { set_editable: true },
-      { highlight_text: { anchor: 'اكتب أمر القراءة هنا' } },
-      { say: 'احذف التعليق المضاء واكتب `cin >> name;` مكانه، ثم شغّل وأدخل «سارة». تذكّر أن السهمين يتجهان من `cin` إلى `name`.', emotion: 'encouraging' },
-      { clear_highlights: true },
-      {
-        wait_for: {
-          event: 'run',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'code_matches_regex', pattern: '\\bcin\\s*>>\\s*name\\s*;' },
-              { type: 'output_equals_trim_end', value: nameOutput },
-            ],
-          },
-          on_success: 'i-order',
-          hint_after_sec: 35,
-          hints: [
-            'اكتب الأمر بين سؤال الاسم وسطر الترحيب.',
-            'الصيغة المطلوبة هي `cin >> name;` مع فاصلة منقوطة في النهاية.',
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'i-order',
-    title: 'اسأل ثم استمع ثم استخدم',
-    next: 'i-two-boxes',
-    steps: [
-      { set_code: { code: wrongOrderCode, mode: 'instant' } },
-      { set_editable: false },
-      { say: 'هذا البرنامج يطبع البطاقة قبل أن يقرأ الاسم. سنرى الناتج، ثم نضع السؤال والاستماع والاستخدام بترتيبه.', emotion: 'thinking' },
-      { wait_for: { event: 'next' } },
-      { run: { auto_input: 'سارة\n' } },
-      {
-        wait_for: {
-          event: 'program_input_finished',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'output_equals_trim_end', value: 'أهلاً يا !\nما اسمك؟\n' },
-            ],
-          },
-          hints: ['انتظر نتيجة التجربة؛ البرنامج يستخدم الاسم قبل قراءته.'],
-        },
-      },
-      { say: 'ظهر الاسم فارغاً لأن `name` استُخدم قبل أن يصله المدخل. رتّب الأسطر الآن: اسأل، ثم `cin >> name;`، ثم اطبع البطاقة.', emotion: 'encouraging' },
-      { quick_check: { question_id: 'i-order' } },
-      { set_editable: true },
-      {
-        wait_for: {
-          event: 'run',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'code_matches_regex', pattern: nameOrderPattern },
-              { type: 'output_equals_trim_end', value: nameOutput },
-            ],
-          },
-          on_success: 'i-two-boxes',
-          hint_after_sec: 40,
-          hints: [
-            'ابدأ بسطر `cout` الذي يسأل عن الاسم.',
-            'ضع `cin >> name;` بعد السؤال مباشرة، واجعل سطر الترحيب بعده.',
-            'الترتيب المطلوب: `ما اسمك؟` ثم قراءة `name` ثم طباعة `أهلاً يا ...`.',
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'i-two-boxes',
-    title: 'صندوقان وإدخالان',
-    next: 'i-double',
-    steps: [
-      { set_code: { code: twoBoxesCode, mode: 'instant' } },
-      { set_editable: false },
-      { highlight_text: { anchor: 'int age' } },
-      { say: '`string` يحفظ الاسم و`int` يحفظ العمر الصحيح، ولكل صندوق أمر `cin` خاص به. سنرسل «سارة» ثم «14» لنرى الإدخالين معاً.', emotion: 'happy' },
-      { quick_check: { question_id: 'i-age-type' } },
-      { wait_for: { event: 'next' } },
-      { run: { auto_input: 'سارة\n14\n' } },
-      {
-        wait_for: {
-          event: 'program_input_finished',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'code_matches_regex', pattern: nameThenAgePattern },
-              { type: 'output_equals_trim_end', value: cardOutput },
-            ],
-          },
-          hints: ['سيصل الاسم أولاً ثم العمر؛ راقب أمرَي `cin` والناتج.'],
-        },
-      },
-      { say: 'سأل البرنامج واستمع مرتين، ثم استخدم القيمتين في بطاقة واحدة. ترتيب المدخلات يطابق ترتيب أوامر القراءة.', emotion: 'proud' },
-      { quick_check: { question_id: 'i-ask-listen-use' } },
-      { wait_for: { event: 'next' } },
-      { set_editable: true },
-    ],
-  },
-  {
-    id: 'i-double',
-    title: 'مفاجأة الرقم الكسري',
-    next: 'i-getline',
-    steps: [
-      { set_code: { code: twoBoxesCode, mode: 'instant' } },
-      { set_editable: false },
-      { say: 'سنرسل `7.9` إلى صندوق العمر `int` ونراقب ما يحتفظ به. لا نحتاج إلى تخمين الناتج؛ التجربة ستخبرنا.', emotion: 'surprised' },
-      { wait_for: { event: 'next' } },
-      { run: { auto_input: 'سارة\n7.9\n' } },
-      {
-        wait_for: {
-          event: 'program_input_finished',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'output_equals_trim_end', value: 'ما اسمك؟\nكم عمرك؟\nأهلاً يا سارة، عمرك 7 سنة!\n' },
-            ],
-          },
-          hints: ['راقب الرقم الذي ظهر بعد عبارة «عمرك».'],
-        },
-      },
-      { say: 'احتفظ `int` بالجزء الصحيح `7`، لذلك سنغيّر نوع الصندوق إلى `double` ليحفظ الكسر. غيّر `int age;` إلى `double age;` ثم شغّل بالمدخلين نفسيهما.', emotion: 'encouraging' },
-      { set_editable: true },
-      { highlight_text: { anchor: 'int age' } },
-      {
-        wait_for: {
-          event: 'run',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'code_matches_regex', pattern: '\\bdouble\\s+age\\s*;' },
-              { type: 'output_equals_trim_end', value: 'ما اسمك؟\nكم عمرك؟\nأهلاً يا سارة، عمرك 7.9 سنة!\n' },
-            ],
-          },
-          on_success: 'i-getline',
-          hint_after_sec: 35,
-          hints: [
-            'التغيير الوحيد المطلوب في سطر تعريف `age`.',
-            'استبدل `int age;` بـ `double age;` وأدخل `سارة` ثم `7.9`.',
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'i-getline',
-    title: 'الاسم الكامل بمسافاته',
-    next: 'i-bug-hunt',
-    steps: [
-      { set_code: { code: fullNameStarter, mode: 'instant' } },
-      { set_editable: false },
-      {
-        ask_choice: {
-          question: 'هل نجعل البطاقة تقرأ الاسم الكامل بمسافاته؟ يمكنك تجاوز هذه الجولة.',
-          options: [
-            { id: 'try', label: 'لنجرّب getline' },
-            { id: 'skip', label: 'أكمل الآن', next: 'i-bug-hunt' },
-          ],
-        },
-      },
-      { say: 'يتوقف `cin >> name` عند أول مسافة؛ استبدله بـ `getline(cin, name);` ثم أدخل «سارة أحمد» و«14».', emotion: 'encouraging' },
-      { quick_check: { question_id: 'i-getline' } },
-      { set_editable: true },
-      { highlight_text: { anchor: 'cin >> name' } },
-      {
-        wait_for: {
-          event: 'run',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'code_matches_regex', pattern: '\\bgetline\\s*\\(\\s*cin\\s*,\\s*name\\s*\\)\\s*;' },
-              { type: 'output_equals_trim_end', value: 'ما اسمك الكامل؟\nكم عمرك؟\nأهلاً يا سارة أحمد، عمرك 14 سنة!\n' },
-            ],
-          },
-          on_success: 'i-bug-hunt',
-          hint_after_sec: 40,
-          hints: [
-            'غيّر سطر قراءة الاسم فقط، واترك قراءة العمر كما هي.',
-            'اكتب `getline(cin, name);` لأنها تقرأ السطر كاملاً بما فيه المسافات.',
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'i-bug-hunt',
-    title: 'إصلاح خطأ في الإدخال',
-    next: 'i-card-project',
-    steps: [
-      { start_bug_hunt: { bug_id: 'i-cb1', level: 'normal' } },
-      { celebrate: { level: 'small' } },
-      { say: 'وجدت الخلل وجعلت البرنامج يستمع كما ينبغي. قراءة الكود وتتبّع اتجاه القيمة يكشفان كثيراً من الأخطاء.', emotion: 'proud' },
-      { wait_for: { event: 'next' } },
-    ],
-  },
-  {
-    id: 'i-card-project',
-    title: 'مشروع: بطاقة تعمل لأي شخص',
-    next: 'i-swap',
-    checkpoint: true,
-    goal: 'يبني الطالب بطاقة تسأل عن الاسم والعمر وتجتاز مدخلين مختلفين من دون نتائج ثابتة.',
-    steps: [
-      { snapshot: { id: 'i-before-card' } },
-      { set_code: { code: projectStarter, mode: 'instant' } },
-      { set_editable: true },
-      { clear_highlights: true },
-      { say: 'اكتب السؤالين `ما اسمك؟` و`كم عمرك؟` مع `endl`، واقرأ الاسم ثم العمر. اطبع أخيراً `أهلاً يا ` ثم الاسم ثم `، عمرك ` ثم العمر ثم ` سنة!`؛ سأختبر البطاقة بشخصين.', emotion: 'encouraging' },
-      {
-        wait_for: {
-          event: 'run',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              {
-                type: 'code_matches_regex',
-                pattern: 'cout\\s*<<\\s*"ما اسمك؟"[\\s\\S]*?cin\\s*>>\\s*name\\s*;[\\s\\S]*?cout\\s*<<\\s*"كم عمرك؟"[\\s\\S]*?cin\\s*>>\\s*age\\s*;[\\s\\S]*?cout\\s*<<\\s*"أهلاً يا "\\s*<<\\s*name',
-              },
-              {
-                type: 'behaves_like',
-                referenceCode: twoBoxesCode,
-                inputRules: { minTokens: 2, positiveTokens: [1] },
-                tests: [
-                  { input: 'سارة\n14\n' },
-                  { input: 'ليان\n10\n', hidden: true },
-                ],
-              },
-            ],
-          },
-          on_success: 'i-swap',
-          hint_after_sec: 45,
-          hints: [
-            'استبدل التعليقات بثلاث مجموعات مرتبة: سؤال وقراءة الاسم، ثم سؤال وقراءة العمر، ثم الطباعة.',
-            'استخدم `cin >> name;` و`cin >> age;`، واجعل لكل سؤال `cout` مستقلاً مع `endl`.',
-            'سطر البطاقة هو `cout << "أهلاً يا " << name << "، عمرك " << age << " سنة!" << endl;`.',
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'i-swap',
-    title: 'مكافأة: تبديل الاسمين',
-    next: 'i-sum',
-    steps: [
-      { set_code: { code: swapStarter, mode: 'instant' } },
-      { set_editable: true },
-      { say: 'مكافأة: استخدم `swap(first, second);` بعد قراءة الاسمين وقبل طباعتهما. سأجرّب زوجين مختلفين لأتأكد أن التبديل يعمل فعلاً.', emotion: 'playful' },
-      {
-        wait_for: {
-          event: 'run',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              {
-                type: 'code_matches_regex',
-                pattern: 'cin\\s*>>\\s*second\\s*;[\\s\\S]*?swap\\s*\\(\\s*first\\s*,\\s*second\\s*\\)\\s*;[\\s\\S]*?cout\\s*<<\\s*"الأول: "',
-              },
-              {
-                type: 'custom_tests',
-                tests: [
-                  {
-                    input: 'سارة\nليان\n',
-                    expected: 'الاسم الأول؟\nالاسم الثاني؟\nالأول: ليان\nالثاني: سارة\n',
-                  },
-                  {
-                    input: 'عمر\nآدم\n',
-                    expected: 'الاسم الأول؟\nالاسم الثاني؟\nالأول: آدم\nالثاني: عمر\n',
-                    hidden: true,
-                  },
-                ],
-              },
-            ],
-          },
-          on_success: 'i-sum',
-          hint_after_sec: 40,
-          hints: [
-            'ضع أمر التبديل مكان التعليق، قبل أول سطر يطبع «الأول».',
-            'اكتب `swap(first, second);` ثم شغّل وأدخل اسمين مختلفين.',
-          ],
-        },
-      },
-    ],
-  },
-  {
-    id: 'i-sum',
-    title: 'مكافأة أخيرة: جمع رقمين',
-    steps: [
-      { set_code: { code: sumStarter, mode: 'instant' } },
-      { set_editable: true },
-      { say: 'المكافأة الأخيرة: اطبع `المجموع: ` ثم `first + second` مع `endl`. اجعل السطر بعد قراءة الرقمين، وسأختبر مجموعين مختلفين.', emotion: 'playful' },
-      {
-        wait_for: {
-          event: 'run',
-          check: {
-            type: 'all',
-            conditions: [
-              runSuccessfully,
-              { type: 'code_matches_regex', pattern: 'cout\\s*<<\\s*"المجموع: "[^;]*\\+[^;]*<<\\s*endl\\s*;' },
-              {
-                type: 'custom_tests',
-                tests: [
-                  {
-                    input: '2\n3\n',
-                    expected: 'الرقم الأول؟\nالرقم الثاني؟\nالمجموع: 5\n',
-                  },
-                  {
-                    input: '10\n7\n',
-                    expected: 'الرقم الأول؟\nالرقم الثاني؟\nالمجموع: 17\n',
-                    hidden: true,
-                  },
-                ],
-              },
-            ],
-          },
-          hint_after_sec: 40,
-          hints: [
-            'ابدأ سطر الطباعة بـ `cout << "المجموع: "`.',
-            'اكتب `cout << "المجموع: " << first + second << endl;` مكان التعليق.',
-          ],
-        },
-      },
-      { clear_highlights: true },
-      { celebrate: { level: 'high' } },
-      { award_stars: { count: 3 } },
-      { mark_concept_learned: { concept_id: 'cin-input' } },
-      { mark_concept_learned: { concept_id: 'input-project' } },
-      { say: 'صنعت برنامجاً يسأل ويستمع ويستخدم الإجابات، واختبرته بأكثر من شخص ومجموع. صار الصندوق يسمع فعلاً!', emotion: 'proud' },
-      { wait_for: { event: 'next' } },
-      { complete_challenge: true },
-    ],
-  },
+  ...plan.map(([id, title, steps], index): Scene => ({ id, title, steps, next: plan[index + 1]?.[0] ?? project.id })),
+  project,
 ];
 
 export const inputChallenge: Challenge = {

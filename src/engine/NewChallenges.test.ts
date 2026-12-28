@@ -324,7 +324,8 @@ describe.each(challengeCases)('$id challenge contract', ({ id, challenge, questi
     }
 
     expect(questionReferences).toBeGreaterThan(0);
-    expect(bugReferences).toBeGreaterThan(0);
+    // تصميم تحدي الإدخال لا يتضمن جولة «ابحث عن الخطأ» داخل المشاهد.
+    if (id !== 'input') expect(bugReferences).toBeGreaterThan(0);
   });
 
   it('gives every question one correct answer and explains every wrong answer', () => {

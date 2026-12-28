@@ -44,6 +44,7 @@ import { buildChallengeContext } from '../teacher/ChallengeContext';
 import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../teacher/types';
 import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
+import { diagnoseInputMistake } from '../teacher/InputFeedback';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
@@ -1760,6 +1761,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     } else if (execution.ok && checkPassed) {
       useProgressStore.getState().recordLearningEvent('run_success', { scene: snapshot.sceneId, firstTry: observed.signals.first_try_success });
     }
+    if (worldId === 'cpp' && activeChallenge.id === 'input' && wait?.event === 'run' && !checkPassed) {
+      const inputMessage = diagnoseInputMistake(snapshot.sceneId, executedCode, input, execution.ok);
+      if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
+    }
     previousCodeRef.current = executedCode;
     engineRef.current?.notifyRun(execution);
     if (automatic) {
@@ -3013,8 +3018,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
     const engine = new SceneEngine(activeChallenge.scenes, host);
     engineRef.current = engine;
-    const startSceneId = persistedResume?.sceneId ?? initialSession.current?.sceneId ?? 'welcome';
-    const startStep = persistedResume?.stepIndex ?? initialSession.current?.stepIndex ?? 0;
+    const savedSceneId = persistedResume?.sceneId ?? initialSession.current?.sceneId ?? 'welcome';
+    const sceneExists = activeChallenge.scenes.some((scene) => scene.id === savedSceneId);
+    const startSceneId = sceneExists ? savedSceneId : 'welcome';
+    const startStep = sceneExists ? persistedResume?.stepIndex ?? initialSession.current?.stepIndex ?? 0 : 0;
     logEvent('challenge.start', {
       challenge: activeChallenge.id,
       title: activeChallenge.title,
