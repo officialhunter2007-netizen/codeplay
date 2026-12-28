@@ -89,7 +89,8 @@ const tests = (...cases: Array<[string, string]>): CheckCondition => ({
 const say = (text: string, emotion: Extract<SceneStep, { say: string }>['emotion'] = 'encouraging'): SceneStep => ({ say: text, emotion });
 const next: SceneStep = { wait_for: { event: 'next' } };
 const show = (code: string, editable: boolean): SceneStep[] => [
-  { set_code: { code, mode: 'instant' } },
+  // يشاهد الطالب عمرو وهو يعدّل الكود ببطء.
+  { set_code: { code, mode: 'typewriter' } },
   { set_editable: editable },
 ];
 const task = (check: CheckCondition, hints: string[]): SceneStep => ({
@@ -144,14 +145,10 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
   ]],
   ['in-parts', 'افهم كل جزء من التعليمة', [
     ...show(nameCode, false),
-    mark('cin'),
-    say("قبل أن نستخدم هذا السطر بأنفسنا، دعنا نفهم مكوّناته.\n\n`cin`: يستقبل البيانات التي يكتبها المستخدم.", 'thinking'),
+    mark('cin >> name;'),
+    say("قبل أن نستخدم هذا السطر بأنفسنا، دعنا نفهم مكوّناته.", 'thinking'),
     next,
-    mark('>>'),
-    say("`>>`: ينقل القيمة المقروءة إلى المتغير الموجود بعده."),
-    next,
-    { highlight_text: { anchor: 'name;' } },
-    say("`name`: المتغير الذي ستُحفظ فيه القيمة.\n\n`;`: ينهي التعليمة."),
+    say("| الجزء | الشرح |\n| --- | --- |\n| `cin` | يستقبل البيانات التي يكتبها المستخدم. |\n| `>>` | ينقل القيمة المقروءة إلى المتغير الموجود بعده. |\n| `name` | المتغير الذي ستُحفظ فيه القيمة. |\n| `;` | ينهي التعليمة. |"),
     next,
     say("عندما يكتب المستخدم `Sara` ويضغط Enter، تقرأ `cin` القيمة، ثم تُخزّنها في `name`.\n\nبعد ذلك، عندما نكتب:\n\n```cpp\ncout << name;\n```\n\nيستطيع البرنامج عرض القيمة التي استقبلها.", 'happy'),
     next,
@@ -276,11 +273,11 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
   ['in-getline', 'تعرّف على getline', [
     ...show(fullNameCode, false),
     mark('getline(cin, fullName);'),
-    say("نحتاج الآن إلى أمر يستطيع قراءة السطر النصي كاملاً، وليس كلمة واحدة فقط.\n\nفي C++ توجد تعليمة اسمها `getline`.\n\nلاحظ التعليمة الجديدة:\n\n```cpp\ngetline(cin, fullName);\n```\n\nتتكون من ثلاثة أجزاء مهمة:\n\n- `getline`: الأمر الذي يقرأ السطر كاملاً.\n- `cin`: مصدر البيانات التي أدخلها المستخدم.\n- `fullName`: المتغير الذي نريد حفظ السطر فيه.\n\nالفاصلة تفصل بين مصدر البيانات والمتغير."),
+    say("نحتاج الآن إلى أمر يستطيع قراءة السطر النصي كاملاً، وليس كلمة واحدة فقط.\n\nفي C++ توجد تعليمة اسمها `getline`.\n\nانظر إلى المثال:\n\n```cpp\nstring fullName;\ncout << \"Enter your full name:\" << endl;\ngetline(cin, fullName);\ncout << \"Welcome \" << fullName << endl;\n```\n\nلاحظ التعليمة الجديدة:\n\n```cpp\ngetline(cin, fullName);\n```\n\nتتكون من ثلاثة أجزاء مهمة:\n\n- `getline`: الأمر الذي يقرأ السطر كاملاً.\n- `cin`: مصدر البيانات التي أدخلها المستخدم.\n- `fullName`: المتغير الذي نريد حفظ السطر فيه.\n\nالفاصلة تفصل بين مصدر البيانات والمتغير."),
     next,
     say("عندما تكتب `Sara Ahmed` وتضغط Enter، تحتفظ التعليمة بالاسم كاملاً، بما في ذلك المسافة.\n\nشغّل المثال وأدخل `Sara Ahmed`."),
     task(all(ran, prints('Enter your full name:\nWelcome Sara Ahmed\n')), ['اكتب الاسمين معاً في سطر واحد.']),
-    say("مقارنة عند إدخال `Sara Ahmed`:\n\n- `cin >> fullName;` النتيجة: `Sara`\n- `getline(cin, fullName);` النتيجة: `Sara Ahmed`", 'happy'),
+    say("مقارنة توضيحية:\n\n| التعليمة | النتيجة عند إدخال Sara Ahmed |\n| --- | --- |\n| `cin >> fullName;` | Sara |\n| `getline(cin, fullName);` | Sara Ahmed |", 'happy'),
     next,
   ]],
   ['in-write-getline', 'اكتب طريقة قراءة الاسم الكامل', [
@@ -327,7 +324,7 @@ const project: Scene = {
   steps: [
     ...show(projectStarter, true),
     { clear_highlights: true },
-    say("وصلنا إلى التطبيق النهائي.\n\nأنت تعرف الآن كيف يستقبل البرنامج النصوص والأعداد، وكيف يقرأ اسماً كاملاً، وكيف يستخدم المدخلات في إخراج النتائج.\n\nاجمع هذه المهارات في برنامج واحد يستقبل الاسم الكامل والعمر والمعدل، ثم يعرض بطاقة البيانات.\n\n**الخطوة 1:** أنشئ `name` من نوع `string`، و`age` من نوع `int`، و`average` من نوع `double`."),
+    say("وصلنا إلى التطبيق النهائي.\n\nأنت تعرف الآن كيف يستقبل البرنامج النصوص والأعداد، وكيف يقرأ اسماً كاملاً، وكيف يستخدم المدخلات في إخراج النتائج.\n\nاجمع هذه المهارات في برنامج واحد.\n\nالمطلوب: إنشاء برنامج يستقبل:\n\n- الاسم الكامل.\n- العمر.\n- المعدل.\n\nثم يعرض بطاقة البيانات.\n\n**الخطوة 1: إنشاء المتغيرات**\n\n`name` من نوع `string`.\n\n`age` من نوع `int`.\n\n`average` من نوع `double`."),
     { wait_for: { event: 'edit', check: all(has('\\bstring\\s+name\\s*;'), has('\\bint\\s+age\\s*;'), has('\\bdouble\\s+average\\s*;')), hints: ['لكل متغير: النوع ثم الاسم ثم `;`.'] } },
     say("**الخطوة 2:** اطلب من المستخدم اسمه بالسؤال `Enter your name:` مع `endl`، ثم اقرأ السطر كاملاً باستخدام `getline`."),
     { wait_for: { event: 'edit', check: has('\\bgetline\\s*\\(\\s*cin\\s*(>>\\s*ws\\s*)?,\\s*name\\s*\\)\\s*;'), hints: ['اكتب `getline(cin, name);` بعد السؤال.'] } },

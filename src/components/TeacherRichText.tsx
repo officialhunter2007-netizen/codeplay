@@ -4,7 +4,8 @@ import { HighlightedCode, TeacherInlineText, spokenTeacherText } from './Teacher
 type TeacherBlock =
   | { kind: 'paragraph' | 'heading'; text: string }
   | { kind: 'list'; ordered: boolean; start: number; items: string[] }
-  | { kind: 'code'; text: string; language: string };
+  | { kind: 'code'; text: string; language: string }
+  | { kind: 'table'; rows: string[][] };
 
 interface InlineSegment {
   text: string;
@@ -50,6 +51,19 @@ function parseBlocks(text: string): TeacherBlock[] {
     if (!line.trim()) {
       flushText();
       index += 1;
+      continue;
+    }
+
+    if (/^\s*\|/.test(line)) {
+      flushText();
+      const rows: string[][] = [];
+      // صفوف تبدأ بـ | ؛ الصف الأخير قد يكون ناقصاً أثناء الظهور التدريجي.
+      while (index < lines.length && /^\s*\|/.test(lines[index])) {
+        const cells = lines[index].trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
+        if (!cells.every((cell) => /^:?-*:?$/.test(cell))) rows.push(cells);
+        index += 1;
+      }
+      if (rows.length) blocks.push({ kind: 'table', rows });
       continue;
     }
 
@@ -133,6 +147,7 @@ function plainInlineText(text: string): string {
 export function teacherMessagePlainText(text: string): string {
   return parseBlocks(text).map((block) => {
     if (block.kind === 'code') return block.text;
+    if (block.kind === 'table') return block.rows.map((row) => row.map(plainInlineText).join('، ')).join('. ');
     if (block.kind === 'list') return block.items.map(plainInlineText).join('، ');
     return plainInlineText(block.text);
   }).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
@@ -168,6 +183,17 @@ export function TeacherRichText({ text, revealing = false }: { text: string; rev
             <pre className="coach-code-block" dir="ltr" data-language={block.language || undefined} key={key}>
               <code><HighlightedCode text={block.text} /></code>
             </pre>
+          );
+        }
+        if (block.kind === 'table') {
+          const [head, ...body] = block.rows;
+          return (
+            <table className="coach-text-table" key={key}>
+              <thead><tr>{head.map((cell, column) => <th key={column}>{renderInline(cell, false)}</th>)}</tr></thead>
+              <tbody>{body.map((row, rowIndex) => (
+                <tr key={rowIndex}>{row.map((cell, column) => <td key={column}>{renderInline(cell, false)}</td>)}</tr>
+              ))}</tbody>
+            </table>
           );
         }
         if (block.kind === 'heading') return <h3 className="coach-text-heading" key={key}>{renderInline(block.text, deferPartial)}</h3>;

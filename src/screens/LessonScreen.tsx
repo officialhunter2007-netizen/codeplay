@@ -1118,7 +1118,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       recentSayingsRef.current = [...recentSayingsRef.current, spoken].slice(-8);
     };
     // Compiler facts and exact fixes must never be rewritten as scene guidance.
-    if (immediate) {
+    // تحدي الإدخال يعرض نص الدرس حرفياً كما كُتب، دون إعادة صياغة.
+    if (immediate || (worldId === 'cpp' && activeChallenge.id === 'input')) {
       commit(text);
       return Promise.resolve();
     }

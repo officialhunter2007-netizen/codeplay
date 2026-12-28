@@ -50,11 +50,12 @@ export interface TeacherLayerProps {
 
 /** مهلة ما بعد كل حرف (بالمللي ثانية): إيقاع يشبه كتابة إنسان. */
 function typingDelay(character: string, index: number): number {
-  if (character === '\n') return 450;
-  if (/[.!?؟]/.test(character)) return 350;
-  if (/[,،:؛]/.test(character)) return 200;
-  if (character === ' ') return 75;
-  return 32 + ((index * 37) % 31);
+  // كلام المعلم سريع؛ البطء محجوز لتعديلاته على الكود.
+  if (character === '\n') return 90;
+  if (/[.!?؟]/.test(character)) return 80;
+  if (/[,،:؛]/.test(character)) return 45;
+  if (character === ' ') return 8;
+  return 6 + ((index * 37) % 5);
 }
 
 function TeacherLayer({

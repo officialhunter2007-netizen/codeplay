@@ -8,14 +8,14 @@ export interface OffsetEdit {
 
 /** سرعات هادئة: يرى الطالب كل حرف دون أن يطول الانتظار. */
 export const TYPING = {
-  type: 70,
-  space: 35,
-  punctuation: 140,
-  newline: 260,
-  delete: 50,
-  settle: 260,
+  type: 130,
+  space: 80,
+  punctuation: 260,
+  newline: 500,
+  delete: 90,
+  settle: 500,
   /** التغييرات الكبيرة تُسرَّع حتى لا تتجاوز هذه المدة تقريباً. */
-  maxTotal: 12_000,
+  maxTotal: 30_000,
   minStep: 14,
 } as const;
 
