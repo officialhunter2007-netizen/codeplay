@@ -45,12 +45,12 @@ export interface SceneEngineHost {
   unblur(target: 'editor' | 'output'): void;
   annotate(range: CodeRange, label: string): void;
   setCode(code: string, mode: 'instant' | 'typewriter', options?: { keepOutput?: boolean }): Promise<void>;
-  editRange(range: CodeRange, text: string): void;
-  insertAt(line: number, text: string): void;
-  deleteRange(range: CodeRange): void;
-  clearCode(): void;
+  editRange(range: CodeRange, text: string): void | Promise<unknown>;
+  insertAt(line: number, text: string): void | Promise<unknown>;
+  deleteRange(range: CodeRange): void | Promise<unknown>;
+  clearCode(): void | Promise<unknown>;
   snapshot(id: string): void;
-  restoreCode(id: string): void;
+  restoreCode(id: string): void | Promise<unknown>;
   setEditable(editable: boolean): void;
   lockRanges(ranges: CodeRange[]): void;
   unlockRanges(): void;
@@ -290,12 +290,27 @@ export class SceneEngine {
       else if ('unblur' in step) this.host.unblur(step.unblur.target);
       else if ('annotate' in step) this.host.annotate(step.annotate.range, step.annotate.label);
       else if ('set_code' in step) await this.host.setCode(step.set_code.code, step.set_code.mode, { keepOutput: step.set_code.keep_output });
-      else if ('edit_range' in step) this.host.editRange(step.edit_range.range, step.edit_range.new_text);
-      else if ('insert_at' in step) this.host.insertAt(step.insert_at.line, step.insert_at.text);
-      else if ('delete_range' in step) this.host.deleteRange(step.delete_range.range);
-      else if ('clear_code' in step) this.host.clearCode();
+      else if ('edit_range' in step) {
+        const writing = this.host.editRange(step.edit_range.range, step.edit_range.new_text);
+        if (writing) await writing;
+      }
+      else if ('insert_at' in step) {
+        const writing = this.host.insertAt(step.insert_at.line, step.insert_at.text);
+        if (writing) await writing;
+      }
+      else if ('delete_range' in step) {
+        const writing = this.host.deleteRange(step.delete_range.range);
+        if (writing) await writing;
+      }
+      else if ('clear_code' in step) {
+        const writing = this.host.clearCode();
+        if (writing) await writing;
+      }
       else if ('snapshot' in step) this.host.snapshot(step.snapshot.id);
-      else if ('restore_code' in step) this.host.restoreCode(step.restore_code.snapshot_id);
+      else if ('restore_code' in step) {
+        const writing = this.host.restoreCode(step.restore_code.snapshot_id);
+        if (writing) await writing;
+      }
       else if ('set_editable' in step) this.host.setEditable(step.set_editable);
       else if ('lock_ranges' in step) this.host.lockRanges(step.lock_ranges.ranges);
       else if ('unlock_ranges' in step) this.host.unlockRanges();

@@ -1,5 +1,8 @@
 :root {
   color-scheme: light;
+  --hand-skin: #f0bd94;
+  --hand-line: #6b3f27;
+  --hand-shadow: rgb(0 0 0 / 45%);
   --bg: #f6f7fb;
   --page-bg: var(--bg);
   --surface: #ffffff;

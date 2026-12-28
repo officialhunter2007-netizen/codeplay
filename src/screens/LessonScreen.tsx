@@ -2760,21 +2760,21 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         }
       },
       editRange: (range: Parameters<CodeEditorHandle['editRange']>[0], text: string) => {
-        void mutationQueue.run(() => editorRef.current?.editRange(range, text));
+        return mutationQueue.run(async () => editorRef.current?.editRange(range, text, 'typewriter'));
       },
       insertAt: (line: number, text: string) => {
-        void mutationQueue.run(() => editorRef.current?.insertAt(line, text));
+        return mutationQueue.run(async () => editorRef.current?.insertAt(line, text, 'typewriter'));
       },
       deleteRange: (range: Parameters<CodeEditorHandle['deleteRange']>[0]) => {
-        void mutationQueue.run(() => editorRef.current?.deleteRange(range));
+        return mutationQueue.run(async () => editorRef.current?.deleteRange(range, 'typewriter'));
       },
       clearCode: () => {
-        void mutationQueue.run(() => editorRef.current?.clear());
+        return mutationQueue.run(async () => editorRef.current?.setCode('', 'typewriter'));
       },
       snapshot: (id: string) => snapshotsRef.current.set(id, codeRef.current),
       restoreCode: (id: string) => {
         const snapshot = snapshotsRef.current.get(id);
-        if (snapshot !== undefined) void mutationQueue.run(async () => { await editorRef.current?.setCode(snapshot, 'instant'); });
+        if (snapshot !== undefined) void mutationQueue.run(async () => { await editorRef.current?.setCode(snapshot, 'typewriter'); });
       },
       setEditable: (editable: boolean) => {
         setEditorEditable(editable);
@@ -2882,7 +2882,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       ghostCode: (range, text) => offerGhost(range, text),
       suggestFix: (range, text, requiresConsent) => {
         if (requiresConsent) offerGhost(range, text);
-        else void mutationQueue.run(() => editorRef.current?.editRange(range, text));
+        else void mutationQueue.run(() => editorRef.current?.editRange(range, text, 'typewriter'));
       },
       revealHint: (level) => {
         if (hasCurrentCodeProblem()) {

@@ -18,6 +18,7 @@ import './packs/python/theme.css';
 import './styles.css';
 import './styles/lesson.css';
 import './styles/coach.css';
+import './styles/teacher-hand.css';
 import './styles/design-system.css';
 import './styles/reviewers.css';
 import './styles/challenge-theme.css';

@@ -54,6 +54,7 @@ import type { CodeRange, HighlightAnchor, ProgrammingLanguage } from '../types/s
 import type { EditorSelection } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets, findAnchorOffsets, lineColumnToOffset } from '../engine/ranges';
 import { logEvent } from '../engine/telemetry';
+import { TeacherHand, type Point } from './teacherHand';
 import { TYPING, teacherDiff, typePause, typingScale, type OffsetEdit } from './teacherTyping';
 
 export interface EditorScopeEdit {
@@ -72,8 +73,8 @@ export interface CodeEditorHandle {
   applyEdits: (edits: EditorScopeEdit[], mode?: 'instant' | 'typewriter') => Promise<void>;
   prepareEdit: (range: CodeRange) => void;
   cancelPreparation: () => void;
-  insertAt: (line: number, text: string) => void;
-  deleteRange: (range: CodeRange) => void;
+  insertAt: (line: number, text: string, mode?: 'instant' | 'typewriter') => Promise<void>;
+  deleteRange: (range: CodeRange, mode?: 'instant' | 'typewriter') => Promise<void>;
   clear: () => void;
   setEditable: (editable: boolean) => void;
   highlightRange: (range: CodeRange) => void;
@@ -416,6 +417,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView>();
   const typingGeneration = useRef(0);
+  const handRef = useRef<TeacherHand>();
   const callbacksRef = useRef({ onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, onTeacherTyping });
   callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, onTeacherTyping };
   /** رقم الكتابة الجارية للمعلم، و0 حين لا يكتب. */
@@ -548,6 +550,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       window.removeEventListener('load', remeasure);
       typingGeneration.current += 1;
       setTeacherStage();
+      handRef.current?.destroy();
       view.destroy();
       viewRef.current = undefined;
     };
@@ -559,6 +562,21 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
    * يكتب التعديلات أمام الطالب: يضيء الموضع، يمسح حرفاً حرفاً، ثم يكتب حرفاً حرفاً.
    * المواضع مرتبة تصاعدياً ومحسوبة على الكود الحالي.
    */
+  /** موضع الحرف على الشاشة، محصوراً داخل المحرر. null إن لم يكن المحرر مرسوماً. */
+  const handTarget = (view: EditorView, position: number): { point: Point; editor: DOMRect } | null => {
+    const editor = view.scrollDOM.getBoundingClientRect();
+    if (!editor.width || !editor.height) return null;
+    const at = view.coordsAtPos(position);
+    if (!at) return null;
+    return {
+      editor,
+      point: {
+        x: Math.min(editor.right - 4, Math.max(editor.left + 4, at.left)),
+        y: Math.min(editor.bottom - 4, Math.max(editor.top + 4, at.bottom - 4)),
+      },
+    };
+  };
+
   const typeEdits = async (view: EditorView, edits: OffsetEdit[], generation: number, leadIn: number) => {
     const isCurrent = () => generation === typingGeneration.current && viewRef.current === view;
     const scale = typingScale(edits);
@@ -584,7 +602,21 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         const effects: StateEffect<unknown>[] = [annotationEffect.of(null), EditorView.scrollIntoView(from, { y: 'center' })];
         effects.push(highlightEffect.of(to > from ? [{ from, to, style: 'glow' }] : []));
         view.dispatch({ effects, selection: { anchor: to } });
-        await pause(editIndex === 0 ? leadIn : TYPING.settle);
+        // مهلة قصيرة ليستقر التمرير قبل حساب موضع اليد.
+        const settle = view.scrollDOM.getBoundingClientRect().width ? 80 : 0;
+        if (settle) await pause(settle);
+        if (!isCurrent()) return;
+        const target = handTarget(view, to);
+        if (target) {
+          handRef.current ??= new TeacherHand();
+          await handRef.current.point(target.point, target.editor);
+          if (!isCurrent()) return;
+        }
+        await pause(Math.max(0, (editIndex === 0 ? leadIn : TYPING.settle) - settle));
+        const followHand = (at: number) => {
+          const next = handTarget(view, at);
+          if (next) handRef.current?.follow(next.point);
+        };
 
         for (let position = to; position > from; position -= 1) {
           if (!isCurrent()) return;
@@ -595,6 +627,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
             scrollIntoView: true,
           });
           firstChange = false;
+          followHand(position - 1);
           await step(TYPING.delete);
         }
 
@@ -609,6 +642,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
           });
           firstChange = false;
           position += character.length;
+          followHand(position);
           await step(typePause(character));
         }
 
@@ -622,6 +656,8 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         typingLockRef.current = 0;
         setTeacherStage();
         callbacksRef.current.onTeacherTyping?.(false);
+        const box = view.scrollDOM.getBoundingClientRect();
+        void handRef.current?.leave(box);
       }
     }
   };
@@ -730,22 +766,28 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       const changed = resolved.filter((item) => code.slice(item.from, item.to) !== item.insert);
       if (changed.length) await typeEdits(view, changed, generation, 200);
     },
-    insertAt: (line, text) => {
+    insertAt: async (line, text, mode = 'instant') => {
       const view = viewRef.current;
       if (!view) return;
       const offset = lineColumnToOffset(view.state.doc.toString(), line, 1);
       if (offset === null) return;
-      view.dispatch({
-        changes: { from: offset, insert: text.endsWith('\n') ? text : `${text}\n` },
-        annotations: teacherEdit.of(true),
-      });
+      const insert = text.endsWith('\n') ? text : `${text}\n`;
+      if (mode === 'instant' || prefersReducedMotion()) {
+        view.dispatch({ changes: { from: offset, insert }, annotations: teacherEdit.of(true) });
+        return;
+      }
+      await typeEdits(view, [{ from: offset, to: offset, insert }], ++typingGeneration.current, 480);
     },
-    deleteRange: (range) => {
+    deleteRange: async (range, mode = 'instant') => {
       const view = viewRef.current;
       if (!view) return;
       const offsets = codeRangeToOffsets(view.state.doc.toString(), range);
       if (!offsets) return;
-      view.dispatch({ changes: { ...offsets, insert: '' }, annotations: teacherEdit.of(true) });
+      if (mode === 'instant' || prefersReducedMotion()) {
+        view.dispatch({ changes: { ...offsets, insert: '' }, annotations: teacherEdit.of(true) });
+        return;
+      }
+      await typeEdits(view, [{ ...offsets, insert: '' }], ++typingGeneration.current, 480);
     },
     clear: () => {
       const view = viewRef.current;
