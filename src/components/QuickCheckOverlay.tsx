@@ -94,10 +94,7 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
         >
           <header className="quick-check-overlay__header">
             <span className="quick-check-overlay__badge"><CircleHelp size={22} aria-hidden="true" /></span>
-            <div>
-              <strong>تحدّي عمرو</strong>
-              <span>سؤال سريع</span>
-            </div>
+            <strong>أريد أن أتحقق من فهمك</strong>
           </header>
 
           <h2 id={`quick-check-title-${question.id}`} className="quick-check-overlay__prompt" dir="auto">

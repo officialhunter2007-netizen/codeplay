@@ -128,7 +128,7 @@ test('task-endl has a short prediction question and a visible code example', asy
   const card = page.locator('[data-learning-card="quick-check"]');
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute('data-question-id', 'output-joined');
-  await expect(card.locator('.quick-check-overlay__header')).toContainText('سؤال سريع');
+  await expect(card.locator('.quick-check-overlay__header')).toContainText('أريد أن أتحقق من فهمك');
   await expect(card.locator('.learning-card-actions')).toHaveCount(0);
 
   const prompt = (await card.locator('.quick-check-overlay__prompt').innerText()).trim();

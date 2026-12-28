@@ -101,7 +101,9 @@
   .quick-check-overlay__header {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
+    padding-block-end: 16px;
+    border-block-end: 1px solid color-mix(in srgb, var(--highlight) 24%, transparent);
   }
 
   .quick-check-overlay__badge {
@@ -116,24 +118,15 @@
     background: color-mix(in srgb, var(--highlight) 9%, transparent);
   }
 
-  .quick-check-overlay__header > div {
-    display: grid;
-    gap: 2px;
-  }
-
   .quick-check-overlay__header strong {
-    color: var(--quiz-accent);
-    font-size: 14px;
-    font-weight: 800;
-  }
-
-  .quick-check-overlay__header > div > span {
-    color: var(--quiz-muted);
-    font-size: var(--font-xs);
+    color: var(--quiz-gold);
+    font-size: var(--font-subtitle);
+    font-weight: 700;
+    line-height: 1.6;
   }
 
   .quick-check-overlay__prompt {
-    margin: 22px 0 20px;
+    margin: 18px 0 20px;
     color: var(--quiz-text);
     font-size: clamp(19px, 2vw, 25px);
     font-weight: 750;
@@ -343,8 +336,7 @@
       border-radius: 13px 5px 13px 5px;
     }
 
-    .quick-check-overlay__header strong { font-size: var(--font-xs); }
-    .quick-check-overlay__header > div > span { font-size: var(--font-xs); }
+    .quick-check-overlay__header strong { font-size: var(--font-body); }
 
     .quick-check-overlay__prompt {
       margin: 16px 0;
