@@ -49,7 +49,6 @@ export default function ReferenceOutputPanel({ request, language }: ReferenceOut
       code={request.code}
       language={language}
       stdin=""
-      showInput={false}
       blurred={false}
       highlighted={false}
       onStdin={() => {}}

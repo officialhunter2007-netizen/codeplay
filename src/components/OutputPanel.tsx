@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { AlertCircle, Check, ChevronLeft, Circle, Eraser, Keyboard, LoaderCircle, Play, RotateCcw, TerminalSquare } from 'lucide-react';
+import { AlertCircle, Check, ChevronLeft, Circle, Eraser, LoaderCircle, RotateCcw, TerminalSquare } from 'lucide-react';
 import { ar } from '../i18n/ar';
 import type { ExecutionResult, ProgrammingLanguage } from '../types/scene';
 import { parseCompilerErrors } from '../engine/ErrorCoach';
@@ -16,7 +16,6 @@ export interface OutputPanelProps {
   title?: string;
   reference?: boolean;
   stdin: string;
-  showInput: boolean;
   blurred: boolean;
   highlighted: boolean;
   diagnostic?: { message: string; line?: number | null } | null;
@@ -74,7 +73,6 @@ export default function OutputPanel({
   title,
   reference = false,
   stdin,
-  showInput,
   blurred,
   highlighted,
   diagnostic = null,
@@ -87,7 +85,6 @@ export default function OutputPanel({
   onClear,
   onUnblur,
 }: OutputPanelProps) {
-  const inputId = useId();
   const [expandedResult, setExpandedResult] = useState<ExecutionResult | null>(null);
   const outputId = useId();
   const runtimeCrash = Boolean(result && !result.ok && result.signal);
@@ -243,15 +240,6 @@ export default function OutputPanel({
         )}
       </div>
 
-      {showInput && !blurred && !interactive && (
-        <div className="stdin-panel" data-spotlight="input_field">
-          <label htmlFor={inputId}><Keyboard size={15} aria-hidden="true" /><span>{ar.stdin}</span><small id={`${inputId}-hint`}>{ar.stdinHint}</small></label>
-          <div className="stdin-entry">
-            <textarea id={inputId} data-testid="program-stdin" dir="auto" aria-describedby={`${inputId}-hint`} value={stdin} disabled={actionsLocked} onChange={(event) => onStdin(event.target.value)} placeholder={ar.stdinPlaceholder} rows={2} />
-            <button type="button" onClick={onRun} disabled={running || actionsLocked} title={actionsLocked ? ar.runWaitingForTeacher : ar.runWithInput}><Play size={15} fill="currentColor" aria-hidden="true" /><span>{ar.runWithInput}</span></button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

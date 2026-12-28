@@ -70,7 +70,6 @@ describe('InteractiveTerminal', () => {
     result: null,
     running: false,
     stdin: '',
-    showInput: true,
     blurred: false,
     highlighted: false,
     onStdin: vi.fn(),
@@ -261,8 +260,7 @@ describe('InteractiveTerminal', () => {
     expect(host.querySelector('[data-output-diff]')).toBeNull();
 
     render(panel(shared));
-    expect(host.querySelectorAll('[data-testid="program-stdin"]')).toHaveLength(1);
-    expect(host.querySelector('[data-testid="program-stdin"]')?.tagName).toBe('TEXTAREA');
+    expect(host.querySelector('[data-testid="program-stdin"]')).toBeNull();
     expect(host.querySelector('[data-terminal-output]')).toBeNull();
     expect(host.querySelector('[data-target-output]')).toBeNull();
     expect(host.querySelector('[data-output-diff]')).toBeNull();

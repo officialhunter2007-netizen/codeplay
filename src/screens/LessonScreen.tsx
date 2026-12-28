@@ -578,8 +578,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const predictionRunRef = useRef<{ code: string; generation: number; snapshot: RunSnapshot } | null>(null);
   const helpActiveRef = useRef(false);
   const stdinRef = useRef('');
-  /** ما كُتب في الطرفية أثناء تشغيل سابق لا يُعاد إرساله: كل تشغيل يسأل من جديد. */
-  const stdinTypedInTerminalRef = useRef(false);
   const runningRef = useRef(false);
   const waitingRef = useRef<WaitSpec | null>(null);
   const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? 'welcome', stepIndex: initialSession.current?.stepIndex ?? 0 });
@@ -1809,7 +1807,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         setInteractiveInput('');
         const updatedInput = `${stdinRef.current}${clean}\n`;
         stdinRef.current = updatedInput;
-        stdinTypedInTerminalRef.current = true;
         setStdin(updatedInput);
       }
       return accepted;
@@ -1887,11 +1884,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       return;
     }
     setEarlyRunBlocked(false);
-    if (autoInput === undefined && stdinTypedInTerminalRef.current) {
+    // لا خانة مدخلات مسبقة: البرنامج يسأل في الطرفية مع كل تشغيل.
+    const asksForInput = (worldId === 'python' ? /\binput\s*\(/ : /\bcin\b|\bscanf\s*\(|\bgetline\s*\(/).test(codeRef.current);
+    if (autoInput === undefined && asksForInput) {
       stdinRef.current = '';
       setStdin('');
     }
-    stdinTypedInTerminalRef.current = false;
     const input = autoInput ?? stdinRef.current;
     if (autoInput !== undefined) {
       stdinRef.current = autoInput;
@@ -1957,10 +1955,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setInteractiveInput('');
     awaitingInputRef.current = false;
     setAwaitingInput(false);
-    const needsInteractiveRunner = worldId === 'python'
-      ? /\binput\s*\(/.test(executedCode)
-      : /\bcin\b|\bscanf\s*\(|\bgetline\s*\(/.test(executedCode);
-    if (!needsInteractiveRunner) {
+    if (!asksForInput) {
       const execution = await executionCoordinatorRef.current!.execute(executedCode, input, {
         ...executionOptions,
         testSupport: runSnapshot.testSupport,
@@ -3271,7 +3266,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       setInteractiveInput(value);
     } else {
       stdinRef.current = value;
-      stdinTypedInTerminalRef.current = false;
       setStdin(value);
     }
   };
@@ -3499,7 +3493,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     <DirectorChat busy={chatBusy} onSend={sendQuestion} onEscape={focusEditor} lineMax={lineAnswerMax} onLine={handleLineSelect} />
   ), [chatBusy, focusEditor, lineAnswerMax, handleLineSelect]);
 
-  const showInput = (worldId === 'python' ? /\binput\s*\(/ : /\bcin\b|\bscanf\s*\(|\bgetline\s*\(/).test(code);
   const sceneExplanationLocked = isExplanationScene(currentSceneRef.current) || waiting?.event === 'next';
   const lessonActionsLocked = sceneExplanationLocked || (teacherReading && message !== watchMessageRef.current);
   const actionMode = waiting?.event === 'run' || waiting?.event === 'edit' || waiting?.event === 'program_input_finished';
@@ -3608,7 +3601,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             code={code}
             language={worldId}
             stdin={awaitingInput ? interactiveInput : stdin}
-            showInput={showInput}
             interactive={running || result || awaitingInput ? {
               awaitingInput,
               onSubmit: handleInteractiveSubmit,
