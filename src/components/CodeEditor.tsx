@@ -55,7 +55,7 @@ import type { EditorSelection } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets, findAnchorOffsets, lineColumnToOffset } from '../engine/ranges';
 import { logEvent } from '../engine/telemetry';
 import { TeacherHand, type Point } from './teacherHand';
-import { TYPING, teacherDiff, typePause, typingScale, type OffsetEdit } from './teacherTyping';
+import { TYPING, teacherDiff, humanRhythm, typePause, typingScale, type OffsetEdit } from './teacherTyping';
 
 export interface EditorScopeEdit {
   line: number;
@@ -571,8 +571,9 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
     return {
       editor,
       point: {
-        x: Math.min(editor.right - 4, Math.max(editor.left + 4, at.left)),
-        y: Math.min(editor.bottom - 4, Math.max(editor.top + 4, at.bottom - 4)),
+        // أسفل مؤشر الكتابة نفسه.
+        x: Math.min(editor.right - 4, Math.max(editor.left + 2, at.left)),
+        y: Math.min(editor.bottom, Math.max(editor.top + 20, at.bottom)),
       },
     };
   };
@@ -609,7 +610,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         const target = handTarget(view, to);
         if (target) {
           handRef.current ??= new TeacherHand();
-          await handRef.current.point(target.point, target.editor);
+          await handRef.current.point(target.point);
           if (!isCurrent()) return;
         }
         await pause(Math.max(0, (editIndex === 0 ? leadIn : TYPING.settle) - settle));
@@ -643,7 +644,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
           firstChange = false;
           position += character.length;
           followHand(position);
-          await step(typePause(character));
+          await step(typePause(character) * humanRhythm(character));
         }
 
         if (position > from) written.push({ from, to: position, style: 'soft' });
@@ -656,8 +657,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         typingLockRef.current = 0;
         setTeacherStage();
         callbacksRef.current.onTeacherTyping?.(false);
-        const box = view.scrollDOM.getBoundingClientRect();
-        void handRef.current?.leave(box);
+        void handRef.current?.leave();
       }
     }
   };

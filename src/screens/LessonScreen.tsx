@@ -578,6 +578,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const predictionRunRef = useRef<{ code: string; generation: number; snapshot: RunSnapshot } | null>(null);
   const helpActiveRef = useRef(false);
   const stdinRef = useRef('');
+  /** ما كُتب في الطرفية أثناء تشغيل سابق لا يُعاد إرساله: كل تشغيل يسأل من جديد. */
+  const stdinTypedInTerminalRef = useRef(false);
   const runningRef = useRef(false);
   const waitingRef = useRef<WaitSpec | null>(null);
   const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? 'welcome', stepIndex: initialSession.current?.stepIndex ?? 0 });
@@ -1807,6 +1809,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         setInteractiveInput('');
         const updatedInput = `${stdinRef.current}${clean}\n`;
         stdinRef.current = updatedInput;
+        stdinTypedInTerminalRef.current = true;
         setStdin(updatedInput);
       }
       return accepted;
@@ -1884,6 +1887,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       return;
     }
     setEarlyRunBlocked(false);
+    if (autoInput === undefined && stdinTypedInTerminalRef.current) {
+      stdinRef.current = '';
+      setStdin('');
+    }
+    stdinTypedInTerminalRef.current = false;
     const input = autoInput ?? stdinRef.current;
     if (autoInput !== undefined) {
       stdinRef.current = autoInput;
@@ -3263,6 +3271,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       setInteractiveInput(value);
     } else {
       stdinRef.current = value;
+      stdinTypedInTerminalRef.current = false;
       setStdin(value);
     }
   };

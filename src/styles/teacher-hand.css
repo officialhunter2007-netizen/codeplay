@@ -4,62 +4,40 @@
   top: 0;
   left: 0;
   pointer-events: none;
-  will-change: transform;
   direction: ltr;
-}
-
-/* طرف السبابة هو نقطة التأشير (18px, 3px داخل الرسم). */
-.teacher-hand-body {
-  position: absolute;
-  top: -3px;
-  left: -18px;
-  transform: rotate(-28deg);
-  transform-origin: 18px 3px;
-  filter: drop-shadow(0 6px 8px var(--hand-shadow));
-  animation: teacher-hand-in .25s ease-out both;
+  opacity: 1;
   transition: opacity .4s ease;
+  animation: teacher-hand-in .2s ease-out both;
 }
 
-.teacher-hand-skin { fill: var(--hand-skin); stroke: var(--hand-line); stroke-width: 1.6; stroke-linejoin: round; }
-.teacher-hand-crease { fill: none; stroke: var(--hand-line); stroke-width: 1.4; stroke-linecap: round; }
-.teacher-hand-cuff { fill: var(--info); }
+.teacher-hand.is-moving { transition: transform .3s ease-out, opacity .4s ease; }
+.teacher-hand.is-leaving { opacity: 0; }
+
+/* النقطة (0,0) هي أسفل موضع الكتابة. */
+.teacher-hand-caret {
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  width: 2px;
+  height: 19px;
+  border-radius: 1px;
+  background: var(--info);
+}
 
 .teacher-hand-tag {
   position: absolute;
-  top: 54px;
-  left: 30px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px 2px 2px;
-  border: 1px solid var(--info);
-  border-radius: 999px;
+  left: -1px;
+  bottom: 19px;
+  padding: 0 6px;
+  border-radius: 4px 4px 4px 0;
   color: var(--editor-text);
-  background: var(--editor-gutter);
-  font: 600 var(--font-xs)/1.4 var(--font-ui);
+  background: var(--info);
+  font: 600 var(--font-xs)/1.5 var(--font-ui);
   white-space: nowrap;
-  transform: rotate(28deg);
+  transition: opacity .3s ease;
 }
 
-.teacher-hand-tag img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
-
-.teacher-hand-ripple {
-  position: absolute;
-  top: -14px;
-  left: -14px;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--highlight);
-  border-radius: 50%;
-  opacity: 0;
-}
-
-.teacher-hand.is-tapping .teacher-hand-body { animation: teacher-hand-tap .26s ease-in-out; }
-.teacher-hand.is-tapping .teacher-hand-ripple { animation: teacher-hand-ripple .5s ease-out; }
-.teacher-hand.is-typing .teacher-hand-body { opacity: .88; animation: teacher-hand-type .32s ease-in-out infinite; }
-.teacher-hand.is-leaving .teacher-hand-body { opacity: 0; }
+/* يتوارى الاسم بعد لحظة كي لا يحجب السطر الذي فوقه. */
+.teacher-hand.is-typing .teacher-hand-tag { opacity: 0; transition-delay: 1.4s; }
 
 @keyframes teacher-hand-in { from { opacity: 0; } }
-@keyframes teacher-hand-tap { 50% { transform: rotate(-28deg) scale(.82); } }
-@keyframes teacher-hand-type { 50% { transform: rotate(-24deg) translateY(3px); } }
-@keyframes teacher-hand-ripple { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }

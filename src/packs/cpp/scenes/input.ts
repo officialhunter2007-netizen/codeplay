@@ -80,6 +80,8 @@ const projectStarter = program(`// تعريف المتغيرات
 const ran: CheckCondition = { type: 'ran_without_error' };
 const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
 const prints = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value });
+/** المطلوب شكل الناتج لا قيمة بعينها: أي اسم أو عدد يكتبه الطالب مقبول. */
+const shows = (pattern: string, flags?: string): CheckCondition => ({ type: 'output_matches_regex', pattern, ...(flags ? { flags } : {}) });
 const all = (...conditions: CheckCondition[]): CheckCondition => ({ type: 'all', conditions });
 const tests = (...cases: Array<[string, string]>): CheckCondition => ({
   type: 'custom_tests',
@@ -105,7 +107,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(starterCode, true),
     mark('Sara'),
     say("أمامك برنامج بسيط يعرض رسالة ترحيب.\n\nلكن لدينا تعديل مطلوب.\n\nبدلاً من `Sara`، اجعل البرنامج يرحب بـ `Omar`.\n\nغيّر الاسم في الكود ثم شغّل البرنامج.", 'welcome'),
-    task(all(ran, prints('Welcome Omar\n')), ['غيّر النص الذي بين علامتي التنصيص فقط.', 'استبدل `Sara` بـ `Omar` ثم اضغط تشغيل.']),
+    task(all(ran, shows('^welcome[ \\t]+omar\\s*$', 'i')), ['غيّر النص الذي بين علامتي التنصيص فقط.', 'استبدل `Sara` بـ `Omar` ثم اضغط تشغيل.']),
     say("صحيح. لقد عدّلت البرنامج وأصبح يعرض الاسم الجديد.\n\nلكن انتبه إلى شيء: لكي أستخدم اسماً آخر، سأحتاج إلى تعديل الكود مرة أخرى.\n\nهل يمكن أن نجعل البرنامج يحصل على الاسم من الشخص الذي يستخدمه، دون أن نضطر إلى تعديل الكود؟", 'thinking'),
     next,
   ]],
@@ -122,14 +124,14 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(nameCode, false),
     mark('cin >> name;'),
     say("أمامك برنامج جديد.\n\nستلاحظ وجود سطر لم تستخدمه في التحديات السابقة:\n\n```cpp\ncin >> name;\n```\n\nلا تحاول حفظه الآن. سنفهمه بعد أن ترى كيف يعمل.\n\nاتبع الخطوات:\n\n1. اضغط تشغيل.\n2. انتظر حتى يظهر السؤال `Enter your name:`.\n3. اكتب `Sara` في منطقة إدخال البرنامج.\n4. اضغط Enter."),
-    task(all(ran, prints('Enter your name:\nWelcome Sara\n')), ['البرنامج لم يتوقف بسبب خطأ. إنه ينتظر منك إدخال الاسم: اكتب `Sara` واضغط Enter.']),
+    task(all(ran, shows('^Enter your name:\\s+Welcome \\S+\\s*$')), ['البرنامج لم يتوقف بسبب خطأ. إنه ينتظر منك إدخال الاسم: اكتب `Sara` واضغط Enter.']),
     say("ممتاز!\n\nلقد كتبت اسماً أثناء تشغيل البرنامج، واستقبله الكمبيوتر، ثم استخدمه في رسالة الترحيب.\n\nلم نحتج إلى تغيير أي كلمة في الكود.", 'proud'),
     next,
   ]],
   ['in-second-run', 'اختبر هل الكود يحتاج إلى تغيير', [
     ...show(nameCode, false),
     say("الآن أريد منك إعادة التجربة.\n\nلا تغيّر الكود إطلاقاً.\n\nشغّل البرنامج، وأدخل اسماً مختلفاً: `Omar`."),
-    task(all(ran, prints('Enter your name:\nWelcome Omar\n')), ['شغّل من جديد، وعند ظهور السؤال اكتب `Omar` واضغط Enter.']),
+    task(all(ran, shows('^Enter your name:\\s+Welcome \\S+\\s*$')), ['شغّل من جديد، وعند ظهور السؤال اكتب `Omar` واضغط Enter.']),
     say("لاحظ الفرق.\n\nفي المرة الأولى أدخلت `Sara`، وفي الثانية أدخلت `Omar`.\n\nلكن الكود بقي كما هو.\n\nإذن أصبح البرنامج قادراً على التعامل مع بيانات مختلفة أثناء التشغيل.", 'happy'),
     next,
   ]],
@@ -171,7 +173,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(cityStarter, true),
     mark('اكتب أمر الاستقبال هنا'),
     say("لدينا متغير جاهز اسمه `city`.\n\nالبرنامج يعرض سؤالاً، لكنه لا يستقبل الإجابة بعد.\n\nأضف تعليمة تجعل البرنامج يقرأ اسم المدينة ويحفظه داخل المتغير.\n\nبعدها شغّل البرنامج وأدخل `Aden`."),
-    task(all(ran, has('\\bcin\\s*>>\\s*city\\s*;'), prints('Enter your city:\nYour city is Aden\n')), [
+    task(all(ran, has('\\bcin\\s*>>\\s*city\\s*;'), shows('^Enter your city:\\s+Your city is \\S+\\s*$')), [
       'نريد استقبال قيمة من المستخدم.',
       'استخدم الأمر الذي تعلمته قبل قليل.',
       'اكتب `cin` ثم `>>` ثم اسم المتغير.',
@@ -195,12 +197,12 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
   ]],
   ['in-reorder', 'هل تنفذ التعليمات بأي ترتيب؟', [
     ...show(wrongOrderCode, false),
-    say("لدينا هنا مشكلة مختلفة.\n\nفي البداية، يحتوي المتغير على `Guest`.\n\nثم يعرض البرنامج قيمته، وبعدها يطلب من المستخدم إدخال اسمه.\n\nشغّل البرنامج وأدخل `Mona`.\n\nما النتيجة التي تتوقعها؟", 'thinking'),
+    say("لدينا هنا مشكلة مختلفة.\n\nفي البداية، يحتوي المتغير على `Guest`.\n\nثم يعرض البرنامج قيمته، وبعدها يطلب من المستخدم إدخال اسمه.\n\nتوقّع في ذهنك: ماذا ستقول رسالة الترحيب؟\n\nثم شغّل البرنامج وأدخل `Mona`.", 'thinking'),
     task(all(ran, prints('Welcome Guest\nEnter your name:\n')), ['شغّل البرنامج، واكتب `Mona` ثم اضغط Enter.']),
     ...ask('in-why-guest'),
     { set_editable: true },
     say("رتّب التعليمات بحيث يطلب البرنامج الاسم أولاً، ثم يستقبله، ثم يعرض رسالة الترحيب."),
-    task(all(ran, has('cout\\s*<<\\s*"Enter your name:"[^;]*;[\\s\\S]*?cin\\s*>>\\s*name\\s*;[\\s\\S]*?cout\\s*<<\\s*"Welcome "\\s*<<\\s*name'), prints('Enter your name:\nWelcome Mona\n')), [
+    task(all(ran, has('cout\\s*<<\\s*"Enter your name:"[^;]*;[\\s\\S]*?cin\\s*>>\\s*name\\s*;[\\s\\S]*?cout\\s*<<\\s*"Welcome "\\s*<<\\s*name'), shows('^Enter your name:\\s+Welcome \\S+\\s*$')), [
       'ما السطر الذي يستخدم الاسم قبل أن يصل؟',
       'انقل سطر الترحيب إلى ما بعد `cin >> name;`.',
     ]),
@@ -212,7 +214,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(ageStarter, true),
     mark('اكتب أمر الاستقبال هنا'),
     say("تذكر أن `int` يستخدم للأعداد الصحيحة.\n\nنريد الآن أن يستقبل البرنامج العمر ويحفظه في المتغير `age`.\n\nأدخل `14` بعد التشغيل."),
-    task(all(ran, has('\\bcin\\s*>>\\s*age\\s*;'), prints('Enter your age:\nYour age is 14\n')), ['أين ستُحفظ القيمة؟ في المتغير `age`.', 'اكتب `cin >> age;` مكان التعليق.']),
+    task(all(ran, has('\\bcin\\s*>>\\s*age\\s*;'), shows('^Enter your age:\\s+Your age is [1-9]\\d*\\s*$')), ['أين ستُحفظ القيمة؟ في المتغير `age`.', 'اكتب `cin >> age;` مكان التعليق.']),
     say("أحسنت.\n\nلاحظ أن أمر الاستقبال نفسه هو `cin >>`.\n\nلم يتغير بسبب اختلاف المتغير؛ الذي تغير هو نوع البيانات التي نحفظها.", 'proud'),
     next,
   ]],
@@ -232,7 +234,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(averageStarter, true),
     mark('اكتب أمر الاستقبال هنا'),
     say("نريد هذه المرة استقبال قيمة قد تحتوي على جزء عشري.\n\nأكمل أمر الاستقبال، ثم شغّل البرنامج وأدخل `91.5`."),
-    task(all(ran, has('\\bdouble\\s+average\\b'), has('\\bcin\\s*>>\\s*average\\s*;'), prints('Enter your average:\nYour average is 91.5\n')), ['طريقة الاستقبال هي نفسها التي استخدمتها مع العمر.', 'اكتب `cin >> average;`.']),
+    task(all(ran, has('\\bdouble\\s+average\\b'), has('\\bcin\\s*>>\\s*average\\s*;'), shows('^Enter your average:\\s+Your average is [1-9][\\d.]*\\s*$')), ['طريقة الاستقبال هي نفسها التي استخدمتها مع العمر.', 'اكتب `cin >> average;`.']),
     say("لاحظ أن طريقة الاستقبال بقيت نفسها.\n\nلكن المتغير من نوع `double`، ولذلك يمكنه استقبال قيمة عددية عشرية.\n\nالمهم أن يكون نوع المتغير مناسباً للبيانات التي نريد استقبالها.", 'happy'),
     next,
   ]],
@@ -242,6 +244,8 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     say("البرنامج أصبح يستقبل رقمين.\n\nلكنني أريد منك أن تتوقع ما سيحدث قبل التشغيل.\n\nإذا أدخلت `8`، ثم أدخلت `3`، أي قيمة ستُحفظ في `first`، وأي قيمة ستُحفظ في `second`؟", 'thinking'),
     next,
     ...ask('in-two-order'),
+    say("راقب النتيجة الآن: سأشغّل البرنامج وأُدخل `8` ثم `3` بدلاً منك."),
+    next,
     { run: { auto_input: '8\n3\n' } },
     { wait_for: { event: 'program_input_finished', check: all(ran, prints('Enter the first number:\nEnter the second number:\nFirst: 8\nSecond: 3\n')), hints: ['راقب القيمة التي ذهبت إلى كل متغير.'] } },
     say("صحيح.\n\nأول تعليمة استقبال أخذت الرقم الأول، والثانية أخذت الرقم التالي.\n\nكل تعليمة `cin` تستقبل القيمة التالية المتاحة بالترتيب.", 'happy'),
@@ -263,7 +267,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
   ['in-missing-word', 'لماذا اختفى الجزء الثاني من الاسم؟', [
     ...show(oneWordCode, false),
     say("البرنامج يطلب الاسم الكامل.\n\nجرّب إدخال `Sara Ahmed` ثم راقب النتيجة.", 'thinking'),
-    task(all(ran, prints('Enter your full name:\nWelcome Sara\n')), ['اكتب الكلمتين `Sara Ahmed` في سطر واحد ثم اضغط Enter.']),
+    task(all(ran, shows('^Enter your full name:\\s+Welcome sara\\s*$', 'i')), ['اكتب الكلمتين `Sara Ahmed` في سطر واحد ثم اضغط Enter.']),
     say("لم تظهر كلمة `Ahmed`.\n\nهل المشكلة أن المتغير `string` لا يقبل المسافات؟ أم أن طريقة القراءة تتعامل مع النص بطريقة مختلفة؟", 'surprised'),
     next,
     ...ask('in-missing-word'),
@@ -276,7 +280,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     say("نحتاج الآن إلى أمر يستطيع قراءة السطر النصي كاملاً، وليس كلمة واحدة فقط.\n\nفي C++ توجد تعليمة اسمها `getline`.\n\nانظر إلى المثال:\n\n```cpp\nstring fullName;\ncout << \"Enter your full name:\" << endl;\ngetline(cin, fullName);\ncout << \"Welcome \" << fullName << endl;\n```\n\nلاحظ التعليمة الجديدة:\n\n```cpp\ngetline(cin, fullName);\n```\n\nتتكون من ثلاثة أجزاء مهمة:\n\n- `getline`: الأمر الذي يقرأ السطر كاملاً.\n- `cin`: مصدر البيانات التي أدخلها المستخدم.\n- `fullName`: المتغير الذي نريد حفظ السطر فيه.\n\nالفاصلة تفصل بين مصدر البيانات والمتغير."),
     next,
     say("عندما تكتب `Sara Ahmed` وتضغط Enter، تحتفظ التعليمة بالاسم كاملاً، بما في ذلك المسافة.\n\nشغّل المثال وأدخل `Sara Ahmed`."),
-    task(all(ran, prints('Enter your full name:\nWelcome Sara Ahmed\n')), ['اكتب الاسمين معاً في سطر واحد.']),
+    task(all(ran, shows('^Enter your full name:\\s+Welcome \\S+[ \\t]+\\S[^\\n]*\\s*$')), ['اكتب الاسمين معاً في سطر واحد.']),
     say("مقارنة توضيحية:\n\n| التعليمة | النتيجة عند إدخال Sara Ahmed |\n| --- | --- |\n| `cin >> fullName;` | Sara |\n| `getline(cin, fullName);` | Sara Ahmed |", 'happy'),
     next,
   ]],
@@ -292,13 +296,14 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
       'الأمر يبدأ باسم `getline`.',
       'داخل القوسين اكتب `cin` ثم فاصلة ثم اسم المتغير.',
     ]),
+    say("أحسنت، كتبتها بنفسك.\n\nصار برنامجك يقرأ الاسم كاملاً مهما كان عدد كلماته.", 'proud'),
     next,
   ]],
   // المرحلة 9: الجمع بين الطريقتين
   ['in-empty-line', 'لماذا استقبل البرنامج سطراً فارغاً؟', [
     ...show(skippedLineCode, false),
     say("أمامك برنامج يستخدم طريقتين للإدخال:\n\nالأولى `cin >>` لقراءة العمر.\n\nوالثانية `getline` لقراءة المدينة.\n\nشغّله وأدخل العمر `14` ثم اضغط Enter.\n\nهل انتظر البرنامج حتى تكتب المدينة؟", 'thinking'),
-    task(all(ran, prints('Enter your age:\nEnter your city:\nAge: 14\nCity:\n')), ['أدخل العمر `14` فقط ثم راقب الناتج.']),
+    task(all(ran, shows('^Enter your age:\\s+Enter your city:\\s+Age: [1-9]\\d*\\s+City:\\s*$')), ['أدخل العمر `14` فقط ثم راقب الناتج.']),
     say("لقد تجاوز البرنامج إدخال المدينة.\n\nهل نسيت `getline` قراءة البيانات؟ لا.\n\nالمشكلة أن الضغط على Enter بعد إدخال `14` ترك محرف نهاية السطر في مجرى الإدخال، ثم وصلت `getline` إليه فقرأت نهاية السطر مباشرة واعتبرته إدخالاً فارغاً.", 'surprised'),
     next,
     ...ask('in-empty-line'),
@@ -325,7 +330,7 @@ const project: Scene = {
     ...show(projectStarter, true),
     { clear_highlights: true },
     say("وصلنا إلى التطبيق النهائي.\n\nأنت تعرف الآن كيف يستقبل البرنامج النصوص والأعداد، وكيف يقرأ اسماً كاملاً، وكيف يستخدم المدخلات في إخراج النتائج.\n\nاجمع هذه المهارات في برنامج واحد.\n\nالمطلوب: إنشاء برنامج يستقبل:\n\n- الاسم الكامل.\n- العمر.\n- المعدل.\n\nثم يعرض بطاقة البيانات.\n\n**الخطوة 1: إنشاء المتغيرات**\n\n`name` من نوع `string`.\n\n`age` من نوع `int`.\n\n`average` من نوع `double`."),
-    { wait_for: { event: 'edit', check: all(has('\\bstring\\s+name\\s*;'), has('\\bint\\s+age\\s*;'), has('\\bdouble\\s+average\\s*;')), hints: ['لكل متغير: النوع ثم الاسم ثم `;`.'] } },
+    { wait_for: { event: 'edit', check: all(has('\\bstring\\s+name\\s*(=\\s*"[^"]*"\\s*)?;'), has('\\bint\\s+age\\s*(=\\s*\\d+\\s*)?;'), has('\\bdouble\\s+average\\s*(=\\s*[\\d.]+\\s*)?;')), hints: ['لكل متغير: النوع ثم الاسم ثم `;`.'] } },
     say("**الخطوة 2:** اطلب من المستخدم اسمه بالسؤال `Enter your name:` مع `endl`، ثم اقرأ السطر كاملاً باستخدام `getline`."),
     { wait_for: { event: 'edit', check: has('\\bgetline\\s*\\(\\s*cin\\s*(>>\\s*ws\\s*)?,\\s*name\\s*\\)\\s*;'), hints: ['اكتب `getline(cin, name);` بعد السؤال.'] } },
     say("**الخطوة 3:** اطلب العمر بالسؤال `Enter your age:` واستقبله باستخدام `cin`.\n\nثم اطلب المعدل بالسؤال `Enter your average:` واستخدم `cin` لاستقباله. ضع `endl` بعد كل سؤال."),

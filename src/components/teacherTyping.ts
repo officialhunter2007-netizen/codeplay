@@ -26,6 +26,12 @@ export function typePause(character: string): number {
   return TYPING.type;
 }
 
+/** إيقاع يد بشرية: لا تتساوى ضربتان، ويتوقف أحياناً لحظة قبل الكلمة التالية. */
+export function humanRhythm(character: string, random: () => number = Math.random): number {
+  if (/\s/.test(character) && random() < 0.15) return 2.6;
+  return 0.65 + random() * 0.8;
+}
+
 /** معامل تسريع للتغييرات الطويلة (1 يعني السرعة العادية). */
 export function typingScale(edits: OffsetEdit[]): number {
   const total = edits.reduce((sum, edit) => sum + (edit.to - edit.from) * TYPING.delete
