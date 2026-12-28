@@ -132,7 +132,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(nameCode, false),
     say("الآن أريد منك إعادة التجربة.\n\nلا تغيّر الكود إطلاقاً.\n\nشغّل البرنامج، وأدخل اسماً مختلفاً: `Omar`."),
     task(all(ran, shows('^Enter your name:\\s+Welcome \\S+\\s*$')), ['شغّل من جديد، وعند ظهور السؤال اكتب `Omar` واضغط Enter.']),
-    say("لاحظ الفرق.\n\nفي المرة الأولى أدخلت `Sara`، وفي الثانية أدخلت `Omar`.\n\nلكن الكود بقي كما هو.\n\nإذن أصبح البرنامج قادراً على التعامل مع بيانات مختلفة أثناء التشغيل.", 'happy'),
+    say("لاحظ الفرق.\n\nفي المرة الأولى أدخلت `{{prev}}`، وفي الثانية أدخلت `{{last}}`.\n\nلكن الكود بقي كما هو.\n\nإذن أصبح البرنامج قادراً على التعامل مع بيانات مختلفة أثناء التشغيل.", 'happy'),
     next,
   ]],
   // المرحلة 3: فهم cin
@@ -267,11 +267,11 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
   ['in-missing-word', 'لماذا اختفى الجزء الثاني من الاسم؟', [
     ...show(oneWordCode, false),
     say("البرنامج يطلب الاسم الكامل.\n\nجرّب إدخال `Sara Ahmed` ثم راقب النتيجة.", 'thinking'),
-    task(all(ran, shows('^Enter your full name:\\s+Welcome sara\\s*$', 'i')), ['اكتب الكلمتين `Sara Ahmed` في سطر واحد ثم اضغط Enter.']),
-    say("لم تظهر كلمة `Ahmed`.\n\nهل المشكلة أن المتغير `string` لا يقبل المسافات؟ أم أن طريقة القراءة تتعامل مع النص بطريقة مختلفة؟", 'surprised'),
+    task(all(ran, shows('^Enter your full name:\\s+Welcome \\S+\\s*$'), { type: 'input_matches_regex', pattern: '^\\s*\\S+[ \\t]+\\S' }), ['اكتب اسماً من كلمتين مثل `Sara Ahmed` في سطر واحد ثم اضغط Enter.']),
+    say("كتبت `{{last}}`، لكن لم تظهر `{{rest}}`.\n\nهل المشكلة أن المتغير `string` لا يقبل المسافات؟ أم أن طريقة القراءة تتعامل مع النص بطريقة مختلفة؟", 'surprised'),
     next,
     ...ask('in-missing-word'),
-    say("صحيح.\n\nالمتغير `string` يستطيع تخزين نص يحتوي على مسافات.\n\nلكن الأمر `cin >> name` يقرأ كلمة واحدة فقط، ويتوقف عند المسافة البيضاء.\n\nلذلك قرأ `Sara` ولم يقرأ `Ahmed`."),
+    say("صحيح.\n\nالمتغير `string` يستطيع تخزين نص يحتوي على مسافات.\n\nلكن الأمر `cin >> name` يقرأ كلمة واحدة فقط، ويتوقف عند المسافة البيضاء.\n\nلذلك قرأ `{{word}}` ولم يقرأ `{{rest}}`."),
     next,
   ]],
   ['in-getline', 'تعرّف على getline', [
@@ -281,7 +281,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     next,
     say("عندما تكتب `Sara Ahmed` وتضغط Enter، تحتفظ التعليمة بالاسم كاملاً، بما في ذلك المسافة.\n\nشغّل المثال وأدخل `Sara Ahmed`."),
     task(all(ran, shows('^Enter your full name:\\s+Welcome \\S+[ \\t]+\\S[^\\n]*\\s*$')), ['اكتب الاسمين معاً في سطر واحد.']),
-    say("مقارنة توضيحية:\n\n| التعليمة | النتيجة عند إدخال Sara Ahmed |\n| --- | --- |\n| `cin >> fullName;` | Sara |\n| `getline(cin, fullName);` | Sara Ahmed |", 'happy'),
+    say("مقارنة توضيحية:\n\n| التعليمة | النتيجة عند إدخال {{last}} |\n| --- | --- |\n| `cin >> fullName;` | {{word}} |\n| `getline(cin, fullName);` | {{last}} |", 'happy'),
     next,
   ]],
   ['in-write-getline', 'اكتب طريقة قراءة الاسم الكامل', [
@@ -304,7 +304,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(skippedLineCode, false),
     say("أمامك برنامج يستخدم طريقتين للإدخال:\n\nالأولى `cin >>` لقراءة العمر.\n\nوالثانية `getline` لقراءة المدينة.\n\nشغّله وأدخل العمر `14` ثم اضغط Enter.\n\nهل انتظر البرنامج حتى تكتب المدينة؟", 'thinking'),
     task(all(ran, shows('^Enter your age:\\s+Enter your city:\\s+Age: [1-9]\\d*\\s+City:\\s*$')), ['أدخل العمر `14` فقط ثم راقب الناتج.']),
-    say("لقد تجاوز البرنامج إدخال المدينة.\n\nهل نسيت `getline` قراءة البيانات؟ لا.\n\nالمشكلة أن الضغط على Enter بعد إدخال `14` ترك محرف نهاية السطر في مجرى الإدخال، ثم وصلت `getline` إليه فقرأت نهاية السطر مباشرة واعتبرته إدخالاً فارغاً.", 'surprised'),
+    say("لقد تجاوز البرنامج إدخال المدينة.\n\nهل نسيت `getline` قراءة البيانات؟ لا.\n\nالمشكلة أن الضغط على Enter بعد إدخال `{{last}}` ترك محرف نهاية السطر في مجرى الإدخال، ثم وصلت `getline` إليه فقرأت نهاية السطر مباشرة واعتبرته إدخالاً فارغاً.", 'surprised'),
     next,
     ...ask('in-empty-line'),
   ]],

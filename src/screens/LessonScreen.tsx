@@ -45,6 +45,7 @@ import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../
 import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
+import { fillStudentInputs } from '../teacher/studentInputs';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
@@ -578,6 +579,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const predictionRunRef = useRef<{ code: string; generation: number; snapshot: RunSnapshot } | null>(null);
   const helpActiveRef = useRef(false);
   const stdinRef = useRef('');
+  /** مدخلات التشغيلات الناجحة، ليذكرها المعلم كما كُتبت. */
+  const studentInputsRef = useRef<string[]>([]);
   const runningRef = useRef(false);
   const waitingRef = useRef<WaitSpec | null>(null);
   const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? 'welcome', stepIndex: initialSession.current?.stepIndex ?? 0 });
@@ -968,7 +971,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     ).filter(Boolean);
     const sourceName = sourceTexts[0]?.slice(0, 45) || 'صديقي';
     const sourcePreview = sourceTexts.slice(0, 2).join(' · ').slice(0, 80) || 'مشهدك الجميل';
-    return text
+    return fillStudentInputs(text, studentInputsRef.current)
       .replaceAll('{{outputName}}', sourceName)
       .replaceAll('{{outputPreview}}', sourcePreview)
       .replaceAll('{{printText}}', sourceName);
@@ -1394,6 +1397,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     automatic = false,
   ): Promise<void> {
     if (!isRunSnapshotCurrent(snapshot)) return;
+    if (execution.ok && input.trim()) studentInputsRef.current = [...studentInputsRef.current.slice(-1), input];
     codeAtLastRunRef.current = executedCode;
     stdinAtLastRunRef.current = input;
     resultRef.current = execution;
@@ -1455,7 +1459,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     }
     const context = {
       code: executedCode, initialCode: activeChallenge.starterCode, output: execution.stdout,
-      result: execution, inputCount: input.split('\n').filter((line) => line.trim()).length,
+      result: execution, input, inputCount: input.split('\n').filter((line) => line.trim()).length,
       expectedOutput: expected, errorId: errors[0]?.error_id, mistakeId: mistake ?? undefined,
       customTestResults: behavioralResults?.customTestResults,
       referenceOutputs: behavioralResults?.referenceOutputs,
@@ -2685,6 +2689,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           initialCode: activeChallenge.starterCode,
           output: latest?.stdout ?? '',
           result: acceptedResult ?? undefined,
+          input: stdinRef.current,
           inputCount: stdinRef.current.split('\n').filter((line) => line.trim()).length,
           expectedOutput: expectedOutputRef.current,
           errorId: lastErrorRef.current?.error_id,

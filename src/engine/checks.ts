@@ -208,6 +208,8 @@ export function evaluateCheck(condition: EngineCheckCondition, context: CheckCon
       return code !== initialCode;
     case 'code_changed_in_range':
       return changedInRange(condition.range, context);
+    case 'input_matches_regex':
+      return new RegExp(condition.pattern, condition.flags).test(context.input ?? '');
     case 'input_count':
       return context.inputCount === condition.count;
     case 'output_lines_at_least': {
