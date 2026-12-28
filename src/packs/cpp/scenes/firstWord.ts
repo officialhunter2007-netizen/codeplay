@@ -234,7 +234,7 @@ const scenes: Scene[] = [
       { unlock_ranges: true },
       { clear_highlights: true },
       { set_editable: true },
-      { say: 'هذا التحدي الثالث: أضف سطراً جديداً يطبع «أنا أتعلم C++». لن أكتب السطر عنك؛ سأساعدك خطوة بخطوة.', emotion: 'encouraging' },
+      { say: 'هذا الدرس الثالث: أضف سطراً جديداً يطبع «أنا أتعلم C++». لن أكتب السطر عنك؛ سأساعدك خطوة بخطوة.', emotion: 'encouraging' },
       { highlight_range: { line: 5, from: 5, to: 9, style: 'soft' } },
       { say: 'أضف `<< endl` إلى نهاية أمر الطباعة الأول، ثم أضف سطراً جديداً يطبع «أنا أتعلم C++»، حتى تظهر الجملتان في سطرين ولا تلتصقا.', emotion: 'encouraging' },
       {
@@ -363,7 +363,7 @@ const scenes: Scene[] = [
       { mark_concept_learned: { concept_id: 'first-program' } },
       { say: 'مبروك! رسمت مثلث النجوم بالمسافات الصحيحة: {{outputPreview}}. تعلمت كيف تطلب من الكمبيوتر شكلاً دقيقاً، ولم تحتج إلى حفظ شيء.', emotion: 'proud' },
       { wait_for: { event: 'next' } },
-      { say: 'في التحدي القادم سنعلّم الكمبيوتر أن يتذكّر! سنصنع صناديق صغيرة نخزّن فيها اسمك وعمرك. أراك هناك!', emotion: 'happy' },
+      { say: 'في الدرس القادم سنعلّم الكمبيوتر أن يتذكّر! سنصنع صناديق صغيرة نخزّن فيها اسمك وعمرك. أراك هناك!', emotion: 'happy' },
       { wait_for: { event: 'next' } },
       { complete_challenge: true },
     ],

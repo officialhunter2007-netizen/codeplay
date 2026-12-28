@@ -1,5 +1,5 @@
 /**
- * مدير مشاهد التحدي الثاني (variables): 20 مشهداً في 10 مراحل، بنمط firstWordLesson.
+ * مدير مشاهد الدرس الثاني (variables): 20 مشهداً في 10 مراحل، بنمط firstWordLesson.
  * النظام يقرر الانتقال والتحقق؛ لا يضيف أي عنصر واجهة: محرر، تشغيل، التالي، وبطاقة سؤال.
  */
 import type { LessonAction, LessonEvent, LessonQuestion, LessonTurn } from './firstWordLesson';
@@ -416,7 +416,7 @@ function ran(p: VariablesProgress, event: LessonEvent): VariablesTurn {
     // في المشهد الثاني قد يختار الطالب اسماً غير Omar.
     const real = g && p.scene === 1 && lines[0] ? g.real.replace('Omar', lines[0]) : g?.real;
     const message = g ? `${g.mine}\n${real}\n${g.verdict}\n\n${phase.success}` : phase.success!;
-    return reply(next, message, done(next) ? { taskLabel: 'أكملت التحدي الثاني.' } : {}, { emotion: 'proud', actions: [{ type: 'highlight_output' }] });
+    return reply(next, message, done(next) ? { taskLabel: 'أكملت الدرس الثاني.' } : {}, { emotion: 'proud', actions: [{ type: 'highlight_output' }] });
   }
   const failed = { ...p, fails: p.fails + 1, mistakes: p.mistakes + 1 };
   const found = x.ok ? null : diagnose(event.code);

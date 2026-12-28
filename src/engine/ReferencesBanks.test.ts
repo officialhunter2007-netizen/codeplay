@@ -61,7 +61,7 @@ const expectedRanges: Record<string, { line: number; text: string }> = {
   RF6: { line: 3, text: 'int& n' },
 };
 
-describe('بنوك التحدي الثامن عشر: المراجع', () => {
+describe('بنوك الدرس الثامن عشر: المراجع', () => {
   it('يثبت سبعة أسئلة وإجابة واحدة وشرح كل misconception ومخرجات output', () => {
     expect(questionBank.map((question) => question.id)).toEqual([
       'rf-copy-output',

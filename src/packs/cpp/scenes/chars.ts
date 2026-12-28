@@ -128,7 +128,7 @@ export const charsChallenge: Challenge = challengeBase(
       hints: ['ابدأ بـc - \'a\'.', 'الناتج من 0، فأضف 1.', 'اكتب cout << c - \'a\' + 1 << endl;.', 'لا تستعمل int(c) فلن يعطي الموضع من 1.'],
     }),
     explanationScene('chars-word', 'حرّك الكلمة كلها', [
-      'حلقة الحروف من التحدي التاسع تعود: word[i] = word[i] + shift تغيّر كل عربة.',
+      'حلقة الحروف من الدرس التاسع تعود: word[i] = word[i] + shift تغيّر كل عربة.',
       'في هذه المهمة الأولى نختار كلمات وإزاحات لا تتجاوز z. بعد قليل نحل مشكلة الدوران.',
     ], 'string_flow', 'chars-shift', 'adaptive'),
     ...taskScenes({

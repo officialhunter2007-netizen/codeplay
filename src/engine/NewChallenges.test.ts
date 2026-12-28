@@ -324,7 +324,7 @@ describe.each(challengeCases)('$id challenge contract', ({ id, challenge, questi
     }
 
     expect(questionReferences).toBeGreaterThan(0);
-    // تصميم تحدي الإدخال لا يتضمن جولة «ابحث عن الخطأ» داخل المشاهد.
+    // تصميم درس الإدخال لا يتضمن جولة «ابحث عن الخطأ» داخل المشاهد.
     if (id !== 'input') expect(bugReferences).toBeGreaterThan(0);
   });
 

@@ -240,7 +240,7 @@ export function bonusScene(id: string, title: string, code: string, next: string
       { blur: { target: 'editor' } },
       { run: { auto_input: input } },
       { unblur: { target: 'editor' } },
-      { say: 'هذا تشويق للتحدي القادم. لا يلزمك فهم السطر الجديد الآن؛ نشرحه خطوة خطوة.' },
+      { say: 'هذا تشويق للدرس القادم. لا يلزمك فهم السطر الجديد الآن؛ نشرحه خطوة خطوة.' },
       { goto: { scene_id: next } },
     ],
   };

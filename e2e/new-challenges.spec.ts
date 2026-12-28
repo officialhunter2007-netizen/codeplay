@@ -92,7 +92,7 @@ async function seedLesson(page: Page, challengeId: string) {
     localStorage.setItem(activeKey, id);
     localStorage.setItem('codeplay-welcome-seen', 'true');
     localStorage.setItem(progressKey, JSON.stringify({
-      // بلا session محفوظة: يجب أن يختار الدرس التحدي ويبدأ عند welcome.
+      // بلا session محفوظة: يجب أن يختار الدرس الدرس ويبدأ عند welcome.
       state: {},
       version: 3,
     }));

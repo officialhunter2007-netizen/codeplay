@@ -148,7 +148,7 @@ describe('model-only teacher driver', () => {
     const lesson = { v: 3, step: 'name_task' };
     await driveModelTeacher({ trigger: 'question', question: 'ما معنى cout؟', lesson, challengeBrief: { id: 'first-word' }, state: { code: 'x' }, history: [] }, call);
     expect(captured).toContain('<challenge_plan>');
-    expect(captured).toContain('المرحلة 10: إكمال التحدي');
+    expect(captured).toContain('المرحلة 10: إكمال الدرس');
   });
 
   it('allows scoped edit_code and blocks whole-code write_code during consent', async () => {
@@ -172,7 +172,7 @@ describe('model-only teacher driver', () => {
     const brief = buildModelChallengeBrief(firstWordChallenge, firstWordChallenge.starterCode, 'cpp');
     const serialized = JSON.stringify(brief);
     expect(brief.title).toBe(firstWordChallenge.title);
-    // لا تُرسل مشاهد التحدي الأول القديمة إلى النموذج.
+    // لا تُرسل مشاهد الدرس الأول القديمة إلى النموذج.
     expect(serialized).not.toContain('scenes');
     expect(serialized).not.toContain('referenceCode');
     expect(serialized.length).toBeLessThan(30_000);

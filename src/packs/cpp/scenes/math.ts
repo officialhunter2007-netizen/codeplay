@@ -488,14 +488,14 @@ const scenes: Scene[] = [
   {
     id: 'm-reward',
     title: 'مكافأة: الشرط المخفي',
-    goal: 'يرى الطالب مثال if الذي سيقوده إلى التحدي التالي ويُكمل التحدي.',
+    goal: 'يرى الطالب مثال if الذي سيقوده إلى الدرس التالي ويُكمل الدرس.',
     steps: [
       { set_editable: false },
       { clear_highlights: true },
       { set_code: { code: hiddenIfCode, mode: 'instant' } },
       { show_target: { label: 'مكافأة if المخفية', output: 'مكافأة سرية: عصير مجاني!\nالفاتورة: 35\n' } },
       { highlight_text: { anchor: 'if', style: 'glow' } },
-      { say: 'فتحت لك مكافأة من التحدي القادم: `if` تنفّذ هديتها فقط عندما يكون المجموع 35 أو أكثر. هنا تحقق الشرط، فظهر العصير المجاني!', emotion: 'surprised' },
+      { say: 'فتحت لك مكافأة من الدرس القادم: `if` تنفّذ هديتها فقط عندما يكون المجموع 35 أو أكثر. هنا تحقق الشرط، فظهر العصير المجاني!', emotion: 'surprised' },
       { wait_for: { event: 'next' } },
       { clear_highlights: true },
       { celebrate: { level: 'high' } },

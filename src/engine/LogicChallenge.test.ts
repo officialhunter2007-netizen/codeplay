@@ -92,7 +92,7 @@ function expectStaticChecksAccept(id: string, code: string): void {
   }
 }
 
-describe('التحدي الثاني عشر: الشرطان معاً', () => {
+describe('الدرس الثاني عشر: الشرطان معاً', () => {
   it('يثبت الهوية والرحلة والمخططات المنطقية والدرجات الثلاث', () => {
     expect(logicChallenge).toMatchObject({ id: 'logic', number: 12, title: 'الشرطان معاً', shortTitle: 'و / أو' });
     expect(logicChallenge.starterCode).toContain('int main()');

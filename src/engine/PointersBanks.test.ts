@@ -53,7 +53,7 @@ async function run(code: string, input: string) {
   return executeSandbox({ code, runs: [{ input }], timeoutMs: 2_000 });
 }
 
-describe('بنوك التحدي19: المؤشرات', () => {
+describe('بنوك الدرس19: المؤشرات', () => {
   it('يثبت الأسئلة السبعة ومفاهيمها وإجاباتها ويمنع إخراج العناوين', () => {
     expect(questions.map((question) => question.id)).toEqual([
       'pt-address-of',

@@ -402,7 +402,7 @@ const scenes: Scene[] = [
       { run: {} },
       { wait_for: { event: 'program_input_finished', check: { type: 'all', conditions: [runSuccessfully, { type: 'output_equals_trim_end', value: '*\n**\n***\n****\n' }] }, hints: ['الكود مكافأة جاهزة؛ شغّله لترى التكرار يرسم المثلث.'] } },
       { unblur: { target: 'editor' } },
-      { say: 'رسمت المثلث سابقاً سطراً سطراً، وهذا البرنامج يرسمه بتكرار `for`. هذا موضوع التحدي القادم؛ لا تحتاج فهمه الآن.', emotion: 'surprised' },
+      { say: 'رسمت المثلث سابقاً سطراً سطراً، وهذا البرنامج يرسمه بتكرار `for`. هذا موضوع الدرس القادم؛ لا تحتاج فهمه الآن.', emotion: 'surprised' },
       { wait_for: { event: 'next' } },
       { celebrate: { level: 'high' } },
       { award_stars: { count: 3 } },

@@ -233,7 +233,7 @@ function stateLines(output: string): string[] {
   return output.match(/x = -?\d+, y = -?\d+/g) ?? [];
 }
 
-describe('التحدي الثامن عشر: ساعي البريد', () => {
+describe('الدرس الثامن عشر: ساعي البريد', () => {
   it('يثبت الهوية والرحلة الكاملة والوصول والخاتمة', () => {
     expect(referencesChallenge).toMatchObject({
       id: 'references', number: 18, title: 'ساعي البريد', shortTitle: 'المراجع &',

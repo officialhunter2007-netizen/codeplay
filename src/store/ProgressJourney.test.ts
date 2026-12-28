@@ -9,7 +9,7 @@ const ids = [
 ];
 
 describe('رحلة التقدم والملف الشخصي', () => {
-  it('يحسب النسبة من تسعة عشر تحدياً بدلاً من رقم ثابت', () => {
+  it('يحسب النسبة من تسعة عشر درساً بدلاً من رقم ثابت', () => {
     expect(calculateChallengeProgress({}, ids)).toEqual({ completed: 0, total: 19, percentage: 0 });
     expect(calculateChallengeProgress({ 'first-word': { stars: 2, completedAt: '2026-01-01', output: '' } }, ids))
       .toEqual({ completed: 1, total: 19, percentage: 5 });
@@ -17,7 +17,7 @@ describe('رحلة التقدم والملف الشخصي', () => {
     expect(calculateChallengeProgress(all, ids)).toEqual({ completed: 19, total: 19, percentage: 100 });
   });
 
-  it('يعرض مفاهيم التحديات 6–19 بعنوان ومثال عربي بدلاً من حذفها', () => {
+  it('يعرض مفاهيم الدروس 6–19 بعنوان ومثال عربي بدلاً من حذفها', () => {
     expect(detailForConcept('for').title).toBe('حلقة for');
     expect(detailForConcept('while').title).toBe('حلقة while');
     expect(detailForConcept('function-return').example).toContain('return');

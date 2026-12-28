@@ -55,7 +55,7 @@ async function seedScene(page: Page, challenge: Challenge, scene: Scene, stepInd
       sceneId,
       stepIndex: step,
       code: source,
-      message: 'شرح المعلم المحفوظ للتحدي الجديد',
+      message: 'شرح المعلم المحفوظ للدرس الجديد',
       emotion: 'encouraging',
       updatedAt: new Date().toISOString(),
     };

@@ -1,5 +1,5 @@
 /**
- * تحديات تُعرض مشاهدها كما كُتبت حرفياً. لا يقودها النموذج
+ * دروس تُعرض مشاهدها كما كُتبت حرفياً. لا يقودها النموذج
  * حتى لو كان MODEL_ONLY مفعّلاً في config/flags.json.
  */
 export function isScriptedChallenge(worldId: string, challengeId: string): boolean {

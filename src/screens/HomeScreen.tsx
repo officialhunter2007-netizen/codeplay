@@ -34,7 +34,7 @@ export default function HomeScreen({ onCodePlay, onUniversity }: HomeScreenProps
               <div className="play-window__teacher"><RamezAvatar emotion="happy" /></div>
             </div>
             <h2 id="door-play">مسار CodePlay</h2>
-            <p>عوالم وتحديات تكتب فيها الكود بيدك، ومعك المعلم عمرو خطوة بخطوة.</p>
+            <p>عوالم ودروس تكتب فيها الكود بيدك، ومعك المعلم عمرو خطوة بخطوة.</p>
             <button className="door__enter" onClick={onCodePlay}>ادخل العوالم<ArrowLeft size={18} aria-hidden="true" /></button>
           </section>
 

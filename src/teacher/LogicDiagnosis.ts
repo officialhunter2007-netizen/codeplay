@@ -65,13 +65,16 @@ function conditionDescription(condition: EngineCheckCondition, context: CheckCon
     case 'output_contains_all':
       return `يجب أن يحتوي الناتج على كل القيم المطلوبة (${condition.values.length})`;
     case 'output_matches_regex':
-      return `يجب أن يطابق الناتج النمط \`${condition.pattern.slice(0, 80)}\``;
+      // النمط البرمجي شرط داخلي، ولا يُعرض على الطالب أبداً.
+      return 'ناتج البرنامج لم يصبح بالشكل المطلوب بعد';
     case 'code_contains':
       return `يجب أن يحتوي الكود على \`${condition.value.slice(0, 80)}\``;
     case 'code_not_contains':
       return `يجب ألا يحتوي الكود على \`${condition.value.slice(0, 80)}\``;
     case 'code_matches_regex':
-      return `يجب أن يطابق الكود النمط \`${condition.pattern.slice(0, 80)}\``;
+      return 'الكود لا يحتوي التعليمة المطلوبة بعد';
+    case 'input_matches_regex':
+      return 'ما أدخلته ليس بالشكل المطلوب بعد';
     case 'ran_without_error':
       return 'يجب أن يعمل البرنامج دون أخطاء';
     case 'code_changed':
@@ -88,7 +91,7 @@ function conditionDescription(condition: EngineCheckCondition, context: CheckCon
       }
       return null;
     default:
-      return type ? `لم يتحقق الشرط \`${type}\`` : 'شرط المهمة لم يتحقق';
+      return 'شرط المهمة لم يتحقق بعد';
   }
 }
 
@@ -140,6 +143,7 @@ export function diagnoseLogicFailure(args: {
   check: EngineCheckCondition;
   context: CheckContext;
   expectedOutput?: string;
+  hint?: string;
 }): LogicDiagnosis | null {
   const { code, output, check, context } = args;
   const failed: EngineCheckCondition[] = [];
@@ -230,9 +234,9 @@ export function diagnoseLogicFailure(args: {
     message = [
       'البرنامج عمل فعلًا، لكن المطلوب لم يكتمل بعد:',
       '',
-      ...criteria.slice(0, 4).map((item) => `- ${item}`),
+      ...Array.from(new Set(criteria)).slice(0, 4).map((item) => `- ${item}`),
       '',
-      'راجع الكود وحقق أول شرط ناقص ثم شغّل.',
+      args.hint ?? 'راجع المطلوب في هذه الخطوة ثم شغّل.',
     ].join('\n');
   }
 

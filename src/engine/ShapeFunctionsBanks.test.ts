@@ -85,7 +85,7 @@ function rangeText(entry: BugEntry): string {
   return line.slice(entry.bugRange.from - 1, entry.bugRange.to - 1);
 }
 
-describe('بنوك التحدي السابع عشر: فريق الدوال', () => {
+describe('بنوك الدرس السابع عشر: فريق الدوال', () => {
   it('يثبت أسئلة output السبعة والإجابة الوحيدة وشروح misconceptions والمخرجات الحرفية', () => {
     expect(questions.map((question) => question.id)).toEqual([
       'sh-repeat',

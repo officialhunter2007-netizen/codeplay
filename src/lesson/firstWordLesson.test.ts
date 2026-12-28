@@ -35,7 +35,7 @@ function at(target: LessonStepId, source: string) {
 }
 const PROJECT = program('cout << "سارة" << endl;', 'cout << "7+2" << endl;', 'cout << 7+2 << endl;');
 
-describe('مشاهد التحدي الأول', () => {
+describe('مشاهد الدرس الأول', () => {
   it('يمشي المشاهد الثمانية عشر كاملة حتى الإكمال', () => {
     start();
     expect(turn.message).toContain('البرنامج');

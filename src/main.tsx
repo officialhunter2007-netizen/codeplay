@@ -14,7 +14,6 @@ import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-600.css';
 import './styles/tokens.css';
 import './packs/cpp/theme.css';
-import './packs/python/theme.css';
 import './styles.css';
 import './styles/lesson.css';
 import './styles/coach.css';

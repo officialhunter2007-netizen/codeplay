@@ -12,7 +12,7 @@ function conditions(condition: CheckCondition, found: CheckCondition[] = []): Ch
   return found;
 }
 
-describe('التحدي العاشر: الحروف والشيفرة', () => {
+describe('الدرس العاشر: الحروف والشيفرة', () => {
   it('يتحقق من الرحلة والبنوك والتحولات والاختبارات المتغيرة', () => {
     verifyAdvancedChallenge(charsChallenge, questions, bugs, 'CH');
   });

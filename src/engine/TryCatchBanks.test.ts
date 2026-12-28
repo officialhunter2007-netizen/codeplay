@@ -91,7 +91,7 @@ function expectCompleteProgram(code: string, id: string): void {
   expect(code, `${id}: return`).toContain('return 0;');
 }
 
-describe('بنوك التحدي 16: try/catch', () => {
+describe('بنوك الدرس 16: try/catch', () => {
   it('يثبت سبعة أسئلة وجواباً واحداً صحيحاً وشرحاً لكل خيار خاطئ', () => {
     expect(questionBank.map((question) => question.id)).toEqual([
       'tc-no-crash',

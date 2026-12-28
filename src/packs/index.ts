@@ -1,19 +1,12 @@
 import type { Challenge, ProgrammingLanguage } from '../types/scene';
 import { scopedStorageKey } from '../reviewers/storageScope';
 import cppCurriculum from './cpp/curriculum/challenges.json';
-import pythonCurriculum from './python/curriculum/challenges.json';
 import {
   challengesByNumber as cppChallenges,
   getActiveChallengeId as getCppChallengeId,
   getChallenge as getCppChallenge,
   setActiveChallenge as setCppChallenge,
 } from './cpp/scenes';
-import {
-  challengesByNumber as pythonChallenges,
-  getActiveChallengeId as getPythonChallengeId,
-  getChallenge as getPythonChallenge,
-  setActiveChallenge as setPythonChallenge,
-} from './python/scenes';
 
 export type WorldId = ProgrammingLanguage;
 
@@ -43,7 +36,7 @@ export interface WorldPack {
 
 const ACTIVE_WORLD_KEY = 'codeplay-active-world';
 
-export const worldPacks: Record<WorldId, WorldPack> = {
+export const worldPacks: Record<'cpp', WorldPack> = {
   cpp: {
     id: 'cpp',
     languageLabel: 'C++',
@@ -57,31 +50,16 @@ export const worldPacks: Record<WorldId, WorldPack> = {
     getChallenge: getCppChallenge,
     setActiveChallenge: setCppChallenge,
   },
-  python: {
-    id: 'python',
-    languageLabel: 'Python',
-    worldName: 'عالم Python',
-    worldTitle: 'من أول سطر إلى برنامج يخدمك',
-    teacherName: 'المعلم عمرو',
-    fileName: 'main.py',
-    curriculum: pythonCurriculum,
-    challenges: pythonChallenges,
-    getActiveChallengeId: getPythonChallengeId,
-    getChallenge: getPythonChallenge,
-    setActiveChallenge: setPythonChallenge,
-  },
 };
 
 export function getWorldPack(id?: string | null): WorldPack {
-  return worldPacks[id === 'python' ? 'python' : 'cpp'];
+  // دروس Python ستأتي قريباً، فكل معرّف يفتح عالم C++.
+  void id;
+  return worldPacks.cpp;
 }
 
 export function getActiveWorldId(): WorldId {
-  try {
-    return window.localStorage.getItem(scopedStorageKey(ACTIVE_WORLD_KEY)) === 'python' ? 'python' : 'cpp';
-  } catch {
-    return 'cpp';
-  }
+  return 'cpp';
 }
 
 export function setActiveWorld(id: WorldId): void {

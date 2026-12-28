@@ -959,7 +959,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       return `${index + 1}. خطوة واجهة`;
     }).join('\n');
     return [
-      `التحدي ${activeChallenge.number}: ${activeChallenge.title}`,
+      `الدرس ${activeChallenge.number}: ${activeChallenge.title}`,
       activeChallenge.description ? `الهدف: ${activeChallenge.description}` : '',
       activeChallenge.learn ? `المفاهيم: ${activeChallenge.learn}` : '',
       `خريطة المشاهد:\n${journey}`,
@@ -1142,7 +1142,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       recentSayingsRef.current = [...recentSayingsRef.current, spoken].slice(-8);
     };
     // Compiler facts and exact fixes must never be rewritten as scene guidance.
-    // تحدي الإدخال يعرض نص الدرس حرفياً كما كُتب، دون إعادة صياغة.
+    // درس الإدخال يعرض نص الدرس حرفياً كما كُتب، دون إعادة صياغة.
     if (immediate || isScripted) {
       commit(text);
       return Promise.resolve();
@@ -1494,6 +1494,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         check: wait.check,
         context,
         expectedOutput: expected,
+        hint: wait.hints?.[0],
       })
       : null;
     // The run result and current code refresh the normal narration context;
@@ -2653,7 +2654,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   function startBugHunt(bugId: string): void {
     const bug = bugBank.find((entry) => entry.id === bugId);
     if (!bug || !mutationQueueRef.current) {
-      setMessage('تعذّر تحميل جولة الخطأ الخاصة بهذا التحدي. سنتجاوزها بأمان دون استخدام خطأ من تحدٍّ آخر.', 'empathetic', 'diagnostic');
+      setMessage('تعذّر تحميل جولة الخطأ الخاصة بهذا الدرس. سنتجاوزها بأمان دون استخدام خطأ من تحدٍّ آخر.', 'empathetic', 'diagnostic');
       useProgressStore.getState().recordLearningEvent('bug_bank_unavailable', { challenge: activeChallenge.id, bug: bugId });
       window.setTimeout(() => engineRef.current?.notifyBugHunt(), 0);
       return;
@@ -3019,7 +3020,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       setEditorEditable(true);
       editorRef.current?.setEditable(true);
       const resume = persistedResume ?? initialSession.current;
-      // جلسة قديمة للتحدي الأول بلا سجل مراحل تبدأ من جديد.
+      // جلسة قديمة للدرس الأول بلا سجل مراحل تبدأ من جديد.
       const savedLesson = resume?.model?.lesson as unknown as { v?: number; lesson?: string } | undefined;
       const validSavedLesson = isCppFirstWord ? savedLesson?.v === 3 : isCppVariables ? savedLesson?.v === 1 && savedLesson.lesson === 'variables' : true;
       const resumeModel = resume?.sceneId === 'model' && (!isManagedLesson || validSavedLesson) ? resume : undefined;
@@ -3731,7 +3732,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           <motion.section className="completion-card" role="dialog" aria-modal="true" aria-labelledby="completion-title" initial={{ opacity: 0, y: 25, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', damping: 22 }}>
             <button className="completion-close" onClick={() => setCompletionStars(null)} aria-label="إغلاق"><X size={19} /></button>
             <div className="completion-badge"><Trophy size={34} /></div>
-            <span className="completion-eyebrow">{activeChallenge.id === 'first-word' ? ar.completionEyebrow : `التحدي ${activeChallenge.number.toLocaleString('ar-EG')} مكتمل`}</span>
+            <span className="completion-eyebrow">{activeChallenge.id === 'first-word' ? ar.completionEyebrow : `الدرس ${activeChallenge.number.toLocaleString('ar-EG')} مكتمل`}</span>
             <h2 id="completion-title">{activeChallenge.id === 'first-word' ? ar.completionTitle : `${activeChallenge.title} مكتمل!`}</h2>
             <div className="completion-stars" aria-label={`${completionStars} ${ar.stars}`}>
               {[1, 2, 3].map((star) => <Star key={star} className={star <= completionStars ? 'earned' : ''} fill="currentColor" />)}

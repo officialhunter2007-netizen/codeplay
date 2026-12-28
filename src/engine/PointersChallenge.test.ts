@@ -162,7 +162,7 @@ function codeOutsideBonus(): string[] {
   return code;
 }
 
-describe('التحدي التاسع عشر: العنوان المحفوظ في صندوق', () => {
+describe('الدرس التاسع عشر: العنوان المحفوظ في صندوق', () => {
   it('يثبت الهوية والرحلة م0–م10 والوصول والبنوك والخاتمة', () => {
     expect(pointersChallenge).toMatchObject({
       id: 'pointers', number: 19, title: 'العنوان المحفوظ في صندوق', shortTitle: 'المؤشرات',

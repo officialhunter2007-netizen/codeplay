@@ -101,7 +101,7 @@ function rangeText(bug: BugEntry): string {
   return line.slice(bug.bugRange.from - 1, bug.bugRange.to - 1);
 }
 
-describe('التحدي الخامس عشر: الملفات الحقيقية', () => {
+describe('الدرس الخامس عشر: الملفات الحقيقية', () => {
   it('يثبت الهوية والمشاهد والتحولات والوصول والخاتمة', () => {
     expect(filesChallenge).toMatchObject({
       id: 'files', number: 15, title: 'الملفات الحقيقية', shortTitle: 'الحفظ والقراءة',
@@ -315,7 +315,7 @@ describe('التحدي الخامس عشر: الملفات الحقيقية', ()
     expect(output).not.toContain('اختيار غير صحيح');
   }, 30_000);
 
-  it('يعرض مكافأة try/catch ويختم التحدي', () => {
+  it('يعرض مكافأة try/catch ويختم الدرس', () => {
     const bonus = sceneById(filesChallenge, 'files-bonus');
     const setCode = bonus.steps.find((step) => 'set_code' in step);
     const code = setCode && 'set_code' in setCode ? setCode.set_code.code : '';

@@ -203,7 +203,7 @@ export default function WorldMapScreen({ worldId, onHome, onStartLesson, onProfi
           </ol>
         </section>
 
-        <div className="journey-map" aria-label={`خريطة تحديات ${pack.languageLabel}`}>
+        <div className="journey-map" aria-label={`خريطة دروس ${pack.languageLabel}`}>
           {regions.map((region) => (
             <section className="atlas-region" id={`region-${region.tone}`} data-tone={region.tone} key={region.name} aria-labelledby={`region-title-${region.tone}`}>
               <header>
@@ -227,7 +227,7 @@ export default function WorldMapScreen({ worldId, onHome, onStartLesson, onProfi
                         <button className="challenge-info-card" onClick={() => openChallenge(challenge)} disabled={status === 'locked'}>
                           <h3>{challenge.shortTitle}</h3>
                           <p>{challenge.learn}</p>
-                          {status === 'completed' ? <span className="node-stars">{[1, 2, 3].map((star) => <Star key={star} size={14} className={star <= (completion?.stars ?? 0) ? 'earned' : ''} fill="currentColor" />)}</span> : status === 'locked' ? <span className="locked-label"><LockKeyhole size={12} />أكمل التحدي السابق</span> : <span className="available-label">{statusLabels[status]}<ChevronLeft size={14} /></span>}
+                          {status === 'completed' ? <span className="node-stars">{[1, 2, 3].map((star) => <Star key={star} size={14} className={star <= (completion?.stars ?? 0) ? 'earned' : ''} fill="currentColor" />)}</span> : status === 'locked' ? <span className="locked-label"><LockKeyhole size={12} />أكمل الدرس السابق</span> : <span className="available-label">{statusLabels[status]}<ChevronLeft size={14} /></span>}
                         </button>
                       </li>
                     );
@@ -250,7 +250,7 @@ export default function WorldMapScreen({ worldId, onHome, onStartLesson, onProfi
           <motion.section className="challenge-preview-card" role="dialog" aria-modal="true" aria-labelledby="challenge-preview-title" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} onClick={(event) => event.stopPropagation()}>
             <button className="modal-close" onClick={() => setSelected(null)} aria-label="إغلاق"><X size={19} /></button>
             <div className="preview-challenge-icon"><ChallengeIcon name={selected.icon} size={31} /><span>{selected.number}</span></div>
-            <span className="preview-eyebrow">التحدي {selected.number}</span>
+            <span className="preview-eyebrow">الدرس {selected.number}</span>
             <h2 id="challenge-preview-title">{selected.title}</h2>
             <p>{selected.learn}</p>
             <div className="preview-meta"><span><Clock3 size={16} />{selected.duration}</span><span><Sparkles size={16} />من 1 إلى 3 نجوم</span></div>

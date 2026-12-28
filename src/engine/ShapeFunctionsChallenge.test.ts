@@ -214,7 +214,7 @@ function targetsFor(item: Scene): string[] {
   return targets;
 }
 
-describe('التحدي السابع عشر: فريق الدوال', () => {
+describe('الدرس السابع عشر: فريق الدوال', () => {
   it('يثبت الهوية والعقود العامة والروابط والوصول والخاتمة', () => {
     expect(shapeFunctionsChallenge).toMatchObject({
       id: 'shape-functions', number: 17, title: 'فريق الدوال', shortTitle: 'مصنع الأشكال',

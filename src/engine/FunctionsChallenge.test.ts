@@ -12,7 +12,7 @@ function structuralRules(condition: CheckCondition, collected: Array<Record<stri
   return collected;
 }
 
-describe('التحدي السابع: الدوال', () => {
+describe('الدرس السابع: الدوال', () => {
   it('يتحقق من الرحلة والبنوك والتحولات والاختبارات المتغيرة', () => {
     verifyAdvancedChallenge(functionsChallenge, questions, bugs, 'FN');
   });

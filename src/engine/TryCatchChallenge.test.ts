@@ -65,7 +65,7 @@ async function executeLocal(code: string, input: string): Promise<ExecutionResul
   };
 }
 
-describe('التحدي السادس عشر: الأخطاء الأنيقة', () => {
+describe('الدرس السادس عشر: الأخطاء الأنيقة', () => {
   it('يثبت الهوية والرحلة والوصول والدرجات والمهام الاختيارية', () => {
     expect(tryCatchChallenge).toMatchObject({ id: 'try-catch', number: 16, title: 'الأخطاء الأنيقة', shortTitle: 'المحاولة والاحتياط' });
     const items = targets();

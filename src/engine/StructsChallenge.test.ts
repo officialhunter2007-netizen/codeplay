@@ -157,7 +157,7 @@ function sceneTargets(scene: Scene): string[] {
   return targets;
 }
 
-describe('التحدي الرابع عشر: الصندوق الذي يجمع أشياء مختلفة', () => {
+describe('الدرس الرابع عشر: الصندوق الذي يجمع أشياء مختلفة', () => {
   it('يثبت الهوية والرحلة التعليمية والمخططات والخاتمة', () => {
     expect(structsChallenge).toEqual(expect.objectContaining({
       id: 'structs',

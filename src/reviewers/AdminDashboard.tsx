@@ -296,7 +296,7 @@ export default function AdminDashboard({ user, onLogout }: AdminDashboardProps) 
         <section className="review-admin-feedback" aria-label="أسئلة المراجعين للمعلم">
           <div className="review-admin-section-title">
             <h2>أسئلة المراجعين للمعلم</h2>
-            <small>النص الكامل لما كتبه المراجعون في خانة «اسأل المعلم» أثناء التحديات.</small>
+            <small>النص الكامل لما كتبه المراجعون في خانة «اسأل المعلم» أثناء الدروس.</small>
           </div>
           {!data?.messages.length ? (
             <p className="review-admin-empty"><MessageCircle size={17} />لا توجد أسئلة مراجعين مسجلة بعد.</p>

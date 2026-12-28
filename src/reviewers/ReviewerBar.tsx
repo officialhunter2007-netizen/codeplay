@@ -36,7 +36,7 @@ export default function ReviewerBar({ user, onLogout }: ReviewerBarProps) {
               <button type="button" className="round-icon-button" onClick={() => setResetOpen(false)} aria-label="إغلاق"><X size={18} /></button>
             </header>
             <div>
-              <p>سيُحذف تقدمك في التحديات وكودك وجلسات الدروس من هذا المتصفح فقط. تبقى سجلات المراجعة والفيديو محفوظة لدى المشرف.</p>
+              <p>سيُحذف تقدمك في الدروس وكودك وجلسات الدروس من هذا المتصفح فقط. تبقى سجلات المراجعة والفيديو محفوظة لدى المشرف.</p>
               <div className="reviewer-modal-actions">
                 <button type="button" className="delete-progress-button" onClick={resetProgress}><RotateCcw size={16} />احذف تقدمي وابدأ من جديد</button>
                 <button type="button" className="secondary-button" onClick={() => setResetOpen(false)}>إبقاء تقدمي</button>

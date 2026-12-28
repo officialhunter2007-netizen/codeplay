@@ -213,7 +213,7 @@ int main() {
 }
 `;
 
-describe('التحدي الثالث عشر: القوائم الذكية', () => {
+describe('الدرس الثالث عشر: القوائم الذكية', () => {
   it('يثبت الهوية والمشاهد والتحولات والوصول والدرجات والمخططات', () => {
     expect(switchChallenge).toMatchObject({ id: 'switch', number: 13, title: 'القوائم الذكية', shortTitle: 'switch' });
     expect(switchChallenge.scenes.length).toBeGreaterThanOrEqual(11);

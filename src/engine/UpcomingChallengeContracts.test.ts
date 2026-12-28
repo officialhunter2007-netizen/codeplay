@@ -116,7 +116,7 @@ function normalizedBugCode(code: string): string {
   return code.replace(/\r\n/g, '\n').split('\n').filter((line) => line.trim().length > 0).join('\n').trim();
 }
 
-describe.each(cases)('عقود التحدي القادم $id', (entry) => {
+describe.each(cases)('عقود الدرس القادم $id', (entry) => {
   it('يثبت الهوية والوصول والروابط والاختبارات المخفية والبنوك', () => {
     expect(entry.challenge.id).toBe(entry.id);
     expect(entry.challenge.number).toBe(entry.number);

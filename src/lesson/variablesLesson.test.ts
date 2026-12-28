@@ -13,7 +13,7 @@ const drive = (code: string, stdout: string, reply: string, seen: string[] = [])
   state: { code, execution: { ok: true, stdout, code } },
 }, async (system) => { seen.push(system); return { text: reply, durationMs: 1, inputTokens: 1, outputTokens: 1 }; });
 
-describe('مرونة التحدي الثاني', () => {
+describe('مرونة الدرس الثاني', () => {
   it('يقبل الاسم مهما كانت حالة أحرفه، وأي اسم جديد متطابق', () => {
     expect(run(printed('mona'), 'mona\nmona\nmona\n').lesson.progress.passed).toBe(true);
     expect(run(printed('Sara'), 'Sara\nSara\nSara\n').lesson.progress.passed).toBe(true);

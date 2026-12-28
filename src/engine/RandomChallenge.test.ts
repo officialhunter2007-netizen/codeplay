@@ -154,7 +154,7 @@ function guessingOutput(randomValue: number, input: string, project = false): st
   return output;
 }
 
-describe('التحدي الحادي عشر: النرد والحظ', () => {
+describe('الدرس الحادي عشر: النرد والحظ', () => {
   it('يثبت الهوية والبداية والمشاهد الاختيارية والإغلاق', () => {
     expect(challenge.id).toBe('random');
     expect(challenge.number).toBe(11);
@@ -398,7 +398,7 @@ describe('التحدي الحادي عشر: النرد والحظ', () => {
     expect(outputs[2]).toBe(`خمّنت رقماً من 1 إلى 100\n${'خمّن: رقمك صغير، جرّب أكبر\n'.repeat(8)}خمّن: أحسنت! خمّنت الرقم بعد 9 محاولات\nأحسنت! في المرة القادمة ستكون أسرع\n`);
   });
 
-  it('يعرض مكافأة && ثم يكمل التحدي', () => {
+  it('يعرض مكافأة && ثم يكمل الدرس', () => {
     const bonus = challenge.scenes.find((scene) => scene.id === 'random-bonus');
     expect(setCode(bonus)).toContain('dice >= 4 && coin == 1');
     expect(bonus?.steps.some((step) => 'goto' in step && step.goto.scene_id === 'random-closing')).toBe(true);
