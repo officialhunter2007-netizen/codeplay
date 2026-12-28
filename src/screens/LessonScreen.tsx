@@ -460,6 +460,17 @@ const simpleHelp: Record<number, string> = {
   8: 'انظر لوحة الهدف. في كل سطر تزيد نجمتان، والمسافات قبل النجوم جزء من الشكل.',
 };
 
+// اسم المشهد وحده لا يكفي لقفل المحرر: قد يحمل مشهد «welcome» مهمة يكتب فيها الطالب.
+function isExplanationScene(scene: Scene): boolean {
+  return scene.id === 'welcome' && !scene.steps.some((step) => 'set_editable' in step && step.set_editable);
+}
+
+function isReadOnlyScene(scenes: Scene[], sceneId: string): boolean {
+  const scene = scenes.find((item) => item.id === sceneId);
+  if (scene?.steps.some((step) => 'set_editable' in step && step.set_editable)) return false;
+  return ['welcome', 'explain', 'tour'].includes(sceneId);
+}
+
 function hasReachedFirstRun(scenes: Scene[], sceneId: string, stepIndex: number): boolean {
   if (sceneId === 'welcome' || sceneId === 'explain') return false;
   const runSceneIndex = scenes.findIndex((scene) => scene.steps.some((step) => 'wait_for' in step && step.wait_for.event === 'run'));
@@ -556,7 +567,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const codeRef = useRef(initialSession.current?.code ?? activeChallenge.starterCode);
   const initialSceneId = initialSession.current?.sceneId ?? activeChallenge.scenes[0].id;
   const initialStepIndex = initialSession.current?.stepIndex ?? 0;
-  const initialEditable = !['welcome', 'explain', 'tour'].includes(initialSceneId);
+  const initialEditable = !isReadOnlyScene(activeChallenge.scenes, initialSceneId);
   const initialRunUnlocked = !isFirstWordChallenge || hasReachedFirstRun(activeChallenge.scenes, initialSceneId, initialStepIndex);
   const resultRef = useRef<ExecutionResult | null>(null);
   const codeAtLastRunRef = useRef<string | null>(null);
@@ -795,7 +806,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   function lessonActionsLockedNow(): boolean {
-    return currentSceneRef.current.id === 'welcome' || waitingRef.current?.event === 'next'
+    return isExplanationScene(currentSceneRef.current) || waitingRef.current?.event === 'next'
       || (teacherReadingRef.current && messageRef.current !== watchMessageRef.current);
   }
 
@@ -2646,7 +2657,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         void editorRef.current?.setCode(persistedResume.code, 'instant');
       }
       progressRef.current = { sceneId: persistedResume.sceneId, stepIndex: persistedResume.stepIndex };
-      setEditorEditable(!['welcome', 'explain', 'tour'].includes(persistedResume.sceneId));
+      setEditorEditable(!isReadOnlyScene(activeChallenge.scenes, persistedResume.sceneId));
       if (isFirstWordChallenge) {
         const unlocked = hasReachedFirstRun(activeChallenge.scenes, persistedResume.sceneId, persistedResume.stepIndex);
         runUnlockedRef.current = unlocked;
@@ -3480,7 +3491,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   ), [chatBusy, focusEditor, lineAnswerMax, handleLineSelect]);
 
   const showInput = (worldId === 'python' ? /\binput\s*\(/ : /\bcin\b|\bscanf\s*\(|\bgetline\s*\(/).test(code);
-  const sceneExplanationLocked = currentSceneRef.current.id === 'welcome' || waiting?.event === 'next';
+  const sceneExplanationLocked = isExplanationScene(currentSceneRef.current) || waiting?.event === 'next';
   const lessonActionsLocked = sceneExplanationLocked || (teacherReading && message !== watchMessageRef.current);
   const actionMode = waiting?.event === 'run' || waiting?.event === 'edit' || waiting?.event === 'program_input_finished';
 

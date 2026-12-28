@@ -1,22 +1,20 @@
 import type { ReactNode } from 'react';
-import { ChevronLeft, Lightbulb, RotateCcw } from 'lucide-react';
+import { ChevronLeft, RotateCcw } from 'lucide-react';
 import type { CoachStatus } from '../../state/coachMachine';
 
 interface CoachActionsProps {
   status: CoachStatus;
   canGoBack: boolean;
-  hintAvailable: boolean;
   nextDisabled?: boolean;
   nextDisabledHint?: string;
   nextAvailable?: boolean;
   onPrevious: () => void;
   onNext: () => void;
   onReveal?: () => void;
-  onHint: () => void;
   onRetry: () => void;
 }
 
-export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = false, nextDisabledHint, nextAvailable = false, onPrevious, onNext, onReveal, onHint, onRetry }: CoachActionsProps) {
+export function CoachActions({ status, canGoBack, nextDisabled = false, nextDisabledHint, nextAvailable = false, onPrevious, onNext, onReveal, onRetry }: CoachActionsProps) {
   const disabled = status === 'thinking';
   const runPending = nextDisabled && status === 'awaiting_task';
   const previous = canGoBack && ['awaiting_next', 'idle', 'error'].includes(status);
@@ -55,11 +53,7 @@ export function CoachActions({ status, canGoBack, hintAvailable, nextDisabled = 
       <div className="coach-primary-slot">
         {disabled ? <button type="button" className="coach-primary" disabled aria-label="عمرو يفكر">{primary}</button> : primary}
       </div>
-      {hintAvailable ? (
-        <button type="button" className="coach-icon-action coach-hint-action" onClick={onHint} aria-label="تلميح" title="تلميح">
-          <Lightbulb size={18} aria-hidden="true" />
-        </button>
-      ) : <span />}
+      <span />
     </div>
   );
 }

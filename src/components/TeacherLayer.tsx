@@ -306,13 +306,11 @@ function TeacherLayer({
         <CoachActions
           status={machine.status}
           canGoBack={canGoBack}
-          hintAvailable={hintAvailable}
           nextDisabled={waiting?.event === 'run'}
           nextAvailable={nextAlwaysAvailable}
           onPrevious={onPrevious}
           onNext={onNext}
           onReveal={revealAll}
-          onHint={() => onHint?.()}
           onRetry={() => { if (onRetry) onRetry(); else onDontUnderstand(); }}
         />
         {chat && <CoachAsk>{chat}</CoachAsk>}
