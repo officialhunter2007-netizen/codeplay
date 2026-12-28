@@ -23,6 +23,8 @@ export interface TeacherLayerProps {
   canGoBack: boolean;
   visible: boolean;
   compact?: boolean;
+  /** يعرض نص الدرس دون إضافة أو استبدال جملة الإجراء التالي. */
+  verbatim?: boolean;
   forceExpanded?: boolean;
   forceCompact?: boolean;
   taskLabel?: string;
@@ -67,6 +69,7 @@ function TeacherLayer({
   canGoBack,
   visible,
   compact = false,
+  verbatim = false,
   forceExpanded = false,
   forceCompact = false,
   taskLabel,
@@ -103,7 +106,7 @@ function TeacherLayer({
   const revealFrameRef = useRef(0);
   const shellRef = useRef<HTMLElement>(null);
   // The engine's current wait owns the action suffix; message text stays raw.
-  const displayMessage = useMemo(() => withNextAction(activeMessage, waiting), [activeMessage, waiting]);
+  const displayMessage = useMemo(() => (verbatim ? activeMessage : withNextAction(activeMessage, waiting)), [activeMessage, waiting, verbatim]);
 
   useEffect(() => {
     activeRef.current = activeMessage;

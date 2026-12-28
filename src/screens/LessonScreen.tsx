@@ -45,6 +45,7 @@ import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../
 import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
+import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
@@ -485,6 +486,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const isManagedLesson = isCppFirstWord || isCppVariables;
   const isFirstWordChallenge = isCppFirstWord || activeChallenge.id === 'python-first-word';
   const isRunGated = isManagedLesson || isFirstWordChallenge;
+  const isScripted = isScriptedChallenge(worldId, activeChallenge.id);
   const lessonRef = useRef<LessonProgress | VariablesProgress | null>(null);
   const managedRunAllowed = (progress: LessonProgress | VariablesProgress) => 'lesson' in progress ? variablesRunAllowed(progress) : lessonRunAllowed(progress);
   // المعلم لا يراقب الكتابة ولا السكون: يرد فقط على ما يطلبه الطالب، ومنه محاولة تشغيل مقفلة.
@@ -525,13 +527,13 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     let cancelled = false;
     void loadTeacherFlags().then(() => {
       if (cancelled) return;
-      modelOnlyRef.current = teacherFlag('MODEL_ONLY');
+      modelOnlyRef.current = teacherFlag('MODEL_ONLY') && !isScripted;
       setFlagsLoaded(true);
     });
     return () => { cancelled = true; };
   }, []);
-  const resumeSession = savedSessions?.[activeChallenge.id]
-    ?? (savedSession?.challengeId === activeChallenge.id ? savedSession : undefined);
+  const resumeSession = usableSession(savedSessions?.[activeChallenge.id]
+    ?? (savedSession?.challengeId === activeChallenge.id ? savedSession : undefined), isScripted);
   const shouldShowWelcome = localStorage.getItem(scopedStorageKey('codeplay-welcome-seen')) !== 'true';
   const initialSession = useRef(!shouldShowWelcome && resumeSession ? resumeSession : undefined);
   const showWelcomeRef = useRef(shouldShowWelcome);
@@ -1119,7 +1121,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     };
     // Compiler facts and exact fixes must never be rewritten as scene guidance.
     // تحدي الإدخال يعرض نص الدرس حرفياً كما كُتب، دون إعادة صياغة.
-    if (immediate || (worldId === 'cpp' && activeChallenge.id === 'input')) {
+    if (immediate || isScripted) {
       commit(text);
       return Promise.resolve();
     }
@@ -1512,6 +1514,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const previousHiddenIssues = hiddenPlanRef.current?.issues ?? null;
       const shouldTryHiddenPlan = Boolean(
         worldId === 'cpp'
+        && !isScripted
         && teacherDecision
         && teacherFlag('TEACHER_V2')
         && (teacherFlag('HIDDEN_FIX') || teacherFlag('MODEL_FIRST')),
@@ -1854,7 +1857,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       setTargetView(undefined, '', false);
     }
     if (!runPermitted(automatic)) {
-      if (currentSceneRef.current.id !== 'welcome') {
+      if (isScripted || currentSceneRef.current.id !== 'welcome') {
         // داخل المهمة لا نبدّل رسالة عمرو؛ ننتظر انتهاء الشرح أو وصول
         // wait_for(run) ثم ننفذ الطلب الذي ضغطه الطالب.
         pendingRunRef.current = { automatic };
@@ -2536,6 +2539,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   async function askDirector(trigger: 'help' | 'question' | 'idle' | 'unknown_error' | 'exhausted_help' | 'early_run', question?: string, explanation = false): Promise<void> {
+    // الدرس المكتوب لا يقاطعه النموذج من تلقاء نفسه؛ يجيب فقط حين يطلب الطالب.
+    if (isScripted && (trigger === 'early_run' || trigger === 'idle' || trigger === 'unknown_error')) return;
     if (trigger === 'question') {
       const key = `${currentSceneRef.current.id}\u0000${question ?? ''}`;
       const active = directorQuestionRef.current;
@@ -2628,10 +2633,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
   useEffect(() => {
     if (!hydrated || !flagsLoaded) return;
-    modelOnlyRef.current = teacherFlag('MODEL_ONLY');
+    modelOnlyRef.current = teacherFlag('MODEL_ONLY') && !isScripted;
     const persistedState = useProgressStore.getState();
-    const persistedResume = persistedState.sessions?.[activeChallenge.id]
-      ?? (persistedState.session?.challengeId === activeChallenge.id ? persistedState.session : undefined);
+    const persistedResume = usableSession(persistedState.sessions?.[activeChallenge.id]
+      ?? (persistedState.session?.challengeId === activeChallenge.id ? persistedState.session : undefined), isScripted);
     if (persistedResume) {
       initialSession.current = persistedResume;
       if (persistedResume.code !== codeRef.current) {
@@ -3604,6 +3609,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           {referenceOutput && <ReferenceOutputPanel key={`${currentSceneRef.current.id}:${referenceOutput.label}`} request={referenceOutput} language={worldId} />}
         </div>
         <TeacherLayer
+          verbatim={isScripted}
           message={message}
           emotion={emotion}
           waitingForNext={waiting?.event === 'next'}
