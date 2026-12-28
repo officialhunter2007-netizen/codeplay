@@ -48,7 +48,14 @@ export interface TeacherLayerProps {
   openSheetSignal?: number;
 }
 
-const CHARS_PER_SECOND = 40;
+/** مهلة ما بعد كل حرف (بالمللي ثانية): إيقاع يشبه كتابة إنسان. */
+function typingDelay(character: string, index: number): number {
+  if (character === '\n') return 450;
+  if (/[.!?؟]/.test(character)) return 350;
+  if (/[,،:؛]/.test(character)) return 200;
+  if (character === ' ') return 75;
+  return 32 + ((index * 37) % 31);
+}
 
 function TeacherLayer({
   message,
@@ -93,8 +100,6 @@ function TeacherLayer({
   const activeRef = useRef(message);
   const countRef = useRef(revealedCount);
   const revealFrameRef = useRef(0);
-  const revealStartRef = useRef(0);
-  const revealStartCountRef = useRef(0);
   const shellRef = useRef<HTMLElement>(null);
   // The engine's current wait owns the action suffix; message text stays raw.
   const displayMessage = useMemo(() => withNextAction(activeMessage, waiting), [activeMessage, waiting]);
@@ -150,10 +155,14 @@ function TeacherLayer({
       return;
     }
     const startCount = countRef.current;
-    revealStartRef.current = performance.now();
-    revealStartCountRef.current = startCount;
+    const characters = Array.from(displayMessage);
+    let due = performance.now() + typingDelay(characters[startCount - 1] ?? '', startCount);
     const tick = (now: number) => {
-      const next = Math.min(total, startCount + Math.floor(((now - revealStartRef.current) / 1000) * CHARS_PER_SECOND));
+      let next = countRef.current;
+      while (next < total && now >= due) {
+        due += typingDelay(characters[next] ?? '', next);
+        next += 1;
+      }
       if (next !== countRef.current) {
         countRef.current = next;
         setRevealedCount(next);
