@@ -336,11 +336,11 @@ const project: Scene = {
     say("**الخطوة 2:** اطلب من المستخدم اسمه بالسؤال `Enter your name:` مع `endl`، ثم اقرأ السطر كاملاً باستخدام `getline`."),
     { wait_for: { event: 'edit', check: has('\\bgetline\\s*\\(\\s*cin\\s*(>>\\s*ws\\s*)?,\\s*name\\s*\\)\\s*;'), hints: ['اكتب `getline(cin, name);` بعد السؤال.'] } },
     say("**الخطوة 3:** اطلب العمر بالسؤال `Enter your age:` واستقبله باستخدام `cin`.\n\nثم اطلب المعدل بالسؤال `Enter your average:` واستخدم `cin` لاستقباله. ضع `endl` بعد كل سؤال."),
-    { wait_for: { event: 'edit', check: all(has('\\bcin\\s*>>\\s*age\\b'), has('\\bcin\\s*>>[^;]*\\baverage\\s*;')), hints: ['اكتب `cin >> age;` ثم `cin >> average;` بعد سؤاليهما.'] } },
+    { wait_for: { event: 'edit', check: all(has('\\bcin\\s*>>\\s*(ws\\s*>>\\s*)?age\\b'), has('\\bcin\\s*>>[^;]*\\baverage\\s*;')), hints: ['اكتب `cin >> age;` ثم `cin >> average;` بعد سؤاليهما.'] } },
     say("**الخطوة 4:** اعرض المعلومات بالترتيب، كلٌّ في سطر: `Name: ` ثم `Age: ` ثم `Average: `.\n\nشغّل وأدخل `Sara Ahmed` ثم `14` ثم `91.5`."),
     task(all(
       ran,
-      has('\\bgetline\\s*\\([^;]*\\bname\\s*\\)\\s*;[\\s\\S]*?\\bcin\\s*>>\\s*age\\b[\\s\\S]*?\\baverage\\s*;'),
+      has('\\bgetline\\s*\\([^;]*\\bname\\s*\\)\\s*;[\\s\\S]*?\\bcin\\s*>>\\s*(ws\\s*>>\\s*)?age\\b[\\s\\S]*?\\baverage\\s*;'),
       tests(
         ['Sara Ahmed\n14\n91.5\n', 'Enter your name:\nEnter your age:\nEnter your average:\nName: Sara Ahmed\nAge: 14\nAverage: 91.5\n'],
         ['Omar Ali\n20\n85.75\n', 'Enter your name:\nEnter your age:\nEnter your average:\nName: Omar Ali\nAge: 20\nAverage: 85.75\n'],

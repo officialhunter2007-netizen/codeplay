@@ -707,6 +707,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     }
     setAvailableHint(null);
     setEarlyRunBlocked(false);
+    if (wait?.event === 'edit' && !modelOnlyRef.current) {
+      window.setTimeout(() => engineRef.current?.notifyEdit(), 0);
+    }
     if (wait?.event === 'run' && pendingRunRef.current) {
       const queued = pendingRunRef.current;
       pendingRunRef.current = null;
@@ -721,6 +724,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const handleReadingChange = useCallback((reading: boolean) => {
     teacherReadingRef.current = reading;
     setTeacherReading(reading);
+    if (!reading && !modelOnlyRef.current && waitingRef.current?.event === 'edit') {
+      window.setTimeout(() => engineRef.current?.notifyEdit(), 0);
+    }
     if (!reading && pendingRunRef.current) {
       const queued = pendingRunRef.current;
       pendingRunRef.current = null;
@@ -805,7 +811,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   function runPermitted(automatic = false): boolean {
     if (automatic || modelOnlyRef.current) return true;
     const bugFix = activeBugRef.current?.phase === 'fix';
-    return (waitingRef.current?.event === 'run' || bugFix || currentSceneRef.current.predict === true) && !teacherReadingRef.current;
+    // انتظار التعديل لا يمنع الطالب من تجربة كوده.
+    const tryingEdit = waitingRef.current?.event === 'edit';
+    return (waitingRef.current?.event === 'run' || tryingEdit || bugFix || currentSceneRef.current.predict === true) && !teacherReadingRef.current;
   }
 
   function lessonActionsLockedNow(): boolean {
@@ -1795,6 +1803,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
     }
     previousCodeRef.current = executedCode;
+    if (execution.ok && wait?.event === 'edit') {
+      setNotice(`البرنامج عمل، لكن خطوة التعديل لم تكتمل بعد. ${wait.hints?.[0] ?? ''}`.trim());
+    }
     engineRef.current?.notifyRun(execution);
     if (automatic) {
       window.setTimeout(() => {
@@ -1887,6 +1898,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         // wait_for(run) ثم ننفذ الطلب الذي ضغطه الطالب.
         pendingRunRef.current = { automatic };
         setEarlyRunBlocked(false);
+        const waitingFor = waitingRef.current?.event;
+        if (!automatic) {
+          setNotice(waitingFor === 'next' ? 'اضغط «التالي» أولاً، ثم شغّل.'
+            : waitingFor === 'choice' ? 'أجب عن السؤال أولاً، ثم شغّل.'
+              : 'وصلني طلب التشغيل، وسأنفذه عندما ينتهي الشرح.');
+        }
         return;
       }
       setEarlyRunBlocked(true);
