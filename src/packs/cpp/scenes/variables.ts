@@ -480,7 +480,7 @@ const scenes: Scene[] = [
       { spotlight: 'input_field' },
       {
         give_task: {
-          text: 'ضع `cin >> player;` مكان التعليق، وأدخل اسماً واحداً ثم شغّل.',
+          text: 'ضع `cin >> player;` في خانة «سطرك هنا»، وأدخل اسماً واحداً ثم شغّل.',
           check: checkedRun(
             { type: 'code_matches_regex', pattern: '\\bcin\\s*>>\\s*player\\s*;' },
             { type: 'input_count', count: 1 },
@@ -489,7 +489,7 @@ const scenes: Scene[] = [
           ),
           hints: [
             'بعد التشغيل اكتب في لوحة النتيجة اسماً بلا مسافات ثم اضغط Enter.',
-            'استبدل التعليق بالسطر `cin >> player;` وأبقِ علامتي `>>` بهذا الاتجاه.',
+            'اكتب في خانة «سطرك هنا» السطر `cin >> player;` وأبقِ علامتي `>>` بهذا الاتجاه.',
             'الشكل الكامل هو `cin >> player;` ثم اضغط تشغيل وأدخل اسماً مثل `سارة`.',
           ],
           on_success: 'v-complete',

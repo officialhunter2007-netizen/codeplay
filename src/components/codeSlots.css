@@ -1,0 +1,17 @@
+.cm-code-slot {
+  display: inline-block;
+  min-width: 15ch;
+  padding-inline: 14px;
+  border: 1.5px dashed var(--highlight);
+  border-radius: 8px;
+  color: var(--editor-text);
+  background: color-mix(in srgb, var(--highlight) 14%, transparent);
+  font-family: var(--font-ui);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  line-height: 1.65;
+  text-align: center;
+  cursor: text;
+}
+.cm-editor[contenteditable='false'] .cm-code-slot,
+.cm-content[contenteditable='false'] .cm-code-slot { cursor: default; }

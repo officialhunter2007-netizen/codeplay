@@ -94,7 +94,7 @@ const scenes: Scene[] = [
     title: 'أول صندوق يتذكّر',
     code: '# أنشئ المتغير rocket_name هنا\nprint(rocket_name)\n',
     intro: 'نكتب اسم المتغير ثم `=` ثم القيمة. لا نضع اسم المتغير بين تنصيصين عندما نريد القيمة المحفوظة فيه.',
-    instruction: 'أنشئ `rocket_name = "نور"` مكان التعليق، وأبقِ `print(rocket_name)` ليطبع القيمة.',
+    instruction: 'أنشئ `rocket_name = "نور"` في خانة «سطرك هنا»، وأبقِ `print(rocket_name)` ليطبع القيمة.',
     check: checkedRun(
       { type: 'code_matches_regex', pattern: String.raw`^\s*rocket_name\s*=\s*['"]نور['"]\s*$`, flags: 'm' },
       { type: 'code_matches_regex', pattern: String.raw`print\s*\(\s*rocket_name\s*\)` },
@@ -102,7 +102,7 @@ const scenes: Scene[] = [
     ),
     reference: { code: firstVariableCode, label: 'قيمة المتغير بعد حفظها وطباعتها' },
     hints: [
-      'استبدل التعليق بسطر يبدأ باسم المتغير `rocket_name`.',
+      'اكتب في خانة «سطرك هنا» سطراً يبدأ باسم المتغير `rocket_name`.',
       'بعد اسم المتغير اكتب ` = "نور"`؛ علامتا التنصيص حول القيمة النصية فقط.',
       'السطران هما `rocket_name = "نور"` ثم `print(rocket_name)` بلا تنصيص حول اسم المتغير.',
     ],
@@ -181,7 +181,7 @@ const scenes: Scene[] = [
     reference: { code: 'name = "ليان"\nprint("أهلاً يا " + name)\n', label: 'مثال باسم ليان؛ في برنامجك استخدم اسمك أنت' },
     hints: [
       'استبدل عبارة «اكتب اسمك هنا» فقط باسمك، وأبقِ علامتي التنصيص.',
-      'أضف `print("أهلاً يا " + name)` مكان التعليق؛ name هنا قيمة متغير وليست نصاً.',
+      'أضف `print("أهلاً يا " + name)` في خانة «سطرك هنا»؛ name هنا قيمة متغير وليست نصاً.',
       'يمكنك أيضاً استخدام `print(f"أهلاً يا {name}")`، وسيقبل التحقق أي اسم غير فارغ.',
     ],
     onSuccess: 'create-name-success',
@@ -300,7 +300,7 @@ const scenes: Scene[] = [
     ),
     reference: { code: captainCardExample, label: 'مثال لبطاقة مكتملة؛ غيّر اسم عمرو إلى اسمك' },
     hints: [
-      'خصّص قيمة captain أولاً، ثم استبدل التعليق بسطر print للاسم.',
+      'خصّص قيمة captain أولاً، ثم اكتب في خانة «سطرك هنا» سطر print للاسم.',
       'اكتب `print("الاسم:", captain)`؛ الفاصلة تضع مسافة بين النص والقيمة.',
       'يجب أن يكون ترتيب الناتج: بطاقة القبطان، الاسم، الصاروخ، الوقود، انطلق! ويقبل التحقق أي اسم تختاره.',
     ],

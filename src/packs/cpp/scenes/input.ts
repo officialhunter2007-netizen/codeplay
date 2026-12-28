@@ -214,7 +214,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(ageStarter, true),
     mark('اكتب أمر الاستقبال هنا'),
     say("تذكر أن `int` يستخدم للأعداد الصحيحة.\n\nنريد الآن أن يستقبل البرنامج العمر ويحفظه في المتغير `age`.\n\nأدخل `14` بعد التشغيل."),
-    task(all(ran, has('\\bcin\\s*>>\\s*age\\s*;'), shows('^Enter your age:\\s+Your age is [1-9]\\d*\\s*$')), ['أين ستُحفظ القيمة؟ في المتغير `age`.', 'اكتب `cin >> age;` مكان التعليق.']),
+    task(all(ran, has('\\bcin\\s*>>\\s*age\\s*;'), shows('^Enter your age:\\s+Your age is [1-9]\\d*\\s*$')), ['أين ستُحفظ القيمة؟ في المتغير `age`.', 'اكتب `cin >> age;` في خانة «سطرك هنا».']),
     say("أحسنت.\n\nلاحظ أن أمر الاستقبال نفسه هو `cin >>`.\n\nلم يتغير بسبب اختلاف المتغير؛ الذي تغير هو نوع البيانات التي نحفظها.", 'proud'),
     next,
   ]],

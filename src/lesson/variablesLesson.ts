@@ -128,7 +128,7 @@ const SCENES: Scene[] = [
   // 6
   { stage: 3, phases: [{
     code: EMPTY,
-    say: 'اكتب سطرين مكان `// اكتب هنا`:\n\n1. سطر يحفظ النص `C++` في متغير اسمه `language`.\n\n2. سطر يطبع `language`.\n\nثم اضغط «تشغيل».',
+    say: 'اكتب سطرين في خانة «اكتب سطرك هنا»:\n\n1. سطر يحفظ النص `C++` في متغير اسمه `language`.\n\n2. سطر يطبع `language`.\n\nثم اضغط «تشغيل».',
     task: 'أنشئ language واطبعه.',
     check: (l, c) => need(
       [decl(c, 'string', 'language'), 'لم أجد متغيراً نصياً اسمه `language`. انتبه إلى النوع والاسم.'],
@@ -164,7 +164,7 @@ const SCENES: Scene[] = [
   // 10
   { stage: 5, phases: [{
     code: EMPTY, task: 'أنشئ attempts واطبعه.',
-    say: 'اكتب سطرين مكان `// اكتب هنا`:\n\n1. سطر يحفظ العدد 5 في متغير اسمه `attempts`.\n\n2. سطر يطبع `attempts`.\n\nثم اضغط «تشغيل».',
+    say: 'اكتب سطرين في خانة «اكتب سطرك هنا»:\n\n1. سطر يحفظ العدد 5 في متغير اسمه `attempts`.\n\n2. سطر يطبع `attempts`.\n\nثم اضغط «تشغيل».',
     check: (l, c) => need(
       [decl(c, 'int', 'attempts'), 'لم أجد متغيراً من النوع `int` اسمه `attempts`.'],
       [prints(c, 'attempts'), 'اطبع المتغير `attempts` نفسه، لا الرقم مباشرة، ودون علامتي اقتباس.'],

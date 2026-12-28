@@ -56,6 +56,8 @@ import { codeRangeToOffsets, findAnchorOffsets, lineColumnToOffset } from '../en
 import { logEvent } from '../engine/telemetry';
 import { TeacherHand, type Point } from './teacherHand';
 import { TYPING, teacherDiff, humanRhythm, typePause, typingScale, type OffsetEdit } from './teacherTyping';
+import { codeSlots } from './codeSlots';
+import './codeSlots.css';
 
 export interface EditorScopeEdit {
   line: number;
@@ -467,6 +469,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         indentWithTab,
       ]),
       highlightField,
+      codeSlots(language),
       blurField,
       annotationField,
       lockField,
