@@ -89,7 +89,8 @@ export default function OutputPanel({
   const outputId = useId();
   const runtimeCrash = Boolean(result && !result.ok && result.signal);
   const modelFailure = Boolean(modelOnly && result && !result.ok);
-  const compileError = modelFailure
+  // ما دام البرنامج يعمل فنتيجته ناقصة، لا فاشلة: لا خطأ يُعرض حتى ينتهي.
+  const compileError = running ? null : modelFailure
     ? {
       line: diagnostic?.line != null ? String(diagnostic.line) : undefined,
       message: diagnostic?.message?.trim() || 'البرنامج لم يعمل بعد. راجع شرح المعلم في المحادثة ثم صحّح الكود.',

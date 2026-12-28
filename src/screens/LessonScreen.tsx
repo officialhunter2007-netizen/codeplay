@@ -1381,11 +1381,21 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
               return;
             }
             teacherInterventionRef.current = 0;
+            clearFailedRun();
             void setMessage(`اكتمل الإصلاح: ${fixLabel}. اضغط «شغّل» الآن لنتأكد أن الخطأ اختفى.`, 'encouraging', 'intervention');
           })();
         }, 4_000); // Four full seconds of preparation, followed by the visible edit itself.
       });
     });
+  }
+
+  /** أصلح المعلم الكود، فرسالة الخطأ التي تخص النص القديم لم تعد صحيحة. */
+  function clearFailedRun(): void {
+    if (runningRef.current || !resultRef.current || resultRef.current.ok) return;
+    resultRef.current = null;
+    setResult(null);
+    setOutputDiagnostic(null);
+    setOutputHighlighted(false);
   }
 
   async function completeExecution(
@@ -1910,6 +1920,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       if (schedulerRef.current.shouldPredict(scene.id, firstExposure, liveSnapshot.static_findings.length > 0 || liveSnapshot.structured_errors.length > 0)) {
         runningRef.current = true;
         setRunning(true);
+        setOutputDiagnostic(null);
         setResult(null);
         resultRef.current = null;
           codeAtLastRunRef.current = null;
@@ -1945,6 +1956,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (skipPrediction) schedulerRef.current.recordPrediction(true);
     runningRef.current = true;
     setRunning(true);
+    setOutputDiagnostic(null);
     setResult(null);
     resultRef.current = null;
     codeAtLastRunRef.current = null;
@@ -2087,6 +2099,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const generation = ++runGenerationRef.current;
     runningRef.current = true;
     setRunning(true);
+    setOutputDiagnostic(null);
     setResult(null);
     resultRef.current = null;
     codeAtLastRunRef.current = null;
@@ -2168,6 +2181,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       await mutationQueueRef.current?.run(async () => {
         await editorRef.current?.applyEdits(edits, 'typewriter');
       });
+      clearFailedRun();
       logEvent('teacher.edit_code', { edits: edits.length, lines: edits.map((edit) => edit.line) });
     } else if (action.type === 'write_code') {
       const content = typeof action.text === 'string' && action.text.trim() ? action.text : typeof action.code === 'string' ? action.code : '';
