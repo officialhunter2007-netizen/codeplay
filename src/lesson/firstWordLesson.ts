@@ -861,3 +861,18 @@ export function advanceFirstWord(saved: unknown, event: LessonEvent): LessonTurn
     default: return repeat(progress);
   }
 }
+
+/** مشاهد الدرس كلها لقائمة تخطي المدققين: تقدّم جاهز يبدأ من المشهد المختار. */
+export function firstWordJumpTargets() {
+  let code = HELLO_PROGRAM;
+  return (Object.keys(STEPS) as LessonStepId[]).map((id, index, ids) => {
+    const step = STEPS[id];
+    code = step.code ?? code;
+    const progress: LessonProgress = {
+      ...initialLessonProgress(), step: id, baseCode: code,
+      ...(index > ids.indexOf('name_task') ? { name: 'Omar' } : {}),
+      ...(id === 'quiz' ? { quiz: { queue: [...FINAL_QUESTIONS], correct: [], missed: [] } } : {}),
+    };
+    return { label: `${index + 1}. ${STAGE_TITLES[step.stage - 1]}`, progress, stage: step.stage, message: step.say, code, nextReady: step.kind !== 'run' };
+  });
+}

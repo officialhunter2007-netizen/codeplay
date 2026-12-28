@@ -470,3 +470,16 @@ export function advanceVariables(saved: unknown, event: LessonEvent): VariablesT
     default: return reply(p, phase.say);
   }
 }
+
+/** مشاهد الدرس كلها لقائمة تخطي المدققين: تقدّم جاهز يبدأ من المشهد المختار. */
+export function variablesJumpTargets() {
+  let code = fresh().baseCode;
+  return SCENES.flatMap((entry, scene) => entry.phases.map((phase, index) => {
+    code = phase.code ?? code;
+    const progress: VariablesProgress = { ...fresh(), scene, phase: index, baseCode: code };
+    return {
+      label: `${scene + 1}.${index + 1} ${STAGES[entry.stage - 1]}`,
+      progress, stage: entry.stage, message: phase.say, code, nextReady: !phase.check,
+    };
+  }));
+}

@@ -63,7 +63,10 @@ import { stageForScene } from '../packs/cpp/scenes/firstWord';
 import { getWorldPack, type WorldId } from '../packs';
 import { bugBanks, questionBanks } from '../packs/cpp/curriculum/checks';
 import { useProgressStore } from '../store/useProgressStore';
-import { recordReviewerQuestion, scopedStorageKey } from '../reviewers/storageScope';
+import { activeReviewerId, recordReviewerQuestion, scopedStorageKey } from '../reviewers/storageScope';
+import SceneJump from '../reviewers/SceneJump';
+import { firstWordJumpTargets } from '../lesson/firstWordLesson';
+import { variablesJumpTargets } from '../lesson/variablesLesson';
 import { ar } from '../i18n/ar';
 import type {
   CheckCondition,
@@ -3145,7 +3148,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (earlyRunTimerRef.current !== undefined) window.clearTimeout(earlyRunTimerRef.current);
   }, []);
 
+  const jumpingRef = useRef(false);
+
   const persistSessionNow = useCallback((nextCode = codeRef.current) => {
+    // أثناء تخطي المدقق لا نكتب الحالة القديمة فوق المشهد المختار.
+    if (jumpingRef.current) return;
     if (useProgressStore.getState().completions[activeChallenge.id]) return;
     const scene = currentSceneRef.current;
     const progress = modelOnlyRef.current
@@ -3288,6 +3295,46 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       return;
     }
   }, []);
+
+  // تخطي المشاهد للمدققين المسجلين فقط، لا للزوار.
+  const modelTargets = !modelOnlyRef.current ? null
+    : isCppFirstWord ? firstWordJumpTargets() : isCppVariables ? variablesJumpTargets() : null;
+  const jumpLabels = !flagsLoaded || !activeReviewerId() ? []
+    : modelTargets ? modelTargets.map((target) => target.label)
+      : modelOnlyRef.current ? []
+        : activeChallenge.scenes.map((scene, index) => `${index + 1}. ${scene.title}`);
+
+  const jumpToScene = (index: number) => {
+    jumpingRef.current = true;
+    if (sessionSaveTimerRef.current !== undefined) window.clearTimeout(sessionSaveTimerRef.current);
+    modelTurnGenerationRef.current += 1;
+    engineRef.current?.destroy();
+    logEvent('reviewer.scene_jump', { challenge: activeChallenge.id, index });
+    const save = useProgressStore.getState().saveSession;
+    if (modelTargets) {
+      const target = modelTargets[index];
+      save({
+        challengeId: activeChallenge.id,
+        sceneId: 'model',
+        stepIndex: 1,
+        code: target.code,
+        message: target.message,
+        emotion: 'encouraging',
+        model: {
+          tourStep: 5, attempts: 0, stage: target.stage, nextReady: target.nextReady,
+          lesson: target.progress as LessonProgress, history: [], lastActions: [],
+        },
+      });
+    } else {
+      // الكود كما يكون عند بلوغ المشهد: آخر كود كتبه المعلم قبله.
+      let code = activeChallenge.starterCode;
+      activeChallenge.scenes.slice(0, index).forEach((scene) => scene.steps.forEach((step) => {
+        if ('set_code' in step) code = step.set_code.code;
+      }));
+      save({ challengeId: activeChallenge.id, sceneId: activeChallenge.scenes[index].id, stepIndex: 0, code, message: '', emotion: 'welcome' });
+    }
+    window.location.reload();
+  };
 
   const handleRunShortcut = useCallback(() => {
     if (isRunGated && !runUnlockedRef.current) {
@@ -3587,6 +3634,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         </div>
         <div className="lesson-topbar-side lesson-topbar-left">
           <div className="lesson-streak" title={ar.dayStreak}><Flame size={17} fill="currentColor" /><b>{streak}</b></div>
+          {jumpLabels.length > 0 && <SceneJump labels={jumpLabels} onJump={jumpToScene} />}
           <span className="lesson-stage">{stage} / {stageCount}</span>
         </div>
       </header>

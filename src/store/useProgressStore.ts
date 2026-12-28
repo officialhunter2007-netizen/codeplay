@@ -39,6 +39,7 @@ export interface Completion {
 
 interface ProgressState {
   studentName: string;
+  setStudentName: (name: string) => void;
   concepts: string[];
   completions: Record<string, Completion>;
   streak: number;
@@ -125,6 +126,7 @@ export const useProgressStore = create<ProgressState>()(
       studentCard: initialStudentCard(),
       learningEvents: [],
       sessions: {},
+      setStudentName: (studentName) => set({ studentName }),
       updateStudentCard: (studentCard) => set({ studentCard }),
       setInterests: (interests) => set((state) => ({ studentCard: { ...state.studentCard, interests: interests.slice(0, 2) } })),
       recordLearningEvent: (type, data = {}) => {

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import HomeScreen from './screens/HomeScreen';
 import { useProgressStore } from './store/useProgressStore';
 import LoginScreen from './reviewers/LoginScreen';
+import StudentNameScreen from './screens/StudentNameScreen';
 import ReviewerBar from './reviewers/ReviewerBar';
 import {
   activeReviewerId,
@@ -106,6 +107,8 @@ function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: (
   const [screen, setScreen] = useState<Screen>(screenFromHash);
   const [worldId, setWorldId] = useState<WorldId>(getActiveWorldId);
   const theme = useProgressStore((state) => state.theme);
+  const studentName = useProgressStore((state) => state.studentName);
+  const setStudentName = useProgressStore((state) => state.setStudentName);
   useReviewerMonitor(user);
 
   useEffect(() => {
@@ -131,6 +134,9 @@ function ReviewerWorkspace({ user, onLogout }: { user: ReviewerUser; onLogout: (
     setWorldId(nextWorld);
     navigate('map');
   };
+
+  // «صديقي» هو الاسم الافتراضي، أي أن الطالب لم يُدخل اسمه بعد.
+  if (user.guest && studentName === 'صديقي') return <StudentNameScreen onSubmit={setStudentName} />;
 
   let view;
   switch (screen) {
