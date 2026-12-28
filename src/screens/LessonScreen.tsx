@@ -1781,6 +1781,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   async function submitInteractiveValue(value: string): Promise<boolean> {
     // كما في الطرفية: يصل السطر كما كُتب، ولو كان فارغاً.
     const clean = value;
+    // المشهد 3: Enter دون قيمة ليس خطأ، فالبرنامج ما زال ينتظر الاسم.
+    if (!clean && worldId === 'cpp' && currentSceneRef.current.id === 'in-first-run') {
+      void setMessage('البرنامج لم يتوقف بسبب خطأ. إنه ينتظر منك إدخال الاسم. اكتب `Sara` واضغط Enter.', 'thinking', 'diagnostic');
+    }
     const task = (async () => {
       const accepted = await interactiveClientRef.current!.sendInput(clean);
       if (accepted) {

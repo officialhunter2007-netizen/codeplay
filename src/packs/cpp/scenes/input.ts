@@ -125,7 +125,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     say("ممتاز!\n\nلقد كتبت اسماً أثناء تشغيل البرنامج، واستقبله الكمبيوتر، ثم استخدمه في رسالة الترحيب.\n\nلم نحتج إلى تغيير أي كلمة في الكود.", 'proud'),
     next,
   ]],
-  ['in-second-run', 'هل يحتاج الكود إلى تغيير؟', [
+  ['in-second-run', 'اختبر هل الكود يحتاج إلى تغيير', [
     ...show(nameCode, false),
     say("الآن أريد منك إعادة التجربة.\n\nلا تغيّر الكود إطلاقاً.\n\nشغّل البرنامج، وأدخل اسماً مختلفاً: `Omar`."),
     task(all(ran, prints('Enter your name:\nWelcome Omar\n')), ['شغّل من جديد، وعند ظهور السؤال اكتب `Omar` واضغط Enter.']),
@@ -283,7 +283,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     say("مقارنة عند إدخال `Sara Ahmed`:\n\n- `cin >> fullName;` النتيجة: `Sara`\n- `getline(cin, fullName);` النتيجة: `Sara Ahmed`", 'happy'),
     next,
   ]],
-  ['in-write-getline', 'اكتب قراءة الاسم الكامل', [
+  ['in-write-getline', 'اكتب طريقة قراءة الاسم الكامل', [
     ...show(fullNameStarter, true),
     mark('اكتب تعليمة القراءة هنا'),
     say("لقد شاهدت طريقة قراءة السطر كاملاً وفهمت أجزاءها.\n\nالآن اكتب التعليمة بنفسك.\n\nأدخل اسماً يحتوي على كلمتين، وتأكد من ظهوره كاملاً."),
@@ -295,7 +295,6 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
       'الأمر يبدأ باسم `getline`.',
       'داخل القوسين اكتب `cin` ثم فاصلة ثم اسم المتغير.',
     ]),
-    say('ظهر الاسم كاملاً بمسافته.', 'proud'),
     next,
   ]],
   // المرحلة 9: الجمع بين الطريقتين
@@ -322,7 +321,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
 
 const project: Scene = {
   id: 'i-card-project',
-  title: 'مشروع: بطاقة بيانات المستخدم',
+  title: 'المشروع الختامي: برنامج يستقبل بيانات المستخدم',
   checkpoint: true,
   goal: 'برنامج يقرأ الاسم الكامل والعمر والمعدل من المستخدم ثم يعرضها.',
   steps: [
@@ -351,7 +350,6 @@ const project: Scene = {
     { award_stars: { count: 3 } },
     { mark_concept_learned: { concept_id: 'cin-input' } },
     { mark_concept_learned: { concept_id: 'input-project' } },
-    say('صنعت برنامجاً يقرأ النصوص والأعداد من المستخدم ويستخدمها في إخراجه. أحسنت!', 'proud'),
     next,
     { complete_challenge: true },
   ],
@@ -365,10 +363,10 @@ const scenes: Scene[] = [
 export const inputChallenge: Challenge = {
   id: 'input',
   number: 3,
-  title: 'الصندوق الذي يسمع',
+  title: 'إدخال البيانات',
   shortTitle: 'الإدخال',
-  description: 'حوّل بطاقة باسم ثابت إلى برنامج يسأل ويستمع ويعمل لأي شخص.',
-  learn: 'ستستخدم cin وgetline وأنواع البيانات، ثم تبني بطاقة وتختبرها بمدخلات مختلفة.',
+  description: 'كيف يستقبل البرنامج المعلومات؟',
+  learn: 'تكتب برنامجاً يطلب بيانات من المستخدم، ويستقبلها في متغيرات، ويستخدمها في الحساب، ويعرض النتائج.',
   duration: '٢٠–٢٨ دقيقة',
   icon: 'messages',
   starterCode,
