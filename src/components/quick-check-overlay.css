@@ -198,14 +198,27 @@
       direction: rtl;
     }
 
+    .has-code .quick-check-overlay__context { margin: 0; }
+
     .has-code .quick-check-overlay__code {
-      max-height: 62dvh;
+      max-height: 46dvh;
       margin: 0;
       padding: 14px;
       font-size: 13px;
       line-height: 1.6;
     }
   }
+
+  .quick-check-overlay__context { display: grid; gap: 10px; min-width: 0; margin-bottom: 14px; }
+  .quick-check-overlay__context > * { margin: 0; }
+  .quick-check-overlay__screen {
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--quiz-gold) 45%, transparent);
+    border-radius: 12px;
+    background: var(--quiz-well);
+  }
+  .quick-check-overlay__screen figcaption { color: var(--quiz-gold); font-size: var(--font-xs); font-weight: 700; }
+  .quick-check-overlay__screen pre { margin: 6px 0 0; color: var(--quiz-text); font-family: var(--font-code); font-size: var(--font-sm); text-align: left; }
 
   .quick-check-overlay__code:focus-visible {
     outline: 2px solid var(--quiz-gold);
@@ -351,6 +364,12 @@
       padding: 12px;
       font-size: var(--font-xs);
     }
+
+    /* مع الكود يأخذ السؤال عرض الهاتف كله حتى تظهر الإجابات دون بحث. */
+    .quick-check-overlay__layout.has-code { grid-template-columns: minmax(0, 1fr); }
+    .has-code .quick-check-overlay__character { display: none; }
+    .has-code .quick-check-overlay__card { max-height: 96dvh; }
+    .has-code .quick-check-overlay__code { max-height: 24dvh; }
 
     .quick-check-overlay__options { gap: 8px; }
 

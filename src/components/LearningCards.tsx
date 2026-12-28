@@ -39,6 +39,8 @@ export interface QuickCheckOption {
   output?: string;
 }
 export interface QuickCheckQuestion {
+  /** ما ظهر على الشاشة عند التشغيل، حتى يبقى أمام الطالب وهو يجيب. */
+  output?: string;
   id: string;
   concept: string;
   type: string;

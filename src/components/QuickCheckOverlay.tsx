@@ -102,10 +102,21 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
           </h2>
 
           <div className="quick-check-overlay__body">
+          {(question.code || question.output) && (
+          <div className="quick-check-overlay__context">
           {question.code && (
             <pre className="quick-check-overlay__code" dir="ltr" tabIndex={0} aria-label={ar.codeSnippet}>
               <code><HighlightedCode text={question.code} /></code>
             </pre>
+          )}
+
+          {question.output && (
+            <figure className="quick-check-overlay__screen">
+              <figcaption>ما ظهر على الشاشة</figcaption>
+              <pre dir="ltr">{question.output}</pre>
+            </figure>
+          )}
+          </div>
           )}
 
           <div className="quick-check-overlay__options" role="group" aria-label={ar.answerOptions}>
