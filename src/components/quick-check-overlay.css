@@ -165,7 +165,7 @@
   }
 
   .quick-check-overlay__code {
-    max-height: min(30dvh, 250px);
+    max-height: min(48dvh, 420px);
     margin: 0 0 18px;
     padding: 16px;
     overflow: auto;
@@ -177,6 +177,41 @@
     font-size: 14px;
     line-height: 1.65;
     white-space: pre;
+  }
+
+  .quick-check-overlay__option-code {
+    display: block;
+    font-family: var(--font-code);
+    font-size: 13px;
+    text-align: left;
+    white-space: pre-wrap;
+  }
+
+  /* على الشاشة العريضة: البرنامج كاملاً بجانب الاختيارات، فيُرى الاثنان معاً دون تمرير. */
+  @media (min-width: 1000px) {
+    .quick-check-overlay__layout.has-code {
+      width: min(100%, 1180px);
+      grid-template-columns: minmax(150px, 210px) minmax(0, 940px);
+    }
+
+    .has-code .quick-check-overlay__card { max-height: 92dvh; padding-block: 22px; }
+    .has-code .quick-check-overlay__prompt { margin-block: 14px; }
+
+    .has-code .quick-check-overlay__body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 16px;
+      align-items: start;
+      direction: rtl;
+    }
+
+    .has-code .quick-check-overlay__code {
+      max-height: 62dvh;
+      margin: 0;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
   }
 
   .quick-check-overlay__code:focus-visible {
@@ -318,7 +353,9 @@
     }
 
     .quick-check-overlay__code {
-      max-height: 26dvh;
+      max-height: 40dvh;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
       padding: 12px;
       font-size: var(--font-xs);
     }

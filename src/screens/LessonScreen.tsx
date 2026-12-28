@@ -2944,7 +2944,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         // A missing reference must skip the optional warmup, never substitute an
         // unrelated first question that hides the broken link.
         if (!question) return [];
-        setQuickCheck(question);
+        // في المشاهد المكتوبة يظهر برنامج المحرر كاملاً داخل السؤال؛ و`code: ''` في البنك يعني سؤالاً لا يحتاج كوداً.
+        setQuickCheck(isScripted ? { ...question, code: question.code ?? codeRef.current.trimEnd() } : question);
         setEmotion('thinking');
         useProgressStore.getState().recordLearningEvent('quick_check_shown', { question: question.id });
         return question.options.map((option) => ({ id: option.id, label: option.label }));

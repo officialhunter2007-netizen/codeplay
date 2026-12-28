@@ -91,12 +91,12 @@ describe('كل سؤال مكتمل بسطوره', () => {
     }
   }
 
-  it('يعرض الكود في بطاقة كل سؤال دون الأسطر الثابتة', () => {
+  it('يعرض البرنامج كاملاً في بطاقة كل سؤال', () => {
     expect(cards.length).toBe(14);
     for (const q of cards) {
       expect(Boolean(q.code)).toBe(true);
-      expect(q.code!.includes('include')).toBe(false);
-      expect(q.code!.includes('return 0')).toBe(false);
+      expect(q.code!.includes('#include <iostream>')).toBe(true);
+      expect(q.code!.includes('return 0;')).toBe(true);
     }
   });
 

@@ -340,15 +340,13 @@ const done = (p: VariablesProgress) => p.scene === SCENES.length - 1 && p.phase 
 
 export const variablesRunAllowed = (p: VariablesProgress) => Boolean(phaseOf(p)?.check) && !p.passed;
 
-/** أسطر البرنامج التي يدور حولها السؤال، دون الأسطر الثابتة، فيكتمل السؤال داخل البطاقة. */
-const snippet = (p: VariablesProgress) => {
-  const shown = SCENES[p.scene].phases.slice(0, p.phase + 1).reverse().find((ph) => ph.code)!.code!;
-  return shown.split('int main() {\n')[1].split('\n    return 0;')[0].replace(/^ {4}/gm, '').trim();
-};
+/** البرنامج الذي يدور حوله السؤال كاملاً، فيكتمل السؤال داخل البطاقة. */
+const programFor = (p: VariablesProgress) => SCENES[p.scene].phases.slice(0, p.phase + 1).reverse()
+  .find((ph) => ph.code)!.code!.trimEnd();
 
 const card = (p: VariablesProgress): LessonQuestion => {
   const q = questionOf(p)!;
-  return { id: qid(p), prompt: q.prompt, options: q.options.map((label, i) => ({ id: 'abcd'[i], label })), code: snippet(p) };
+  return { id: qid(p), prompt: q.prompt, options: q.options.map((label, i) => ({ id: 'abcd'[i], label })), code: programFor(p) };
 };
 
 function reply(p: VariablesProgress, message: string, extra: Partial<VariablesTurn['lesson']> = {}, rest: Partial<VariablesTurn> = {}): VariablesTurn {

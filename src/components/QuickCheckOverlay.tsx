@@ -10,6 +10,9 @@ import './quick-check-overlay.css';
 
 const optionMarkers = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
 
+/** اختيار هو سطر كود كامل: يُعرض قطعة واحدة من اليسار، لا رقاقات متفرقة يعيد الاتجاه ترتيبها. */
+export const isCodeOption = (label: string) => !/[\u0600-\u06FF`]/.test(label) && /;|<<|>>/.test(label) && label.length > 2;
+
 export function QuickCheckOverlay({ question, busy, onAnswer }: {
   question: QuickCheckQuestion;
   busy: boolean;
@@ -56,7 +59,7 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
       exit={{ opacity: 0 }}
       dir="rtl"
     >
-      <div className="quick-check-overlay__layout">
+      <div className={`quick-check-overlay__layout${question.code ? ' has-code' : ''}`}>
         <motion.figure
           className="quick-check-overlay__character"
           initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 55, y: 35, scale: 0.9 }}
@@ -101,6 +104,7 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
             <TeacherInlineText text={question.prompt} />
           </h2>
 
+          <div className="quick-check-overlay__body">
           {question.code && (
             <pre className="quick-check-overlay__code" dir="ltr" tabIndex={0} aria-label={ar.codeSnippet}>
               <code><HighlightedCode text={question.code} /></code>
@@ -121,7 +125,9 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
                 <span className="quick-check-overlay__marker" aria-hidden="true">{optionMarkers[index] ?? index + 1}</span>
                 {/* الجملة العربية تُقرأ من اليمين ولو بدأت بكلمة إنجليزية، والكود وحده من اليسار. */}
                 <span className="quick-check-overlay__answer" dir={/[\u0600-\u06FF]/.test(option.label) ? 'rtl' : 'ltr'}>
-                  <TeacherInlineText text={option.label} />
+                  {isCodeOption(option.label)
+                    ? <code className="quick-check-overlay__option-code" dir="ltr"><HighlightedCode text={option.label} /></code>
+                    : <TeacherInlineText text={option.label} />}
                   {option.output !== undefined && (
                     <pre className="quick-check-overlay__output" dir="auto">{option.output}</pre>
                   )}
@@ -129,6 +135,7 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
                 <ChevronLeft className="quick-check-overlay__arrow" size={18} aria-hidden="true" />
               </motion.button>
             ))}
+          </div>
           </div>
 
           <p id={`quick-check-help-${question.id}`} className="quick-check-overlay__help">اختر إجابة واحدة للمتابعة</p>
