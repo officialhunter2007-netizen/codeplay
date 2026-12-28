@@ -49,10 +49,10 @@
   .terminal-inline-input {
     display: inline-block;
     inline-size: auto;
-    min-inline-size: 44px;
+    min-inline-size: 1px;
     max-inline-size: 100%;
     block-size: auto;
-    min-block-size: 44px;
+    min-block-size: 1lh;
     margin: 0;
     padding: 0;
     resize: none;
@@ -65,8 +65,7 @@
     direction: ltr;
     color-scheme: dark;
     caret-color: var(--code-function);
-    field-sizing: content;
-    font: inherit;
+        font: inherit;
     line-height: inherit;
     text-align: left;
     vertical-align: baseline;
@@ -76,19 +75,13 @@
     touch-action: manipulation;
   }
 
-  .terminal-inline-input::placeholder {
-    color: var(--editor-text);
-    opacity: 1;
-  }
-
   .terminal-inline-input::selection {
     color: var(--editor-text);
     background: var(--editor-selection);
   }
 
   .terminal-inline-input:focus-visible {
-    outline: 2px solid var(--info);
-    outline-offset: 1px;
+    outline: none;
   }
 
   .terminal-inline-input:disabled {
@@ -98,20 +91,31 @@
 
   .terminal-inline-caret {
     display: inline-block;
-    inline-size: 2px;
+    inline-size: 1ch;
     block-size: 1.2em;
     min-block-size: 1rem;
-    margin-inline-start: 1px;
+    margin-inline-start: 0;
     border-radius: var(--radius-hairline);
-    background: var(--code-function);
+    background: var(--terminal-cursor);
+    box-shadow: 0 0 6px var(--terminal-cursor);
     vertical-align: text-bottom;
+    mix-blend-mode: difference;
     animation: terminal-inline-caret-blink 1.05s steps(1, end) infinite;
     pointer-events: none;
   }
 
+  .terminal-idle-caret {
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 1ch;
+    block-size: 1.2em;
+    border: 1px solid var(--terminal-cursor);
+    vertical-align: text-bottom;
+  }
+
   .terminal-echo {
     max-width: 100%;
-    color: var(--code-string);
+    color: inherit;
     direction: ltr;
     font-family: var(--font-code);
     text-align: left;
@@ -120,12 +124,6 @@
     unicode-bidi: plaintext;
   }
 
-  .terminal-output-wrap.terminal-awaiting-input {
-    border-color: var(--info);
-    box-shadow: var(--legacy-shadow-044);
-  }
-
-  .terminal-awaiting-input:not(.terminal-output-wrap),
   .terminal-error:not(.terminal-output-wrap) {
     min-width: 0;
     max-width: 100%;
@@ -141,11 +139,6 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     unicode-bidi: isolate;
-  }
-
-  .terminal-awaiting-input:not(.terminal-output-wrap) {
-    color: var(--editor-text);
-    background: var(--editor-active-line);
   }
 
   .terminal-error:not(.terminal-output-wrap) {
@@ -188,6 +181,13 @@
   @keyframes terminal-inline-caret-blink {
     0%, 48% { opacity: 1; }
     49%, 100% { opacity: 0; }
+  }
+
+  /* أقل من 16px يجعل iOS يكبّر الصفحة عند لمس حقل الإدخال. */
+  @media (pointer: coarse) {
+    .interactive-terminal-output {
+      font-size: 1rem;
+    }
   }
 
   @media (max-width: 480px) {

@@ -91,13 +91,13 @@ int main() {
 
   await page.locator('.run-button').click();
   await expect(page.locator('[data-terminal-output]')).toContainText('waiting');
-  await expect(page.locator('[data-cancel-session]')).toBeVisible();
+  await expect(page.locator('[data-cancel-session]')).toHaveCount(0);
   const cancelResponse = page.waitForResponse((response) => (
     response.request().method() === 'DELETE'
     && response.url().includes('/api/interactive/')
     && response.ok()
   ));
-  await page.locator('[data-cancel-session]').click();
+  await page.getByTestId('program-stdin').press('Control+c');
   await cancelResponse;
   await expect(page.locator('.run-button')).toBeEnabled();
   await expect(page.locator('[data-cancel-session]')).toHaveCount(0);

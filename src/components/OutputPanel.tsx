@@ -131,7 +131,7 @@ export default function OutputPanel({
       <header className="output-header">
         <div className="output-title"><TerminalSquare size={17} aria-hidden="true" /><span>{title ?? ar.output}</span></div>
         <div className="output-status">
-          {running ? <><LoaderCircle className="spin" size={14} aria-hidden="true" /><span>{ar.running}</span></> : result ? (
+          {interactive?.awaitingInput ? null : running ? <><LoaderCircle className="spin" size={14} aria-hidden="true" /><span>{ar.running}</span></> : result ? (
             result.ok ? <><Check size={14} aria-hidden="true" /><span>{ar.outputSuccess}</span></> : <><AlertCircle size={14} aria-hidden="true" /><span>{result.timedOut ? 'توقف آمن' : ar.outputError}</span></>
           ) : <><Circle size={8} aria-hidden="true" /><span>جاهز</span></>}
           {result && <span className="output-time" dir="ltr">{(result.durationMs / 1000).toFixed(2)}s</span>}

@@ -1779,8 +1779,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   async function submitInteractiveValue(value: string): Promise<boolean> {
-    const clean = value.trim();
-    if (!clean) return false;
+    // كما في الطرفية: يصل السطر كما كُتب، ولو كان فارغاً.
+    const clean = value;
     const task = (async () => {
       const accepted = await interactiveClientRef.current!.sendInput(clean);
       if (accepted) {

@@ -173,6 +173,8 @@ export interface InteractiveRunnerLimits {
   compileTimeoutMs?: number;
   runTimeoutMs?: number;
   maxTimeoutMs?: number;
+  /** مهلة انتظار الطالب ليكتب، منفصلة عن مهلة التنفيذ. */
+  inputWaitMs?: number;
   maxFiles?: number;
   maxFileBytes?: number;
   maxTotalFileBytes?: number;
@@ -184,6 +186,7 @@ const DEFAULTS = {
   compileTimeoutMs: 20_000,
   runTimeoutMs: 5_000,
   maxTimeoutMs: 30_000,
+  inputWaitMs: 5 * 60 * 1000,
   maxFiles: 5,
   maxFileBytes: 512 * 1024,
   maxTotalFileBytes: 64 * 1024,
@@ -298,6 +301,7 @@ export class InteractiveRunner {
       maxTotalFileBytes: options.maxTotalFileBytes ?? DEFAULTS.maxTotalFileBytes,
       maxOutputBytes: options.maxOutputBytes ?? DEFAULTS.maxOutputBytes,
       sessionTtlMs: options.sessionTtlMs ?? DEFAULTS.sessionTtlMs,
+      inputWaitMs: options.inputWaitMs ?? DEFAULTS.inputWaitMs,
     };
     this.bwrapExecutable = options.bwrapExecutable ?? process.env.BWRAP_PATH ?? "bwrap";
     this.cxxExecutable = options.cxxExecutable ?? process.env.CXX ?? "g++";
@@ -463,7 +467,10 @@ export class InteractiveRunner {
     const accepted = stdin.write(value.endsWith('\n') ? value : `${value}\n`);
     if (!accepted) await new Promise<void>((resolve) => stdin.once("drain", resolve));
     session.status = "running";
+    this.armTimer(session, session.timeoutMs);
     this.emit(session, { type: "input_accepted", value, data: value, status: session.status });
+    // قراءة تالية بلا سؤال (أو Enter على سطر فارغ): لا ناتج يدل عليها، فنعود لانتظار الإدخال.
+    this.awaitSilentInput(session, 300, () => true);
     return this.snapshot(session);
   }
 
@@ -963,8 +970,7 @@ export class InteractiveRunner {
       }
       this.emit(session, { type: "output", stream, data: chunk });
       if (session.expectsInput) {
-        session.status = "awaiting_input";
-        this.emit(session, { type: "awaiting_input", status: session.status });
+        this.awaitInput(session);
       }
     };
     child.stdout.on("data", (chunk: string) => output("stdout", chunk));
@@ -1014,22 +1020,33 @@ export class InteractiveRunner {
         }))
         .finally(() => this.scheduleCleanup(session));
     });
+    this.armTimer(session, session.timeoutMs);
+    if (session.expectsInput) this.awaitSilentInput(session, 750, () => session.outputBytes === 0);
+  }
+
+  private armTimer(session: InternalSession, ms: number): void {
+    if (session.timer) clearTimeout(session.timer);
     session.timer = setTimeout(() => {
       session.timedOut = true;
       session.status = "killed";
       this.emit(session, { type: "error", phase: "runtime", message: "Execution timed out", timedOut: true });
       this.kill(session);
-    }, session.timeoutMs);
-    if (session.expectsInput) {
-      session.inputPromptTimer = setTimeout(() => {
-        session.inputPromptTimer = null;
-        if (!this.isTerminal(session) && session.outputBytes === 0) {
-          session.status = "awaiting_input";
-          this.emit(session, { type: "awaiting_input", status: session.status });
-        }
-      }, 750);
-      session.inputPromptTimer.unref();
-    }
+    }, ms);
+  }
+
+  private awaitInput(session: InternalSession): void {
+    session.status = "awaiting_input";
+    this.armTimer(session, this.limits.inputWaitMs);
+    this.emit(session, { type: "awaiting_input", status: session.status });
+  }
+
+  private awaitSilentInput(session: InternalSession, delayMs: number, stillSilent: () => boolean): void {
+    if (session.inputPromptTimer) clearTimeout(session.inputPromptTimer);
+    session.inputPromptTimer = setTimeout(() => {
+      session.inputPromptTimer = null;
+      if (session.child && !this.isTerminal(session) && stillSilent()) this.awaitInput(session);
+    }, delayMs);
+    session.inputPromptTimer.unref();
   }
 
   private kill(session: InternalSession): void {

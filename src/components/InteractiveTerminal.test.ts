@@ -114,7 +114,7 @@ describe('InteractiveTerminal', () => {
     expect(output.nextElementSibling?.contains(input)).toBe(true);
     expect(input.getAttribute('role')).toBe('textbox');
     expect(input.getAttribute('aria-label')).toBe('إدخال قيمة للبرنامج');
-    expect(input.placeholder).toContain('Enter');
+    expect(input.placeholder).toBe('');
     expect(output.getAttribute('aria-live')).toBe('polite');
     expect(host.querySelectorAll('.terminal-inline-caret')).toHaveLength(1);
     expect(host.querySelector('[data-awaiting-input]')?.getAttribute('data-awaiting-input')).toBe('true');
@@ -131,7 +131,7 @@ describe('InteractiveTerminal', () => {
 
   it('shows cancel only while running or timed out and calls onCancel', () => {
     const onCancel = vi.fn();
-    render(terminal({ output: 'working…', running: true, onCancel }));
+    render(terminal({ output: 'working…', running: true, awaitingInput: false, onCancel }));
     const cancel = host.querySelector<HTMLButtonElement>('[data-cancel-session]')!;
     expect(cancel).not.toBeNull();
     expect(cancel.textContent).toBe('إيقاف');
@@ -139,17 +139,17 @@ describe('InteractiveTerminal', () => {
     act(() => cancel.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(onCancel).toHaveBeenCalledTimes(1);
 
-    render(terminal({ output: 'working…', running: false, onCancel }));
+    render(terminal({ output: 'working…', running: false, awaitingInput: false, onCancel }));
     expect(host.querySelector('[data-cancel-session]')).toBeNull();
   });
 
-  it('trims only edges, echoes before later output on the prompt line, and restores focus', async () => {
+  it('sends the line as typed, echoes before later output on the prompt line, and restores focus', async () => {
     const onInput = vi.fn();
     const onSubmit = vi.fn();
     render(terminal({ output: 'Name: ', onInput, onSubmit }));
 
     const input = host.querySelector<HTMLInputElement>('[data-testid="program-stdin"]')!;
-    changeValue(input, '  Ada Lovelace  ');
+    changeValue(input, 'Ada Lovelace');
     input.focus();
     await pressEnter(input);
 
@@ -166,27 +166,26 @@ describe('InteractiveTerminal', () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it('supports Ctrl+Enter and never submits a whitespace-only value', async () => {
+  it('supports Ctrl+Enter and accepts an empty line like a real terminal', async () => {
     const onInput = vi.fn();
     const onSubmit = vi.fn();
     render(terminal({ output: '> ', initialInput: '  ليان  ', onInput, onSubmit }));
 
     const input = host.querySelector<HTMLInputElement>('[data-testid="program-stdin"]')!;
     await pressEnter(input, true);
-    expect(onInput).toHaveBeenLastCalledWith('ليان');
+    expect(onInput).toHaveBeenLastCalledWith('  ليان  ');
     expect(onSubmit).toHaveBeenCalledTimes(1);
 
-    changeValue(input, ' \t  ');
+    changeValue(input, '');
     await pressEnter(input);
-    await pressEnter(input, true);
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(host.querySelectorAll('.terminal-echo')).toHaveLength(1);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(onInput).toHaveBeenLastCalledWith('');
   });
 
   it('does not submit during IME composition, then accepts Enter after composition ends', async () => {
     const onInput = vi.fn();
     const onSubmit = vi.fn();
-    render(terminal({ output: 'الاسم: ', initialInput: '  سارة  ', onInput, onSubmit }));
+    render(terminal({ output: 'الاسم: ', initialInput: 'سارة', onInput, onSubmit }));
 
     const input = host.querySelector<HTMLInputElement>('[data-testid="program-stdin"]')!;
     act(() => {

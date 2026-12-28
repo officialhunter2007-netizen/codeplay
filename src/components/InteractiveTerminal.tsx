@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -59,6 +60,8 @@ export default function InteractiveTerminal({
   const [isFocused, setIsFocused] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const nextEchoId = useRef(0);
+  const [cursor, setCursor] = useState(0);
+  const [cursorBack, setCursorBack] = useState(0);
   const previousOutput = useRef(output);
   const wasRunning = useRef(running);
   const runEpoch = useRef(0);
@@ -101,6 +104,19 @@ export default function InteractiveTerminal({
     if (canSubmit) inputRef.current?.focus({ preventScroll: true });
   }, [canSubmit]);
 
+  // عرض الحقل يساوي عرض النص المكتوب فعلاً (العربية ليست بعرض ثابت)، فيبقى المؤشر ملاصقاً له.
+  useLayoutEffect(() => {
+    const field = inputRef.current;
+    if (!field) return;
+    field.style.width = '0px';
+    field.style.width = `${field.scrollWidth}px`;
+    // المسافة التي يرجع بها المؤشر حين يتحرك بالأسهم داخل السطر.
+    const position = Math.min(cursor, input.length);
+    const canvas = position < input.length ? document.createElement('canvas').getContext('2d') : null;
+    if (canvas) canvas.font = window.getComputedStyle(field).font;
+    setCursorBack(canvas ? canvas.measureText(input).width - canvas.measureText(input.slice(0, position)).width : 0);
+  }, [input, showInput, cursor]);
+
   const transcript: ReactNode[] = [];
   let outputOffset = 0;
   for (const echo of echoes) {
@@ -115,8 +131,8 @@ export default function InteractiveTerminal({
   transcript.push(output.slice(outputOffset));
 
   const submit = async () => {
-    const value = input.trim();
-    if (!value || !canSubmit || composingRef.current || submittingRef.current) return;
+    const value = input;
+    if (!canSubmit || composingRef.current || submittingRef.current) return;
     const submissionEpoch = runEpoch.current;
     submittingRef.current = true;
     setIsSubmitting(true);
@@ -138,7 +154,23 @@ export default function InteractiveTerminal({
     }
   };
 
+  const cancel = () => {
+    if (!onCancel) return;
+    runEpoch.current += 1;
+    onCancel();
+    composingRef.current = false;
+    submittingRef.current = false;
+    setIsSubmitting(false);
+    queueMicrotask(() => outputRef.current?.focus({ preventScroll: true }));
+  };
+
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+    // مثل طرفية VS Code: ‏Ctrl+C يوقف البرنامج، والمؤشر يبقى في نهاية السطر.
+    if (event.ctrlKey && event.key.toLowerCase() === 'c' && event.currentTarget.selectionStart === event.currentTarget.selectionEnd) {
+      event.preventDefault();
+      cancel();
+      return;
+    }
     if (event.key !== 'Enter') return;
     if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || composingRef.current) return;
     event.preventDefault();
@@ -155,6 +187,7 @@ export default function InteractiveTerminal({
         tabIndex={0}
         aria-label={ar.output}
         data-testid="program-output"
+        onClick={() => { if (canSubmit && !window.getSelection()?.toString()) inputRef.current?.focus({ preventScroll: true }); }}
         data-output-lines={outputTotalLines}
         data-output-collapsed={collapsed === undefined ? undefined : collapsed ? 'true' : 'false'}>
         <span data-terminal-output aria-live="polite" aria-atomic="false">{transcript}</span>
@@ -170,38 +203,30 @@ export default function InteractiveTerminal({
               role="textbox"
               aria-label="إدخال قيمة للبرنامج"
               aria-describedby={`${inputId}-hint`}
-              aria-keyshortcuts="Enter Control+Enter"
-              placeholder="اكتب القيمة ثم اضغط Enter"
+              aria-keyshortcuts="Enter Control+C"
               autoComplete="off"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="send"
-              size={Math.min(40, Math.max(12, Array.from(input).length + 1))}
-              value={input}
+                            value={input}
               disabled={actionsLocked || isSubmitting}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
-              onChange={(event) => onInput(event.target.value)}
+              onChange={(event) => { setCursor(event.target.selectionStart ?? event.target.value.length); onInput(event.target.value); }}
+              onSelect={(event) => setCursor(event.currentTarget.selectionStart ?? 0)}
               onKeyDown={handleKeyDown}
               onCompositionStart={() => { composingRef.current = true; }}
               onCompositionEnd={() => { composingRef.current = false; }}
             />
-            {canSubmit && isFocused && <span className="terminal-inline-caret" aria-hidden="true" />}
+            {canSubmit && <span className={isFocused ? 'terminal-inline-caret' : 'terminal-idle-caret'} aria-hidden="true" style={{ marginInlineStart: -cursorBack }} />}
             <small id={`${inputId}-hint`} className="sr-only">اكتب المدخل ثم اضغط Enter.</small>
           </span>
         )}
       </pre>
       <div className="stdin-entry terminal-run-actions">
-        {(running || timedOut) && onCancel && (
-          <button type="button" className="terminal-cancel-button" data-cancel-session onClick={() => {
-            runEpoch.current += 1;
-            onCancel();
-            composingRef.current = false;
-            submittingRef.current = false;
-            setIsSubmitting(false);
-            queueMicrotask(() => outputRef.current?.focus({ preventScroll: true }));
-          }} aria-label="إيقاف التنفيذ">إيقاف</button>
+        {(running || timedOut) && !showInput && onCancel && (
+          <button type="button" className="terminal-cancel-button" data-cancel-session onClick={cancel} aria-label="إيقاف التنفيذ">إيقاف</button>
         )}
       </div>
     </div>

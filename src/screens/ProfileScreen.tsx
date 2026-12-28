@@ -306,7 +306,7 @@ export default function ProfileScreen({ initialTab = 'profile', onBack, onMap, o
   ].filter((group) => group.items.length);
   const all = groups.flatMap((group) => group.items);
   const earnedCount = all.filter((item) => item.earned).length;
-  const level = Math.min(19, Object.keys(completions).length + 1);
+  const level = Math.min(3, Object.keys(completions).length + 1);
   const showAchievements = initialTab === 'achievements';
 
   const toggleInterest = (id: string) => {

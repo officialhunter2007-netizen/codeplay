@@ -124,6 +124,8 @@ interface ActiveSession {
 type JsonObject = Record<string, unknown>;
 
 const DEFAULT_INTERACTIVE_TIMEOUT_MS = 20_000;
+/** خمس دقائق لكتابة كل إدخال، مع هامش ليكون الخادم هو صاحب القرار. */
+const INPUT_WAIT_TIMEOUT_MS = 5 * 60 * 1000 + 15_000;
 
 function objectValue(value: unknown): JsonObject {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as JsonObject : {};
@@ -208,14 +210,20 @@ export class InteractiveClient {
     const timeoutMs = Number.isFinite(requestedTimeout)
       ? Math.min(DEFAULT_INTERACTIVE_TIMEOUT_MS, Math.max(1, Math.floor(requestedTimeout)))
       : DEFAULT_INTERACTIVE_TIMEOUT_MS;
-    const timeout = globalThis.setTimeout(() => {
-      if (!this.isActive(active)) return;
-      active.controller.abort();
-      this.deleteSession(active);
-      const result = this.makeResult(active, {}, true);
-      this.finish(active);
-      active.interrupt({ status: 'exit', result });
-    }, timeoutMs);
+    let timeout: ReturnType<typeof globalThis.setTimeout> | undefined;
+    const arm = (ms: number) => {
+      globalThis.clearTimeout(timeout);
+      timeout = globalThis.setTimeout(() => {
+        if (!this.isActive(active)) return;
+        active.controller.abort();
+        this.deleteSession(active);
+        const result = this.makeResult(active, {}, true);
+        this.finish(active);
+        active.interrupt({ status: 'exit', result });
+      }, ms);
+    };
+    this.armTimeout = (waiting) => arm(waiting ? INPUT_WAIT_TIMEOUT_MS : timeoutMs);
+    arm(timeoutMs);
 
     try {
       return await Promise.race([this.run(active), interrupted]);
@@ -226,10 +234,13 @@ export class InteractiveClient {
     }
   }
 
+  private armTimeout: (waitingForInput: boolean) => void = () => {};
+
   async sendInput(value: string): Promise<boolean> {
     const active = this.active;
     if (!active?.sessionId || !active.inputUrl || active.controller.signal.aborted) return false;
     const input = value.endsWith('\n') ? value : `${value}\n`;
+    this.armTimeout(false);
     try {
       const response = await active.fetchImpl(active.inputUrl, {
         method: 'POST',
@@ -420,6 +431,7 @@ export class InteractiveClient {
     }
     if (type === 'awaiting_input' || type === 'input_required' || type === 'input') {
       if (payload.awaitingInput === false || payload.awaiting_input === false) return null;
+      this.armTimeout(true);
       active.options.onEvent?.({ type: 'awaiting_input' });
       return null;
     }
