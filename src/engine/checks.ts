@@ -218,7 +218,9 @@ export function evaluateCheck(condition: EngineCheckCondition, context: CheckCon
     }
     case 'output_equals_trim_end': {
       const trimLineEnds = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
-      return trimLineEnds(output) === trimLineEnds(condition.value === '{{expected_output}}' ? context.expectedOutput ?? condition.value : condition.value);
+      const actual = trimLineEnds(output);
+      const expected = trimLineEnds(condition.value === '{{expected_output}}' ? context.expectedOutput ?? condition.value : condition.value);
+      return condition.ignoreCase ? actual.toLowerCase() === expected.toLowerCase() : actual === expected;
     }
     case 'custom_tests':
       return evaluateBehavioralEvidence(condition, context, false);

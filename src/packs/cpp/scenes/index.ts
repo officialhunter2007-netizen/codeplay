@@ -4,7 +4,9 @@ import { scopedStorageKey } from '../../../reviewers/storageScope';
 import { firstWordChallenge } from './firstWord';
 import { variablesChallenge } from './variables';
 import { inputChallenge } from './input';
-import { dynamicMemoryChallenge } from './dynamicMemory';
+import { loopsLesson } from './loopsLesson';
+import { functionsLesson } from './functionsLesson';
+import { arraysLesson } from './arraysLesson';
 import { vectorsChallenge } from './vectors';
 import { recordsChallenge } from './records';
 import { textChallenge } from './text';
@@ -12,6 +14,7 @@ import { savingChallenge } from './saving';
 import { passByReferenceChallenge } from './passByReference';
 import { pointerBasicsChallenge } from './pointerBasics';
 import { pointerArraysChallenge } from './pointerArrays';
+import { dynamicMemoryChallenge } from './dynamicMemory';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-active-challenge';
@@ -20,7 +23,9 @@ export const challengeRegistry: Record<string, Challenge> = {
   [firstWordChallenge.id]: firstWordChallenge,
   [variablesChallenge.id]: variablesChallenge,
   [inputChallenge.id]: inputChallenge,
-  [dynamicMemoryChallenge.id]: dynamicMemoryChallenge,
+  [loopsLesson.id]: loopsLesson,
+  [functionsLesson.id]: functionsLesson,
+  [arraysLesson.id]: arraysLesson,
   [vectorsChallenge.id]: vectorsChallenge,
   [recordsChallenge.id]: recordsChallenge,
   [textChallenge.id]: textChallenge,
@@ -28,13 +33,16 @@ export const challengeRegistry: Record<string, Challenge> = {
   [passByReferenceChallenge.id]: passByReferenceChallenge,
   [pointerBasicsChallenge.id]: pointerBasicsChallenge,
   [pointerArraysChallenge.id]: pointerArraysChallenge,
+  [dynamicMemoryChallenge.id]: dynamicMemoryChallenge,
 };
 
 export const challengesByNumber: Challenge[] = [
   firstWordChallenge,
   variablesChallenge,
   inputChallenge,
-  dynamicMemoryChallenge,
+  loopsLesson,
+  functionsLesson,
+  arraysLesson,
   vectorsChallenge,
   recordsChallenge,
   textChallenge,
@@ -42,6 +50,7 @@ export const challengesByNumber: Challenge[] = [
   passByReferenceChallenge,
   pointerBasicsChallenge,
   pointerArraysChallenge,
+  dynamicMemoryChallenge,
 ].sort((a, b) => a.number - b.number);
 
 export function getChallenge(id?: string | null): Challenge {

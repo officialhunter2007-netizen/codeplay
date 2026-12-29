@@ -16,6 +16,12 @@ import ptrBugs from './ptr-basics.bugs.json' with { type: 'json' };
 import pointerArraysQuestions from './pointer-arrays.questions.json' with { type: 'json' };
 import pointerArraysBugs from './pointer-arrays.bugs.json' with { type: 'json' };
 
+import { loopsQuestions } from '../../scenes/loopsLesson.js';
+
+import { functionsQuestions } from '../../scenes/functionsLesson.js';
+
+import { arraysQuestions } from '../../scenes/arraysLesson.js';
+
 export const questionBanks: Record<string, unknown[]> = {
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
@@ -28,6 +34,9 @@ export const questionBanks: Record<string, unknown[]> = {
   'pass-by-ref': passByRefQuestions,
   'ptr-basics': ptrQuestions,
   'pointer-arrays': pointerArraysQuestions,
+  loops: loopsQuestions,
+  functions: functionsQuestions,
+  arrays: arraysQuestions,
 };
 
 export const bugBanks: Record<string, unknown[]> = {

@@ -218,14 +218,25 @@ export function diagnoseLogicFailure(args: {
     const actualLine = actualLines[mismatchIndex] ?? '';
     const expectedLine = expectedLines[mismatchIndex] ?? '';
     const safe = (value: string) => value.replace(/`/g, "'").slice(0, 100);
-    message = actual === expectedTrim
-      ? 'البرنامج عمل فعلًا، لكن الناتج ما زال مطابقاً للمطلوب شكلياً؛ أعد التشغيل بعد أي تعديل جديد.'
-      : [
-        `البرنامج عمل فعلًا، لكن الناتج اختلف عن المطلوب في السطر ${lineNumber}.`,
+    const caseOnly = actualLine !== expectedLine && actualLine.toLowerCase() === expectedLine.toLowerCase();
+    message = caseOnly
+      ? [
+        'اقتربت جداً! الفرق الوحيد في الأحرف الكبيرة والصغيرة.',
         '',
         `ظهر: \`${safe(actualLine)}\``,
         `والمطلوب: \`${safe(expectedLine)}\``,
-        'راجع أمر الطباعة الذي ينتج هذا السطر: النص أو المسافات أو\n`<< endl` أو ترتيب الأسطر، ثم عدّل سبب الاختلاف وأعد التشغيل.',
+        'عدّل الأحرف لتطابق المطلوب ثم شغّل.',
+      ].join('\n')
+      : actual === expectedTrim
+      ? 'البرنامج عمل فعلًا، لكن الناتج ما زال مطابقاً للمطلوب شكلياً؛ أعد التشغيل بعد أي تعديل جديد.'
+      : [
+        expectedLines.length > 1
+          ? `البرنامج عمل فعلًا، لكن الناتج اختلف عن المطلوب في السطر ${lineNumber}.`
+          : 'البرنامج عمل فعلًا، لكن الناتج اختلف عن المطلوب.',
+        '',
+        `ظهر: \`${safe(actualLine)}\``,
+        `والمطلوب: \`${safe(expectedLine)}\``,
+        'قارن بين السطرين، ثم عدّل النص داخل أمر الطباعة وأعد التشغيل.',
       ].join('\n');
     highlightOutput = true;
     const firstCout = code.split('\n').findIndex((line) => /\b(?:std::)?cout\b/.test(line));

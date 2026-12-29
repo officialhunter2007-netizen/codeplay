@@ -52,6 +52,9 @@ import { diagnoseTextMistake } from '../teacher/TextFeedback';
 import { diagnoseRecordMistake } from '../teacher/RecordFeedback';
 import { diagnoseSavingMistake } from '../teacher/SavingFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
+import { diagnoseLoopMistake } from '../teacher/LoopFeedback';
+import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
+import { diagnoseArrayMistake } from '../teacher/ArrayFeedback';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
@@ -1802,6 +1805,13 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (worldId === 'cpp' && activeChallenge.id === 'dynamic-memory' && wait?.event === 'run' && !checkPassed) {
       const memoryMessage = diagnoseMemoryMistake(snapshot.sceneId, executedCode);
       if (memoryMessage) void setMessage(memoryMessage, 'thinking', 'diagnostic');
+    }
+    if (worldId === 'cpp' && wait?.event === 'run' && !checkPassed) {
+      // كل دالة تشخيص تتجاهل مشاهد غير درسها اعتماداً على بادئة المشهد.
+      const lessonMessage = diagnoseLoopMistake(snapshot.sceneId, executedCode, execution.ok)
+        ?? diagnoseFunctionMistake(snapshot.sceneId, executedCode, execution.ok)
+        ?? diagnoseArrayMistake(snapshot.sceneId, executedCode, execution.ok);
+      if (lessonMessage) void setMessage(lessonMessage, 'thinking', 'diagnostic');
     }
     // درس النسخة والمرجع: كل محاولة لا تحقق المطلوب تكشف التلميحة التالية.
     if (isScripted && activeChallenge.id !== 'input' && wait?.event === 'run' && !checkPassed && wait.hints?.length) {
