@@ -17,6 +17,8 @@ export const questionBanks: Record<string, unknown[]> = {
   records: recordsQuestions,
   text: textQuestions,
   saving: savingQuestions,
+  'pass-by-ref': passByRefQuestions,
+  'ptr-basics': ptrQuestions,
 };
 
 export const bugBanks: Record<string, unknown[]> = {

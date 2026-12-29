@@ -1,0 +1,585 @@
+[
+ {
+  "id": "pt-temp",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "أُرسل temperature إلى دالة تستقبل int value فجعلت value تساوي 35. هل يصير temperature مساوياً 35؟",
+  "code": "int temperature = 28;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، استلمت الدالة نسخة",
+    "correct": true,
+    "explanation": "التغيير جرى على value، لا على المتغير الأصلي."
+   },
+   {
+    "id": "w0",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "pt-temp-w0",
+    "explanation": "التغيير جرى على value، لا على المتغير الأصلي."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-addr",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ما الفرق بين 500 و&accountOne؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "كلاهما الرصيد",
+    "correct": false,
+    "misconception_id": "pt-addr-w0",
+    "explanation": "القيمة محتوى المتغير، والعنوان مكانه في الذاكرة."
+   },
+   {
+    "id": "ok",
+    "label": "500 قيمته، و&accountOne موقعه",
+    "correct": true,
+    "explanation": "القيمة محتوى المتغير، والعنوان مكانه في الذاكرة."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-fixed",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "أي عبارة صحيحة عن العنوان؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "هو ثابت دائماً",
+    "correct": false,
+    "misconception_id": "pt-fixed-w0",
+    "explanation": "تغيير القيمة لا ينقل المتغير، والعنوان ليس رقماً يُحفظ."
+   },
+   {
+    "id": "w1",
+    "label": "يتغير كلما تغيرت قيمة المتغير",
+    "correct": false,
+    "misconception_id": "pt-fixed-w1",
+    "explanation": "تغيير القيمة لا ينقل المتغير، والعنوان ليس رقماً يُحفظ."
+   },
+   {
+    "id": "ok",
+    "label": "قد يختلف بين تشغيل وآخر، ولكل متغير عنوانه",
+    "correct": true,
+    "explanation": "تغيير القيمة لا ينقل المتغير، والعنوان ليس رقماً يُحفظ."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-holds",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ما الذي يخزنه accountPointer؟",
+  "code": "int accountOne = 500;\nint* accountPointer = &accountOne;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "القيمة 500",
+    "correct": false,
+    "misconception_id": "pt-holds-w0",
+    "explanation": "المؤشر يخزن العنوان، لذلك استخدمنا &accountOne."
+   },
+   {
+    "id": "ok",
+    "label": "عنوان accountOne",
+    "correct": true,
+    "explanation": "المؤشر يخزن العنوان، لذلك استخدمنا &accountOne."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-type",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "لماذا كتبنا int* لا int؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأنه يخزن عدداً أكبر",
+    "correct": false,
+    "misconception_id": "pt-type-w0",
+    "explanation": "int متغير عادي، وint* مؤشر إلى int."
+   },
+   {
+    "id": "ok",
+    "label": "لأنه متغير يخزن عنوان int",
+    "correct": true,
+    "explanation": "int متغير عادي، وint* مؤشر إلى int."
+   },
+   {
+    "id": "w1",
+    "label": "لأن * تضرب القيمة",
+    "correct": false,
+    "misconception_id": "pt-type-w1",
+    "explanation": "int متغير عادي، وint* مؤشر إلى int."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-mean",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ما معنى *p؟",
+  "code": "int quantity = 18;\nint* p = &quantity;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "العنوان المخزن في p",
+    "correct": false,
+    "misconception_id": "pt-mean-w0",
+    "explanation": "p عنوان، و*p وصول إلى القيمة هناك."
+   },
+   {
+    "id": "w1",
+    "label": "مؤشر آخر",
+    "correct": false,
+    "misconception_id": "pt-mean-w1",
+    "explanation": "p عنوان، و*p وصول إلى القيمة هناك."
+   },
+   {
+    "id": "ok",
+    "label": "القيمة التي في العنوان المخزن في p",
+    "correct": true,
+    "explanation": "p عنوان، و*p وصول إلى القيمة هناك."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-why",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "لماذا يظهر التعديل عبر *balancePointer عند طباعة balance؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنهما يصلان إلى المكان نفسه",
+    "correct": true,
+    "explanation": "المؤشر يحمل عنوان balance، فالكتابة تقع فيه مباشرة."
+   },
+   {
+    "id": "w0",
+    "label": "لأن المؤشر يغيّر نسخة ثم يعيدها",
+    "correct": false,
+    "misconception_id": "pt-why-w0",
+    "explanation": "المؤشر يحمل عنوان balance، فالكتابة تقع فيه مباشرة."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-hours",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ماذا يطبع؟",
+  "code": "int hours = 8;\nint* p = &hours;\n*p = 12;\ncout << hours;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "8",
+    "correct": false,
+    "misconception_id": "pt-hours-w0",
+    "explanation": "p يشير إلى hours، فتعديل *p تعديل له."
+   },
+   {
+    "id": "ok",
+    "label": "12",
+    "correct": true,
+    "explanation": "p يشير إلى hours، فتعديل *p تعديل له."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-danger",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "أي سطر هو الخطير؟",
+  "code": "int* balancePointer;\ncout << *balancePointer;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "قراءة *balancePointer",
+    "correct": true,
+    "explanation": "التعريف وحده لا يقرأ شيئاً. الخطر قراءة قيمة من عنوان لا نعرفه."
+   },
+   {
+    "id": "w0",
+    "label": "تعريف المؤشر",
+    "correct": false,
+    "misconception_id": "pt-danger-w0",
+    "explanation": "التعريف وحده لا يقرأ شيئاً. الخطر قراءة قيمة من عنوان لا نعرفه."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-print",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "هل ستنفذ الطباعة، ولماذا؟",
+  "code": "int* p = nullptr;\nif (p != nullptr) {\n    cout << *p;\n}",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، فلا يوجد متغير نقرأ قيمته",
+    "correct": true,
+    "explanation": "p لا يشير إلى متغير، والشرط يمنع الوصول إلى قيمة غير موجودة."
+   },
+   {
+    "id": "w0",
+    "label": "نعم وتطبع 0",
+    "correct": false,
+    "misconception_id": "pt-print-w0",
+    "explanation": "p لا يشير إلى متغير، والشرط يمنع الوصول إلى قيمة غير موجودة."
+   },
+   {
+    "id": "w1",
+    "label": "نعم لأن nullptr عدد عادي",
+    "correct": false,
+    "misconception_id": "pt-print-w1",
+    "explanation": "p لا يشير إلى متغير، والشرط يمنع الوصول إلى قيمة غير موجودة."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-write",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "هل يمكن إضافة *p = 10 قبل الشرط بأمان؟",
+  "code": "int* p = nullptr;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، لا يوجد مكان صالح للكتابة",
+    "correct": true,
+    "explanation": "الكتابة عبر مؤشر فارغ سلوك غير معرّف."
+   },
+   {
+    "id": "w0",
+    "label": "نعم، سينشئ متغيراً",
+    "correct": false,
+    "misconception_id": "pt-write-w0",
+    "explanation": "الكتابة عبر مؤشر فارغ سلوك غير معرّف."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-valid",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "كيف تجعل p يشير إلى متغير صالح؟",
+  "code": "int score = 0;\nint* p = nullptr;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "p = score;",
+    "correct": false,
+    "misconception_id": "pt-valid-w0",
+    "explanation": "المؤشر يحتاج عنوان متغير موجود."
+   },
+   {
+    "id": "w1",
+    "label": "*p = &score;",
+    "correct": false,
+    "misconception_id": "pt-valid-w1",
+    "explanation": "المؤشر يحتاج عنوان متغير موجود."
+   },
+   {
+    "id": "ok",
+    "label": "p = &score;",
+    "correct": true,
+    "explanation": "المؤشر يحتاج عنوان متغير موجود."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-isptr",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "هل تستقبل هذه الدالة مؤشراً؟",
+  "code": "void deposit(int balance, int amount)",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، المعامل عدد عادي",
+    "correct": true,
+    "explanation": "المؤشر يُعرف بـ* بعد النوع."
+   },
+   {
+    "id": "w0",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "pt-isptr-w0",
+    "explanation": "المؤشر يُعرف بـ* بعد النوع."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-amp",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "لماذا نرسل &balance لا balance؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لتُنسخ القيمة أسرع",
+    "correct": false,
+    "misconception_id": "pt-amp-w0",
+    "explanation": "الدالة تستقبل نسخة من العنوان، فتصل به إلى المتغير الأصلي."
+   },
+   {
+    "id": "ok",
+    "label": "لأن المعامل مؤشر يحتاج عنواناً",
+    "correct": true,
+    "explanation": "الدالة تستقبل نسخة من العنوان، فتصل به إلى المتغير الأصلي."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-star",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "لماذا بقيت الكمية كما هي؟",
+  "code": "stockPointer = stockPointer - soldAmount;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "غيّرنا المؤشر داخل الدالة لا القيمة",
+    "correct": true,
+    "explanation": "دون * لا نصل إلى الكمية. تعديل المؤشر نفسه لا يغير المخزون."
+   },
+   {
+    "id": "w0",
+    "label": "الدالة لم تُستدعَ",
+    "correct": false,
+    "misconception_id": "pt-star-w0",
+    "explanation": "دون * لا نصل إلى الكمية. تعديل المؤشر نفسه لا يغير المخزون."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-mouse",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ماذا لو أرسلنا &mouseStock بدل &keyboardStock؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "تتغير كمية الفأرة وحدها",
+    "correct": true,
+    "explanation": "العنوان المرسل يحدد المتغير الذي يتغير."
+   },
+   {
+    "id": "w0",
+    "label": "تتغير الكميتان",
+    "correct": false,
+    "misconception_id": "pt-mouse-w0",
+    "explanation": "العنوان المرسل يحدد المتغير الذي يتغير."
+   },
+   {
+    "id": "w1",
+    "label": "تتغير لوحة المفاتيح",
+    "correct": false,
+    "misconception_id": "pt-mouse-w1",
+    "explanation": "العنوان المرسل يحدد المتغير الذي يتغير."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-one",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "كيف كفت دالة واحدة للمنتجين؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنها تعمل على العنوان الذي يصلها",
+    "correct": true,
+    "explanation": "الدالة لا تعرف الأسماء، بل تستقبل عنواناً."
+   },
+   {
+    "id": "w0",
+    "label": "لأنها تعرف أسماء المنتجات",
+    "correct": false,
+    "misconception_id": "pt-one-w0",
+    "explanation": "الدالة لا تعرف الأسماء، بل تستقبل عنواناً."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-q1",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ماذا تعطي &count؟",
+  "code": "int count = 10;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "العدد 10",
+    "correct": false,
+    "misconception_id": "pt-q1-w0",
+    "explanation": "& تعطي العنوان."
+   },
+   {
+    "id": "w1",
+    "label": "مؤشر فارغ",
+    "correct": false,
+    "misconception_id": "pt-q1-w1",
+    "explanation": "& تعطي العنوان."
+   },
+   {
+    "id": "ok",
+    "label": "عنوان المتغير count",
+    "correct": true,
+    "explanation": "& تعطي العنوان."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-q2",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ما الذي يخزنه p؟",
+  "code": "int* p = &count;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "عنوان count",
+    "correct": true,
+    "explanation": "المؤشر يخزن عنواناً."
+   },
+   {
+    "id": "w0",
+    "label": "القيمة 10",
+    "correct": false,
+    "misconception_id": "pt-q2-w0",
+    "explanation": "المؤشر يخزن عنواناً."
+   },
+   {
+    "id": "w1",
+    "label": "اسم count كنص",
+    "correct": false,
+    "misconception_id": "pt-q2-w1",
+    "explanation": "المؤشر يخزن عنواناً."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-q3",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "إذا كان p يشير إلى count فماذا تفعل *p = 20;؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "تغيّر اسم المؤشر",
+    "correct": false,
+    "misconception_id": "pt-q3-w0",
+    "explanation": "*p هي المتغير المشار إليه."
+   },
+   {
+    "id": "ok",
+    "label": "تغيّر count إلى 20",
+    "correct": true,
+    "explanation": "*p هي المتغير المشار إليه."
+   },
+   {
+    "id": "w1",
+    "label": "تجعل p فارغاً",
+    "correct": false,
+    "misconception_id": "pt-q3-w1",
+    "explanation": "*p هي المتغير المشار إليه."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-q4",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "ماذا نفعل قبل قراءة مؤشر قد يكون فارغاً؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نطبعه فقط",
+    "correct": false,
+    "misconception_id": "pt-q4-w0",
+    "explanation": "الفحص يسبق الاستخدام."
+   },
+   {
+    "id": "w1",
+    "label": "نضيف إليه عدداً",
+    "correct": false,
+    "misconception_id": "pt-q4-w1",
+    "explanation": "الفحص يسبق الاستخدام."
+   },
+   {
+    "id": "ok",
+    "label": "نتحقق أنه لا يساوي nullptr",
+    "correct": true,
+    "explanation": "الفحص يسبق الاستخدام."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pt-q5",
+  "concept": "pointers",
+  "type": "multiple",
+  "prompt": "الدالة تستقبل int* p. ماذا نرسل للمتغير amount؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "&amount",
+    "correct": true,
+    "explanation": "نرسل العنوان."
+   },
+   {
+    "id": "w0",
+    "label": "amount",
+    "correct": false,
+    "misconception_id": "pt-q5-w0",
+    "explanation": "نرسل العنوان."
+   },
+   {
+    "id": "w1",
+    "label": "*amount",
+    "correct": false,
+    "misconception_id": "pt-q5-w1",
+    "explanation": "نرسل العنوان."
+   }
+  ],
+  "checkpoint": true
+ }
+]

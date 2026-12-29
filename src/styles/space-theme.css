@@ -1,3 +1,4 @@
+.space-map { --space-0: #3ee7ff; --space-1: #ffc857; --space-2: #b387ff; --space-3: #070b1f; --space-4: #ffffff; --space-5: #bfd4ff; --space-6: #1a1040; --space-7: rgba(255,255,255,.7); --space-8: rgba(255,255,255,0); --space-9: #5fd6a4; --space-10: #4352c4; --space-11: #9ff3ff; --space-12: #5f7cff; --space-13: #cdd8ff; --space-14: #5a4fd6; --space-15: #6d7dff; }
 /* خريطة فضائية: المشهد يملأ الشاشة، والواجهة زجاج خفيف فوقه. */
 .space-map { position: relative; height: 100dvh; overflow: hidden; color: #f2f4ff; background: radial-gradient(90% 60% at 50% 35%, #25297a 0%, #10154a 45%, #070b1f 100%); }
 .space-scene { position: absolute; inset: 0; cursor: pointer; touch-action: none; }
@@ -11,7 +12,7 @@
 .space-title p { margin: 0; color: #b9c2f5; }
 .space-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 14px; background: rgb(255 255 255 / 7%); color: inherit; cursor: pointer; backdrop-filter: blur(10px); }
 .space-deck { position: absolute; inset: auto 0 20px; width: min(460px, 100% - 28px); margin: auto; text-align: center; perspective: 900px; }
-.space-deck nav { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.space-deck nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
 .space-deck nav button { padding: 7px 16px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 99px; background: rgb(10 15 50 / 60%); color: #b9c2f5; font-family: inherit; cursor: pointer; }
 .space-deck nav button[aria-current='true'] { background: #f2f4ff; color: #10154a; font-weight: 700; }
 .space-card { padding: 16px 24px 14px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 26px; background: rgb(18 24 72 / 62%); box-shadow: 0 24px 60px rgb(0 0 0 / 45%); backdrop-filter: blur(18px); transform-origin: bottom; animation: space-rise .65s cubic-bezier(.2,.9,.25,1.15) both; }

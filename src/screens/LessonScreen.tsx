@@ -596,6 +596,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? activeChallenge.scenes[0].id, stepIndex: initialSession.current?.stepIndex ?? 0 });
   const attemptsRef = useRef(0);
   const hintsRef = useRef(0);
+  const missedHintRef = useRef<{ wait: WaitSpec | null; count: number }>({ wait: null, count: 0 });
   const snapshotsRef = useRef(new Map<string, string>());
   const mutationQueueRef = useRef<EditorMutationQueue>();
   const selectionRef = useRef<EditorSelection>({ line: 1, column: 1, from: 0, to: 0, selectedText: '' });
@@ -1796,6 +1797,13 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
+    }
+    // درس النسخة والمرجع: كل محاولة لا تحقق المطلوب تكشف التلميحة التالية.
+    if (isScripted && activeChallenge.id !== 'input' && wait?.event === 'run' && !checkPassed && wait.hints?.length) {
+      const seen = missedHintRef.current.wait === wait ? missedHintRef.current.count : 0;
+      missedHintRef.current = { wait, count: seen + 1 };
+      hintsRef.current += 1;
+      void setMessage(wait.hints[Math.min(seen, wait.hints.length - 1)]!, 'thinking', 'diagnostic');
     }
     previousCodeRef.current = executedCode;
     if (execution.ok && wait?.event === 'edit') {

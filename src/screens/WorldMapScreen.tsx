@@ -4,7 +4,7 @@ import MobileNav from '../components/MobileNav';
 import { getWorldPack, type CurriculumItem, type WorldId } from '../packs';
 import { ar } from '../i18n/ar';
 import { calculateChallengeProgress, useProgressStore, useTotalStars } from '../store/useProgressStore';
-import '../styles/map.css';
+import '../styles/space-theme.css';
 import JourneyScene from '../components/JourneyScene';
 
 type Status = 'done' | 'current' | 'open' | 'locked';

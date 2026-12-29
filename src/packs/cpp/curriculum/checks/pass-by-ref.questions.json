@@ -1,0 +1,332 @@
+[
+ {
+  "id": "pr-predict",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "المخزون 40 والشحنة 15. ماذا يظهر داخل الدالة ثم خارجها؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "55 ثم 40",
+    "correct": true,
+    "explanation": "الدالة تعدّل نسختها فتصير 55، ويبقى stock كما هو 40."
+   },
+   {
+    "id": "w0",
+    "label": "55 ثم 55",
+    "correct": false,
+    "misconception_id": "pr-predict-w0",
+    "explanation": "الدالة تعدّل نسختها فتصير 55، ويبقى stock كما هو 40."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ },
+ {
+  "id": "pr-why",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "لماذا اختلف الرقمان؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "عملية الجمع خاطئة",
+    "correct": false,
+    "misconception_id": "pr-why-w0",
+    "explanation": "الجمع صحيح، لكنه جرى على quantity لا على stock."
+   },
+   {
+    "id": "ok",
+    "label": "quantity نسخة منفصلة عن stock",
+    "correct": true,
+    "explanation": "الجمع صحيح، لكنه جرى على quantity لا على stock."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pr-toggle",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "لماذا 75 مع & و60 بدونها، والنداء لم يتغير؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "التعريف يحدد: مرجع للأصل أم نسخة",
+    "correct": true,
+    "explanation": "int& quantity تستقبل المتغير نفسه، وint quantity تستقبل نسخة من قيمته."
+   },
+   {
+    "id": "w0",
+    "label": "لأن النداء يضيف & تلقائياً إلى stock",
+    "correct": false,
+    "misconception_id": "pr-toggle-w0",
+    "explanation": "int& quantity تستقبل المتغير نفسه، وint quantity تستقبل نسخة من قيمته."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pr-definition",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "أي تعريف يجعل المخزون الأصلي يتغير؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "void addStock(int& quantity, int amount)",
+    "correct": true,
+    "explanation": "الرمز & يأتي بعد النوع وقبل اسم المعامل."
+   },
+   {
+    "id": "w0",
+    "label": "void addStock(int quantity, int amount)",
+    "correct": false,
+    "misconception_id": "pr-definition-w0",
+    "explanation": "الرمز & يأتي بعد النوع وقبل اسم المعامل."
+   },
+   {
+    "id": "w1",
+    "label": "void addStock(int quantity&, int amount)",
+    "correct": false,
+    "misconception_id": "pr-definition-w1",
+    "explanation": "الرمز & يأتي بعد النوع وقبل اسم المعامل."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ },
+ {
+  "id": "pr-call",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "ما الاستدعاء الصحيح لهذه الدالة؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "addStock(&stock, 10);",
+    "correct": false,
+    "misconception_id": "pr-call-w0",
+    "explanation": "نرسل المتغير باسمه. الرمز & يكتب في التعريف فقط."
+   },
+   {
+    "id": "ok",
+    "label": "addStock(stock, 10);",
+    "correct": true,
+    "explanation": "نرسل المتغير باسمه. الرمز & يكتب في التعريف فقط."
+   },
+   {
+    "id": "w1",
+    "label": "addStock(int& stock, 10);",
+    "correct": false,
+    "misconception_id": "pr-call-w1",
+    "explanation": "نرسل المتغير باسمه. الرمز & يكتب في التعريف فقط."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ },
+ {
+  "id": "pr-noassign",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "لماذا بقي السعر الأصلي 500 مع وجود &؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن & لا تعمل مع return",
+    "correct": false,
+    "misconception_id": "pr-noassign-w0",
+    "explanation": "المرجع يتيح التعديل، والتغيير يحدث فقط عند التعديل. قيمة return شيء مستقل."
+   },
+   {
+    "id": "ok",
+    "label": "الدالة لم تُسند قيمة جديدة إلى price",
+    "correct": true,
+    "explanation": "المرجع يتيح التعديل، والتغيير يحدث فقط عند التعديل. قيمة return شيء مستقل."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pr-struct-why",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "زادت الدالة الراتب وبقي 3000. لماذا؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "عدّلت نسخة من سجل الموظف",
+    "correct": true,
+    "explanation": "تمرير struct بالقيمة ينسخ كل بياناته."
+   },
+   {
+    "id": "w0",
+    "label": "لأن struct لا يقبل التعديل",
+    "correct": false,
+    "misconception_id": "pr-struct-why-w0",
+    "explanation": "تمرير struct بالقيمة ينسخ كل بياناته."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pr-struct-copy",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "لو عادت Employee employee دون &، هل يتغير راتب الأصل؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "pr-struct-copy-w0",
+    "explanation": "ستعمل الدالة على نسخة من السجل."
+   },
+   {
+    "id": "ok",
+    "label": "لا",
+    "correct": true,
+    "explanation": "ستعمل الدالة على نسخة من السجل."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pr-back20",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "لماذا عاد المخزون إلى 20 بعد حذف &؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأن البيع خُصم من نسخة",
+    "correct": true,
+    "explanation": "السطر نُفذ، لكنه غيّر نسخة quantity."
+   },
+   {
+    "id": "w0",
+    "label": "لأن السطر لم ينفذ",
+    "correct": false,
+    "misconception_id": "pr-back20-w0",
+    "explanation": "السطر نُفذ، لكنه غيّر نسخة quantity."
+   }
+  ],
+  "checkpoint": true
+ },
+ {
+  "id": "pr-overtime",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "دالة تحسب ساعات العمل الإضافية، وأخرى تحدّث الساعات المسجلة. أيهما تحتاج مرجعاً؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "دالة حساب الساعات الإضافية",
+    "correct": false,
+    "misconception_id": "pr-overtime-w0",
+    "explanation": "المرجع لمن يجب أن يغيّر الأصل. الحساب يكفيه نسخة وreturn."
+   },
+   {
+    "id": "ok",
+    "label": "دالة تحديث الساعات المسجلة",
+    "correct": true,
+    "explanation": "المرجع لمن يجب أن يغيّر الأصل. الحساب يكفيه نسخة وreturn."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ },
+ {
+  "id": "pr-q1",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "دالة تستقبل int value وتضيف إليه 5. هل يتغير المتغير الأصلي؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، لأنها تستقبل نسخة",
+    "correct": true,
+    "explanation": "المعامل العادي نسخة من القيمة."
+   },
+   {
+    "id": "w0",
+    "label": "نعم، دائماً",
+    "correct": false,
+    "misconception_id": "pr-q1-w0",
+    "explanation": "المعامل العادي نسخة من القيمة."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ },
+ {
+  "id": "pr-q2",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "تخصم دالة كمية من متغير المخزون الأصلي. ما الأنسب؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "int quantity",
+    "correct": false,
+    "misconception_id": "pr-q2-w0",
+    "explanation": "التعديل على الأصل يحتاج مرجعاً."
+   },
+   {
+    "id": "ok",
+    "label": "int& quantity",
+    "correct": true,
+    "explanation": "التعديل على الأصل يحتاج مرجعاً."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ },
+ {
+  "id": "pr-q3",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "دالة استقبلت بالمرجع ولم تعدّل. ماذا يحدث؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "تبقى القيمة كما هي",
+    "correct": true,
+    "explanation": "المرجع لا يغيّر شيئاً وحده."
+   },
+   {
+    "id": "w0",
+    "label": "تتغير تلقائياً",
+    "correct": false,
+    "misconception_id": "pr-q3-w0",
+    "explanation": "المرجع لا يغيّر شيئاً وحده."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ },
+ {
+  "id": "pr-q4",
+  "concept": "pass-by-reference",
+  "type": "multiple",
+  "prompt": "تريد مجموع رقمين دون تغييرهما. ما المناسب غالباً؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "تمرير بالمرجع",
+    "correct": false,
+    "misconception_id": "pr-q4-w0",
+    "explanation": "الحساب لا يحتاج إلى تعديل الأصل."
+   },
+   {
+    "id": "ok",
+    "label": "تمرير بالقيمة",
+    "correct": true,
+    "explanation": "الحساب لا يحتاج إلى تعديل الأصل."
+   }
+  ],
+  "checkpoint": true,
+  "code": ""
+ }
+]
