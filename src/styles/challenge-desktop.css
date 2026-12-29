@@ -170,34 +170,30 @@
   .lesson-screen .lesson-workspace {
     height: auto;
     min-height: 0;
-    grid-template-columns: minmax(0, 1fr) clamp(350px, 31vw, 480px);
-    grid-template-rows: minmax(0, 1fr) clamp(190px, 31%, 310px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) clamp(300px, 27vw, 440px);
+    grid-template-rows: minmax(0, 1fr);
     gap: 14px;
     padding: 14px;
   }
 
-  .lesson-screen .lesson-workspace:has(.output-stack.has-reference) {
-    grid-template-rows: minmax(0, 1fr) clamp(220px, 38%, 360px);
-  }
-
   .lesson-screen .lesson-workspace:has(> .teacher-layer.is-collapsed) {
-    grid-template-columns: minmax(0, 1fr) 76px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 76px;
   }
 
-  .lesson-screen .lesson-workspace > .editor-panel { grid-column: 1; grid-row: 1; }
-  .lesson-screen .lesson-workspace > .output-stack { grid-column: 1; grid-row: 2; }
-  .lesson-screen .lesson-workspace > .teacher-layer { grid-column: 2; grid-row: 1 / -1; }
+  /* الاتجاه من اليمين إلى اليسار: العمود الأول هو أقصى اليمين. */
+  .lesson-screen .lesson-workspace > .output-stack { grid-column: 1; grid-row: 1; }
+  .lesson-screen .lesson-workspace > .editor-panel { grid-column: 2; grid-row: 1; }
+  .lesson-screen .lesson-workspace > .teacher-layer { grid-column: 3; grid-row: 1; }
 
-  /* عند وجود نتيجة المعلم للمقارنة تتجاور اللوحتان بدل أن تتكدسا. */
-  .lesson-screen .output-stack,
-  .lesson-screen .output-stack.has-reference {
+  /* النتيجة في عمود جانبي، فتتكدس لوحة نتيجة المعلم فوق لوحة الطالب. */
+  .lesson-screen .output-stack {
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
   .lesson-screen .output-stack.has-reference {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 
   /* قاعدة تابلت قديمة (حتى 1024px) كانت تزيح لوحة النتيجة إلى عمود ثانٍ. */
@@ -387,11 +383,6 @@
   .lesson-screen .stdin-panel label { margin-block-end: 4px; }
   .lesson-screen .stdin-entry button { width: auto; flex: 0 0 auto; padding-inline: var(--space-3); white-space: nowrap; }
 
-  /* خانة الإدخال تحتاج ارتفاعاً إضافياً حتى لا تخنق الناتج. */
-  .lesson-screen .lesson-workspace:has(.stdin-panel) {
-    grid-template-rows: minmax(0, 1fr) clamp(240px, 42%, 360px);
-  }
-
   /* ───────── نافذة إكمال التحدي ───────── */
   .lesson-screen .completion-eyebrow { color: var(--primary); }
   .lesson-screen .completion-output { border: 1px solid var(--border); }
@@ -536,26 +527,10 @@
   .lesson-screen .run-button kbd { display: none; }
 }
 
-/* قبل أول تشغيل تُطوى لوحة النتيجة الفارغة على الشاشات القصيرة ليأخذ المحرر المساحة. */
-@media (min-width: 1024px) and (max-height: 760px) {
-  .lesson-screen .lesson-workspace:has(.output-stack:not(.has-reference) .output-empty):not(:has(.stdin-panel)) {
-    grid-template-rows: minmax(0, 1fr) 112px;
-  }
-  .lesson-screen .lesson-workspace:has(.output-stack:not(.has-reference) .output-empty):not(:has(.stdin-panel)) .output-body {
-    padding-block: var(--space-2);
-  }
-  .lesson-screen .lesson-workspace:has(.output-stack:not(.has-reference) .output-empty):not(:has(.stdin-panel)) .empty-terminal-icon {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
-  }
-}
-
 /* الشاشات القصيرة (حاسوب محمول مع شريط المتصفح). */
 @media (min-width: 1024px) and (max-height: 700px) {
   div.lesson-screen { --stage-topbar: 60px; }
   .lesson-screen .lesson-workspace {
-    grid-template-rows: minmax(0, 1fr) clamp(160px, 30%, 220px);
     gap: 10px;
     padding: 10px;
   }
@@ -568,4 +543,15 @@
   .lesson-screen .coach-ask .director-chat { padding-block-start: var(--space-2); }
   body:has(.lesson-screen) .reviewer-session-bar,
   body:has(.lesson-screen) .reviewer-mic-button { top: 8px; }
+}
+
+/* النتيجة بجانب المحرر: على الحواسيب الضيقة يُضغط شريط المحرر كي لا يُقص زر التشغيل. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lesson-screen .editor-header { gap: var(--space-2); padding-inline: var(--space-2); }
+  .lesson-screen .editor-actions { gap: var(--space-1); }
+  .lesson-screen .file-tab { padding-inline: var(--space-2); }
+  .lesson-screen .reset-code-button { width: 40px; padding-inline: 0; }
+  .lesson-screen .reset-code-button span,
+  .lesson-screen .run-button kbd { display: none; }
+  .lesson-screen .run-button { min-width: 0; padding-inline: var(--space-3); }
 }
