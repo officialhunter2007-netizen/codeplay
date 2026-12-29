@@ -18,6 +18,7 @@ import {
 import CodeEditor, { type CodeEditorHandle, type EditorScopeEdit } from '../components/CodeEditor';
 import OutputPanel from '../components/OutputPanel';
 import ReferenceOutputPanel from '../components/ReferenceOutputPanel';
+import ShowcasePanel from '../components/ShowcasePanel';
 import TeacherLayer from '../components/TeacherLayer';
 import { TeacherInterventionOverlay } from '../components/TeacherInterventionCard';
 import SpotlightOverlay from '../components/SpotlightOverlay';
@@ -3756,7 +3757,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             onClear={() => { if (!lessonActionsLockedNow()) { setResult(null); resultRef.current = null; setOutputHighlighted(false); } }}
             onUnblur={() => { if (!lessonActionsLockedNow()) setOutputBlurred(false); }}
           />
-          {referenceOutput && <ReferenceOutputPanel key={`${currentSceneRef.current.id}:${referenceOutput.label}`} request={referenceOutput} language={worldId} />}
+          {referenceOutput?.fields && <ShowcasePanel key={referenceOutput.label} request={referenceOutput} />}
+          {referenceOutput && !referenceOutput.fields && <ReferenceOutputPanel key={`${currentSceneRef.current.id}:${referenceOutput.label}`} request={referenceOutput} language={worldId} />}
         </div>
         <TeacherLayer
           verbatim={isScripted}

@@ -5,6 +5,8 @@ export interface ReferenceOutputRequest {
   code: string;
   label: string;
   stdin?: string;
+  /** حقول يملؤها الطالب ليجرب البرنامج في اللوحة الذهبية. */
+  fields?: Array<{ label: string; value: string }>;
   /** Used only for checking/feedback; the visible panel always shows server stdout. */
   expectedOutput?: string;
 }
