@@ -1017,3 +1017,5 @@ mark.diff-same { color: inherit; background: transparent; }
 .spotlight-overlay.is-explain { z-index: var(--legacy-z-007); }
 .spotlight-overlay.is-explain [data-spotlight-coach-window] { filter: drop-shadow(0 0 0.75rem var(--highlight)); }
 }
+
+.teacher-bracket-name { font-family: var(--font-body-family, inherit); font-size: 0.8em; color: inherit; margin-inline-start: 6px; }

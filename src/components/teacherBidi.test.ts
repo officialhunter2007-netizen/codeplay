@@ -1,8 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { challengesByNumber as cpp } from '../packs/cpp/scenes';
-import { challengesByNumber as python } from '../packs/python/scenes';
 import { TeacherRichText } from './TeacherRichText';
 
 const render = (text: string) => renderToStaticMarkup(createElement(TeacherRichText, { text }));
@@ -16,19 +14,8 @@ describe('رموز كلام المعلم داخل النص العربي', () => 
   it('لا تعزل أقواس الجملة العربية', () => {
     expect(tokens(render('خصم 5 (أي ننقص 5).'))).toEqual([]);
   });
-  it('تسمي كل قوس منفرد في كل الدروس', () => {
-    const bad: string[] = [];
-    for (const challenge of [...cpp, ...python]) {
-      for (const scene of challenge.scenes) {
-        for (const step of scene.steps) {
-          if (!('say' in step)) continue;
-          const prose = step.say.replace(/```[\s\S]*?```/g, '');
-          for (const match of prose.matchAll(/`[()[\]{}]`/g)) {
-            if (!/قوس/.test(prose.slice(Math.max(0, match.index - 25), match.index))) bad.push(`${challenge.id}/${scene.id}: ${match[0]}`);
-          }
-        }
-      }
-    }
-    expect(bad).toEqual([]);
+  it('تعرض اسم كل قوس منفرد معه', () => {
+    const html = render('اكتب `(` ثم `)` ثم `{` و`}`.');
+    for (const name of ['قوس فتح', 'قوس إغلاق', 'قوس معقوف للفتح', 'قوس معقوف للإغلاق']) expect(html).toContain(name);
   });
 });

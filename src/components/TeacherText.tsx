@@ -286,7 +286,14 @@ export function HighlightedCode({ text }: { text: string }): ReactNode {
   return rendered;
 }
 
+// القوس وحده داخل جملة عربية يلتبس فتحه بإغلاقه، فنكتب اسمه معه دائماً.
+const loneBracketNames: Record<string, string> = {
+  '(': 'قوس فتح', ')': 'قوس إغلاق', '{': 'قوس معقوف للفتح', '}': 'قوس معقوف للإغلاق',
+  '[': 'قوس مربع للفتح', ']': 'قوس مربع للإغلاق',
+};
+
 function renderCodeToken(part: TeacherTextPart): ReactNode {
+  const name = part.pending ? undefined : loneBracketNames[part.text.trim()];
   const speech = part.pending ? '' : codeSpeechLabel(part.text);
   return (
     <span
@@ -297,6 +304,7 @@ function renderCodeToken(part: TeacherTextPart): ReactNode {
       key={`code-${part.start}`}
     >
       <code className="teacher-inline-code" aria-hidden="true" dir="ltr"><HighlightedCode text={part.text} /></code>
+      {name && <span className="teacher-bracket-name" dir="rtl" aria-hidden="true"> {name}</span>}
       {speech && <span className="sr-only">{speech}</span>}
     </span>
   );
