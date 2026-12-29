@@ -4,6 +4,7 @@ import { scopedStorageKey } from '../../../reviewers/storageScope';
 import { firstWordChallenge } from './firstWord';
 import { variablesChallenge } from './variables';
 import { inputChallenge } from './input';
+import { vectorsChallenge } from './vectors';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-active-challenge';
@@ -12,12 +13,14 @@ export const challengeRegistry: Record<string, Challenge> = {
   [firstWordChallenge.id]: firstWordChallenge,
   [variablesChallenge.id]: variablesChallenge,
   [inputChallenge.id]: inputChallenge,
+  [vectorsChallenge.id]: vectorsChallenge,
 };
 
 export const challengesByNumber: Challenge[] = [
   firstWordChallenge,
   variablesChallenge,
   inputChallenge,
+  vectorsChallenge,
 ].sort((a, b) => a.number - b.number);
 
 export function getChallenge(id?: string | null): Challenge {

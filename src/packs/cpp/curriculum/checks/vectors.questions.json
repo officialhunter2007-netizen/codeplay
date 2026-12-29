@@ -1,0 +1,498 @@
+[
+ {
+  "id": "vx-which",
+  "concept": "vector-need",
+  "type": "multiple",
+  "prompt": "أي برنامج يحتاج إلى قائمة يتغير عدد عناصرها أثناء التشغيل؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o2",
+    "label": "برنامج يحفظ أسماء أربعة موظفين معروفين",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "العدد أربعة ومعروف مسبقاً، فالمصفوفة تكفي."
+   },
+   {
+    "id": "o0",
+    "label": "برنامج يسجل مواعيد اليوم دون معرفة عدد المراجعين",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "برنامج يحفظ أيام الأسبوع",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "أيام الأسبوع سبعة دائماً، والعدد معروف وثابت."
+   }
+  ]
+ },
+ {
+  "id": "vx-unknown",
+  "concept": "vector-need",
+  "type": "multiple",
+  "prompt": "ما الذي لا نعرفه في نظام المواعيد عند بداية التشغيل؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o1",
+    "label": "نوع رقم الموعد",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "النوع معروف: رقم صحيح. المجهول هو كم موعداً سيصل."
+   },
+   {
+    "id": "o2",
+    "label": "لا شيء، تكفي مصفوفة كبيرة جداً",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "قد تنجح أحياناً، لكن حجمها لا يتغير. نريد عدد العناصر الموجود فعلياً."
+   },
+   {
+    "id": "o0",
+    "label": "عدد المواعيد التي ستصل",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "vx-maintenance",
+  "concept": "vector-need",
+  "type": "multiple",
+  "prompt": "لماذا يناسب vector برنامج طلبات الصيانة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o2",
+    "label": "لأن أرقام الطلبات أعداد صحيحة",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "المصفوفة أيضاً تخزن الأعداد الصحيحة. السبب هو العدد المتغير."
+   },
+   {
+    "id": "o0",
+    "label": "لأن عدد الطلبات غير معروف وقد يزيد أثناء العمل",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لأن المصفوفة لا يمكن استخدامها مع الطلبات أبداً",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "يمكن استخدامها إذا حددنا حجماً مناسباً مسبقاً. المشكلة أن حجمها لا يتغير."
+   }
+  ]
+ },
+ {
+  "id": "vx-why-double",
+  "concept": "vector-type",
+  "type": "multiple",
+  "prompt": "لماذا استخدمنا double للمصروفات، وليس int؟",
+  "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<double> expenses;\n    return 0;\n}",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لأن المصروف قد يكون فيه كسر مثل 12.50",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لأن vector لا يقبل int",
+    "correct": false,
+    "misconception_id": "vector-type",
+    "explanation": "vector يقبل int وغيره. السبب هو طبيعة المبلغ."
+   },
+   {
+    "id": "o2",
+    "label": "لأن double تجعل القائمة أكبر",
+    "correct": false,
+    "misconception_id": "vector-type",
+    "explanation": "حجم القائمة يحدده عدد ما تضيفه، لا النوع."
+   }
+  ]
+ },
+ {
+  "id": "vx-push-end",
+  "concept": "vector-push",
+  "type": "multiple",
+  "prompt": "في القائمة ثلاثة مصروفات، ثم نفذنا expenses.push_back(9.00). أين توضع 9.00؟",
+  "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<double> expenses;\n\n    expenses.push_back(15.50);\n    expenses.push_back(8.00);\n    expenses.push_back(22.00);\n    expenses.push_back(9.00);\n    return 0;\n}",
+  "options": [
+   {
+    "id": "o1",
+    "label": "في بداية القائمة",
+    "correct": false,
+    "misconception_id": "vector-push",
+    "explanation": "push_back تضيف إلى النهاية، لا إلى البداية."
+   },
+   {
+    "id": "o2",
+    "label": "مكان المصروف الأخير",
+    "correct": false,
+    "misconception_id": "vector-push",
+    "explanation": "لا تستبدل شيئاً؛ يصبح العدد أربعة."
+   },
+   {
+    "id": "o0",
+    "label": "في نهاية القائمة، بعد الثالث",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "vx-size-empty",
+  "concept": "vector-size",
+  "type": "multiple",
+  "prompt": "ماذا يطبع هذا البرنامج؟",
+  "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<double> expenses;\n\n    cout << expenses.size();\n    return 0;\n}",
+  "options": [
+   {
+    "id": "o2",
+    "label": "رسالة خطأ",
+    "correct": false,
+    "misconception_id": "vector-size",
+    "explanation": "القائمة الفارغة سليمة، وعدد عناصرها صفر."
+   },
+   {
+    "id": "o0",
+    "label": "0",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "1",
+    "correct": false,
+    "misconception_id": "vector-size",
+    "explanation": "لم نضف أي عنصر بعد."
+   }
+  ]
+ },
+ {
+  "id": "vx-size-steps",
+  "concept": "vector-size",
+  "type": "multiple",
+  "prompt": "ماذا يطبع هذا البرنامج بالترتيب؟",
+  "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> items;\n\n    items.push_back(4);\n    cout << items.size() << endl;\n    items.push_back(9);\n    cout << items.size() << endl;\n    return 0;\n}",
+  "options": [
+   {
+    "id": "o1",
+    "label": "0 ثم 1",
+    "correct": false,
+    "misconception_id": "vector-size",
+    "explanation": "كل طباعة تأتي بعد إضافة، فالعدد أصبح أكبر."
+   },
+   {
+    "id": "o2",
+    "label": "2 ثم 2",
+    "correct": false,
+    "misconception_id": "vector-size",
+    "explanation": "عند الطباعة الأولى لم تكن الإضافة الثانية قد حدثت."
+   },
+   {
+    "id": "o0",
+    "label": "1 ثم 2",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "vx-size-why",
+  "concept": "vector-size",
+  "type": "multiple",
+  "prompt": "أضفنا مصروفاً، فلماذا لم نحتج إلى تغيير أمر عرض العدد؟",
+  "options": [
+   {
+    "id": "o2",
+    "label": "لأن size() هي موقع آخر عنصر",
+    "correct": false,
+    "misconception_id": "vector-size",
+    "explanation": "size() تعيد العدد. إذا كان العدد 3 فآخر موقع 2."
+   },
+   {
+    "id": "o0",
+    "label": "لأن size() تسأل القائمة عن عددها وقت التنفيذ",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لأن العدد لا يتغير",
+    "correct": false,
+    "misconception_id": "vector-size",
+    "explanation": "العدد تغير من 2 إلى 3."
+   }
+  ]
+ },
+ {
+  "id": "vx-fourth",
+  "concept": "vector-index",
+  "type": "multiple",
+  "prompt": "المطلوب العنصر الرابع. ما الموقع الذي تكتبه بين القوسين؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o2",
+    "label": "5",
+    "correct": false,
+    "misconception_id": "vector-index",
+    "explanation": "قائمة من خمسة عناصر مواقعها من 0 إلى 4. الموقع 5 خارجها."
+   },
+   {
+    "id": "o0",
+    "label": "3",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "4",
+    "correct": false,
+    "misconception_id": "vector-index",
+    "explanation": "الموقع 4 هو العنصر الخامس."
+   }
+  ]
+ },
+ {
+  "id": "vx-update-proof",
+  "concept": "vector-update",
+  "type": "multiple",
+  "prompt": "كيف نتأكد أن العملية عدّلت المنتج الثالث ولم تضف منتجاً جديداً؟",
+  "options": [
+   {
+    "id": "o1",
+    "label": "آخر عنصر صار 18",
+    "correct": false,
+    "misconception_id": "vector-update",
+    "explanation": "لو صار آخر عنصر 18 فمعناه أننا أضفنا بـ push_back."
+   },
+   {
+    "id": "o2",
+    "label": "لا يمكن التأكد",
+    "correct": false,
+    "misconception_id": "vector-update",
+    "explanation": "يمكن: نعرض القائمة أو نسأل size()."
+   },
+   {
+    "id": "o0",
+    "label": "العدد بقي 4 كما كان",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "vx-loop-why",
+  "concept": "vector-loop",
+  "type": "multiple",
+  "prompt": "لماذا كتبنا orders.size() في الشرط بدلاً من 4؟",
+  "options": [
+   {
+    "id": "o2",
+    "label": "لأن size() تعطي آخر موقع",
+    "correct": false,
+    "misconception_id": "vector-loop",
+    "explanation": "size() تعطي العدد، وآخر موقع أقل منه بواحد."
+   },
+   {
+    "id": "o0",
+    "label": "لأن العدد قد يتغير، وsize() تعطي العدد الحالي",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لأن 4 خطأ في C++",
+    "correct": false,
+    "misconception_id": "vector-loop",
+    "explanation": "4 تعمل الآن، لكنها تبقى 4 حتى لو أضفنا طلباً."
+   }
+  ]
+ },
+ {
+  "id": "vx-pop-count",
+  "concept": "vector-pop",
+  "type": "multiple",
+  "prompt": "لدينا أربعة حجوزات، ونفذنا pop_back(). ما العدد بعدها؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o1",
+    "label": "4",
+    "correct": false,
+    "misconception_id": "vector-pop",
+    "explanation": "الحذف ينقص العدد."
+   },
+   {
+    "id": "o2",
+    "label": "0",
+    "correct": false,
+    "misconception_id": "vector-pop",
+    "explanation": "تحذف عنصراً واحداً فقط: الأخير."
+   },
+   {
+    "id": "o0",
+    "label": "3",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "vx-pop-predict",
+  "concept": "vector-pop",
+  "type": "multiple",
+  "prompt": "ماذا يبقى في القائمة بعد تنفيذ هذا الكود؟",
+  "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> items;\n\n    items.push_back(10);\n    items.push_back(20);\n    items.push_back(30);\n\n    items.push_back(40);\n    items.pop_back();\n    return 0;\n}",
+  "options": [
+   {
+    "id": "o2",
+    "label": "10 و20 و30 و40",
+    "correct": false,
+    "misconception_id": "vector-pop",
+    "explanation": "بعد الإضافة حذفنا آخر عنصر."
+   },
+   {
+    "id": "o0",
+    "label": "10 و20 و30",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "20 و30 و40",
+    "correct": false,
+    "misconception_id": "vector-pop",
+    "explanation": "pop_back تحذف الأخير، لا الأول."
+   }
+  ]
+ },
+ {
+  "id": "vx-why-empty",
+  "concept": "vector-push",
+  "type": "multiple",
+  "prompt": "لماذا أنشأنا القائمة دون حجم، ثم سألنا عن عدد الشحنات؟",
+  "options": [
+   {
+    "id": "o2",
+    "label": "لأن vector يحتاج عدداً قبل إنشائه",
+    "correct": false,
+    "misconception_id": "vector-push",
+    "explanation": "أنشأناه قبل أن نعرف العدد."
+   },
+   {
+    "id": "o0",
+    "label": "لأن العدد يحدد تكرار الإدخال، والقائمة تنمو مع كل إضافة",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لأن القائمة تأخذ حجمها من cin تلقائياً",
+    "correct": false,
+    "misconception_id": "vector-push",
+    "explanation": "القائمة تكبر فقط عندما نضيف إليها بـ push_back."
+   }
+  ]
+ },
+ {
+  "id": "vx-loop-stop",
+  "concept": "vector-loop",
+  "type": "multiple",
+  "prompt": "لو دخلت خمس شحنات بدلاً من أربع، كيف تعرف الحلقة متى تتوقف؟",
+  "options": [
+   {
+    "id": "o1",
+    "label": "نغير الرقم 4 إلى 5 بأيدينا",
+    "correct": false,
+    "misconception_id": "vector-loop",
+    "explanation": "هذا يربط البرنامج بعدد واحد."
+   },
+   {
+    "id": "o2",
+    "label": "تتوقف عند أول كمية كبيرة",
+    "correct": false,
+    "misconception_id": "vector-loop",
+    "explanation": "الحلقة لا تنظر إلى القيم في شرطها هنا."
+   },
+   {
+    "id": "o0",
+    "label": "من quantities.size()",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "vx-fix-kind",
+  "concept": "vector-update",
+  "type": "multiple",
+  "prompt": "هل أضفنا في المرحلة الثالثة شحنة جديدة أم صححنا موجودة؟",
+  "options": [
+   {
+    "id": "o2",
+    "label": "حذفنا الشحنة ثم أضفناها",
+    "correct": false,
+    "misconception_id": "vector-update",
+    "explanation": "سطر واحد بـ = يكفي، دون حذف."
+   },
+   {
+    "id": "o0",
+    "label": "صححنا موجودة، والعدد لم يتغير",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "أضفنا شحنة جديدة",
+    "correct": false,
+    "misconception_id": "vector-update",
+    "explanation": "الإسناد يستبدل القيمة. الإضافة تكون بـ push_back."
+   }
+  ]
+ },
+ {
+  "id": "vx-report-when",
+  "concept": "vector-pop",
+  "type": "multiple",
+  "prompt": "هل نحسب الإجمالي قبل حذف الشحنة الملغاة أم بعده؟",
+  "options": [
+   {
+    "id": "o1",
+    "label": "قبل الحذف",
+    "correct": false,
+    "misconception_id": "vector-pop",
+    "explanation": "عندها يدخل المجموع شحنة لم تعد موجودة."
+   },
+   {
+    "id": "o2",
+    "label": "لا فرق",
+    "correct": false,
+    "misconception_id": "vector-pop",
+    "explanation": "الفرق هو كمية الشحنة الملغاة."
+   },
+   {
+    "id": "o0",
+    "label": "بعد الحذف",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "vx-decide",
+  "concept": "vector-need",
+  "type": "multiple",
+  "prompt": "متى تكون المصفوفة خياراً مناسباً بدلاً من vector؟",
+  "options": [
+   {
+    "id": "o2",
+    "label": "أبداً، فـ vector أفضل دائماً",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "ليس دائماً. العدد الثابت تناسبه المصفوفة."
+   },
+   {
+    "id": "o0",
+    "label": "عندما يكون العدد معروفاً وثابتاً، مثل أيام الأسبوع",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "عندما تصل بيانات جديدة أثناء العمل",
+    "correct": false,
+    "misconception_id": "vector-need",
+    "explanation": "هنا نحتاج قائمة تنمو: vector."
+   }
+  ]
+ }
+]

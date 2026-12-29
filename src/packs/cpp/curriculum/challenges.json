@@ -1,5 +1,6 @@
 [
   { "id": "first-word", "number": 1, "title": "أول كلمة تقولها للكمبيوتر", "shortTitle": "أول كلمة", "learn": "اكتب وشغّل أول برنامج C++، وتعرّف إلى cout.", "duration": "١٠–١٥ دقيقة", "icon": "message" },
   { "id": "variables", "number": 2, "title": "الصناديق التي تتذكّر", "shortTitle": "المتغيرات", "learn": "أنشئ المتغيرات وخزّن فيها الأسماء والأرقام، ثم استخدمها وحدّثها.", "duration": "٢٠–٢٨ دقيقة", "icon": "box" },
-  { "id": "input", "number": 3, "title": "الصندوق الذي يسمع", "shortTitle": "الإدخال", "learn": "استخدم cin ليسأل برنامجك ويستمع إلى ما تكتبه ويرد عليك.", "duration": "٢٠–٢٨ دقيقة", "icon": "messages" }
+  { "id": "input", "number": 3, "title": "الصندوق الذي يسمع", "shortTitle": "الإدخال", "learn": "استخدم cin ليسأل برنامجك ويستمع إلى ما تكتبه ويرد عليك.", "duration": "٢٠–٢٨ دقيقة", "icon": "messages" },
+  { "id": "vectors", "number": 9, "title": "قوائم البيانات المتغيرة", "shortTitle": "vector", "learn": "ابنِ برنامجاً يدير قائمة متغيرة: أضف وراجع وصحح واحذف، ثم أعدّ تقريراً.", "duration": "٣٥–٤٥ دقيقة", "icon": "list" }
 ]

@@ -46,6 +46,7 @@ import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../
 import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
+import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
@@ -1779,8 +1780,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     } else if (execution.ok && checkPassed) {
       useProgressStore.getState().recordLearningEvent('run_success', { scene: snapshot.sceneId, firstTry: observed.signals.first_try_success });
     }
-    if (worldId === 'cpp' && activeChallenge.id === 'input' && wait?.event === 'run' && !checkPassed) {
-      const inputMessage = diagnoseInputMistake(snapshot.sceneId, executedCode, input, execution.ok);
+    const diagnoseMistake = activeChallenge.id === 'input' ? diagnoseInputMistake
+      : activeChallenge.id === 'vectors' ? diagnoseVectorMistake : null;
+    if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
+      const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
     }
     previousCodeRef.current = executedCode;

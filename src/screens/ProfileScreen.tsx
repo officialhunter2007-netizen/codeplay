@@ -9,6 +9,14 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'vector-create': { title: 'إنشاء قائمة متغيرة', example: 'vector<double> expenses;', description: 'عرّفت قائمة فارغة بنوع مناسب.' },
+  'vector-push': { title: 'إضافة عنصر إلى النهاية', example: 'expenses.push_back(15.50);', description: 'أضفت عناصر بالترتيب المطلوب.' },
+  'vector-size': { title: 'معرفة عدد العناصر', example: 'expenses.size()', description: 'سألت القائمة عن عددها الحالي.' },
+  'vector-index': { title: 'قراءة عنصر بموقعه', example: 'orderNumbers[3]', description: 'حوّلت ترتيب العنصر إلى موقعه من الصفر.' },
+  'vector-update': { title: 'تصحيح عنصر موجود', example: 'quantities[2] = 18;', description: 'غيّرت قيمة دون تغيير العدد.' },
+  'vector-loop': { title: 'المرور على كل العناصر', example: 'for (int i = 0; i < orders.size(); i = i + 1) { /* ... */ }', description: 'كتبت حلقة تعمل مع أي عدد.' },
+  'vector-pop': { title: 'حذف آخر عنصر بأمان', example: 'if (bookings.size() > 0) { bookings.pop_back(); }', description: 'حذفت بعد التأكد من وجود عنصر.' },
+  'vectors-project': { title: 'إدارة قائمة كاملة', example: 'quantities.push_back(quantity);', description: 'أضفت وصححت وحذفت وأعددت تقريراً.' },
   'print-text': { title: 'طباعة النصوص', example: 'cout << "مرحبا";', description: 'تطلب من الكمبيوتر أن يكتب رسالة على الشاشة.' },
   'new-line': { title: 'الانتقال لسطر جديد', example: 'cout << endl;', description: 'تجعل الكلام التالي يبدأ في سطر مستقل.' },
   'fix-semicolon': { title: 'إصلاح أول خطأ', example: 'cout << "تم!";', description: 'قرأت رسالة المترجم وأعدت الفاصلة المنقوطة.' },
@@ -238,6 +246,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  vectors: { title: 'أمين المستودع', body: 'أدرت قائمة شحنات تنمو وتتقلص' },
   loops: { title: 'مشغّل الدوّارات', body: 'صنعت لوحة أرقام تعمل لأي رقم' },
   functions: { title: 'مخترع الأوامر', body: 'بنيت بطاقة مستطيل من دالتين' },
   arrays: { title: 'قائد القطار', body: 'صنعت بطاقة درجات بمصفوفة واحدة' },
