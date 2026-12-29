@@ -157,7 +157,9 @@ export function spokenTeacherMessage(text: string): string {
   return spokenTeacherText(teacherMessagePlainText(text));
 }
 
-function renderInline(text: string, deferPartial: boolean): ReactNode {
+function renderInline(source: string, deferPartial: boolean): ReactNode {
+  // تغميق عدد وحده يقطع العملية الحسابية التي هو جزء منها.
+  const text = source.replace(/\*\*(\d+(?:\.\d+)?)\*\*/g, '$1');
   const segments = inlineSegments(text);
   const endsWithDelimiter = /(?:\*\*|`)\s*$/.test(text);
   return segments.map((segment, index) => {

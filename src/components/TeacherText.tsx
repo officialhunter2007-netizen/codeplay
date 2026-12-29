@@ -168,6 +168,28 @@ function trailingPartialStart(text: string): number | null {
   return null;
 }
 
+// عملية حسابية كاملة (مثل `35 * 2` = 70) تُعزل قطعةً واحدة من اليسار إلى اليمين،
+// وإلا رتّب اتجاهُ العربية أجزاءها بالعكس.
+const operandSource = String.raw`(?:\([ \t]*)*(?:\x60[^\x60\n\u0600-\u06FF]+\x60|\d+(?:\.\d+)?|[A-Za-z_]\w*)(?:[ \t]*\))*`;
+const expressionSource = `${operandSource}(?:[ \\t]*(?:==|!=|<=|>=|&&|\\|\\||[+*/%=×÷−-])[ \\t]*${operandSource})+`;
+
+/** أقواس تحيط بكلام عربي هي من الجملة، فتبقى نصاً ليعرضها المتصفح باتجاهها الصحيح. */
+function proseBrackets(text: string): Set<number> {
+  const open: number[] = [];
+  const prose = new Set<number>();
+  let inCode = false;
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === '`') inCode = !inCode;
+    if (inCode) continue;
+    if (text[index] === '(') open.push(index);
+    else if (text[index] === ')') {
+      const from = open.pop();
+      if (from !== undefined && /[\u0621-\u064A]/.test(text.slice(from, index))) prose.add(from).add(index);
+    }
+  }
+  return prose;
+}
+
 function parseTeacherText(text: string, deferPartial: boolean): TeacherTextPart[] {
   const parts: TeacherTextPart[] = [];
   let source = text;
@@ -200,10 +222,12 @@ function parseTeacherText(text: string, deferPartial: boolean): TeacherTextPart[
     parts.push({ kind, text: value, start, end, pending });
   };
 
+  const prose = proseBrackets(source);
   const pushPlain = (value: string, start: number) => {
     let plainCursor = 0;
     for (const match of value.matchAll(new RegExp(codeTokenSource, 'g'))) {
       const index = match.index;
+      if (prose.has(start + index)) continue;
       if (index > plainCursor) pushPart('text', value.slice(plainCursor, index), start + plainCursor);
       pushPart('code', match[0], start + index);
       plainCursor = index + match[0].length;
@@ -212,15 +236,15 @@ function parseTeacherText(text: string, deferPartial: boolean): TeacherTextPart[
   };
 
   let cursor = 0;
-  for (const match of source.matchAll(/`([^`]*)`|`([^`]*)$/g)) {
+  // التعبير الحسابي أولاً، ثم ما بين علامتي الكود، وما سواهما نص.
+  for (const match of source.matchAll(new RegExp(`(?<expression>${expressionSource})|\`(?<closed>[^\`]*)\`|\`(?<open>[^\`]*)$`, 'g'))) {
     const index = match.index;
     if (index > cursor) pushPlain(source.slice(cursor, index), cursor);
-    const content = match[1] ?? match[2] ?? '';
-    const closed = match[1] !== undefined;
-    if (content) {
-      pushPart('code', content, index + 1, closed ? false : deferPartial, index + match[0].length);
-    }
-    cursor = index + match[0].length;
+    const { expression, closed, open } = match.groups ?? {};
+    const end = index + match[0].length;
+    if (expression !== undefined) pushPart('code', expression.replace(/`/g, ''), index, false, end);
+    else if (closed ?? open) pushPart('code', (closed ?? open)!, index + 1, closed !== undefined ? false : deferPartial, end);
+    cursor = end;
   }
   if (cursor < source.length) pushPlain(source.slice(cursor), cursor);
   if (trailingPartial) pushPart('code', trailingPartial.text, trailingPartial.start, true);

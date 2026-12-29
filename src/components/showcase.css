@@ -1,7 +1,7 @@
 /* اللوحة الذهبية: الطرفية نفسها بإطار وخط ذهبيين، ولها المساحة الأكبر أثناء التجربة. */
 .output-stack:has(.showcase) { display: flex; flex-direction: column; gap: 10px; }
 .output-stack:has(.showcase) > .output-panel { flex: 0 1 120px; min-height: 0; overflow: auto; }
-.output-stack > .showcase { flex: 1 1 auto; min-height: 340px; display: flex; flex-direction: column; border: 2px solid var(--highlight); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); }
-.showcase > .output-panel { flex: 1; min-height: 0; overflow: auto; background: var(--output-bg); }
-.showcase .output-panel :is(.output-title, pre, code, span, input) { color: var(--output-text); }
-.showcase pre { text-shadow: none; }
+.output-stack > .showcase { flex: 1 1 auto; min-height: 340px; display: flex; flex-direction: column; border: 2px solid #ffd45a; border-radius: 14px; overflow: hidden; box-shadow: 0 0 20px rgb(255 200 50 / 55%); }
+.showcase > .output-panel { flex: 1; min-height: 0; overflow: auto; background: #171204; }
+.showcase .output-panel :is(.output-title, pre, code, span, input) { color: #ffe08a; }
+.showcase pre { text-shadow: 0 0 8px rgb(255 205 70 / 60%); }
