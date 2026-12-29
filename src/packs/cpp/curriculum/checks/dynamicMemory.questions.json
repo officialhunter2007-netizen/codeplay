@@ -1,0 +1,170 @@
+[
+ {
+  "id": "mem-fixed-why",
+  "concept": "fixed-array",
+  "type": "multiple",
+  "prompt": "لماذا لا يحل تغيير قيمة count من 5 إلى 8 مشكلة المصفوفة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لأن الحلقة لا تستطيع تكرار نفسها أكثر من خمس مرات.",
+    "correct": false,
+    "misconception_id": "mem-fixed-why-0",
+    "explanation": "الحلقة تكرر ما يطلبه شرطها؛ المشكلة في عدد أماكن المصفوفة."
+   },
+   {
+    "id": "o1",
+    "label": "لأن عدد عناصر المصفوفة حُدد عند تعريفها، ولم يتغير بتغيير count.",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "لأن المتغير count لا يقبل الرقم 8.",
+    "correct": false,
+    "misconception_id": "mem-fixed-why-2",
+    "explanation": "المتغير int يقبل 8 دون مشكلة؛ راجع الرقم بين القوسين المربعين."
+   }
+  ]
+ },
+ {
+  "id": "mem-final-reserve",
+  "concept": "dynamic-arrays",
+  "type": "multiple",
+  "prompt": "لدى البرنامج عدد أدخله المستخدم في المتغير count. أي سطر يحجز مساحة لهذا العدد من أعداد int؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o0",
+    "label": "int* p = new int[count];",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "int p = new int[count];",
+    "correct": false,
+    "misconception_id": "mem-final-reserve-1",
+    "explanation": "new يعيد عنوان المساحة، فيحتاج إلى مؤشر int* لا إلى int."
+   },
+   {
+    "id": "o2",
+    "label": "int* p = int[count];",
+    "correct": false,
+    "misconception_id": "mem-final-reserve-2",
+    "explanation": "الحجز أثناء التشغيل يحتاج إلى الكلمة new."
+   }
+  ]
+ },
+ {
+  "id": "mem-final-index",
+  "concept": "dynamic-index",
+  "type": "multiple",
+  "prompt": "حجزت مساحة لخمسة عناصر. ما آخر فهرس صالح؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o0",
+    "label": "5",
+    "correct": false,
+    "misconception_id": "mem-final-index-0",
+    "explanation": "الفهرسة تبدأ من 0، فالفهرس 5 خارج العناصر الخمسة."
+   },
+   {
+    "id": "o1",
+    "label": "4",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "6",
+    "correct": false,
+    "misconception_id": "mem-final-index-2",
+    "explanation": "الفهرس 6 خارج المساحة المحجوزة."
+   }
+  ]
+ },
+ {
+  "id": "mem-final-lost",
+  "concept": "memory-leak",
+  "type": "multiple",
+  "prompt": "ما الخطأ في هذا الكود؟",
+  "code": "int* p = new int[10];\np = values;",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لا يوجد خطأ",
+    "correct": false,
+    "misconception_id": "mem-final-lost-0",
+    "explanation": "بعد تغيير p لم يعد لدينا عنوان المساحة المحجوزة."
+   },
+   {
+    "id": "o1",
+    "label": "فقدنا عنوان المساحة المحجوزة إذا لم نحررها قبل تغيير المؤشر",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "المؤشر لا يمكن أن يشير إلى values",
+    "correct": false,
+    "misconception_id": "mem-final-lost-2",
+    "explanation": "يمكن للمؤشر أن يشير إلى مكان آخر؛ المشكلة في المساحة القديمة."
+   }
+  ]
+ },
+ {
+  "id": "mem-final-free",
+  "concept": "delete-array",
+  "type": "multiple",
+  "prompt": "إذا حجزنا باستخدام new[]، كيف نحرر المساحة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o0",
+    "label": "delete p;",
+    "correct": false,
+    "misconception_id": "mem-final-free-0",
+    "explanation": "delete مقابلها new لعنصر واحد؛ مع new[] نستخدم delete[]."
+   },
+   {
+    "id": "o1",
+    "label": "delete[] p;",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "p = 0;",
+    "correct": false,
+    "misconception_id": "mem-final-free-2",
+    "explanation": "هذا يغير قيمة المؤشر فقط ولا يحرر المساحة."
+   }
+  ]
+ },
+ {
+  "id": "mem-final-after",
+  "concept": "use-after-free",
+  "type": "multiple",
+  "prompt": "ماذا يحدث إذا استخدمنا عنصرًا بعد delete[]؟",
+  "code": "",
+  "options": [
+   {
+    "id": "o0",
+    "label": "تعود المساحة تلقائيًا",
+    "correct": false,
+    "misconception_id": "mem-final-after-0",
+    "explanation": "المساحة المحررة لا تعود من تلقاء نفسها."
+   },
+   {
+    "id": "o1",
+    "label": "قد يحدث سلوك غير معرّف",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "تتحول القيمة إلى صفر",
+    "correct": false,
+    "misconception_id": "mem-final-after-2",
+    "explanation": "لا يوجد ضمان لأي قيمة بعد التحرير."
+   }
+  ]
+ }
+]

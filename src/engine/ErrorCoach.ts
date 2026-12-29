@@ -896,7 +896,9 @@ export function inspectCode(code: string): StaticFinding[] {
     if (unterminated) add('unterminated_string', lineNumber, unterminated.openColumn, 'علامتا التنصيص حول النص في هذا السطر غير مكتملتين.');
     const trimmed = withoutComment.trim();
     const cleanTrimmed = trimmed.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u200B\uFEFF\u00A0]/g, '').trim();
-    if (!unterminated && /\b[Cc]out\b/.test(cleanTrimmed) && /;/.test(cleanTrimmed) === false && !/[{}]$/.test(cleanTrimmed) && !/\\$/.test(cleanTrimmed)) {
+    // أمر cout المكتوب على عدة أسطر: السطر التالي يبدأ بـ << فليس هنا فاصلة ناقصة.
+    const continues = /^\s*<</.test(lines.slice(index + 1).find((item) => item.trim()) ?? '');
+    if (!unterminated && !continues && /\b[Cc]out\b/.test(cleanTrimmed) && /;/.test(cleanTrimmed) === false && !/[{}]$/.test(cleanTrimmed) && !/\\$/.test(cleanTrimmed)) {
       add('missing_semicolon', lineNumber, statementEndColumn(line), 'أمر cout لا ينتهي بفاصلة منقوطة.');
     }
     if (!unterminated && /\b[Cc]out\b/.test(cleanTrimmed) && /;/.test(cleanTrimmed) && !/;\s*$/.test(cleanTrimmed) && !/[{}]$/.test(cleanTrimmed) && !/\\$/.test(cleanTrimmed)) {
@@ -929,7 +931,7 @@ export function inspectCode(code: string): StaticFinding[] {
       && !/;/.test(cleanTrimmed)) {
       add('missing_semicolon', lineNumber, statementEndColumn(line), 'يبدو أن نهاية الأمر تحتاج ;.');
     }
-    if (!unterminated && cleanTrimmed && !/[;{}]$/.test(cleanTrimmed)
+    if (!unterminated && !continues && cleanTrimmed && !/[;{}]$/.test(cleanTrimmed)
       && !/^\s*(?:#|\/\/)/.test(cleanTrimmed)
       && !/^\s*(?:if|for|while|switch|else|do|return|case|default|using|namespace|class|struct|enum|typedef|template)\b/.test(cleanTrimmed)
       && (/^[A-Za-z_]\w*(?:\[[^\]]*\])?\s*(?:=|\+=|-=|\*=|%=|\+\+|--)\s*[^;{}]*$/.test(cleanTrimmed)

@@ -46,6 +46,7 @@ import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../
 import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
+import { diagnoseMemoryMistake } from '../teacher/MemoryFeedback';
 import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
 import { diagnoseTextMistake } from '../teacher/TextFeedback';
 import { diagnoseRecordMistake } from '../teacher/RecordFeedback';
@@ -1797,6 +1798,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
+    }
+    if (worldId === 'cpp' && activeChallenge.id === 'dynamic-memory' && wait?.event === 'run' && !checkPassed) {
+      const memoryMessage = diagnoseMemoryMistake(snapshot.sceneId, executedCode);
+      if (memoryMessage) void setMessage(memoryMessage, 'thinking', 'diagnostic');
     }
     // درس النسخة والمرجع: كل محاولة لا تحقق المطلوب تكشف التلميحة التالية.
     if (isScripted && activeChallenge.id !== 'input' && wait?.event === 'run' && !checkPassed && wait.hints?.length) {
