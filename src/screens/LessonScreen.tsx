@@ -3757,8 +3757,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             onClear={() => { if (!lessonActionsLockedNow()) { setResult(null); resultRef.current = null; setOutputHighlighted(false); } }}
             onUnblur={() => { if (!lessonActionsLockedNow()) setOutputBlurred(false); }}
           />
-          {referenceOutput?.fields && <ShowcasePanel key={referenceOutput.label} request={referenceOutput} />}
-          {referenceOutput && !referenceOutput.fields && <ReferenceOutputPanel key={`${currentSceneRef.current.id}:${referenceOutput.label}`} request={referenceOutput} language={worldId} />}
+          {referenceOutput?.terminal && <ShowcasePanel key={referenceOutput.label} request={referenceOutput} />}
+          {referenceOutput && !referenceOutput.terminal && <ReferenceOutputPanel key={`${currentSceneRef.current.id}:${referenceOutput.label}`} request={referenceOutput} language={worldId} />}
         </div>
         <TeacherLayer
           verbatim={isScripted}

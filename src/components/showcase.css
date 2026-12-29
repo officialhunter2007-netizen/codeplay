@@ -1,9 +1,7 @@
-.showcase { padding: 14px 16px; border: 2px solid var(--highlight); border-radius: var(--radius-md); background: var(--output-bg); color: var(--output-text); box-shadow: var(--shadow-md); overflow: auto; }
-.showcase h3 { margin: 0 0 10px; font-size: 1rem; }
-.showcase-fields { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-.showcase label { display: grid; gap: 4px; flex: 1 1 80px; font-size: 0.85rem; }
-.showcase input { width: 100%; box-sizing: border-box; padding: 8px; font-size: 16px; text-align: center; color: var(--output-text); background: var(--output-surface); border: 1px solid var(--highlight); border-radius: var(--radius-sm); }
-.showcase button { width: 100%; padding: 10px; font: inherit; font-weight: 700; color: var(--output-bg); background: var(--highlight); border: 0; border-radius: var(--radius-sm); cursor: pointer; }
-.showcase button:disabled { opacity: 0.6; }
-.showcase pre { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--output-text); }
-.showcase pre:empty { display: none; }
+/* اللوحة الذهبية: الطرفية نفسها بإطار وخط ذهبيين، ولها المساحة الأكبر أثناء التجربة. */
+.output-stack:has(.showcase) { display: flex; flex-direction: column; gap: 10px; }
+.output-stack:has(.showcase) > .output-panel { flex: 0 1 120px; min-height: 0; overflow: auto; }
+.output-stack > .showcase { flex: 1 1 auto; min-height: 340px; display: flex; flex-direction: column; border: 2px solid #ffd45a; border-radius: 14px; overflow: hidden; box-shadow: 0 0 20px rgb(255 200 50 / 55%); }
+.showcase > .output-panel { flex: 1; min-height: 0; overflow: auto; background: #171204; }
+.showcase .output-panel :is(.output-title, pre, code, span, input) { color: #ffe08a; }
+.showcase pre { text-shadow: 0 0 8px rgb(255 205 70 / 60%); }

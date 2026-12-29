@@ -1,45 +1,70 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { executeCpp } from '../engine/execute';
-import type { ReferenceOutputRequest } from '../types/scene';
+import { InteractiveClient } from '../engine/interactiveClient';
+import type { ExecutionResult, ReferenceOutputRequest } from '../types/scene';
+import OutputPanel from './OutputPanel';
 import './showcase.css';
 
-/** برنامج جاهز يجربه الطالب قبل أن يتعلم بناءه؛ يُنفَّذ فعلياً على الخادم. */
-export default function ShowcasePanel({ request }: { request: ReferenceOutputRequest }) {
-  const fields = request.fields ?? [];
-  const [values, setValues] = useState(() => fields.map((field) => field.value));
-  const [output, setOutput] = useState('');
-  const [running, setRunning] = useState(false);
+const partial = (stdout: string): ExecutionResult => ({ ok: false, stdout, stderr: '', compileOutput: '', exitCode: null, timedOut: false, durationMs: 0 });
 
-  const run = async () => {
-    setRunning(true);
-    setOutput('');
-    try {
-      const result = await executeCpp(request.code, `${values.map((v) => v || '0').join('\n')}\n`, undefined, { language: 'cpp', timeoutMs: 10_000 });
-      setOutput(result.ok ? result.stdout : 'تعذّر تشغيل المثال الآن. اضغط الزر مرة أخرى.');
-    } catch {
-      setOutput('تعذّر الاتصال بالخادم. تأكد من الإنترنت ثم حاول مرة أخرى.');
-    } finally {
-      setRunning(false);
-    }
-  };
+/** برنامج جاهز يجربه الطالب في طرفية ذهبية، بالشكل نفسه للوحة النتيجة فوقها. */
+export default function ShowcasePanel({ request }: { request: ReferenceOutputRequest }) {
+  const clientRef = useRef<InteractiveClient>();
+  clientRef.current ??= new InteractiveClient();
+  const [result, setResult] = useState<ExecutionResult | null>(null);
+  const [running, setRunning] = useState(true);
+  const [awaitingInput, setAwaitingInput] = useState(false);
+  const [input, setInput] = useState('');
+  const runRef = useRef(0);
+
+  const run = useCallback(async () => {
+    const id = ++runRef.current;
+    setResult(null); setInput(''); setAwaitingInput(false); setRunning(true);
+    const outcome = await clientRef.current!.execute({
+      code: request.code, language: 'cpp', timeoutMs: 60_000,
+      onEvent: (event) => {
+        if (id !== runRef.current) return;
+        if (event.type === 'stdout') setResult(partial(event.stdout));
+        else if (event.type === 'awaiting_input') setAwaitingInput(true);
+      },
+    });
+    if (id !== runRef.current || outcome.status === 'cancelled') return;
+    // إن لم يتوفر التشغيل التفاعلي نعرض مثالاً منفذاً بأعداد جاهزة.
+    const final = outcome.status === 'exit' ? outcome.result : await executeCpp(request.code, request.stdin ?? '', undefined, { language: 'cpp' });
+    if (id !== runRef.current) return;
+    setResult(final); setAwaitingInput(false); setRunning(false);
+  }, [request.code, request.stdin]);
+
+  useEffect(() => {
+    void run();
+    return () => { runRef.current += 1; clientRef.current?.cancel(); };
+  }, [run]);
 
   return (
-    <section className="showcase" aria-label={request.label}>
-      <h3>{request.label}</h3>
-      <div className="showcase-fields">
-        {fields.map((field, index) => (
-          <label key={field.label}>
-            {field.label}
-            <input inputMode="numeric" value={values[index]} onChange={(event) => {
-              const digits = event.target.value.replace(/\D/g, '').slice(0, 4);
-              setValues((old) => old.map((v, i) => (i === index ? digits : v)));
-              setOutput('');
-            }} />
-          </label>
-        ))}
-      </div>
-      <button type="button" onClick={() => void run()} disabled={running}>{running ? 'يحسب…' : 'احسب الفاتورة'}</button>
-      <pre dir="ltr" aria-live="polite">{output}</pre>
-    </section>
+    <div className="showcase">
+      <OutputPanel
+        reference
+        title={request.label}
+        result={result}
+        running={running}
+        code={request.code}
+        language="cpp"
+        stdin={input}
+        interactive={{
+          awaitingInput,
+          onSubmit: async () => {
+            const accepted = await clientRef.current!.sendInput(input.trim());
+            if (accepted) { setInput(''); setAwaitingInput(false); }
+            return accepted;
+          },
+        }}
+        blurred={false}
+        highlighted={false}
+        onStdin={setInput}
+        onRun={() => void run()}
+        onClear={() => setResult(null)}
+        onUnblur={() => {}}
+      />
+    </div>
   );
 }

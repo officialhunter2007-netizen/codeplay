@@ -50,32 +50,38 @@ const discountPart = `cout << "Enter discount:" << endl;\ncin >> discount;\n\nin
 const shareBody = (type: string) => `int bill = 110;\nint people = 4;\n\n${type} share = bill / people;\nint left = 110 % 4;\n\ncout << share << endl;\ncout << left << endl;`;
 const readDiscount = has('\\bcin\\s*>>\\s*discount\\b');
 const invoiceHead = 'How many coffees?\nHow many cakes?\n';
-const introCode = '// هدفنا في هذا الدرس: برنامج يحسب فاتورة مقهى';
+const introCode = '';
 
 const showcaseCode = program(`int coffee;
 int cake;
 int discount;
-cin >> coffee >> cake >> discount;
+
+cout << "===== Code Cafe =====" << endl;
+cout << "Coffee price: 20" << endl;
+cout << "Cake price: 35" << endl;
+
+cout << "How many coffees?" << endl;
+cin >> coffee;
+cout << "How many cakes?" << endl;
+cin >> cake;
+cout << "Enter discount:" << endl;
+cin >> discount;
 
 int subtotal = coffee * 20 + cake * 35;
 
-cout << "===== Code Cafe =====" << endl;
-cout << "Coffee: " << coffee << " x 20 = " << coffee * 20 << endl;
-cout << "Cake:   " << cake << " x 35 = " << cake * 35 << endl;
 cout << "---------------------" << endl;
 cout << "Subtotal: " << subtotal << endl;
-cout << "Discount: " << discount << endl;
 cout << "Final total: " << subtotal - discount << endl;`);
 
 const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]> = [
   ['welcome', 'جرّب البرنامج الذي ستبنيه', 'تجربة برنامج فاتورة حقيقي.', [
-    ...show(introCode, false),
-    { reference_output: { label: 'كاشير Code Cafe', code: showcaseCode, fields: [{ label: 'عدد القهوة', value: '2' }, { label: 'عدد الكيك', value: '1' }, { label: 'الخصم', value: '5' }] } },
-    say("أهلاً بك. أنت الآن **كاشير** في مقهى، وفي اللوحة الذهبية برنامج حقيقي يحسب الفاتورة.\n\nالقهوة بـ 20، والكيكة بـ 35.\n\n1. اضغط **احسب الفاتورة**.\n2. غيّر عدد القهوة أو الكيك أو الخصم.\n3. اضغط الزر مرة أخرى ولاحظ ما تغير.", 'welcome'),
+    ...show('', false),
+    { reference_output: { label: 'برنامج مقهى Code Cafe', code: showcaseCode, stdin: '2\n1\n5\n', terminal: true } },
+    say("أنت الآن **بائع في مقهى**:\n- القهوة الواحدة سعرها **20**.\n- الكيكة الواحدة سعرها **35**.\n\nالزبون طلب **قهوتين وكيكة واحدة**، وله **خصم 5** (أي ننقص 5 من المبلغ).\n\nفي **اللوحة الذهبية** برنامج جاهز. لا تلمس الكود، واكتب فيها:\n1. `2` ثم Enter (عدد القهوة).\n2. `1` ثم Enter (عدد الكيك).\n3. `5` ثم Enter (الخصم).", 'welcome'),
     next,
-    say("**سؤال لك:** لو طلب الزبون 3 قهوات وكيكتين بخصم 10، كم سيدفع؟\n\nاحسبها في ذهنك **أولاً**، ثم اكتب الأعداد في اللوحة الذهبية وقارن. عندما تنتهي اضغط التالي.", 'thinking'),
+    say("البرنامج حسب هكذا:\n- القهوة: 2 × 20 = 40\n- الكيكة: 1 × 35 = 35\n- المجموع `Subtotal`: 40 + 35 = **75**\n- بعد الخصم `Final total`: 75 − 5 = **70**\n\n**دورك:** زبون طلب **3 قهوات** (الواحدة 20) و**كيكتين** (الواحدة 35)، وخصمه **10**. كم يدفع؟\n\nاحسب أولاً، ثم اضغط زر **إعادة التشغيل** أعلى اللوحة الذهبية، واكتب `3` ثم `2` ثم `10` وقارن.", 'thinking'),
     next,
-    say("**في نهاية هذا الدرس ستكون قادراً على كتابة البرنامج الذي يقوم بهذه الحسابات بنفسك.**\n\nيحتاج البرنامج إلى أربعة أشياء:\n- **يضرب**: عدد القطع في سعر القطعة.\n- **يجمع**: ثمن القهوة وثمن الكيك.\n- **يطرح**: الخصم.\n- **يستقبل** الأعداد من الزبون، وهذا تعرفه من درس الإدخال.\n\nنتعلم الحساب خطوة خطوة، ثم تبني الفاتورة.", 'happy'),
+    say("الجواب **120**: (3 × 20) + (2 × 35) − 10.\n\n**في نهاية هذا الدرس ستكتب بنفسك برنامجاً يقوم بهذه الحسابات.** نتعلم الجمع والضرب والأقواس والطرح والقسمة، ثم نبني الفاتورة.", 'happy'),
     next,
   ]],
   ['m-add', 'الخطوة 1 من 9: الجمع', 'جمع سعرين باستخدام +.', [
@@ -129,7 +135,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
   ]],
   ['m-cafe', 'الخطوة 6 من 9: مشروع الفاتورة، استقبال الطلب', 'استقبال عدد القهوة وعدد الكيك.', [
     ...show(countsBody('// استقبل عدد القهوة', '// استقبل عدد الكيك')),
-    say("**لماذا؟** لا نعرف مسبقاً ماذا سيطلب الزبون، فنسأله، كما تعلمت في درس الإدخال.\n\n**افعل:**\n- امسح `// استقبل عدد القهوة` واكتب مكانه `cin >> coffeeCount;`\n- امسح `// استقبل عدد الكيك` واكتب مكانه `cin >> cakeCount;`\n\nاضغط **تشغيل**، ثم اكتب `2` واضغط Enter، ثم `1` واضغط Enter.\n**سيظهر:** `Coffee: 2` و`Cake: 1`."),
+    say("**لماذا؟** لا نعرف مسبقاً ماذا سيطلب الزبون، فنسأله، كما تعلمت في درس الإدخال.\n\n**افعل:**\n- اضغط المربع **استقبل عدد القهوة** واكتب `cin >> coffeeCount;`\n- اضغط المربع **استقبل عدد الكيك** واكتب `cin >> cakeCount;`\n\n(يختفي المربع وحده عندما تبدأ الكتابة.)\n\nاضغط **تشغيل**، ثم اكتب `2` واضغط Enter، ثم `1` واضغط Enter.\n**سيظهر:** `Coffee: 2` و`Cake: 1`."),
     task(all(ran, has('\\bcin\\s*>>\\s*coffeeCount\\b[\\s\\S]*\\bcakeCount\\b'), has('\\bcin\\s*>>[^;]*\\bcakeCount\\b'), prints(`${invoiceHead}Coffee: 2\nCake: 1\n`), withInputs(countsBody('cin >> coffeeCount;', 'cin >> cakeCount;'), '1\n2\n')), ['القهوة أولاً ثم الكيك.', 'لكل متغير أمر `cin` خاص به.', 'اكتب `cin >> coffeeCount;` ثم لاحقاً `cin >> cakeCount;`.']),
     say("برنامجك يعرف الآن طلب الزبون. بقي أن يحسب ثمنه.", 'proud'),
     ...ask('m-first-value'),
@@ -137,14 +143,14 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
   ]],
   ['m-subtotal', 'الخطوة 7 من 9: مشروع الفاتورة، المجموع', 'حساب ثمن الطلب.', [
     ...show(subtotalBody('// أكمل الحساب هنا')),
-    say("**لماذا؟** نحسب ثمن كل صنف بالضرب (الخطوة 2)، ثم نجمع الثمنين (الخطوة 1).\n\nالقهوة بـ 20 والكيكة بـ 35.\n\n**افعل:** امسح `// أكمل الحساب هنا` واكتب مكانه:\n\n1. `int coffeeTotal =` عدد القهوة ضرب 20.\n2. `int cakeTotal =` عدد الكيك ضرب 35.\n3. `int subtotal =` ثمن القهوة زائد ثمن الكيك.\n\nأنهِ كل سطر بـ `;`. اضغط **تشغيل**، ثم اكتب `2` وEnter، ثم `1` وEnter. لن تظهر أسئلة هنا.\n**سيظهر:** `Subtotal: 75`."),
+    say("**لماذا؟** نحسب ثمن كل صنف بالضرب (الخطوة 2)، ثم نجمع الثمنين (الخطوة 1).\n\nالقهوة بـ 20 والكيكة بـ 35.\n\n**افعل:** اضغط المربع **اكتب سطرك هنا** واكتب فيه:\n\n1. `int coffeeTotal =` عدد القهوة ضرب 20.\n2. `int cakeTotal =` عدد الكيك ضرب 35.\n3. `int subtotal =` ثمن القهوة زائد ثمن الكيك.\n\nأنهِ كل سطر بـ `;`. اضغط **تشغيل**، ثم اكتب `2` وEnter، ثم `1` وEnter. لن تظهر أسئلة هنا.\n**سيظهر:** `Subtotal: 75`."),
     task(all(ran, has(`\\bcoffeeTotal\\s*=\\s*${pair('coffeeCount', '\\*', '20')}`), has(`\\bcakeTotal\\s*=\\s*${pair('cakeCount', '\\*', '35')}`), has(`\\bsubtotal\\s*=\\s*${pair('coffeeTotal', '\\+', 'cakeTotal')}`), prints('Subtotal: 75\n'), withInputs(subtotalBody(subtotalCalc), '1\n2\n')), ['احسب ثمن كل صنف وحده أولاً.', 'ثمن الصنف = `coffeeCount` أو `cakeCount` ضرب سعره.', 'اكتب `int coffeeTotal = coffeeCount * 20;` ثم `int cakeTotal = cakeCount * 35;` ثم `int subtotal = coffeeTotal + cakeTotal;`.']),
     say("`75` = قهوتان (40) + كيكة (35). بقي الخصم.", 'proud'),
     next,
   ]],
   ['m-discount', 'الخطوة 8 من 9: مشروع الفاتورة، الخصم', 'طرح الخصم من المجموع.', [
     ...show(invoiceBody('// اكتب جزء الخصم هنا')),
-    say("**لماذا؟** الزبون يدفع المجموع ناقص الخصم، وهو الطرح من الخطوة 4.\n\n**افعل:** امسح `// اكتب جزء الخصم هنا` واكتب مكانه أربعة أسطر:\n\n1. `cout << \"Enter discount:\" << endl;`\n2. `cin >> discount;`\n3. **هذا السطر لك:** أنشئ `int` اسمه `finalTotal` يحسب ما يدفعه الزبون من `subtotal` و`discount`.\n4. `cout << \"Final total: \" << finalTotal << endl;`\n\nاضغط **تشغيل**، ثم أدخل `2` ثم `1` ثم `5`، وEnter بعد كل عدد.\n**سيظهر في النهاية:** `Final total: 70`."),
+    say("**لماذا؟** الزبون يدفع المجموع ناقص الخصم، وهو الطرح من الخطوة 4.\n\n**افعل:** اضغط المربع **اكتب سطرك هنا** واكتب أربعة أسطر:\n\n1. `cout << \"Enter discount:\" << endl;`\n2. `cin >> discount;`\n3. **هذا السطر لك:** أنشئ `int` اسمه `finalTotal` يحسب ما يدفعه الزبون من `subtotal` و`discount`.\n4. `cout << \"Final total: \" << finalTotal << endl;`\n\nاضغط **تشغيل**، ثم أدخل `2` (قهوة بـ 20) ثم `1` (كيكة بـ 35) ثم `5` (الخصم)، وEnter بعد كل عدد.\n**سيظهر في النهاية:** `Final total: 70`."),
     task(all(ran, readDiscount, has('\\bfinalTotal\\s*=\\s*subtotal\\s*-\\s*discount\\b'), prints(`${invoiceHead}Subtotal: 75\nEnter discount:\nFinal total: 70\n`), withInputs(invoiceBody(discountPart), '1\n2\n10\n')), ['اكتب الأسطر الأربعة بالترتيب.', 'انتبه للفاصلة المنقوطة وعلامات التنصيص.', 'السطر الثالث هو `int finalTotal = subtotal - discount;`.']),
     say("**اكتملت فاتورتك!** 75 ناقص 5 يساوي 70.", 'proud'),
     ...ask('m-final-80'),
@@ -152,7 +158,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
   ]],
   ['m-verify', 'الخطوة 9 من 9: مشروع الفاتورة، الاختبار', 'التأكد من صحة الفاتورة بأعداد جديدة.', [
     ...show(invoiceBody(discountPart), false),
-    say("**لماذا؟** نجاح التشغيل مرة لا يكفي، فقد يعمل البرنامج ويعطي رقماً خاطئاً.\n\nسنجرب طلباً جديداً دون تغيير الكود: قهوة `1`، كيك `2`، خصم `10`. أجب عن السؤالين أولاً."),
+    say("**لماذا؟** نجاح التشغيل مرة لا يكفي، فقد يعمل البرنامج ويعطي رقماً خاطئاً.\n\nسنجرب طلباً جديداً دون تغيير الكود: قهوة `1` (الواحدة 20)، كيك `2` (الواحدة 35)، خصم `10`. أجب عن السؤالين أولاً."),
     ...ask('m-predict-sub', 'm-predict-final'),
     say("**افعل:** اضغط **تشغيل**، ثم أدخل `1` ثم `2` ثم `10`.\n**سيظهر:** `Subtotal: 90` ثم `Final total: 80`."),
     task(all(ran, prints(`${invoiceHead}Subtotal: 90\nEnter discount:\nFinal total: 80\n`), withInputs(invoiceBody(discountPart), '1\n2\n10\n', '3\n0\n5\n')), ['لا تغيّر الكود.', 'أدخل الأعداد بالترتيب الذي يسأل عنه البرنامج.', 'أدخل `1` ثم `2` ثم `10`.']),
