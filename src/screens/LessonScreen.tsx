@@ -49,6 +49,7 @@ import { diagnoseInputMistake } from '../teacher/InputFeedback';
 import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
 import { diagnoseTextMistake } from '../teacher/TextFeedback';
 import { diagnoseRecordMistake } from '../teacher/RecordFeedback';
+import { diagnoseSavingMistake } from '../teacher/SavingFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
@@ -206,7 +207,8 @@ function pythonCompilerErrors(result: ExecutionResult, code: string): Structured
 type BehavioralTest = BehavioralCheck['tests'][number];
 
 function supportForTest(test: BehavioralTest): ExecutionTestSupport | undefined {
-  return testSupportFor(test as ExecutionTestSupport);
+  // لا تُرسل الملفات المتوقعة إلى المنفّذ: اختلاف محتوى ملف ليس «خطأ تشغيل».
+  return testSupportFor({ ...(test as ExecutionTestSupport), expectedFiles: undefined });
 }
 
 function optionsForTest(
@@ -232,7 +234,8 @@ function filesMatchExpected(
 ): boolean {
   if (!expected) return true;
   if (!actual) return false;
-  return Object.entries(expected).every(([path, content]) => actual[path] === content);
+  const trim = (text: string) => text.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
+  return Object.entries(expected).every(([path, content]) => actual[path] !== undefined && trim(actual[path]!) === trim(content));
 }
 
 function primarySupport(wait: WaitSpec | null, stdin: string): ExecutionTestSupport | undefined {
@@ -965,7 +968,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     return fillStudentInputs(text, studentInputsRef.current)
       .replaceAll('{{outputName}}', sourceName)
       .replaceAll('{{outputPreview}}', sourcePreview)
-      .replaceAll('{{printText}}', sourceName);
+      .replaceAll('{{printText}}', sourceName)
+      // محتوى ملف كما تركه آخر تشغيل في صندوق التنفيذ.
+      .replace(/\{\{file:([\w.-]+)\}\}/g, (_match, name: string) => (
+        resultRef.current?.files?.[name]?.replace(/`/g, '').trimEnd() || '(شغّل البرنامج لترى محتوى الملف)'));
   }
 
   function lastTeacherText(scene: Scene, stepIndex: number): { text: string; emotion?: Emotion } | null {
@@ -1785,7 +1791,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const diagnoseMistake = activeChallenge.id === 'input' ? diagnoseInputMistake
       : activeChallenge.id === 'vectors' ? diagnoseVectorMistake
       : activeChallenge.id === 'records' ? diagnoseRecordMistake
-      : activeChallenge.id === 'text' ? diagnoseTextMistake : null;
+      : activeChallenge.id === 'text' ? diagnoseTextMistake
+      : activeChallenge.id === 'saving' ? diagnoseSavingMistake : null;
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');

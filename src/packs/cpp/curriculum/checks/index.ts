@@ -6,6 +6,7 @@ import inputQuestions from './input.questions.json' with { type: 'json' };
 import inputBugs from './input.bugs.json' with { type: 'json' };
 import vectorsQuestions from './vectors.questions.json' with { type: 'json' };
 import recordsQuestions from './records.questions.json' with { type: 'json' };
+import savingQuestions from './saving.questions.json' with { type: 'json' };
 import textQuestions from './text.questions.json' with { type: 'json' };
 
 export const questionBanks: Record<string, unknown[]> = {
@@ -15,6 +16,7 @@ export const questionBanks: Record<string, unknown[]> = {
   vectors: vectorsQuestions,
   records: recordsQuestions,
   text: textQuestions,
+  saving: savingQuestions,
 };
 
 export const bugBanks: Record<string, unknown[]> = {

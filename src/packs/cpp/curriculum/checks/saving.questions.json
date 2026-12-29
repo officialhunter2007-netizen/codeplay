@@ -1,0 +1,478 @@
+[
+ {
+  "id": "fi-where-500",
+  "concept": "file-need",
+  "type": "multiple",
+  "prompt": "أين أصبح المجموع 500 بعد إغلاق البرنامج؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "محفوظ في `total` وينتظرنا",
+    "correct": false,
+    "misconception_id": "file-need",
+    "explanation": "`total` يُنشأ من جديد بقيمة 0 في كل تشغيل. انظر إلى أول سطر في `main`."
+   },
+   {
+    "id": "ok",
+    "label": "ضاع: كان في ذاكرة البرنامج فقط",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "محفوظ في ملف على الكمبيوتر",
+    "correct": false,
+    "misconception_id": "file-need",
+    "explanation": "ابحث في الكود: هل توجد تعليمة تنشئ ملفاً أو تكتب فيه؟"
+   }
+  ]
+ },
+ {
+  "id": "fi-fixed-500",
+  "concept": "file-need",
+  "type": "multiple",
+  "prompt": "لو غيّرنا السطر هكذا، هل تُحل المشكلة؟",
+  "code": "int total = 500;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، سيبقى 500 دائماً",
+    "correct": false,
+    "misconception_id": "file-need",
+    "explanation": "سيبقى 500 حتى لو بعنا غيره غداً. ليست هذه مبيعات حقيقية."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، لأنه لم يعد صفراً",
+    "correct": false,
+    "misconception_id": "file-need",
+    "explanation": "المشكلة ليست الصفر، بل أن ما يحدث أثناء التشغيل لا يبقى."
+   },
+   {
+    "id": "ok",
+    "label": "لا، هذا رقم كتبناه نحن ولم نحفظ مبيعات اليوم",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "fi-cout-or-file",
+  "concept": "file-write",
+  "type": "multiple",
+  "prompt": "أين تظهر القيمة مع كل سطر؟",
+  "code": "cout << total;\nreport << total;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "الأول على الشاشة، والثاني في الملف، لأن المستقبِل مختلف",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "كلاهما على الشاشة، فالعلامة `<<` واحدة",
+    "correct": false,
+    "misconception_id": "file-write",
+    "explanation": "`<<` ترسل إلى ما على يسارها. انظر: من على اليسار؟"
+   },
+   {
+    "id": "w1",
+    "label": "الأول في الملف، والثاني على الشاشة",
+    "correct": false,
+    "misconception_id": "file-write",
+    "explanation": "`cout` هو الشاشة، و`report` هو الملف الذي فتحناه."
+   }
+  ]
+ },
+ {
+  "id": "fi-know-before",
+  "concept": "file-write",
+  "type": "multiple",
+  "prompt": "هل نحتاج إلى معرفة المجموع مسبقاً حتى نحفظه؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، نكتب الرقم داخل التنصيص",
+    "correct": false,
+    "misconception_id": "file-write",
+    "explanation": "عندها نحفظ رقماً ثابتاً لا نتيجة اليوم."
+   },
+   {
+    "id": "ok",
+    "label": "لا، نكتب المتغير فيُحفظ ما حسبه البرنامج",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، وإلا بقي الملف فارغاً",
+    "correct": false,
+    "misconception_id": "file-write",
+    "explanation": "البرنامج يحسب أولاً، ثم يكتب ما في `total`."
+   }
+  ]
+ },
+ {
+  "id": "fi-from-to",
+  "concept": "file-read",
+  "type": "multiple",
+  "prompt": "عند `report >> total` يأخذ البرنامج البيانات من … ويضعها في …",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "من المتغير، ويضعها في الملف",
+    "correct": false,
+    "misconception_id": "file-read",
+    "explanation": "هذا اتجاه الكتابة `<<`. السهمان `>>` يتجهان نحو المتغير."
+   },
+   {
+    "id": "w1",
+    "label": "من الملف، ويضعها على الشاشة",
+    "correct": false,
+    "misconception_id": "file-read",
+    "explanation": "الشاشة تحتاج `cout`. هنا القيمة تدخل المتغير فقط."
+   },
+   {
+    "id": "ok",
+    "label": "من الملف، ويضعها في المتغير",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "fi-cout-report",
+  "concept": "file-read",
+  "type": "multiple",
+  "prompt": "هل يعرض السطر الثاني الرقم الذي قرأناه؟",
+  "code": "report >> total;\ncout << report;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، `report` وسيلة التعامل مع الملف، والرقم في `total`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، لأن `report` قرأ الرقم",
+    "correct": false,
+    "misconception_id": "file-read",
+    "explanation": "`report` لا يحمل الرقم. هو الطريق إلى الملف، والرقم صار في `total`."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، ويعرض محتوى الملف كله",
+    "correct": false,
+    "misconception_id": "file-read",
+    "explanation": "لا يُعرض الملف هكذا. نقرأ إلى متغير ثم نعرض المتغير."
+   }
+  ]
+ },
+ {
+  "id": "fi-only-three",
+  "concept": "file-values",
+  "type": "multiple",
+  "prompt": "لماذا ظهر المنتج الأول فقط؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن الملف صار سطراً واحداً",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "الأسطر لا تهم `>>`. عُدّ المتغيرات في سطر القراءة."
+   },
+   {
+    "id": "ok",
+    "label": "لأن الكود طلب ثلاث قيم فقط",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن بقية البيانات حُذفت",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "البيانات في الملف، لكن البرنامج لم يطلبها بعد."
+   }
+  ]
+ },
+ {
+  "id": "fi-loop-predict",
+  "concept": "file-values",
+  "type": "multiple",
+  "prompt": "كم منتجاً ستعرض هذه الحلقة من الملف ذي الأسطر الثلاثة؟",
+  "code": "while (file >> product >> quantity >> price)",
+  "options": [
+   {
+    "id": "w0",
+    "label": "واحداً، كالسابق",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "السابق قرأ مرة واحدة. `while` تعيد القراءة."
+   },
+   {
+    "id": "w1",
+    "label": "لا تتوقف أبداً",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "حين تنتهي البيانات تفشل القراءة فيصير الشرط خاطئاً."
+   },
+   {
+    "id": "ok",
+    "label": "ثلاثة، وتتوقف حين لا تجد ما تقرؤه",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "fi-swapped",
+  "concept": "file-values",
+  "type": "multiple",
+  "prompt": "قرأ البرنامج `Printer 80 2` دون خطأ. ماذا يعني ذلك؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "القراءة نجحت لكن المعنى خاطئ: الترتيب هو ما يحدد المتغير",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "البرنامج صحّح الترتيب وحده",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "انظر إلى `Quantity` في الناتج. لا شيء صُحِّح."
+   },
+   {
+    "id": "w1",
+    "label": "البيانات صحيحة ما دام لا يوجد خطأ",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "80 طابعة بسعر 2؟ نجاح القراءة لا يضمن صحة المعنى."
+   }
+  ]
+ },
+ {
+  "id": "fi-ten",
+  "concept": "file-values",
+  "type": "multiple",
+  "prompt": "لماذا توقفت القراءة عند `Mouse ten 8`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `Mouse` اسم قصير",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "الأسماء لا مشكلة فيها. افحص القيمة التي تذهب إلى `int`."
+   },
+   {
+    "id": "ok",
+    "label": "`ten` ليست عدداً، ففشلت قراءة `quantity` وتوقفت الحلقة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن `>>` تحوّل `ten` إلى 10 ثم تتوقف",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "`>>` لا تفهم الأعداد المكتوبة بالحروف."
+   }
+  ]
+ },
+ {
+  "id": "fi-read-once",
+  "concept": "file-values",
+  "type": "multiple",
+  "prompt": "بعد تنفيذ هذا السطر **مرة واحدة**، ما القيم؟",
+  "code": "// الملف:\n// Ali 22 500\n// Sara 25 700\nfile >> name >> age >> salary;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "name = Ali و age = 25 و salary = 700",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "تؤخذ القيم بالتتابع من أول الملف."
+   },
+   {
+    "id": "w1",
+    "label": "name = Sara و age = 25 و salary = 700",
+    "correct": false,
+    "misconception_id": "file-values",
+    "explanation": "القراءة تبدأ من أول الملف لا من آخره."
+   },
+   {
+    "id": "ok",
+    "label": "name = Ali و age = 22 و salary = 500",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "fi-check-order",
+  "concept": "file-check",
+  "type": "multiple",
+  "prompt": "ما الخطأ في ترتيب الخطوات؟",
+  "code": "ifstream file(\"inventory.txt\");\nstring product;\nfile >> product;\nif (!file.is_open()) {\n    cout << \"Cannot open file.\";\n}",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لا خطأ، التحقق موجود",
+    "correct": false,
+    "misconception_id": "file-check",
+    "explanation": "موجود، لكنه يأتي متأخراً. أيهما يُنفذ أولاً؟"
+   },
+   {
+    "id": "ok",
+    "label": "يقرأ قبل أن يتأكد من فتح الملف",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "يجب التحقق بعد إغلاق البرنامج",
+    "correct": false,
+    "misconception_id": "file-check",
+    "explanation": "التحقق يفيد قبل القراءة، لا بعد انتهاء العمل."
+   }
+  ]
+ },
+ {
+  "id": "fi-not-meaning",
+  "concept": "file-check",
+  "type": "multiple",
+  "prompt": "لماذا نضع `!` قبل `file.is_open()`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لنجبر الملف على الفتح",
+    "correct": false,
+    "misconception_id": "file-check",
+    "explanation": "`!` لا تفتح شيئاً، إنها تعكس `true` و`false`."
+   },
+   {
+    "id": "w1",
+    "label": "لأن `is_open` لا تعمل دونها",
+    "correct": false,
+    "misconception_id": "file-check",
+    "explanation": "تعمل وحدها وتعطي `true` عند النجاح."
+   },
+   {
+    "id": "ok",
+    "label": "لنعكس الجواب: ندخل الشرط حين **لا** يُفتح",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "fi-open-reasons",
+  "concept": "file-check",
+  "type": "multiple",
+  "prompt": "اسم الملف مكتوب صحيحاً. هل يُضمن فتحه؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، قد يكون في مجلد آخر أو لا نملك صلاحية قراءته",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، الاسم يكفي",
+    "correct": false,
+    "misconception_id": "file-check",
+    "explanation": "يجب أن يصل البرنامج إلى الملف فعلاً، لا أن يعرف اسمه فقط."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، وإن غاب أنشأه `ifstream`",
+    "correct": false,
+    "misconception_id": "file-check",
+    "explanation": "`ifstream` للقراءة ولا ينشئ ملفاً."
+   }
+  ]
+ },
+ {
+  "id": "fi-record-order",
+  "concept": "file-project",
+  "type": "multiple",
+  "prompt": "بدّلنا ترتيب السجلات. لماذا بقي التقرير سليماً؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن البرنامج يرتب السجلات أبجدياً",
+    "correct": false,
+    "misconception_id": "file-project",
+    "explanation": "عرضها بترتيب الملف نفسه، ولم يرتب شيئاً."
+   },
+   {
+    "id": "ok",
+    "label": "لأن ترتيب القيم **داخل** كل سجل لم يتغير",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأنه يعرف أسماء المشتريات",
+    "correct": false,
+    "misconception_id": "file-project",
+    "explanation": "لا يعرف شيئاً عنها، يأخذ اسماً ثم مبلغاً."
+   }
+  ]
+ },
+ {
+  "id": "fi-forty",
+  "concept": "file-project",
+  "type": "multiple",
+  "prompt": "لماذا كان المجموع 15 فقط؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "تجاهل `Ink` وأكمل الباقي",
+    "correct": false,
+    "misconception_id": "file-project",
+    "explanation": "لو أكمل لظهر `Transport`. انظر إلى الناتج."
+   },
+   {
+    "id": "w1",
+    "label": "حسب `forty` صفراً ثم توقف الملف",
+    "correct": false,
+    "misconception_id": "file-project",
+    "explanation": "لم يتوقف الملف، بل توقفت **القراءة** عند قيمة لا تناسب `double`."
+   },
+   {
+    "id": "ok",
+    "label": "فشلت القراءة عند `forty` فلم يُقرأ ما بعدها",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "fi-why-lost",
+  "concept": "file-project",
+  "type": "multiple",
+  "prompt": "لماذا بقيت المصروفات هذه المرة بعد إغلاق البرنامج؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنها كُتبت في ملف خارج ذاكرة البرنامج",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأنها كانت في `vector`",
+    "correct": false,
+    "misconception_id": "file-project",
+    "explanation": "`vector` يزول بانتهاء البرنامج مثل أي متغير."
+   },
+   {
+    "id": "w1",
+    "label": "لأننا استخدمنا `struct`",
+    "correct": false,
+    "misconception_id": "file-project",
+    "explanation": "`struct` ينظم البيانات ولا يحفظها بعد الإغلاق."
+   }
+  ]
+ }
+]

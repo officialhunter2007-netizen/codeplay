@@ -9,6 +9,12 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'file-need': { title: 'لماذا نحفظ', example: 'int total = 0;', description: 'عرفت أن بيانات التشغيل لا تبقى بعده.' },
+  'file-write': { title: 'الكتابة في ملف', example: 'ofstream report("daily_sales.txt");', description: 'حفظت نتيجة محسوبة في ملف.' },
+  'file-read': { title: 'القراءة من ملف', example: 'report >> total;', description: 'استرجعت قيمة محفوظة إلى متغير.' },
+  'file-values': { title: 'قراءة السجلات', example: 'while (file >> name >> amount)', description: 'قرأت قيماً متتابعة بترتيبها.' },
+  'file-check': { title: 'التحقق من فتح الملف', example: 'if (!file.is_open())', description: 'منعت القراءة حين لا يُفتح الملف.' },
+  'file-project': { title: 'حفظ ثم استرجاع', example: 'ofstream ثم ifstream', description: 'بنيت برنامجاً يحفظ وآخر يسترجع.' },
   'text-vs-number': { title: 'النص أم الرقم', example: 'string phone = "0501234567";', description: 'اخترت النوع بحسب ما ستفعله بالقيمة.' },
   'text-length': { title: 'طول النص', example: 'shelfCode.length()', description: 'عددت أحرف النص وتحققت منها.' },
   'text-index': { title: 'حرف بموقعه', example: 'code[0]', description: 'وصلت إلى حرف محدد بالعدّ من صفر.' },
@@ -265,6 +271,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  saving: { title: 'أمين السجلات', body: 'حفظت بيانات حقيقية واسترجعتها في تشغيل آخر' },
   text: { title: 'خبير النصوص', body: 'جهّزت بيانات شحنة من رمزها وتعليماتها' },
   vectors: { title: 'أمين المستودع', body: 'أدرت قائمة شحنات تنمو وتتقلص' },
   records: { title: 'منظّم السجلات', body: 'بنيت سجلاً لكل عملية وجمعتها في قائمة' },

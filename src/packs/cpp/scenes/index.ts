@@ -7,6 +7,7 @@ import { inputChallenge } from './input';
 import { vectorsChallenge } from './vectors';
 import { recordsChallenge } from './records';
 import { textChallenge } from './text';
+import { savingChallenge } from './saving';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-active-challenge';
@@ -18,6 +19,7 @@ export const challengeRegistry: Record<string, Challenge> = {
   [vectorsChallenge.id]: vectorsChallenge,
   [recordsChallenge.id]: recordsChallenge,
   [textChallenge.id]: textChallenge,
+  [savingChallenge.id]: savingChallenge,
 };
 
 export const challengesByNumber: Challenge[] = [
@@ -27,6 +29,7 @@ export const challengesByNumber: Challenge[] = [
   vectorsChallenge,
   recordsChallenge,
   textChallenge,
+  savingChallenge,
 ].sort((a, b) => a.number - b.number);
 
 export function getChallenge(id?: string | null): Challenge {
