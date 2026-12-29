@@ -70,6 +70,13 @@ cout << "Enter your city:" << endl;
 getline(cin, city);
 cout << "Age: " << age << endl;
 cout << "City: " << city << endl;`);
+const numberNameStarter = program(`int number;
+string name;
+cout << "Enter a number:" << endl;
+cin >> number;
+cout << "Enter your name:" << endl;
+getline(cin, name);
+cout << number << " " << name << endl;`);
 const projectStarter = program(`// تعريف المتغيرات
 
 // طلب البيانات واستقبالها
@@ -302,32 +309,40 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     next,
   ]],
   // المرحلة 9: الجمع بين الطريقتين
-  ['in-empty-line', 'لماذا استقبل البرنامج سطراً فارغاً؟', [
+  ['in-empty-line', 'لماذا لم يطلب البرنامج اسم المدينة؟', [
     ...show(skippedLineCode, false),
-    say("أمامك برنامج يستخدم طريقتين للإدخال:\n\nالأولى `cin >>` لقراءة العمر.\n\nوالثانية `getline` لقراءة المدينة.\n\nشغّله وأدخل العمر `14` ثم اضغط Enter.\n\nهل انتظر البرنامج حتى تكتب المدينة؟", 'thinking'),
-    task(all(ran, shows('^Enter your age:\\s+Enter your city:\\s+Age: [1-9]\\d*\\s+City:\\s*$')), ['أدخل العمر `14` فقط ثم راقب الناتج.']),
-    say("لاحظ: البرنامج **لم ينتظرك** لتكتب المدينة، وظهرت `City:` فارغة.\n\nلنعرف السبب في ثلاث خطوات.", 'surprised'),
-    next,
-    say("**1) ماذا حدث عندما كتبت؟**\n\nما تكتبه لا يدخل المتغير مباشرة، بل ينتظر أولاً في «صندوق انتظار».\n\nكتبت `14` ثم ضغطت Enter. وضغطة Enter تدخل الصندوق أيضاً، وسنرسمها هكذا `⏎`:\n\n```\n[ 1 ] [ 4 ] [ ⏎ ]\n```", 'thinking'),
+    say("شغّل البرنامج.\n\nأدخل عمرك، مثلاً `14`، واضغط Enter. ثم لاحظ ما يحدث.", 'thinking'),
+    task(all(ran, shows('^Enter your age:\\s+Enter your city:\\s+Age: [1-9]\\d*\\s+City:\\s*$')), ['أدخل العمر فقط ثم راقب الناتج.']),
+    say("غريب! لم ينتظرك البرنامج لتكتب المدينة.\n\nدعنا نفهم ما حدث.", 'surprised'),
     next,
     mark('cin >> age;'),
-    say("**2) دور `cin >> age`**\n\nأخذت العدد `14` فقط، وتوقفت قبل `⏎`.\n\n```\nage = 14\n```\n\nوما بقي في الصندوق:\n\n```\n[ ⏎ ]\n```\n\nإذن بقيت ضغطة Enter في الصندوق!", 'thinking'),
+    say("كتبت العمر ثم ضغطت Enter.\n\nهذا السطر أخذ **العمر فقط**، ولم يأخذ Enter معه."),
     next,
     { clear_highlights: true },
     mark('getline(cin, city);'),
-    say("**3) دور `getline`**\n\nهي تقرأ من الصندوق حتى تجد `⏎`.\n\nوجدتها **في أول الصندوق**، فظنت أنك أنهيت السطر دون أن تكتب شيئاً.\n\n```\ncity = \"\"\n```\n\nلذلك لم تنتظرك، وبقيت المدينة فارغة.", 'encouraging'),
+    say("وصل البرنامج إلى هنا، فوجد **Enter الذي بقي** من قبل.\n\nفاعتبر أن السطر انتهى، ولم ينتظر أن تكتب المدينة."),
     next,
-    ...ask('in-empty-line'),
+    say("وإذا لم تفهم تماماً لماذا بقي Enter، أو كيف قرأه `getline`، فلا مشكلة أبداً. كثير من المبتدئين يقفون هنا.\n\nالمهم الآن أن تتذكر هذه القاعدة:\n\n**إذا** كتبت `getline` بعد `cin >>`، **فاكتب** داخلها `cin >> ws`، **حتى** ينتظرك البرنامج ولا يتجاوز القراءة.", 'empathetic'),
+    next,
   ]],
   ['in-fix-ws', 'أصلح طريقة القراءة', [
     ...show(skippedLineCode, true),
     mark('getline(cin, city);'),
-    say("المشكلة أن `⏎` بقيت في صندوق الانتظار. الحل أن نتخلص منها قبل قراءة المدينة.\n\nيمكننا استخدام `ws` لتجاوز المسافات البيضاء الموجودة في بداية الإدخال قبل أن يبدأ `getline` بقراءة السطر.\n\nانظر إلى السطر التالي:\n\n```cpp\ngetline(cin >> ws, city);\n```\n\nدعنا نفهمه:\n\n- `cin` هو مصدر الإدخال.\n- `>> ws` يتجاوز المسافات البيضاء الموجودة قبل القراءة.\n- `getline` يقرأ السطر كاملاً.\n- `city` هو المتغير الذي نحفظ فيه السطر.\n\nغيّر سطر القراءة فقط، ثم أدخل `14` و`Aden`."),
+    say("نريد تجاوز Enter الباقي قبل قراءة المدينة.\n\nأضف `>> ws` بعد `cin` في هذا السطر:\n\n```cpp\ngetline(cin >> ws, city);\n```\n\nثم شغّل البرنامج، وأدخل `14`، ثم `Aden`."),
     task(all(ran, has('\\bgetline\\s*\\(\\s*cin\\s*>>\\s*ws\\s*,\\s*city\\s*\\)\\s*;'), tests(
       ['14\nAden\n', 'Enter your age:\nEnter your city:\nAge: 14\nCity: Aden\n'],
       ['20\nSanaa\n', 'Enter your age:\nEnter your city:\nAge: 20\nCity: Sanaa\n'],
     )), ['التغيير داخل قوسي `getline` فقط.', 'ضع `>> ws` بعد `cin` مباشرة.', 'السطر الصحيح: `getline(cin >> ws, city);`.']),
-    say("صحيح.\n\nلقد عالجت مشكلة ظهرت بسبب الجمع بين طريقتي الإدخال.\n\nهذه حالة تحتاج إلى تركيز، ولذلك لا بأس إن احتجت إلى إعادة التجربة أكثر من مرة.\n\n**ملاحظة تعليمية:** `ws` تتجاوز جميع المسافات البيضاء في البداية، ولذلك قد تتجاوز مسافة متعمدة وضعها المستخدم قبل النص أيضاً. لا تحتاج إلى دراسة تفاصيل ذلك الآن.", 'proud'),
+    say("ممتاز! قرأ البرنامج العمر والمدينة.", 'proud'),
+    next,
+    { clear_highlights: true },
+    ...show(numberNameStarter, true),
+    say("جرّب وحدك.\n\nأصلح سطر قراءة الاسم حتى لا يتجاوزه البرنامج، ثم شغّل وأدخل `7` ثم `Sara`."),
+    task(all(ran, has('\\bgetline\\s*\\(\\s*cin\\s*>>\\s*ws\\s*,\\s*name\\s*\\)\\s*;'), tests(
+      ['7\nSara\n', 'Enter a number:\nEnter your name:\n7 Sara\n'],
+      ['3\nOmar Ali\n', 'Enter a number:\nEnter your name:\n3 Omar Ali\n'],
+    )), ['ما الذي أضفته في المثال السابق؟', 'ضع `>> ws` بعد `cin` داخل `getline`.']),
+    say("أحسنت، طبّقت الحل بنفسك.\n\nولا تقلق إن احتجت إلى تلميح أو أكثر من محاولة، فهذا طبيعي.\n\nتذكر فقط: **بعد** `cin >>`، **إذا** أردت قراءة سطر كامل، فاكتب `getline(cin >> ws, ...)` **حتى** لا يتجاوزه البرنامج.", 'proud'),
     next,
   ]],
 ];
