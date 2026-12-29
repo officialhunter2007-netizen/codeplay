@@ -1,0 +1,63 @@
+/* رأس عمرو: الاسم وحالته معاً، ولون الحلقة حول صورته يدل على ما يفعله. */
+.lesson-screen .coach-shell { --presence: var(--success); }
+.lesson-screen .coach-shell[data-coach-status='thinking'] { --presence: var(--warning); }
+.lesson-screen .coach-shell[data-coach-status='error'] { --presence: var(--danger); }
+
+.lesson-screen .coach-shell:not(.is-sheet-peek) .coach-message-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'avatar name' 'avatar status';
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding-block: 4px 14px;
+}
+
+.lesson-screen .coach-shell .coach-message-meta .coach-message-avatar {
+  grid-area: avatar;
+  width: 56px;
+  height: 56px;
+  flex-basis: 56px;
+  border: 2px solid var(--presence);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--presence) 18%, transparent);
+  margin: 4px;
+}
+
+.lesson-screen .coach-shell .coach-message-meta .coach-message-label {
+  grid-area: name;
+  align-self: end;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.lesson-screen .coach-shell:not(.is-sheet-peek) .coach-message-meta .coach-status {
+  grid-area: status;
+  justify-self: start;
+  align-self: start;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+.lesson-screen .coach-shell[data-coach-status='thinking'] .coach-message-avatar {
+  animation: coach-presence 1.4s ease-in-out infinite;
+}
+
+@keyframes coach-presence {
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--presence) 8%, transparent); }
+}
+
+@media (max-width: 820px), (max-height: 700px) {
+  .lesson-screen .coach-shell .coach-message-meta .coach-message-avatar { width: 40px; height: 40px; flex-basis: 40px; margin: 3px; }
+  .lesson-screen .coach-shell .coach-message-meta .coach-message-label { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-screen .coach-shell .coach-message-avatar { animation: none; }
+}
+
+/* الحلقة تكفي لبيان الحالة، فلا حاجة لنقطة ثانية. */
+.lesson-screen .coach-shell:not(.is-sheet-peek) .coach-message-meta .coach-status i { display: none; }

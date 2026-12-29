@@ -11,6 +11,7 @@ import { textChallenge } from './text';
 import { savingChallenge } from './saving';
 import { passByReferenceChallenge } from './passByReference';
 import { pointerBasicsChallenge } from './pointerBasics';
+import { pointerArraysChallenge } from './pointerArrays';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-active-challenge';
@@ -26,6 +27,7 @@ export const challengeRegistry: Record<string, Challenge> = {
   [savingChallenge.id]: savingChallenge,
   [passByReferenceChallenge.id]: passByReferenceChallenge,
   [pointerBasicsChallenge.id]: pointerBasicsChallenge,
+  [pointerArraysChallenge.id]: pointerArraysChallenge,
 };
 
 export const challengesByNumber: Challenge[] = [
@@ -39,6 +41,7 @@ export const challengesByNumber: Challenge[] = [
   savingChallenge,
   passByReferenceChallenge,
   pointerBasicsChallenge,
+  pointerArraysChallenge,
 ].sort((a, b) => a.number - b.number);
 
 export function getChallenge(id?: string | null): Challenge {

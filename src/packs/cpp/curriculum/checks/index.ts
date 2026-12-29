@@ -4,27 +4,37 @@ import variablesQuestions from './variables.questions.json' with { type: 'json' 
 import variablesBugs from './variables.bugs.json' with { type: 'json' };
 import inputQuestions from './input.questions.json' with { type: 'json' };
 import inputBugs from './input.bugs.json' with { type: 'json' };
-import dynamicMemoryQuestions from './dynamicMemory.questions.json' with { type: 'json' };
 import vectorsQuestions from './vectors.questions.json' with { type: 'json' };
 import recordsQuestions from './records.questions.json' with { type: 'json' };
 import savingQuestions from './saving.questions.json' with { type: 'json' };
 import textQuestions from './text.questions.json' with { type: 'json' };
+import dynamicMemoryQuestions from './dynamicMemory.questions.json' with { type: 'json' };
+import passByRefQuestions from './pass-by-ref.questions.json' with { type: 'json' };
+import passByRefBugs from './pass-by-ref.bugs.json' with { type: 'json' };
+import ptrQuestions from './ptr-basics.questions.json' with { type: 'json' };
+import ptrBugs from './ptr-basics.bugs.json' with { type: 'json' };
+import pointerArraysQuestions from './pointer-arrays.questions.json' with { type: 'json' };
+import pointerArraysBugs from './pointer-arrays.bugs.json' with { type: 'json' };
 
 export const questionBanks: Record<string, unknown[]> = {
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
   input: inputQuestions,
-  'dynamic-memory': dynamicMemoryQuestions,
   vectors: vectorsQuestions,
   records: recordsQuestions,
   text: textQuestions,
   saving: savingQuestions,
+  'dynamic-memory': dynamicMemoryQuestions,
   'pass-by-ref': passByRefQuestions,
   'ptr-basics': ptrQuestions,
+  'pointer-arrays': pointerArraysQuestions,
 };
 
 export const bugBanks: Record<string, unknown[]> = {
   'first-word': firstWordBugs,
   variables: variablesBugs,
   input: inputBugs,
+  'pass-by-ref': passByRefBugs,
+  'ptr-basics': ptrBugs,
+  'pointer-arrays': pointerArraysBugs,
 };

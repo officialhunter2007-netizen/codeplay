@@ -1,0 +1,407 @@
+[
+ {
+  "id": "pa-kinds",
+  "concept": "array-address",
+  "type": "multiple",
+  "prompt": "أي السطرين يطبع عنواناً: `prices[1]` و`&prices[1]` و`prices`؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "الأول فقط",
+    "correct": false,
+    "misconception_id": "pa-kinds_0",
+    "explanation": "`prices[1]` قيمة العنصر، وليست عنواناً."
+   },
+   {
+    "id": "w1",
+    "label": "الثاني فقط",
+    "correct": false,
+    "misconception_id": "pa-kinds_1",
+    "explanation": "`prices` وحدها تعطي عنوان أول عنصر أيضاً."
+   },
+   {
+    "id": "right",
+    "label": "الثاني والثالث يطبعان عنواناً",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "pa-value-change",
+  "concept": "array-address",
+  "type": "multiple",
+  "prompt": "إذا غيّرنا أول سعر من `120` إلى `500`، هل يجب أن يتغير عنوانه؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، لأن القيمة تغيرت",
+    "correct": false,
+    "misconception_id": "pa-value-change_0",
+    "explanation": "العنوان مكان العنصر، لا قيمته."
+   },
+   {
+    "id": "right",
+    "label": "لا، تتغير القيمة والمكان نفسه",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "يصبح العنوان `500`",
+    "correct": false,
+    "misconception_id": "pa-value-change_1",
+    "explanation": "العنوان ليس هو القيمة."
+   }
+  ]
+ },
+ {
+  "id": "pa-quantity-output",
+  "concept": "pointer-element",
+  "type": "multiple",
+  "prompt": "`int* p = &quantities[2];` والمصفوفة `{10, 25, 40, 15}`. ماذا يطبع `*p`؟",
+  "options": [
+   {
+    "id": "right",
+    "label": "`40`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "`25`",
+    "correct": false,
+    "misconception_id": "pa-quantity-output_0",
+    "explanation": "العد يبدأ من `0`، فالفهرس `2` هو العنصر الثالث."
+   },
+   {
+    "id": "w1",
+    "label": "`2`",
+    "correct": false,
+    "misconception_id": "pa-quantity-output_1",
+    "explanation": "`2` هو الفهرس، و`*p` يقرأ القيمة."
+   }
+  ]
+ },
+ {
+  "id": "pa-pointer-target",
+  "concept": "pointer-element",
+  "type": "multiple",
+  "prompt": "إلى ماذا يشير المؤشر `p`؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "إلى المصفوفة كلها معاً",
+    "correct": false,
+    "misconception_id": "pa-pointer-target_0",
+    "explanation": "المؤشر يحمل عنواناً واحداً."
+   },
+   {
+    "id": "w1",
+    "label": "إلى نسخة من القيمة",
+    "correct": false,
+    "misconception_id": "pa-pointer-target_1",
+    "explanation": "المؤشر يحمل عنوان العنصر نفسه."
+   },
+   {
+    "id": "right",
+    "label": "إلى عنصر محدد من المصفوفة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "pa-increment",
+  "concept": "pointer-move",
+  "type": "multiple",
+  "prompt": "ماذا يفعل السطر `p++;`؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "يزيد قيمة العنصر واحداً",
+    "correct": false,
+    "misconception_id": "pa-increment_0",
+    "explanation": "التعديل يحتاج إلى `*p`."
+   },
+   {
+    "id": "right",
+    "label": "ينقل المؤشر إلى العنصر التالي",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "يقرأ العنصر التالي ويطبعه",
+    "correct": false,
+    "misconception_id": "pa-increment_1",
+    "explanation": "التحريك لا يطبع شيئاً."
+   }
+  ]
+ },
+ {
+  "id": "pa-expense-output",
+  "concept": "pointer-move",
+  "type": "multiple",
+  "prompt": "المصفوفة `{50, 80, 120, 200}`، وبعد `p++;` مرتين، ما قيمة `*p`؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`52`",
+    "correct": false,
+    "misconception_id": "pa-expense-output_0",
+    "explanation": "`p++` لا يزيد القيمة."
+   },
+   {
+    "id": "w1",
+    "label": "`80`",
+    "correct": false,
+    "misconception_id": "pa-expense-output_1",
+    "explanation": "تحرك المؤشر مرتين لا مرة."
+   },
+   {
+    "id": "right",
+    "label": "`120`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "pa-balances",
+  "concept": "pointer-write",
+  "type": "multiple",
+  "prompt": "`{100, 200, 300}` ثم `int* p = &balances[1]; *p = 500;`. ما القيم؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`500, 200, 300`",
+    "correct": false,
+    "misconception_id": "pa-balances_0",
+    "explanation": "المؤشر عند الفهرس `1` لا `0`."
+   },
+   {
+    "id": "right",
+    "label": "`100, 500, 300`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`500, 500, 500`",
+    "correct": false,
+    "misconception_id": "pa-balances_1",
+    "explanation": "يعدّل المؤشر عنصراً واحداً."
+   }
+  ]
+ },
+ {
+  "id": "pa-early-move",
+  "concept": "array-bounds",
+  "type": "multiple",
+  "prompt": "ما الخطأ في حلقة تنفذ `p++;` ثم تطبع `*p` ثلاث مرات على ثلاثة عناصر؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "الحلقة تطبع العنصر الأول ثلاث مرات",
+    "correct": false,
+    "misconception_id": "pa-early-move_0",
+    "explanation": "المؤشر يتحرك في كل دورة."
+   },
+   {
+    "id": "w1",
+    "label": "لا يوجد خطأ",
+    "correct": false,
+    "misconception_id": "pa-early-move_1",
+    "explanation": "الدورة الأخيرة تقرأ خارج المصفوفة."
+   },
+   {
+    "id": "right",
+    "label": "تتخطى الأول وتقرأ بعد الأخير",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "pa-doubled",
+  "concept": "pointer-write",
+  "type": "multiple",
+  "prompt": "`{60, 70, 80}` وتنفذ الحلقة `*p = *p * 2; p++;` ثلاث مرات. ما القيم؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`120, 70, 80`",
+    "correct": false,
+    "misconception_id": "pa-doubled_0",
+    "explanation": "المؤشر يتحرك فيعدّل الثلاثة."
+   },
+   {
+    "id": "right",
+    "label": "`120, 140, 160`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`60, 70, 80`",
+    "correct": false,
+    "misconception_id": "pa-doubled_1",
+    "explanation": "التعديل يحدث في المصفوفة الأصلية."
+   }
+  ]
+ },
+ {
+  "id": "pa-increment-safe",
+  "concept": "array-bounds",
+  "type": "multiple",
+  "prompt": "هل `p++` وحده خطأ؟",
+  "options": [
+   {
+    "id": "right",
+    "label": "لا، الخطأ أن نقرأ خارج المصفوفة",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، يجب حذفه",
+    "correct": false,
+    "misconception_id": "pa-increment-safe_0",
+    "explanation": "دونه يقرأ المؤشر العنصر نفسه دائماً."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، لأنه يغيّر القيم",
+    "correct": false,
+    "misconception_id": "pa-increment-safe_1",
+    "explanation": "`p++` لا يغيّر القيم."
+   }
+  ]
+ },
+ {
+  "id": "pa-final-address",
+  "concept": "array-address",
+  "type": "multiple",
+  "prompt": "`int values[3] = {10, 20, 30};` أي تعبيرين يعطيان عنوان أول عنصر؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`values[0]` و`&values[0]`",
+    "correct": false,
+    "misconception_id": "pa-final-address_0",
+    "explanation": "`values[0]` قيمة."
+   },
+   {
+    "id": "right",
+    "label": "`values` و`&values[0]`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`values` و`values[0]`",
+    "correct": false,
+    "misconception_id": "pa-final-address_1",
+    "explanation": "`values[0]` قيمة."
+   }
+  ]
+ },
+ {
+  "id": "pa-final-element",
+  "concept": "pointer-element",
+  "type": "multiple",
+  "prompt": "`{5, 10, 15, 20}` و`int* p = &values[2];` ما ناتج `*p`؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`10`، لأنه العنصر الثاني",
+    "correct": false,
+    "misconception_id": "pa-final-element_0",
+    "explanation": "الفهرس `2` هو العنصر الثالث."
+   },
+   {
+    "id": "w1",
+    "label": "عنوان العنصر",
+    "correct": false,
+    "misconception_id": "pa-final-element_1",
+    "explanation": "`*p` يقرأ القيمة."
+   },
+   {
+    "id": "right",
+    "label": "`15`، لأنه الفهرس `2`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "pa-final-move",
+  "concept": "pointer-move",
+  "type": "multiple",
+  "prompt": "`{5, 10, 15, 20}` و`int* p = values; p++;` ما ناتج `*p`؟",
+  "options": [
+   {
+    "id": "right",
+    "label": "`10`، لأن المؤشر انتقل",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "`6`، لأن القيمة زادت",
+    "correct": false,
+    "misconception_id": "pa-final-move_0",
+    "explanation": "`p++` يحرّك المؤشر."
+   },
+   {
+    "id": "w1",
+    "label": "`5`، لأن المؤشر ثابت",
+    "correct": false,
+    "misconception_id": "pa-final-move_1",
+    "explanation": "`p++` نقله."
+   }
+  ]
+ },
+ {
+  "id": "pa-final-write",
+  "concept": "pointer-write",
+  "type": "multiple",
+  "prompt": "كتب طالب `*p + 5;` ولم تتغير المصفوفة. ما السطر الصحيح؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`p = p + 5;`",
+    "correct": false,
+    "misconception_id": "pa-final-write_0",
+    "explanation": "هذا يحرّك المؤشر ولا يعدّل القيمة."
+   },
+   {
+    "id": "right",
+    "label": "`*p = *p + 5;`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`p++;`",
+    "correct": false,
+    "misconception_id": "pa-final-write_1",
+    "explanation": "هذا ينقل المؤشر فقط."
+   }
+  ]
+ },
+ {
+  "id": "pa-final-bounds",
+  "concept": "array-bounds",
+  "type": "multiple",
+  "prompt": "مصفوفة من ثلاثة عناصر وحلقة شرطها `i < 4`. ما الإصلاح؟",
+  "options": [
+   {
+    "id": "w0",
+    "label": "حذف `p++`",
+    "correct": false,
+    "misconception_id": "pa-final-bounds_0",
+    "explanation": "سيقرأ العنصر نفسه مراراً."
+   },
+   {
+    "id": "w1",
+    "label": "البدء من `p++`",
+    "correct": false,
+    "misconception_id": "pa-final-bounds_1",
+    "explanation": "سيتخطى الأول ويبقى الخروج عن الحدود."
+   },
+   {
+    "id": "right",
+    "label": "جعل الشرط `i < 3`",
+    "correct": true
+   }
+  ]
+ }
+]
