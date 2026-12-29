@@ -5,6 +5,7 @@ describe('scripted challenge', () => {
   it('keeps the C++ input challenge on its written scenes only', () => {
     expect(isScriptedChallenge('cpp', 'input')).toBe(true);
     expect(isScriptedChallenge('python', 'input')).toBe(false);
+    expect(isScriptedChallenge('cpp', 'math')).toBe(true);
     expect(isScriptedChallenge('cpp', 'variables')).toBe(false);
   });
 

@@ -37,3 +37,24 @@ export function diagnoseInputMistake(sceneId: string, source: string, stdin: str
   });
   return badNumber ? 'هذه الخانة تنتظر عدداً. أدخل قيمة رقمية مثل 14.' : null;
 }
+
+/** يشرح للمبتدئ أي مدخلات فشل معها برنامجه، بدلاً من «بعض الشروط لم تتحقق». */
+export function describeInputTestFailure(
+  tests: ReadonlyArray<{ input: string; hidden?: boolean }>,
+  expected: readonly string[],
+  passed: readonly boolean[],
+): string {
+  const failed = tests.findIndex((_, index) => passed[index] !== true);
+  if (failed < 0) {
+    return 'الناتج صحيح، لكن المطلوب في هذه الخطوة طريقة معينة. اقرأ المهمة مرة أخرى، واستعمل التعليمة المذكورة فيها.';
+  }
+  if (tests[failed].hidden) {
+    return 'برنامجك ينجح مع المثال الأول، لكنه يفشل مع قيم أخرى. هل كتبت قيمة ثابتة بدلاً من استعمال المتغير؟';
+  }
+  const inline = (text: string) => text.trim().split('\n').map((line) => `\`${line}\``).join(' ثم ');
+  return [
+    `جرّبنا برنامجك بهذه المدخلات: ${inline(tests[failed].input)}.`,
+    `وكان المطلوب أن يظهر: ${inline(expected[failed] ?? '')}.`,
+    'شغّل بالقيم نفسها وقارن سطراً بسطر.',
+  ].join('\n');
+}

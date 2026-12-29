@@ -81,7 +81,7 @@ export type CheckCondition =
   | { type: 'output_equals'; value: string; ignoreWhitespace?: boolean }
   | { type: 'output_contains' | 'code_contains' | 'code_not_contains'; value: string }
   | { type: 'output_contains_all'; values: string[] }
-  | { type: 'output_matches_regex' | 'code_matches_regex' | 'input_matches_regex'; pattern: string; flags?: string }
+  | { type: 'output_matches_regex' | 'code_matches_regex' | 'input_matches_regex'; pattern: string; flags?: string; stripComments?: boolean }
   | { type: 'ran_without_error' | 'has_compile_error' | 'code_changed' }
   | { type: 'code_changed_in_range'; range?: CodeRange }
   | { type: 'input_count'; count: number }

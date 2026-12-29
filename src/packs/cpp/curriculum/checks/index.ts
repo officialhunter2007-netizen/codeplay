@@ -4,6 +4,7 @@ import variablesQuestions from './variables.questions.json' with { type: 'json' 
 import variablesBugs from './variables.bugs.json' with { type: 'json' };
 import inputQuestions from './input.questions.json' with { type: 'json' };
 import inputBugs from './input.bugs.json' with { type: 'json' };
+import mathQuestions from './math.questions.json' with { type: 'json' };
 import conditionsQuestions from './conditions.questions.json' with { type: 'json' };
 import vectorsQuestions from './vectors.questions.json' with { type: 'json' };
 import recordsQuestions from './records.questions.json' with { type: 'json' };
@@ -27,6 +28,7 @@ export const questionBanks: Record<string, unknown[]> = {
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
   input: inputQuestions,
+  math: mathQuestions,
   conditions: conditionsQuestions,
   vectors: vectorsQuestions,
   records: recordsQuestions,

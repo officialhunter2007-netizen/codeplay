@@ -196,7 +196,8 @@ export function evaluateCheck(condition: EngineCheckCondition, context: CheckCon
       return !code.includes(condition.value);
     case 'code_matches_regex':
       try {
-        return new RegExp(condition.pattern, condition.flags).test(code);
+        return new RegExp(condition.pattern, condition.flags)
+          .test(condition.stripComments ? code.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '') : code);
       } catch {
         return false;
       }

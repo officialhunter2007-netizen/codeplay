@@ -2,6 +2,7 @@
   { "id": "first-word", "number": 1, "title": "أول كلمة تقولها للكمبيوتر", "shortTitle": "أول كلمة", "learn": "اكتب وشغّل أول برنامج C++، وتعرّف إلى cout.", "duration": "١٠–١٥ دقيقة", "icon": "message" },
   { "id": "variables", "number": 2, "title": "الصناديق التي تتذكّر", "shortTitle": "المتغيرات", "learn": "أنشئ المتغيرات وخزّن فيها الأسماء والأرقام، ثم استخدمها وحدّثها.", "duration": "٢٠–٢٨ دقيقة", "icon": "box" },
   { "id": "input", "number": 3, "title": "الصندوق الذي يسمع", "shortTitle": "الإدخال", "learn": "استخدم cin ليسأل برنامجك ويستمع إلى ما تكتبه ويرد عليك.", "duration": "٢٠–٢٨ دقيقة", "icon": "messages" },
+  { "id": "math", "number": 4, "title": "كيف تجعل الكمبيوتر يحسب؟", "shortTitle": "العمليات", "learn": "ستستعمل + و- و* و/ و% والأقواس، وتكتشف الأخطاء المنطقية، وتبني برنامج فاتورة.", "duration": "٣٠–٤٥ دقيقة", "icon": "calculator" },
   { "id": "conditions", "number": 5, "title": "الشروط واتخاذ القرار", "shortTitle": "الشروط", "learn": "اجعل برنامجك يفحص القيم ويقرّر ماذا يفعل.", "duration": "٣٠–٤٠ دقيقة", "icon": "split" },
   { "id": "loops", "number": 6, "title": "الدوّار الذي لا يتعب", "shortTitle": "التكرار", "learn": "كرّر العمل بـ while و for وتحكّم في بدايته ونهايته.", "duration": "٣٥–٤٥ دقيقة", "icon": "repeat" },
   { "id": "functions", "number": 7, "title": "اخترع أمرك", "shortTitle": "الدوال", "learn": "اكتب المهمة مرة واحدة واستدعها متى شئت.", "duration": "٣٥–٥٠ دقيقة", "icon": "blocks" },

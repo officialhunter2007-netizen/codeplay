@@ -178,9 +178,6 @@ function referenceSolution(challenge: Challenge, sceneId: string): string {
   }
   for (const step of scene.steps) {
     if (!('set_code' in step)) continue;
-    if (challenge.id === 'math' && sceneId === 'm-cafe') {
-      return step.set_code.code.replaceAll('<< total << endl', '<< total - discount << endl');
-    }
     if (challenge.id === 'variables' && sceneId === 'v-project') {
       return step.set_code.code.replace(
         '    // أكمل سطر النقاط وسطر الرتبة',
@@ -279,7 +276,6 @@ for (const challenge of challengesSixToTen) {
 for (const [challengeId, sceneId, nextTitle] of [
   ['variables', 'v-project', 'مكافأة: تبديل الصندوقين'],
   ['input', 'i-card-project', 'مكافأة: تبديل الاسمين'],
-  ['math', 'm-cafe', 'إضافة: تفكيك الرقم'],
   ['conditions', 'c-cashier', 'إضافة: رتّب الرقمين'],
 ] as const) {
   test(`@piston ${challengeId}/${sceneId} passes its real behavioral checks`, async ({ page }) => {

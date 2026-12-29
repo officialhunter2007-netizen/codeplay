@@ -46,6 +46,7 @@ import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../
 import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
+import { diagnoseMathMistake } from '../teacher/MathFeedback';
 import { diagnoseConditionMistake } from '../teacher/ConditionFeedback';
 import { diagnoseMemoryMistake } from '../teacher/MemoryFeedback';
 import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
@@ -602,6 +603,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const waitingRef = useRef<WaitSpec | null>(null);
   const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? activeChallenge.scenes[0].id, stepIndex: initialSession.current?.stepIndex ?? 0 });
   const attemptsRef = useRef(0);
+  const mathAttemptsRef = useRef<{ wait: WaitSpec | null; count: number }>({ wait: null, count: 0 });
   const hintsRef = useRef(0);
   const missedHintRef = useRef<{ wait: WaitSpec | null; count: number }>({ wait: null, count: 0 });
   const snapshotsRef = useRef(new Map<string, string>());
@@ -1820,8 +1822,18 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         ?? diagnoseArrayMistake(snapshot.sceneId, executedCode, execution.ok);
       if (lessonMessage) void setMessage(lessonMessage, 'thinking', 'diagnostic');
     }
+    if (worldId === 'cpp' && activeChallenge.id === 'math' && wait?.event === 'run' && !checkPassed) {
+      const previous = mathAttemptsRef.current;
+      const attempt = previous.wait === wait ? previous.count + 1 : 1;
+      mathAttemptsRef.current = { wait, count: attempt };
+      const mathMessage = diagnoseMathMistake({
+        sceneId: snapshot.sceneId, source: executedCode, output: execution.stdout,
+        compiled: execution.ok, attempt, hints: wait.hints ?? [],
+      });
+      if (mathMessage) void setMessage(mathMessage, 'thinking', 'diagnostic');
+    }
     // درس النسخة والمرجع: كل محاولة لا تحقق المطلوب تكشف التلميحة التالية.
-    if (isScripted && activeChallenge.id !== 'input' && wait?.event === 'run' && !checkPassed && wait.hints?.length) {
+    if (isScripted && ['pass-by-ref', 'ptr-basics', 'pointer-arrays'].includes(activeChallenge.id) && wait?.event === 'run' && !checkPassed && wait.hints?.length) {
       const seen = missedHintRef.current.wait === wait ? missedHintRef.current.count : 0;
       missedHintRef.current = { wait, count: seen + 1 };
       hintsRef.current += 1;
@@ -3465,6 +3477,16 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setEmotion(correct ? 'proud' : 'empathetic');
     if (!correct && question.type === 'tap_line') {
       editorRef.current?.highlightRange({ line: question.correctLine ?? 1, from: 1, to: 1, style: 'glow' });
+    }
+    // الدرس الرابع المكتوب: الإجابة الخاطئة تُشرح ثم يعيد الطالب المحاولة.
+    if (!correct && activeChallenge.id === 'math') {
+      const basePrompt = question.prompt.split('\n\n').at(-1)!;
+      setQuickCheck({
+        ...question,
+        prompt: `${option.explanation ?? 'ليست هذه.'} حاول مرة أخرى.\n\n${basePrompt}`,
+        options: question.options.filter((item) => item.id !== option.id),
+      });
+      return;
     }
     if (!correct && activeChallenge.id === 'conditions') {
       const scene = currentSceneRef.current.id;
