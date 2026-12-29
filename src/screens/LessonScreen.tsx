@@ -46,6 +46,7 @@ import type { Diagnostic, TeacherSource, TeachingIssue, TeachingPlan } from '../
 import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/TeacherDecision';
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
+import { diagnoseConditionMistake } from '../teacher/ConditionFeedback';
 import { diagnoseMemoryMistake } from '../teacher/MemoryFeedback';
 import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
 import { diagnoseTextMistake } from '../teacher/TextFeedback';
@@ -560,8 +561,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }, []);
   const resumeSession = usableSession(savedSessions?.[activeChallenge.id]
     ?? (savedSession?.challengeId === activeChallenge.id ? savedSession : undefined), isScripted);
+  const resumable = !isScripted || activeChallenge.scenes.some((item) => item.id === resumeSession?.sceneId)
+    ? resumeSession : undefined;
   const shouldShowWelcome = localStorage.getItem(scopedStorageKey('codeplay-welcome-seen')) !== 'true';
-  const initialSession = useRef(!shouldShowWelcome && resumeSession ? resumeSession : undefined);
+  const initialSession = useRef(!shouldShowWelcome && resumable ? resumable : undefined);
   const showWelcomeRef = useRef(shouldShowWelcome);
   const editorRef = useRef<CodeEditorHandle>(null);
   const engineRef = useRef<SceneEngine>();
@@ -1805,6 +1808,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (worldId === 'cpp' && activeChallenge.id === 'dynamic-memory' && wait?.event === 'run' && !checkPassed) {
       const memoryMessage = diagnoseMemoryMistake(snapshot.sceneId, executedCode);
       if (memoryMessage) void setMessage(memoryMessage, 'thinking', 'diagnostic');
+    }
+    if (worldId === 'cpp' && activeChallenge.id === 'conditions' && wait?.event === 'run' && !checkPassed) {
+      const conditionMessage = diagnoseConditionMistake(executedCode, wait.hints ?? [], attemptsRef.current, execution.ok);
+      if (conditionMessage) void setMessage(conditionMessage, 'thinking', 'diagnostic');
     }
     if (worldId === 'cpp' && wait?.event === 'run' && !checkPassed) {
       // كل دالة تشخيص تتجاهل مشاهد غير درسها اعتماداً على بادئة المشهد.
@@ -3458,6 +3465,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setEmotion(correct ? 'proud' : 'empathetic');
     if (!correct && question.type === 'tap_line') {
       editorRef.current?.highlightRange({ line: question.correctLine ?? 1, from: 1, to: 1, style: 'glow' });
+    }
+    if (!correct && activeChallenge.id === 'conditions') {
+      const scene = currentSceneRef.current.id;
+      window.setTimeout(() => { if (currentSceneRef.current.id === scene) setQuickCheck(question); }, 4_000);
+      return;
     }
     engineRef.current?.choose(option.id);
   };

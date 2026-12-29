@@ -4,6 +4,7 @@ import { scopedStorageKey } from '../../../reviewers/storageScope';
 import { firstWordChallenge } from './firstWord';
 import { variablesChallenge } from './variables';
 import { inputChallenge } from './input';
+import { conditionsChallenge } from './conditions';
 import { loopsLesson } from './loopsLesson';
 import { functionsLesson } from './functionsLesson';
 import { arraysLesson } from './arraysLesson';
@@ -23,6 +24,7 @@ export const challengeRegistry: Record<string, Challenge> = {
   [firstWordChallenge.id]: firstWordChallenge,
   [variablesChallenge.id]: variablesChallenge,
   [inputChallenge.id]: inputChallenge,
+  [conditionsChallenge.id]: conditionsChallenge,
   [loopsLesson.id]: loopsLesson,
   [functionsLesson.id]: functionsLesson,
   [arraysLesson.id]: arraysLesson,
@@ -40,6 +42,7 @@ export const challengesByNumber: Challenge[] = [
   firstWordChallenge,
   variablesChallenge,
   inputChallenge,
+  conditionsChallenge,
   loopsLesson,
   functionsLesson,
   arraysLesson,
