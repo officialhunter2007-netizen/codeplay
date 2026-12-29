@@ -1,4 +1,4 @@
-/* خيط هادئ: يظهر ويختفي بتدرّج بطيء، دون وميض أو حركة متكررة. */
+/* علامة هادئة على الجزء المقصود: تظهر وتختفي بتدرّج، دون خطوط أو حركة متكررة. */
 .teacher-threads {
   position: fixed;
   inset: 0;
@@ -15,27 +15,17 @@
 /* الانتقال المباشر بين عبارتين يتلاشى هو أيضاً. */
 .teacher-threads g { animation: teacher-thread-fade 0.7s ease both; }
 
-.teacher-threads path,
-.teacher-threads rect {
+.teacher-threads .teacher-thread-frame {
+  fill: color-mix(in srgb, var(--highlight) 14%, transparent);
+}
+
+.teacher-threads .teacher-thread-bar { fill: var(--highlight); }
+
+.teacher-threads .teacher-mark-ring .teacher-thread-frame {
   fill: none;
   stroke: var(--highlight);
-  stroke-linecap: round;
+  stroke-width: 2;
 }
-
-.teacher-threads .teacher-thread-frame {
-  fill: color-mix(in srgb, var(--highlight) 6%, transparent);
-  stroke-width: 1;
-  opacity: 0.55;
-}
-
-.teacher-thread-line {
-  stroke-width: 1.5;
-  opacity: 0.7;
-  stroke-dasharray: 1;
-  animation: teacher-thread-draw 1.4s ease-in-out both;
-}
-
-.teacher-thread-dot { fill: var(--highlight); opacity: 0.8; }
 
 [data-coach-dock] .teacher-message :is(p, li) {
   text-decoration: underline transparent;
@@ -50,13 +40,9 @@
 }
 
 @keyframes teacher-thread-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes teacher-thread-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .teacher-threads { transition: none; }
-  .teacher-threads g,
-  .teacher-thread-line { animation: none !important; }
+  .teacher-threads g { animation: none !important; }
 }
 
-/* الهاتف: الخيط يبدأ داخل لوح المعلم فيُرسم فوقه. */
-@media (max-width: 899px) { .teacher-threads { z-index: calc(var(--z-sheet) + 5); } }
