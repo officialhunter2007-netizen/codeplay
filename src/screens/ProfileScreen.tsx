@@ -9,6 +9,15 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'text-vs-number': { title: 'النص أم الرقم', example: 'string phone = "0501234567";', description: 'اخترت النوع بحسب ما ستفعله بالقيمة.' },
+  'text-length': { title: 'طول النص', example: 'shelfCode.length()', description: 'عددت أحرف النص وتحققت منها.' },
+  'text-index': { title: 'حرف بموقعه', example: 'code[0]', description: 'وصلت إلى حرف محدد بالعدّ من صفر.' },
+  'text-substr': { title: 'قصّ جزء من النص', example: 'code.substr(4, 4)', description: 'حددت البداية وعدد الأحرف.' },
+  'text-find': { title: 'البحث داخل النص', example: 'msg.find("damaged") != string::npos', description: 'عرفت هل الكلمة موجودة.' },
+  'text-update': { title: 'تصحيح حرف', example: "code[0] = 'E';", description: 'غيّرت حرفاً واحداً في موقعه.' },
+  'text-append': { title: 'الإضافة إلى نص', example: 'note += " - Call";', description: 'أضفت دون أن تفقد القديم.' },
+  'text-getline': { title: 'قراءة سطر كامل', example: 'getline(cin, address);', description: 'استقبلت نصاً فيه مسافات.' },
+  'text-project': { title: 'معالجة بيانات شحنة', example: 'trackingCode.substr(3, 4)', description: 'فحصت رمزاً وعالجت تعليمات كاملة.' },
   'vector-create': { title: 'إنشاء قائمة متغيرة', example: 'vector<double> expenses;', description: 'عرّفت قائمة فارغة بنوع مناسب.' },
   'vector-push': { title: 'إضافة عنصر إلى النهاية', example: 'expenses.push_back(15.50);', description: 'أضفت عناصر بالترتيب المطلوب.' },
   'vector-size': { title: 'معرفة عدد العناصر', example: 'expenses.size()', description: 'سألت القائمة عن عددها الحالي.' },
@@ -246,6 +255,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  text: { title: 'خبير النصوص', body: 'جهّزت بيانات شحنة من رمزها وتعليماتها' },
   vectors: { title: 'أمين المستودع', body: 'أدرت قائمة شحنات تنمو وتتقلص' },
   loops: { title: 'مشغّل الدوّارات', body: 'صنعت لوحة أرقام تعمل لأي رقم' },
   functions: { title: 'مخترع الأوامر', body: 'بنيت بطاقة مستطيل من دالتين' },

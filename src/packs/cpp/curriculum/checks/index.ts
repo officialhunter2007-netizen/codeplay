@@ -5,12 +5,14 @@ import variablesBugs from './variables.bugs.json' with { type: 'json' };
 import inputQuestions from './input.questions.json' with { type: 'json' };
 import inputBugs from './input.bugs.json' with { type: 'json' };
 import vectorsQuestions from './vectors.questions.json' with { type: 'json' };
+import textQuestions from './text.questions.json' with { type: 'json' };
 
 export const questionBanks: Record<string, unknown[]> = {
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
   input: inputQuestions,
   vectors: vectorsQuestions,
+  text: textQuestions,
 };
 
 export const bugBanks: Record<string, unknown[]> = {

@@ -1,0 +1,1122 @@
+[
+ {
+  "id": "tx-why-string",
+  "concept": "text-vs-number",
+  "type": "multiple",
+  "prompt": "لماذا خزّنا رقم الهاتف في `string`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن الهاتف طويل جداً",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "الطول ليس السبب. السبب أننا لا نحسب به ونريده كما هو."
+   },
+   {
+    "id": "ok",
+    "label": "لأننا نريده كما كُتب، بالصفر الأول",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن الأرقام لا تُحفظ في `int`",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "الأعداد التي نحسب بها تُحفظ في `int`، مثل العمر."
+   }
+  ]
+ },
+ {
+  "id": "tx-sum-phones",
+  "concept": "text-vs-number",
+  "type": "multiple",
+  "prompt": "هل لجمع رقمَي هاتف معنى؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، الهاتف وسيلة اتصال لا كمية",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، مثل جمع سعرين",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "السعر كمية، أما الهاتف فمعرّف لا يُجمع."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، إذا كانا في `int`",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "قد يقبل المترجم الجمع، لكن الناتج لا يعني شيئاً."
+   }
+  ]
+ },
+ {
+  "id": "tx-zero-code",
+  "concept": "text-vs-number",
+  "type": "multiple",
+  "prompt": "لماذا يجب ألا يختفي الصفر من رمز المنتج `00482`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `00482` أكبر من `482`",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "كعددين هما متساويان، ولهذا نحفظ الرمز نصاً."
+   },
+   {
+    "id": "w1",
+    "label": "لأن الصفر يسرّع البرنامج",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "لا علاقة له بالسرعة؛ هو جزء من البيانات."
+   },
+   {
+    "id": "ok",
+    "label": "لأن الأصفار جزء من الرمز نفسه",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-id-number",
+  "concept": "text-vs-number",
+  "type": "multiple",
+  "prompt": "هل كل رقم نستخدمه للتعريف قيمة حسابية؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، ما دام يتكون من أرقام",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "الشكل لا يكفي. انظر إلى ما ستفعله به."
+   },
+   {
+    "id": "ok",
+    "label": "لا، رقم التعريف نحفظه نصاً",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، إذا لم يبدأ بصفر",
+    "correct": false,
+    "misconception_id": "text-vs-number",
+    "explanation": "حتى دون صفر، لا نجمع أرقام التعريف."
+   }
+  ]
+ },
+ {
+  "id": "tx-dash",
+  "concept": "text-length",
+  "type": "multiple",
+  "prompt": "هل تعدّ `length()` علامة الشرطة `-`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "نعم، هي حرف من النص",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لا، تعدّ الأرقام فقط",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "تعدّ كل حرف في النص."
+   },
+   {
+    "id": "w1",
+    "label": "لا، تعدّ الحروف والأرقام فقط",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "الشرطة والمسافة محسوبتان أيضاً."
+   }
+  ]
+ },
+ {
+  "id": "tx-digits-or-chars",
+  "concept": "text-length",
+  "type": "multiple",
+  "prompt": "في `WH-2041`: كم رقماً، وكم حرفاً يعدّه `length()`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "4 أرقام، و`length()` تعطي 4",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "`length()` لا تعدّ الأرقام وحدها."
+   },
+   {
+    "id": "w1",
+    "label": "6 أرقام، و`length()` تعطي 6",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "الأرقام أربعة فقط، والمجموع مع `WH-` سبعة."
+   },
+   {
+    "id": "ok",
+    "label": "4 أرقام، و`length()` تعطي 7",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-predict-short",
+  "concept": "text-length",
+  "type": "multiple",
+  "prompt": "ما طول الرمز `WH-204`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "7",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "عُدّ: W H - 2 0 4، ستة أحرف."
+   },
+   {
+    "id": "ok",
+    "label": "6",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "3",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "الثلاثة هي الأرقام وحدها."
+   }
+  ]
+ },
+ {
+  "id": "tx-predict-long",
+  "concept": "text-length",
+  "type": "multiple",
+  "prompt": "ما طول الرمز `WH-20419`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "8",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "7",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "فيه خمسة أرقام بعد `WH-`."
+   },
+   {
+    "id": "w1",
+    "label": "5",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "الخمسة هي الأرقام وحدها."
+   }
+  ]
+ },
+ {
+  "id": "tx-why-check",
+  "concept": "text-length",
+  "type": "multiple",
+  "prompt": "لماذا لا يكفي أن ننظر إلى الرمز بأعيننا؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن العين لا ترى الشرطة",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "نراها، لكن لا يمكننا مراقبة كل رمز."
+   },
+   {
+    "id": "w1",
+    "label": "لأن `length()` تصحح الرمز",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "`length()` تعدّ فقط، ولا تغيّر شيئاً."
+   },
+   {
+    "id": "ok",
+    "label": "لأن البرنامج يجب أن يفحص كل رمز وحده",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-delete-char",
+  "concept": "text-length",
+  "type": "multiple",
+  "prompt": "ماذا يحدث لطول الرمز إذا حذفنا حرفاً منه؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "يبقى كما هو",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "`length()` تعدّ الموجود الآن."
+   },
+   {
+    "id": "ok",
+    "label": "ينقص بواحد، فيرفضه الشرط",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "يصبح صفراً",
+    "correct": false,
+    "misconception_id": "text-length",
+    "explanation": "ينقص حرف واحد فقط."
+   }
+  ]
+ },
+ {
+  "id": "tx-dash-position",
+  "concept": "text-index",
+  "type": "multiple",
+  "prompt": "ما موقع الشرطة في `PR-7058`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "2",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "3",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "العدّ يبدأ من صفر: P هي 0."
+   },
+   {
+    "id": "w1",
+    "label": "1",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "الموقع 1 فيه `R`."
+   }
+  ]
+ },
+ {
+  "id": "tx-first-digit",
+  "concept": "text-index",
+  "type": "multiple",
+  "prompt": "لماذا ليس أول رقم في `PR-7058` في الموقع 2؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن العدّ يبدأ من واحد",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "العدّ يبدأ من صفر."
+   },
+   {
+    "id": "w1",
+    "label": "لأن الأرقام تبدأ دائماً من 3",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "تعتمد على ما قبلها في النص."
+   },
+   {
+    "id": "ok",
+    "label": "لأن الشرطة تشغل الموقع 2",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-one-two",
+  "concept": "text-index",
+  "type": "multiple",
+  "prompt": "في `PR-7058`: ما الفرق بين `code[1]` و`code[2]`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`code[1]` هو `P`، و`code[2]` هو `R`",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "`P` في الموقع 0."
+   },
+   {
+    "id": "ok",
+    "label": "`code[1]` هو `R`، و`code[2]` هو `-`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`code[2]` حرفان من النص",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "القوس يعطي حرفاً واحداً في ذلك الموقع."
+   }
+  ]
+ },
+ {
+  "id": "tx-last-index",
+  "concept": "text-index",
+  "type": "multiple",
+  "prompt": "إذا كان طول النص 6، فما أكبر موقع فيه؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "5",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "6",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "المواقع من 0 إلى 5."
+   },
+   {
+    "id": "w1",
+    "label": "7",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "لا يزيد الموقع على الطول."
+   }
+  ]
+ },
+ {
+  "id": "tx-out-of-range",
+  "concept": "text-index",
+  "type": "multiple",
+  "prompt": "أي موقع **خارج** هذا النص، دون أن نشغّله؟",
+  "code": "string code = \"A-12\";",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`code[0]`",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "هذا الحرف الأول."
+   },
+   {
+    "id": "w1",
+    "label": "`code[3]`",
+    "correct": false,
+    "misconception_id": "text-index",
+    "explanation": "هذا آخر حرف."
+   },
+   {
+    "id": "ok",
+    "label": "`code[4]`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-substr-count",
+  "concept": "text-substr",
+  "type": "multiple",
+  "prompt": "لماذا `substr(4, 4)` وليس `substr(4, 8)` لأخذ السنة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن السنة تنتهي في الموقع 4",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "تبدأ عند 4 وفيها أربعة أحرف."
+   },
+   {
+    "id": "ok",
+    "label": "لأن الرقم الثاني هو عدد الأحرف",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا فرق بينهما",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "`substr(4, 8)` تأخذ ثمانية أحرف."
+   }
+  ]
+ },
+ {
+  "id": "tx-substr-original",
+  "concept": "text-substr",
+  "type": "multiple",
+  "prompt": "هل يتغير رقم الفاتورة بعد `substr`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، تأخذ نسخة من الجزء",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، يُحذف الجزء منه",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "`substr` لا تحذف شيئاً."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، يصبح `2026` فقط",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "المتغير `year` وحده يحمل `2026`."
+   }
+  ]
+ },
+ {
+  "id": "tx-substr-start-or-count",
+  "concept": "text-substr",
+  "type": "multiple",
+  "prompt": "في `substr(9, 4)`، ماذا تعني 9؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "عدد الأحرف",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "العدد هو الرقم الثاني: 4."
+   },
+   {
+    "id": "w1",
+    "label": "الموقع الذي تنتهي عنده",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "لا نحدد النهاية، بل العدد."
+   },
+   {
+    "id": "ok",
+    "label": "الموقع الذي تبدأ منه",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-substr-wrong-start",
+  "concept": "text-substr",
+  "type": "multiple",
+  "prompt": "ماذا يعطي `substr(5, 4)` من `INV-2026-0145`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`2026`",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "السنة تبدأ من الموقع 4 لا 5."
+   },
+   {
+    "id": "ok",
+    "label": "`026-`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`INV-`",
+    "correct": false,
+    "misconception_id": "text-substr",
+    "explanation": "هذا من الموقع 0."
+   }
+  ]
+ },
+ {
+  "id": "tx-find-part",
+  "concept": "text-find",
+  "type": "multiple",
+  "prompt": "هل تبحث `find` عن رسالة كاملة أم عن جزء منها؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "عن جزء داخل الرسالة",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "عن الرسالة كلها فقط",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "تكفي كلمة واحدة داخلها."
+   },
+   {
+    "id": "w1",
+    "label": "عن أول كلمة فقط",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "تبحث في النص كله."
+   }
+  ]
+ },
+ {
+  "id": "tx-npos",
+  "concept": "text-find",
+  "type": "multiple",
+  "prompt": "ماذا تعني `string::npos`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "أن الكلمة في أول النص",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "أول النص موقعه 0."
+   },
+   {
+    "id": "w1",
+    "label": "أن النص فارغ",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "هي نتيجة بحث لم يجد المطلوب."
+   },
+   {
+    "id": "ok",
+    "label": "أن الكلمة غير موجودة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-find-case",
+  "concept": "text-find",
+  "type": "multiple",
+  "prompt": "هل تجد `find(\"damaged\")` كلمة `Damaged`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، هما الكلمة نفسها",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "البحث يميز بين `D` و`d`."
+   },
+   {
+    "id": "ok",
+    "label": "لا، الحرف الكبير يختلف عن الصغير",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، إذا كانت في أول الرسالة",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "المكان لا يغيّر التمييز بين الأحرف."
+   }
+  ]
+ },
+ {
+  "id": "tx-find-place",
+  "concept": "text-find",
+  "type": "multiple",
+  "prompt": "هل يجب أن تكون الكلمة في أول الرسالة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، تجدها أينما كانت",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، في أولها",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "`find` تبحث في النص كله."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، في آخرها",
+    "correct": false,
+    "misconception_id": "text-find",
+    "explanation": "قد تكون في الوسط أيضاً."
+   }
+  ]
+ },
+ {
+  "id": "tx-which-char",
+  "concept": "text-update",
+  "type": "multiple",
+  "prompt": "ما الذي يحدد الحرف الذي سنغيّره؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "الحرف الجديد",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "الحرف الجديد هو ما نضعه، لا مكانه."
+   },
+   {
+    "id": "w1",
+    "label": "طول النص",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "الموقع هو الذي يحدد."
+   },
+   {
+    "id": "ok",
+    "label": "الموقع بين القوسين `[]`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-quote",
+  "concept": "text-update",
+  "type": "multiple",
+  "prompt": "لماذا كتبنا `'E'` لا `\"E\"`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `E` حرف كبير",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "الكبير والصغير كلاهما باقتباس مفرد."
+   },
+   {
+    "id": "ok",
+    "label": "لأن الموقع يحمل حرفاً واحداً",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا فرق بينهما",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "المزدوج نص، والمترجم يرفضه هنا."
+   }
+  ]
+ },
+ {
+  "id": "tx-others-change",
+  "concept": "text-update",
+  "type": "multiple",
+  "prompt": "بعد تغيير `code[0]`، ماذا يحدث لبقية الأحرف؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "تبقى كما هي",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "تُمسح",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "لم نلمس غير موقع واحد."
+   },
+   {
+    "id": "w1",
+    "label": "تتحرك موقعاً",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "الاستبدال لا يحرك شيئاً."
+   }
+  ]
+ },
+ {
+  "id": "tx-wrong-index",
+  "concept": "text-update",
+  "type": "multiple",
+  "prompt": "ماذا يحدث لو كتبنا `productCode[1] = 'E';` على `X-2048`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "تصبح `E-2048`",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "الموقع 1 هو الشرطة لا الحرف الأول."
+   },
+   {
+    "id": "w1",
+    "label": "لا يتغير شيء",
+    "correct": false,
+    "misconception_id": "text-update",
+    "explanation": "يتغير ما في الموقع 1."
+   },
+   {
+    "id": "ok",
+    "label": "تصبح `XE2048`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-equal-vs-plus",
+  "concept": "text-append",
+  "type": "multiple",
+  "prompt": "ما الفرق بين `=` و`+=` مع النص؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`=` تضيف، و`+=` تستبدل",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "العكس هو الصحيح."
+   },
+   {
+    "id": "ok",
+    "label": "`=` تستبدل، و`+=` تضيف",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا فرق",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "`=` تمحو القديم."
+   }
+  ]
+ },
+ {
+  "id": "tx-space",
+  "concept": "text-append",
+  "type": "multiple",
+  "prompt": "لماذا وضعنا مسافة داخل النص المضاف؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأن `+=` لا تضيف مسافات وحدها",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن المترجم يشترطها",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "الكود يعمل بدونها، لكن الكلام يلتصق."
+   },
+   {
+    "id": "w1",
+    "label": "لأنها تحذف القديم",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "المسافة حرف عادي لا يحذف شيئاً."
+   }
+  ]
+ },
+ {
+  "id": "tx-append-twice",
+  "concept": "text-append",
+  "type": "multiple",
+  "prompt": "هل نستطيع استخدام `+=` أكثر من مرة على المتغير نفسه؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لا، مرة واحدة فقط",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "لا يوجد حد لذلك."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، لكن الأخيرة تمحو ما قبلها",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "`+=` لا تمحو."
+   },
+   {
+    "id": "ok",
+    "label": "نعم، كل مرة تضيف في النهاية",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-append-where",
+  "concept": "text-append",
+  "type": "multiple",
+  "prompt": "أين يظهر النص المضاف؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "في بدايته",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "`+=` تضيف بعد الموجود."
+   },
+   {
+    "id": "ok",
+    "label": "في نهاية النص",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "مكان النص القديم",
+    "correct": false,
+    "misconception_id": "text-append",
+    "explanation": "القديم يبقى."
+   }
+  ]
+ },
+ {
+  "id": "tx-cin-one-word",
+  "concept": "text-getline",
+  "type": "multiple",
+  "prompt": "لماذا قرأ `cin >> address` كلمة واحدة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنه يتوقف عند المسافة",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن `string` تحمل كلمة واحدة",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "`string` تحمل المسافات أيضاً."
+   },
+   {
+    "id": "w1",
+    "label": "لأن العنوان طويل",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "الطول ليس المشكلة."
+   }
+  ]
+ },
+ {
+  "id": "tx-when-cin",
+  "concept": "text-getline",
+  "type": "multiple",
+  "prompt": "متى يكون `cin >>` مناسباً؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لعنوان من عدة كلمات",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "سيأخذ أول كلمة فقط."
+   },
+   {
+    "id": "w1",
+    "label": "لا يُستخدم مع النصوص",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "يصلح لكلمة واحدة."
+   },
+   {
+    "id": "ok",
+    "label": "لكلمة واحدة أو رقم",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-when-getline",
+  "concept": "text-getline",
+  "type": "multiple",
+  "prompt": "متى يكون `getline` أنسب؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "عندما يكون المدخل رقماً للحساب",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "للرقم `cin >>` أنسب."
+   },
+   {
+    "id": "ok",
+    "label": "عندما قد يحتوي المدخل على مسافات",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "عندما يكون المدخل حرفاً واحداً",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "`cin >>` يكفي للحرف."
+   }
+  ]
+ },
+ {
+  "id": "tx-after-cin",
+  "concept": "text-getline",
+  "type": "multiple",
+  "prompt": "ما مشكلة `getline` بعد `cin >>` مباشرة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "تقرأ سطراً فارغاً بسبب Enter الباقية",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "تقرأ الرقم مرة ثانية",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "الرقم أُخذ، وبقيت ضغطة Enter."
+   },
+   {
+    "id": "w1",
+    "label": "تحذف الرقم",
+    "correct": false,
+    "misconception_id": "text-getline",
+    "explanation": "لا تحذف ما قرأه `cin`."
+   }
+  ]
+ },
+ {
+  "id": "tx-why-getline",
+  "concept": "text-project",
+  "type": "multiple",
+  "prompt": "لماذا قرأنا التعليمات بـ `getline`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأنها أسرع",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "السبب هو المسافات."
+   },
+   {
+    "id": "w1",
+    "label": "لأن `find` لا تعمل إلا معها",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "`find` تعمل على أي نص."
+   },
+   {
+    "id": "ok",
+    "label": "لأنها جملة فيها مسافات",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-why-not-int",
+  "concept": "text-project",
+  "type": "multiple",
+  "prompt": "لماذا لم نخزّن رمز التتبع في `int`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأنه أطول من 10",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "حتى القصير منه ليس عدداً."
+   },
+   {
+    "id": "ok",
+    "label": "لأن فيه حروفاً وشرطات ولا نحسب به",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن `int` لا يُطبع",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "يُطبع، لكنه لا يحمل حروفاً."
+   }
+  ]
+ },
+ {
+  "id": "tx-year-position",
+  "concept": "text-project",
+  "type": "multiple",
+  "prompt": "كيف عرفنا أن السنة تبدأ من الموقع 3؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "`P` و`K` والشرطة تشغل 0 و1 و2",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن السنة دائماً في الموقع 3",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "تعتمد على طول البادئة."
+   },
+   {
+    "id": "w1",
+    "label": "لأن طول الرمز 12",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "الطول لا يحدد موضع السنة."
+   }
+  ]
+ },
+ {
+  "id": "tx-why-only-fragile",
+  "concept": "text-project",
+  "type": "multiple",
+  "prompt": "لماذا لا نضيف التنبيه إلا عند وجود `fragile`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `+=` تعمل مرة واحدة",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "تعمل كل مرة نستدعيها."
+   },
+   {
+    "id": "w1",
+    "label": "لأن النص سيصبح طويلاً جداً",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "السبب هو المعنى لا الطول."
+   },
+   {
+    "id": "ok",
+    "label": "لأنه يخص الشحنات القابلة للكسر وحدها",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "tx-find-vs-append",
+  "concept": "text-project",
+  "type": "multiple",
+  "prompt": "ما الفرق بين `find` و`+=`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "كلاهما يغيّر النص",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "`find` لا تغيّر شيئاً."
+   },
+   {
+    "id": "ok",
+    "label": "`find` تسأل فقط، و`+=` تغيّر النص",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`find` تضيف الكلمة إن لم تجدها",
+    "correct": false,
+    "misconception_id": "text-project",
+    "explanation": "تعيد `string::npos` فقط."
+   }
+  ]
+ }
+]

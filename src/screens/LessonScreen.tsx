@@ -47,6 +47,7 @@ import { collectTeacherDiagnostics, safeDecideTeacher } from '../teacher/Teacher
 import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
 import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
+import { diagnoseTextMistake } from '../teacher/TextFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
@@ -588,7 +589,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const studentInputsRef = useRef<string[]>([]);
   const runningRef = useRef(false);
   const waitingRef = useRef<WaitSpec | null>(null);
-  const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? 'welcome', stepIndex: initialSession.current?.stepIndex ?? 0 });
+  const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? activeChallenge.scenes[0].id, stepIndex: initialSession.current?.stepIndex ?? 0 });
   const attemptsRef = useRef(0);
   const hintsRef = useRef(0);
   const snapshotsRef = useRef(new Map<string, string>());
@@ -1781,7 +1782,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       useProgressStore.getState().recordLearningEvent('run_success', { scene: snapshot.sceneId, firstTry: observed.signals.first_try_success });
     }
     const diagnoseMistake = activeChallenge.id === 'input' ? diagnoseInputMistake
-      : activeChallenge.id === 'vectors' ? diagnoseVectorMistake : null;
+      : activeChallenge.id === 'vectors' ? diagnoseVectorMistake
+      : activeChallenge.id === 'text' ? diagnoseTextMistake : null;
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
@@ -3061,9 +3063,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
     const engine = new SceneEngine(activeChallenge.scenes, host);
     engineRef.current = engine;
-    const savedSceneId = persistedResume?.sceneId ?? initialSession.current?.sceneId ?? 'welcome';
+    const savedSceneId = persistedResume?.sceneId ?? initialSession.current?.sceneId ?? activeChallenge.scenes[0].id;
     const sceneExists = activeChallenge.scenes.some((scene) => scene.id === savedSceneId);
-    const startSceneId = sceneExists ? savedSceneId : 'welcome';
+    const startSceneId = sceneExists ? savedSceneId : activeChallenge.scenes[0].id;
     const startStep = sceneExists ? persistedResume?.stepIndex ?? initialSession.current?.stepIndex ?? 0 : 0;
     logEvent('challenge.start', {
       challenge: activeChallenge.id,
@@ -3105,7 +3107,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   useEffect(() => {
     const timer = window.setInterval(() => {
       const idleSec = (Date.now() - lastActivityRef.current) / 1000;
-      observerRef.current?.recordIdle(idleSec);
+      observerRef.current?.recordIdle(idleSec);
+
     }, 5_000);
     return () => window.clearInterval(timer);
   }, [running, studentTyping]);
