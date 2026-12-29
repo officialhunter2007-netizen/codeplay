@@ -5,6 +5,7 @@ import variablesBugs from './variables.bugs.json' with { type: 'json' };
 import inputQuestions from './input.questions.json' with { type: 'json' };
 import inputBugs from './input.bugs.json' with { type: 'json' };
 import vectorsQuestions from './vectors.questions.json' with { type: 'json' };
+import recordsQuestions from './records.questions.json' with { type: 'json' };
 import textQuestions from './text.questions.json' with { type: 'json' };
 
 export const questionBanks: Record<string, unknown[]> = {
@@ -12,6 +13,7 @@ export const questionBanks: Record<string, unknown[]> = {
   variables: variablesQuestions,
   input: inputQuestions,
   vectors: vectorsQuestions,
+  records: recordsQuestions,
   text: textQuestions,
 };
 

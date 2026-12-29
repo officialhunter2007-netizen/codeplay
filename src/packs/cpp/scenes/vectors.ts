@@ -1,4 +1,5 @@
 import type { Challenge, CheckCondition, Scene, SceneStep } from '../../../types/scene';
+import { all, ask, block, has, lacks, mark, next, prints, ran, run, same, say, show, task, tests } from './scriptedSteps';
 
 const indent = (body: string) => body.split('\n').map((line) => (line ? `    ${line}` : '')).join('\n');
 const program = (body: string, includes = '#include <vector>\n') => `#include <iostream>
@@ -14,39 +15,10 @@ const list = (type: string, name: string, values: Array<string | number>) =>
   [`vector<${type}> ${name};`, '', ...values.map((value) => `${name}.push_back(${value});`)].join('\n');
 const printLoop = (name: string) => `for (int i = 0; i < ${name}.size(); i = i + 1) {\n    cout << ${name}[i] << endl;\n}`;
 
-// ---------- أدوات الفحص ----------
-const ran: CheckCondition = { type: 'ran_without_error' };
-const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
-const lacks = (pattern: string): CheckCondition => ({ type: 'not', condition: has(pattern) });
-const prints = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value });
-const all = (...conditions: CheckCondition[]): CheckCondition => ({ type: 'all', conditions });
-/** يشغّل كود الطالب بعد إضافة سطر الفحص إليه، ويقارنه بالحل بعد الإضافة نفسها. */
-const same = (referenceCode: string, ...cases: Array<Array<[from: string, to: string]>>): CheckCondition => ({
-  type: 'mutate_and_run',
-  referenceCode,
-  tests: cases.map((replacements, index) => ({ input: '', hidden: index > 0, replacements: replacements.map(([from, to]) => ({ from, to })) })),
-});
-const tests = (...cases: Array<[input: string, expected: string]>): CheckCondition => ({
-  type: 'custom_tests',
-  tests: cases.map(([input, expected], index) => ({ input, expected, hidden: index > 0 })),
-});
-/** استدعاء `name.op(...)` مع تسامح المسافات. */
+// ---------- أدوات خاصة بالقوائم ----------
 const call = (name: string, op: string, arg = '') => `\\b${name}\\s*\\.\\s*${op}\\s*\\(\\s*${arg}\\s*\\)`;
 const declares = (type: string, name: string) => `\\bvector\\s*<\\s*(?:std::)?${type}\\s*>\\s*${name}\\s*(?:\\{\\s*\\})?\\s*;`;
 const element = (name: string, index: string) => `\\b${name}\\s*\\[\\s*${index}\\s*\\]`;
-
-// ---------- خطوات المشهد ----------
-const say = (text: string, emotion: Extract<SceneStep, { say: string }>['emotion'] = 'encouraging'): SceneStep => ({ say: text, emotion });
-const next: SceneStep = { wait_for: { event: 'next' } };
-const show = (code: string, editable: boolean): SceneStep[] => [
-  { set_code: { code, mode: 'typewriter' } },
-  { set_editable: editable },
-];
-const run: SceneStep = { run: {} };
-const task = (check: CheckCondition, hints: string[]): SceneStep => ({ wait_for: { event: 'run', check, hints, hint_after_sec: 35 } });
-const ask = (questionId: string): SceneStep[] => [{ quick_check: { question_id: questionId } }, next];
-const mark = (anchor: string): SceneStep => ({ highlight_text: { anchor } });
-const block = (code: string) => `\`\`\`cpp\n${code}\n\`\`\``;
 
 // ---------- البرامج ----------
 const arrayCode = program(`int appointments[3] = {101, 102, 103};

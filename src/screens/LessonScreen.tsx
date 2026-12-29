@@ -48,6 +48,7 @@ import { diagnoseLogicFailure } from '../teacher/LogicDiagnosis';
 import { diagnoseInputMistake } from '../teacher/InputFeedback';
 import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
 import { diagnoseTextMistake } from '../teacher/TextFeedback';
+import { diagnoseRecordMistake } from '../teacher/RecordFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
@@ -491,7 +492,7 @@ function hasReachedFirstRun(scenes: Scene[], sceneId: string, stepIndex: number)
 export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const world = getWorldPack(worldId);
   const activeChallenge = world.getChallenge(world.getActiveChallengeId());
-  const nextChallenge = world.challenges[activeChallenge.number] ?? null;
+  const nextChallenge = world.challenges.find((challenge) => challenge.number > activeChallenge.number) ?? null;
   const questionBank = (questionBanks[activeChallenge.id] as QuickCheckQuestion[] | undefined) ?? [];
   const bugBank = (bugBanks[activeChallenge.id] as BugEntry[] | undefined) ?? [];
   const executionOptions: ExecuteCppOptions = {
@@ -1783,6 +1784,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     }
     const diagnoseMistake = activeChallenge.id === 'input' ? diagnoseInputMistake
       : activeChallenge.id === 'vectors' ? diagnoseVectorMistake
+      : activeChallenge.id === 'records' ? diagnoseRecordMistake
       : activeChallenge.id === 'text' ? diagnoseTextMistake : null;
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);

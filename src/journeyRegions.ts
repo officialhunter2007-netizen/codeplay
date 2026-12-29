@@ -9,7 +9,7 @@ export interface JourneyRegion {
 export const journeyRegions: Record<'cpp' | 'python', JourneyRegion[]> = {
   cpp: [
     { from: 1, to: 3, name: 'أول الكلام', goal: 'تخاطب الحاسوب، وتحفظ فيه، وتسمع منه' },
-    { from: 9, to: 9, name: 'بيانات تتغير', goal: 'تدير قائمة يزيد عددها وينقص أثناء العمل' },
+    { from: 9, to: 10, name: 'قوائم وسجلات', goal: 'تدير قوائم تتغير، وتنظم كل سجل ببياناته' },
     { from: 11, to: 11, name: 'لغة النصوص', goal: 'تفحص الرموز والعناوين والرسائل وتعالجها' },
   ],
   python: [],

@@ -5,6 +5,7 @@ import { firstWordChallenge } from './firstWord';
 import { variablesChallenge } from './variables';
 import { inputChallenge } from './input';
 import { vectorsChallenge } from './vectors';
+import { recordsChallenge } from './records';
 import { textChallenge } from './text';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
@@ -15,6 +16,7 @@ export const challengeRegistry: Record<string, Challenge> = {
   [variablesChallenge.id]: variablesChallenge,
   [inputChallenge.id]: inputChallenge,
   [vectorsChallenge.id]: vectorsChallenge,
+  [recordsChallenge.id]: recordsChallenge,
   [textChallenge.id]: textChallenge,
 };
 
@@ -23,6 +25,7 @@ export const challengesByNumber: Challenge[] = [
   variablesChallenge,
   inputChallenge,
   vectorsChallenge,
+  recordsChallenge,
   textChallenge,
 ].sort((a, b) => a.number - b.number);
 

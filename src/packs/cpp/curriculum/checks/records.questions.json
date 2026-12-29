@@ -1,0 +1,1112 @@
+[
+ {
+  "id": "rc-compiler",
+  "concept": "record-grouping",
+  "type": "multiple",
+  "prompt": "لماذا لم يكتشف المترجم أن الجهاز والتكلفة لا يخصان الطلب الأول؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأن المترجم معطل",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "المترجم يعمل. هو لا يعرف أي جهاز يخص أي عميل؛ نحن من نحدد العلاقة."
+   },
+   {
+    "id": "r",
+    "label": "لأنه يعرف الأسماء والأنواع، لا معنى البيانات",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "لأن string و double لا يجتمعان",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "يمكن استخدامهما معاً، وقد فعلنا. المشكلة أن بيانات الطلب موزعة."
+   }
+  ]
+ },
+ {
+  "id": "rc-organize",
+  "concept": "record-grouping",
+  "type": "multiple",
+  "prompt": "هل المشكلة في القيم نفسها أم في طريقة تنظيمها؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "في تنظيمها: حقول الطلب الواحد موزعة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "في القيم، فبعضها خاطئ",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "القيم كلها صحيحة. لكنها أُخذت من طلبين."
+   },
+   {
+    "id": "w2",
+    "label": "في اختلاف الأنواع",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "الأنواع المختلفة طبيعية. المشكلة أن لا شيء يربط بينها."
+   }
+  ]
+ },
+ {
+  "id": "rc-thirty",
+  "concept": "record-grouping",
+  "type": "multiple",
+  "prompt": "مع 30 طلباً بهذه الطريقة، ماذا يحدث؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لا شيء يتغير",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "سيصبح لدينا 120 متغيراً علينا تذكر علاقتها."
+   },
+   {
+    "id": "w2",
+    "label": "يرفض المترجم البرنامج",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "سيقبله، وهنا الخطر: الخلط لا يظهر كخطأ."
+   },
+   {
+    "id": "r",
+    "label": "يصعب معرفة ما يخص كل طلب ويسهل الخلط",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-invoice",
+  "concept": "record-grouping",
+  "type": "multiple",
+  "prompt": "ما سبب الخلط في تقرير الفاتورة؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "رقم الفاتورة من نوع خاطئ",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "لو كان النوع خاطئاً لظهر غالباً خطأ أو قيمة غريبة، لا اسم عميل آخر."
+   },
+   {
+    "id": "r",
+    "label": "حقول الفاتورة الواحدة متفرقة في متغيرات منفصلة",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "cout تعرض القيم بترتيب عشوائي",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "cout تعرض ما نكتبه تماماً. نحن من اخترنا المتغير الخطأ."
+   }
+  ],
+  "code": "int invoice1 = 11;\nstring client1 = \"Ali\";\ndouble amount1 = 30;\n\nint invoice2 = 12;\nstring client2 = \"Sara\";\ndouble amount2 = 90;\n\ncout << invoice1 << client2 << amount1;"
+ },
+ {
+  "id": "rc-name",
+  "concept": "record-define",
+  "type": "multiple",
+  "prompt": "هل RepairTicket اسم عميل أم اسم نوع بيانات؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "اسم نوع بيانات جديد",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "اسم عميل",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "اسم العميل قيمة تُحفظ في الحقل customer."
+   },
+   {
+    "id": "w2",
+    "label": "اسم متغير",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "لم ننشئ متغيراً بعد؛ هذا تعريف النوع."
+   }
+  ]
+ },
+ {
+  "id": "rc-int",
+  "concept": "record-define",
+  "type": "multiple",
+  "prompt": "لماذا جعلنا number من النوع int؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأن اسمه number",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "لا تختر النوع من الاسم؛ اسأل عن القيمة التي سيحفظها."
+   },
+   {
+    "id": "w2",
+    "label": "لأن كل حقول struct أعداد",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "customer و device نصوص."
+   },
+   {
+    "id": "r",
+    "label": "لأن رقم الطلب عدد صحيح",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-created",
+  "concept": "record-define",
+  "type": "multiple",
+  "prompt": "هل أنشأنا طلباً فعلياً بمجرد كتابة التعريف؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "نعم، طلباً فارغاً",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "التعريف وصف للشكل، ولا يحجز سجلاً."
+   },
+   {
+    "id": "r",
+    "label": "لا، حددنا شكل الطلب فقط",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "نعم، أربعة طلبات",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "الأربعة حقول داخل شكل واحد، لا طلبات."
+   }
+  ]
+ },
+ {
+  "id": "rc-type-vs-variable",
+  "concept": "record-variable",
+  "type": "multiple",
+  "prompt": "ما الفرق بين RepairTicket و firstTicket؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "الأول نوع، والثاني متغير من ذلك النوع",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "كلاهما نوع",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "firstTicket سجل فعلي أنشأناه."
+   },
+   {
+    "id": "w2",
+    "label": "الأول متغير والثاني نوع",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "العكس: النوع يُكتب أولاً."
+   }
+  ]
+ },
+ {
+  "id": "rc-is-variable",
+  "concept": "record-variable",
+  "type": "multiple",
+  "prompt": "هل firstTicket نوع بيانات أم متغير؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "نوع بيانات",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "النوع هو RepairTicket."
+   },
+   {
+    "id": "w2",
+    "label": "حقل",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "الحقول هي number و customer وأخواتهما."
+   },
+   {
+    "id": "r",
+    "label": "متغير",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-has-data",
+  "concept": "record-variable",
+  "type": "multiple",
+  "prompt": "هل إنشاء المتغير يعني أن بيانات العميل سُجلت داخله؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "نعم، تلقائياً",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "البرنامج لا يعرف بيانات العميل من نفسه."
+   },
+   {
+    "id": "r",
+    "label": "لا، يجب أن نعطي الحقول قيماً",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "نعم، من التعريف",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "التعريف فيه أنواع وأسماء، لا قيم."
+   }
+  ]
+ },
+ {
+  "id": "rc-define-once",
+  "concept": "record-variable",
+  "type": "multiple",
+  "prompt": "لإنشاء موظفين اثنين، هل نعرّف struct مرتين؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "لا، تعريف واحد ومتغيران",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، تعريف لكل موظف",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "الشكل واحد، فيكفي تعريفه مرة."
+   },
+   {
+    "id": "w2",
+    "label": "نعم، باسمين مختلفين",
+    "correct": false,
+    "misconception_id": "record-variable",
+    "explanation": "المختلف اسم المتغير، لا النوع."
+   }
+  ]
+ },
+ {
+  "id": "rc-dot",
+  "concept": "record-field",
+  "type": "multiple",
+  "prompt": "ماذا تعني firstTicket.device؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "نوعاً جديداً اسمه device",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "device حقل، لا نوع."
+   },
+   {
+    "id": "w2",
+    "label": "أجهزة كل الطلبات",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "النقطة تختار حقلاً في سجل واحد."
+   },
+   {
+    "id": "r",
+    "label": "حقل الجهاز داخل السجل firstTicket",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-store-or-show",
+  "concept": "record-field",
+  "type": "multiple",
+  "prompt": "ما الفرق بين firstTicket.customer = \"Maha\" و cout << firstTicket.customer؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لا فرق",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "إحداهما تغيّر الحقل، والأخرى تقرؤه فقط."
+   },
+   {
+    "id": "r",
+    "label": "الأولى تخزن الاسم، والثانية تعرضه",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "الأولى تعرض والثانية تخزن",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "علامة = تضع قيمة، و cout تعرض."
+   }
+  ]
+ },
+ {
+  "id": "rc-whole",
+  "concept": "record-field",
+  "type": "multiple",
+  "prompt": "لماذا لا نكتب firstTicket = \"Maha\"؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "لأن السجل فيه عدة حقول ويجب تحديد أحدها",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن النص يحتاج علامتين أخريين",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "علامتا التنصيص صحيحتان. ينقص اسم الحقل."
+   },
+   {
+    "id": "w2",
+    "label": "لأن firstTicket للأرقام فقط",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "السجل يضم أرقاماً ونصوصاً، كلٌّ في حقله."
+   }
+  ]
+ },
+ {
+  "id": "rc-unchanged",
+  "concept": "record-independent",
+  "type": "multiple",
+  "prompt": "لماذا لم تتغير تكلفة Maha؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأنها محمية",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "لا حماية هنا؛ لم نلمس سجلها."
+   },
+   {
+    "id": "w2",
+    "label": "لأن الحقلين مشتركان",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "لو اشتركا لتغيرت معاً. لكل سجل حقوله."
+   },
+   {
+    "id": "r",
+    "label": "لأننا عدّلنا سجلاً آخر مستقلاً",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-two-costs",
+  "concept": "record-independent",
+  "type": "multiple",
+  "prompt": "ما الفرق بين firstTicket.estimatedCost و secondTicket.estimatedCost؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "اسمان لقيمة واحدة",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "هما قيمتان منفصلتان."
+   },
+   {
+    "id": "r",
+    "label": "الحقل نفسه اسماً، لكن في سجلين مختلفين",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "الأول عدد والثاني نص",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "نوعهما واحد: double."
+   }
+  ]
+ },
+ {
+  "id": "rc-redefine",
+  "concept": "record-independent",
+  "type": "multiple",
+  "prompt": "عند تعديل حقل، هل نعيد تعريف struct؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "لا، نعدّل قيمة في متغير موجود",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "التعريف يصف الشكل، والتعديل يغير قيمة."
+   },
+   {
+    "id": "w2",
+    "label": "نعم، إذا تغيرت التكلفة",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "تغير القيمة لا يغير الشكل."
+   }
+  ]
+ },
+ {
+  "id": "rc-salary-kept",
+  "concept": "record-independent",
+  "type": "multiple",
+  "prompt": "رفعنا راتب Sara. ما الذي يجب أن يبقى دون تغيير؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لا شيء",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "عدّلنا حقلاً واحداً في سجل واحد."
+   },
+   {
+    "id": "w2",
+    "label": "راتب Sara القديم",
+    "correct": false,
+    "misconception_id": "record-independent",
+    "explanation": "هو الشيء الوحيد الذي استبدلناه."
+   },
+   {
+    "id": "r",
+    "label": "اسم Sara وكل بيانات Ali",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-ticket-number",
+  "concept": "record-input",
+  "type": "multiple",
+  "prompt": "لماذا نكتب cin >> ticket.number بدلاً من number وحده؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأن cin لا تقبل الأعداد",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "cin تقبل الأعداد."
+   },
+   {
+    "id": "r",
+    "label": "لأن number حقل داخل السجل ticket",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "الاثنان متساويان",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "لا يوجد متغير مستقل اسمه number."
+   }
+  ]
+ },
+ {
+  "id": "rc-why-getline",
+  "concept": "record-input",
+  "type": "multiple",
+  "prompt": "لماذا استخدمنا getline لاسم العميل؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "لأن الاسم قد يكون أكثر من كلمة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأنه أسرع",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "السبب هو المسافة داخل الاسم."
+   },
+   {
+    "id": "w2",
+    "label": "لأن cin لا تقرأ النصوص",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "cin تقرأ كلمة واحدة من النص."
+   }
+  ]
+ },
+ {
+  "id": "rc-cin-name",
+  "concept": "record-input",
+  "type": "multiple",
+  "prompt": "ماذا يحدث لو قرأنا Maha Ali بـ cin >>؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "يصل الاسم كاملاً",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "cin >> تتوقف عند المسافة."
+   },
+   {
+    "id": "w2",
+    "label": "خطأ ترجمة",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "يترجم البرنامج، لكن القراءة ناقصة."
+   },
+   {
+    "id": "r",
+    "label": "يصل Maha وحده ويبقى Ali في الانتظار",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-input-order",
+  "concept": "record-input",
+  "type": "multiple",
+  "prompt": "الرسالة تطلب اسم العميل، والسطر بعدها يقرأ الجهاز. ما النتيجة؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "يصلح البرنامج الترتيب وحده",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "البرنامج لا يفهم معنى الرسالة."
+   },
+   {
+    "id": "r",
+    "label": "يُحفظ اسم العميل في حقل الجهاز",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "يرفضه المترجم",
+    "correct": false,
+    "misconception_id": "record-input",
+    "explanation": "المترجم لا يقارن الرسالة بالحقل."
+   }
+  ],
+  "code": "cout << \"Customer name: \";\ngetline(cin >> ws, ticket.device);\n\ncout << \"Device name: \";\ngetline(cin, ticket.customer);"
+ },
+ {
+  "id": "rc-element-type",
+  "concept": "record-list",
+  "type": "multiple",
+  "prompt": "ما نوع العناصر في القائمة tickets؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "RepairTicket",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "int",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "هذا نوع حقل واحد داخل السجل."
+   },
+   {
+    "id": "w2",
+    "label": "string",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "العنصر سجل كامل، وليس نصاً."
+   }
+  ]
+ },
+ {
+  "id": "rc-push-what",
+  "concept": "record-list",
+  "type": "multiple",
+  "prompt": "tickets.push_back(firstTicket) ماذا تضيف؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "رقم الطلب وحده",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "لإضافة الرقم وحده نكتب .number، وهذا ليس المطلوب."
+   },
+   {
+    "id": "w2",
+    "label": "اسم المتغير كنص",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "تُضاف قيم السجل، لا اسمه."
+   },
+   {
+    "id": "r",
+    "label": "السجل كله بحقوله الأربعة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-int-vs-record",
+  "concept": "record-list",
+  "type": "multiple",
+  "prompt": "ما الفرق بين vector<int> و vector<RepairTicket>؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "الثانية أكبر حجماً دائماً",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "عدد العناصر يحدده ما نضيفه."
+   },
+   {
+    "id": "r",
+    "label": "الأولى عناصرها أعداد، والثانية سجلات",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "الثانية لا تقبل push_back",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "تقبلها، وقد استخدمناها."
+   }
+  ]
+ },
+ {
+  "id": "rc-index-part",
+  "concept": "record-element",
+  "type": "multiple",
+  "prompt": "ماذا يحدد الجزء tickets[1]؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "السجل الثاني كاملاً",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "السجل الأول",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "العد يبدأ من 0."
+   },
+   {
+    "id": "w2",
+    "label": "الحقل الأول",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "القوسان يختاران عنصراً من القائمة، لا حقلاً."
+   }
+  ]
+ },
+ {
+  "id": "rc-field-part",
+  "concept": "record-element",
+  "type": "multiple",
+  "prompt": "ماذا يحدد الجزء .estimatedCost؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "تكلفة كل السجلات",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "يختار من سجل واحد."
+   },
+   {
+    "id": "w2",
+    "label": "سجلاً جديداً",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "لا ينشئ شيئاً."
+   },
+   {
+    "id": "r",
+    "label": "حقل التكلفة في السجل المختار",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-third-index",
+  "concept": "record-element",
+  "type": "multiple",
+  "prompt": "ما الفهرس الذي يصل إلى العنصر الثالث؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "3",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "3 يشير إلى الرابع."
+   },
+   {
+    "id": "r",
+    "label": "2",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "1",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "1 يشير إلى الثاني."
+   }
+  ]
+ },
+ {
+  "id": "rc-out-of-range",
+  "concept": "record-element",
+  "type": "multiple",
+  "prompt": "قبل التشغيل: في القائمة ثلاثة عناصر. ما المشكلة؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "الموقع 3 خارج القائمة: آخر موقع 2",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا مشكلة",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "المواقع 0 و1 و2 فقط."
+   },
+   {
+    "id": "w2",
+    "label": "ينقص اسم القائمة",
+    "correct": false,
+    "misconception_id": "record-element",
+    "explanation": "الاسم موجود. الفهرس هو الخطأ."
+   }
+  ],
+  "code": "vector<RepairTicket> tickets;\n\ntickets.push_back(firstTicket);\ntickets.push_back(secondTicket);\ntickets.push_back(thirdTicket);\n\ncout << tickets[3].customer;"
+ },
+ {
+  "id": "rc-first-i",
+  "concept": "record-report",
+  "type": "multiple",
+  "prompt": "ما قيمة i في الدورة الأولى؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "1",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "تبدأ من int i = 0."
+   },
+   {
+    "id": "w2",
+    "label": "3",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "هذا عدد السجلات، لا البداية."
+   },
+   {
+    "id": "r",
+    "label": "0",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "rc-second-turn",
+  "concept": "record-report",
+  "type": "multiple",
+  "prompt": "أي سجل تشير إليه tickets[i] في الدورة الثانية؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "الأول: Maha",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "في الثانية صارت i تساوي 1."
+   },
+   {
+    "id": "r",
+    "label": "السجل الثاني: Omar",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "الثالث: Salma",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "هذا في الدورة الثالثة."
+   }
+  ]
+ },
+ {
+  "id": "rc-why-size",
+  "concept": "record-report",
+  "type": "multiple",
+  "prompt": "لماذا tickets.size() في شرط الحلقة؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "لتعمل مع أي عدد من السجلات",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن 3 ممنوع",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "3 تعمل اليوم فقط."
+   },
+   {
+    "id": "w2",
+    "label": "لأنها تعطي آخر موقع",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "تعطي العدد، وآخر موقع أقل منه بواحد."
+   }
+  ]
+ },
+ {
+  "id": "rc-fourth-shows",
+  "concept": "record-report",
+  "type": "multiple",
+  "prompt": "أضفنا سجلاً رابعاً ولم نغيّر الحلقة. هل يظهر؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لا، نحتاج أمر طباعة جديداً",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "الأوامر داخل الحلقة تتكرر لكل سجل."
+   },
+   {
+    "id": "w2",
+    "label": "لا، الحلقة تتوقف عند 3",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "لا يوجد رقم 3 في الشرط."
+   },
+   {
+    "id": "r",
+    "label": "نعم، لأن الحلقة تسأل عن العدد الحالي",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "lb-card-type",
+  "concept": "record-define",
+  "type": "multiple",
+  "prompt": "لماذا cardNumber من النوع int؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأنه أول حقل",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "الترتيب لا يحدد النوع."
+   },
+   {
+    "id": "r",
+    "label": "لأن رقم البطاقة عدد صحيح",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "لأن البطاقة اسم",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "لو كان نصاً لاستخدمنا string."
+   }
+  ]
+ },
+ {
+  "id": "lb-title-type",
+  "concept": "record-define",
+  "type": "multiple",
+  "prompt": "لماذا bookTitle من النوع string؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "لأن العنوان نص",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأنه طويل",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "الطول لا يهم؛ المهم أنه حروف."
+   },
+   {
+    "id": "w2",
+    "label": "لأن struct تطلب ذلك",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "الحقول تقبل أنواعاً مختلفة."
+   }
+  ]
+ },
+ {
+  "id": "lb-define-once",
+  "concept": "record-define",
+  "type": "multiple",
+  "prompt": "هل نعرّف struct جديداً لكل كتاب يُعار؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "الشكل نفسه لكل العمليات."
+   },
+   {
+    "id": "w2",
+    "label": "نعم، لكل مستعير",
+    "correct": false,
+    "misconception_id": "record-define",
+    "explanation": "المستعير قيمة في حقل."
+   },
+   {
+    "id": "r",
+    "label": "لا، تعريف واحد وسجل لكل عملية",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "lb-whole-record",
+  "concept": "record-list",
+  "type": "multiple",
+  "prompt": "هل تخزن loans عناوين الكتب فقط؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "نعم، العناوين فقط",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "نوع عنصرها LibraryLoan بكل حقوله."
+   },
+   {
+    "id": "r",
+    "label": "لا، تخزن سجلات استعارة كاملة",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "تخزن أرقام البطاقات",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "الرقم حقل واحد من السجل."
+   }
+  ]
+ },
+ {
+  "id": "lb-why-struct",
+  "concept": "record-grouping",
+  "type": "multiple",
+  "prompt": "لماذا LibraryLoan بدلاً من أربعة متغيرات منفصلة؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "لتبقى بيانات العملية الواحدة معاً",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأنه أقصر دائماً",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "الفائدة هي التنظيم، لا عدد الأسطر."
+   },
+   {
+    "id": "w2",
+    "label": "لأن المتغيرات لا تقبل النصوص",
+    "correct": false,
+    "misconception_id": "record-grouping",
+    "explanation": "string متغير نصي."
+   }
+  ]
+ },
+ {
+  "id": "lb-same-record",
+  "concept": "record-field",
+  "type": "multiple",
+  "prompt": "كيف يعرف البرنامج أن الاسم والعنوان والرقم لعملية واحدة؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "من ترتيب طباعتها",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "الترتيب في الشاشة لا يربط البيانات."
+   },
+   {
+    "id": "w2",
+    "label": "لأنها من النوع نفسه",
+    "correct": false,
+    "misconception_id": "record-field",
+    "explanation": "أنواعها مختلفة."
+   },
+   {
+    "id": "r",
+    "label": "لأنها حقول في السجل نفسه",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "lb-why-vector",
+  "concept": "record-list",
+  "type": "multiple",
+  "prompt": "لماذا نحتاج vector بدلاً من سجل واحد؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأن struct لا تعمل وحدها",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "تعمل، لكنها سجل واحد."
+   },
+   {
+    "id": "r",
+    "label": "لأن عدد العمليات يتغير",
+    "correct": true
+   },
+   {
+    "id": "w2",
+    "label": "لتسريع cin",
+    "correct": false,
+    "misconception_id": "record-list",
+    "explanation": "لا علاقة له بالإدخال."
+   }
+  ]
+ },
+ {
+  "id": "lb-why-all",
+  "concept": "record-report",
+  "type": "multiple",
+  "prompt": "ما الذي يجعل التقرير يعرض كل العمليات مهما تغير عددها؟",
+  "options": [
+   {
+    "id": "r",
+    "label": "الحلقة تستمر حتى loans.size()",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "عدد ثابت في الشرط",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "العدد الثابت لا يتغير مع القائمة."
+   },
+   {
+    "id": "w2",
+    "label": "push_back تطبعها",
+    "correct": false,
+    "misconception_id": "record-report",
+    "explanation": "push_back تضيف فقط."
+   }
+  ]
+ }
+]
