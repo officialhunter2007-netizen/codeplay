@@ -270,7 +270,7 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
     ...show(oneWordCode, false),
     say("البرنامج يطلب الاسم الكامل.\n\nجرّب إدخال `Sara Ahmed` ثم راقب النتيجة.", 'thinking'),
     task(all(ran, shows('^Enter your full name:\\s+Welcome \\S+\\s*$'), { type: 'input_matches_regex', pattern: '^\\s*\\S+[ \\t]+\\S' }), ['اكتب اسماً من كلمتين مثل `Sara Ahmed` في سطر واحد ثم اضغط Enter.']),
-    say("كتبت `{{last}}`، لكن لم تظهر `{{rest}}`.\n\nهل المشكلة أن المتغير `string` لا يقبل المسافات؟ أم أن طريقة القراءة تتعامل مع النص بطريقة مختلفة؟", 'surprised'),
+    say("كتبت `{{last}}`، لكن البرنامج رحّب بـ `{{word}}` فقط، ولم يظهر `{{rest}}`.\n\nهل المشكلة أن المتغير `string` لا يقبل المسافات؟ أم أن طريقة القراءة تتعامل مع النص بطريقة مختلفة؟", 'surprised'),
     next,
     ...ask('in-missing-word'),
     say("صحيح.\n\nالمتغير `string` يستطيع تخزين نص يحتوي على مسافات.\n\nلكن الأمر `cin >> name` يقرأ كلمة واحدة فقط، ويتوقف عند المسافة البيضاء.\n\nلذلك قرأ `{{word}}` ولم يقرأ `{{rest}}`."),

@@ -2135,7 +2135,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         }
         return;
       }
-      completeExecution(execution, input, executedCode, generation, runSnapshot, automatic);
+      completeExecution(execution, runSnapshot.stdin, executedCode, generation, runSnapshot, automatic);
       if (generation === runGenerationRef.current) {
         runningRef.current = false;
         setRunning(false);
