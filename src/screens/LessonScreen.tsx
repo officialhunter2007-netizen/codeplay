@@ -1,3 +1,4 @@
+import { archiveEvent } from '../recording/studentArchive';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -689,14 +690,13 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const dynamicNarrationRef = useRef(new Map<string, string>());
   const autoFixedErrorsRef = useRef(new Set<string>());
   const teacherInterventionRef = useRef(0);
-  const [availableHint, setAvailableHint] = useState<{ text: string; kind: 'engine' | 'idle' } | null>(null);
   const teacherVisible = useProgressStore((state) => state.teacherVisible);
   const setTeacherVisible = useProgressStore((state) => state.setTeacherVisible);
   const streak = useProgressStore((state) => state.streak);
   const keyboardOpen = useVisualViewport((visibleBottom) => {
     if (window.innerWidth <= 640) editorRef.current?.scrollSelectionIntoView(visibleBottom);
   });
-  helpActiveRef.current = chatBusy || teacherReading || Boolean(availableHint)
+  helpActiveRef.current = chatBusy || teacherReading
     || Boolean(predictionSession) || Boolean(quickCheck) || interestOpen
     || Boolean(activeBugRef.current) || bonusOffer || Boolean(helpOffer);
 
@@ -708,7 +708,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       runUnlockedRef.current = true;
       setRunUnlocked(true);
     }
-    setAvailableHint(null);
     setEarlyRunBlocked(false);
     if (wait?.event === 'edit' && !modelOnlyRef.current) {
       window.setTimeout(() => engineRef.current?.notifyEdit(), 0);
@@ -736,28 +735,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       window.setTimeout(() => { void runCode(undefined, false, queued.automatic); }, 0);
     }
   }, []);
-
-  const showAvailableHint = useCallback(() => {
-    if (modelOnlyRef.current && !teacherReadingRef.current) {
-      setAvailableHint(null);
-      void runModelTurn('hint').catch(() => undefined);
-      return;
-    }
-    const hint = availableHint;
-    if (!hint || teacherReadingRef.current) return;
-    setAvailableHint(null);
-    if (hint.kind === 'idle' || hasCurrentCodeProblem()) {
-      // A current compiler/source problem is more specific than a scene hint.
-      requestSimplerHelp();
-      return;
-    }
-    hintsRef.current += 1;
-    observerRef.current?.recordHint();
-    syncObserver();
-    setMessage(hint.text);
-    setEmotion('encouraging');
-    useProgressStore.getState().recordLearningEvent('hint_opened');
-  }, [availableHint]);
 
   function handleNext(): void {
     if (modelOnlyRef.current) {
@@ -1823,6 +1800,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   async function submitInteractiveValue(value: string): Promise<boolean> {
+    archiveEvent('program.input', { value: value });
     // كما في الطرفية: يصل السطر كما كُتب، ولو كان فارغاً.
     const clean = value;
     // المشهد 3: Enter دون قيمة ليس خطأ، فالبرنامج ما زال ينتظر الاسم.
@@ -2901,9 +2879,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           emotion: emotionRef.current,
         });
       },
-      onHintAvailable: (hint: string) => {
-        setAvailableHint(hint ? { text: hint, kind: 'engine' } : null);
-      },
       isTeacherReading: () => teacherReadingRef.current,
       stepThrough: async (speed = 350) => {
         const lineCount = codeRef.current.split('\n').length;
@@ -3127,20 +3102,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   useEffect(() => {
     const timer = window.setInterval(() => {
       const idleSec = (Date.now() - lastActivityRef.current) / 1000;
-      observerRef.current?.recordIdle(idleSec);
-      const waitEvent = waitingRef.current?.event;
-      const canOfferHint = waitEvent === 'run' || waitEvent === 'edit' || waitEvent === 'program_input_finished';
-      if (idleSec >= 45 && Date.now() - idleOfferAtRef.current > 120_000 && !studentTyping && !running
-        && !teacherReadingRef.current && canOfferHint && !availableHint && !predictionSession && !quickCheck
-        && !activeBug && !helpOffer && idleOfferSceneRef.current !== currentSceneRef.current.id) {
-        idleOfferAtRef.current = Date.now();
-        idleOfferSceneRef.current = currentSceneRef.current.id;
-        setAvailableHint({ text: ar.idleHint, kind: 'idle' });
-        useProgressStore.getState().recordLearningEvent('idle_help_offer');
-      }
+      observerRef.current?.recordIdle(idleSec);
     }, 5_000);
     return () => window.clearInterval(timer);
-  }, [activeBug, availableHint, helpOffer, predictionSession, quickCheck, running, studentTyping]);
+  }, [running, studentTyping]);
 
   useEffect(() => () => {
     if (typingTimerRef.current !== undefined) window.clearTimeout(typingTimerRef.current);
@@ -3222,6 +3187,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const handleCodeChange = useCallback((nextCode: string, source: 'student' | 'teacher' = 'student') => {
     const changed = nextCode !== codeRef.current;
     const keepOutput = source === 'teacher' && keepOutputOnTeacherEditRef.current;
+    if (changed) archiveEvent('code.snapshot', { source, code: nextCode });
     previousCodeRef.current = codeRef.current;
     codeRef.current = nextCode;
     setCode(nextCode);
@@ -3586,6 +3552,20 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     editorRef.current?.setEditable(editorEditable && !lessonActionsLocked);
   }, [editorEditable, lessonActionsLocked, sceneVersion]);
 
+  // كل ما يظهر للطالب بنصه الكامل: البطاقات وخياراتها والرسائل والناتج.
+  const shownRef = useRef<Record<string, string>>({});
+  useEffect(() => {
+    const view = { message, waiting, choices, quickCheck, pendingModelCard, predictionSession, activeBug, helpOffer, bonusOffer,
+      interestOpen, selectedInterests, result, awaitingInput, referenceOutput, expectedOutput, spotlight, lessonPointers,
+      lessonTaskLabel, editorEditable, teacherReading, outputBlurred, notice, completionStars };
+    for (const [part, value] of Object.entries(view)) {
+      const next = JSON.stringify(value ?? null);
+      if (shownRef.current[part] === next) continue;
+      shownRef.current[part] = next;
+      archiveEvent(`screen.${part.toLowerCase()}`, { value });
+    }
+  });
+
   useEffect(() => {
     const scene = currentSceneRef.current;
     (window as unknown as { __CODEPLAY_CONTEXT__?: unknown }).__CODEPLAY_CONTEXT__ = {
@@ -3726,8 +3706,6 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           interaction={interaction}
           interactionNeedsEditor={activeBug?.phase === 'fix'}
           chat={chat}
-          hintAvailable={Boolean(availableHint) && !teacherReading}
-          onHint={() => { logEvent('teacher.hint_clicked', { scene: currentSceneRef.current.id }); showAvailableHint(); }}
           onReadingChange={handleReadingChange}
           onNext={handleNext}
           onPrevious={() => { logEvent('teacher.previous_clicked', { scene: currentSceneRef.current.id }); engineRef.current?.previous(); }}

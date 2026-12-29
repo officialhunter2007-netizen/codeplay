@@ -1,3 +1,4 @@
+import { registerStudentArchive } from './studentArchive';
 import './env';
 import { performance } from 'node:perf_hooks';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
@@ -575,6 +576,7 @@ await registerDirector(app, () => predictionSessions.size);
 await registerModelTeacher(app);
 await registerNarration(app);
 await registerSessionLog(app, (request) => reviewerFromRequest(request)?.id);
+await registerStudentArchive(app);
 await registerQuality(app);
 await registerTeacherRoutes(app);
 if (snapshotsEnabled) {

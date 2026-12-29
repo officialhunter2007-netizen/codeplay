@@ -76,7 +76,7 @@ export default function LoginScreen({ onLoggedIn }: LoginScreenProps) {
               </button>
             </div>
             {error && <p className="reviewer-login-error" role="alert">{error}</p>}
-            <p className="reviewer-entry-note">تُسجَّل جلسات المدققين (الشاشة والصوت عند تفعيله)، ولا تُسجَّل جلسات الطلاب.</p>
+            <p className="reviewer-entry-note">تُسجَّل جلسات المدققين (الشاشة والصوت عند تفعيله)، ويُسجَّل نشاط الطالب داخل التطبيق باسمه لتحسين الدروس.</p>
           </div>
         ) : (
           <form onSubmit={submit} className="reviewer-minimal-form">

@@ -1,0 +1,28 @@
+/* خريطة فضائية: المشهد يملأ الشاشة، والواجهة زجاج خفيف فوقه. */
+.space-map { position: relative; height: 100dvh; overflow: hidden; color: #f2f4ff; background: radial-gradient(90% 60% at 50% 35%, #25297a 0%, #10154a 45%, #070b1f 100%); }
+.space-scene { position: absolute; inset: 0; cursor: pointer; touch-action: none; }
+.space-scene canvas { display: block; }
+.space-top { position: absolute; inset: 16px 20px auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.space-top button { pointer-events: auto; }
+.space-actions { display: flex; gap: 8px; }
+.space-top > button { margin-inline-end: 52px; }
+.space-title { text-align: center; }
+.space-title h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); text-shadow: 0 0 28px #6d7dff; }
+.space-title p { margin: 0; color: #b9c2f5; }
+.space-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 14px; background: rgb(255 255 255 / 7%); color: inherit; cursor: pointer; backdrop-filter: blur(10px); }
+.space-deck { position: absolute; inset: auto 0 20px; width: min(460px, 100% - 28px); margin: auto; text-align: center; perspective: 900px; }
+.space-deck nav { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.space-deck nav button { padding: 7px 16px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 99px; background: rgb(10 15 50 / 60%); color: #b9c2f5; font-family: inherit; cursor: pointer; }
+.space-deck nav button[aria-current='true'] { background: #f2f4ff; color: #10154a; font-weight: 700; }
+.space-card { padding: 16px 24px 14px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 26px; background: rgb(18 24 72 / 62%); box-shadow: 0 24px 60px rgb(0 0 0 / 45%); backdrop-filter: blur(18px); transform-origin: bottom; animation: space-rise .65s cubic-bezier(.2,.9,.25,1.15) both; }
+.space-card h2 { margin: 0; font-size: 1.25rem; }
+.space-card p { margin: 4px 0 12px; color: #c3cbf7; font-size: .95rem; }
+.space-go { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #ffd76a, #ff9f43); color: #241500; font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 28px rgb(255 170 60 / 40%); }
+.space-go::after { content: ''; position: absolute; inset-block: 0; width: 30%; left: -40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 65%), transparent); animation: space-shine 3.2s ease-in-out infinite; }
+.space-go:disabled { filter: grayscale(1); cursor: default; }
+.space-card small { display: block; margin-top: 8px; color: #9aa4da; }
+.space-map button:focus-visible { outline: 3px solid #3ee7ff; outline-offset: 3px; }
+@keyframes space-rise { from { opacity: 0; transform: translateY(36px) rotateX(38deg); } }
+@keyframes space-shine { 55%, 100% { left: 130%; } }
+@media (max-width: 860px) { .space-deck { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } .space-actions button:last-child, .space-actions button:first-child { display: none; } .space-actions { width: 44px; } .space-top > button { margin: 0; } }
+@media (prefers-reduced-motion: reduce) { .space-card, .space-go::after { animation: none; } }

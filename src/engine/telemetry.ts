@@ -1,3 +1,4 @@
+import { archiveEvent } from '../recording/studentArchive';
 import { scopedStorageKey } from '../reviewers/storageScope';
 
 const SESSION_KEY = 'codeplay-session-id';
@@ -283,6 +284,7 @@ export function flushTelemetry(beacon = false): void {
 export function logEvent(type: string, data: unknown = {}): void {
   if (typeof window === 'undefined') return;
   const safeType = normalizeTelemetryEventType(type);
+  archiveEvent(safeType, data);
   const event = { type: safeType, at: Date.now(), data: redactTelemetryEvent(safeType, data) };
   if (JSON.stringify(event).length > MAX_EVENT_BYTES) {
     queue.push({ type: 'telemetry.skipped', at: Date.now(), data: { reason: 'event_too_large', event: safeType } });

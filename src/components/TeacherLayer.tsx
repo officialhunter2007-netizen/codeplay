@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, HelpCircle, Lightbulb, MessageCircle } from 'lucide-react';
+import { ChevronLeft, HelpCircle, MessageCircle } from 'lucide-react';
 import RamezAvatar from './RamezAvatar';
 import { TeacherInlineText } from './TeacherText';
 import { teacherMessagePlainText } from './TeacherRichText';
@@ -36,9 +36,7 @@ export interface TeacherLayerProps {
   interactionNeedsEditor?: boolean;
   chat?: ReactNode;
   chatBusy?: boolean;
-  connectionError?: boolean;
-  hintAvailable?: boolean;
-  onHint?: () => void;
+  connectionError?: boolean;
   onReadingChange?: (reading: boolean) => void;
   onNext: () => void;
   onPrevious: () => void;
@@ -80,9 +78,7 @@ function TeacherLayer({
   interactionNeedsEditor = false,
   chat,
   chatBusy = false,
-  connectionError = false,
-  hintAvailable = false,
-  onHint,
+  connectionError = false,
   onReadingChange,
   onNext,
   onPrevious,
@@ -260,10 +256,9 @@ function TeacherLayer({
   }
 
   const primaryCollapsed = revealing ? revealAll
-    : (waitingForNext || nextAlwaysAvailable) ? onNext
-      : hintAvailable ? onHint
+    : (waitingForNext || nextAlwaysAvailable) ? onNext
         : onDontUnderstand;
-  const collapsedLabel = revealing ? 'أظهر' : (waitingForNext || nextAlwaysAvailable) ? 'التالي' : hintAvailable ? 'تلميح' : 'ساعدني';
+  const collapsedLabel = revealing ? 'أظهر' : (waitingForNext || nextAlwaysAvailable) ? 'التالي' : 'ساعدني';
   const interactionContent = choices.length > 0 ? (
     <div className="coach-choices" role="group" aria-label="اختيارات عمرو">
       {choices.map((choice) => (
@@ -292,7 +287,7 @@ function TeacherLayer({
             <span>{teacherMessagePlainText(displayMessage).slice(0, 90)}</span>
           </button>
           <button type="button" className="coach-collapsed-action" onClick={primaryCollapsed} aria-label={collapsedLabel}>
-            {revealing ? <MessageCircle size={18} aria-hidden="true" /> : (waitingForNext || nextAlwaysAvailable) ? <ChevronLeft size={18} aria-hidden="true" /> : hintAvailable ? <Lightbulb size={18} aria-hidden="true" /> : <HelpCircle size={18} aria-hidden="true" />}
+            {revealing ? <MessageCircle size={18} aria-hidden="true" /> : (waitingForNext || nextAlwaysAvailable) ? <ChevronLeft size={18} aria-hidden="true" /> : <HelpCircle size={18} aria-hidden="true" />}
             <span className="sr-only">{collapsedLabel}</span>
           </button>
         </div>
@@ -341,8 +336,7 @@ function sameTeacherProps(previous: TeacherLayerProps, next: TeacherLayerProps):
     && previous.interactionNeedsEditor === next.interactionNeedsEditor
     && previous.chat === next.chat
     && previous.chatBusy === next.chatBusy
-    && previous.connectionError === next.connectionError
-    && previous.hintAvailable === next.hintAvailable;
+    && previous.connectionError === next.connectionError;
 }
 
 export default memo(TeacherLayer, sameTeacherProps);

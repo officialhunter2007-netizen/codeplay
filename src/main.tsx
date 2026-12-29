@@ -1,3 +1,5 @@
+import { useProgressStore } from './store/useProgressStore';
+import { startStudentArchive } from './recording/studentArchive';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -25,6 +27,7 @@ import './styles/challenge-desktop.css';
 import './styles/challenge-mobile.css';
 import { installTelemetry } from './engine/telemetry';
 
+startStudentArchive(() => useProgressStore.getState().studentName);
 installTelemetry();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

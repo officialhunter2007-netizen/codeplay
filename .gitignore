@@ -18,3 +18,4 @@ reports/*
 !reports/mutation-quality.json
 logs/
 recordings/
+student-data/
