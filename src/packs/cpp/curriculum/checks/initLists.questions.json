@@ -1,0 +1,394 @@
+[
+ {
+  "id": "li-colon",
+  "concept": "init-list-syntax",
+  "type": "multiple",
+  "prompt": "ما وظيفة الرمز `:` في المُنشئ؟",
+  "code": "MaintenanceRequest(string name, int id)\n    : deviceName(name), requestId(id) {\n}",
+  "options": [
+   {
+    "id": "ok",
+    "label": "يبدأ قائمة التهيئة",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "ينهي المُنشئ",
+    "correct": false,
+    "misconception_id": "init-list-syntax",
+    "explanation": "المُنشئ ينتهي بالقوس }."
+   },
+   {
+    "id": "w1",
+    "label": "يقسم قيمتين",
+    "correct": false,
+    "misconception_id": "init-list-syntax",
+    "explanation": "ليس عملية حسابية."
+   }
+  ]
+ },
+ {
+  "id": "li-which",
+  "concept": "init-list-syntax",
+  "type": "multiple",
+  "prompt": "في `requestId(id)`، أيهما العضو وأيهما المعامل؟",
+  "code": "MaintenanceRequest(string name, int id)\n    : deviceName(name), requestId(id) {\n}",
+  "options": [
+   {
+    "id": "w0",
+    "label": "id العضو، وrequestId المعامل",
+    "correct": false,
+    "misconception_id": "init-list-syntax",
+    "explanation": "ما قبل القوس هو العضو."
+   },
+   {
+    "id": "ok",
+    "label": "requestId العضو، وid المعامل",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "كلاهما معامل",
+    "correct": false,
+    "misconception_id": "init-list-syntax",
+    "explanation": "requestId معرّف داخل الفئة."
+   }
+  ]
+ },
+ {
+  "id": "li-body",
+  "concept": "init-list-syntax",
+  "type": "multiple",
+  "prompt": "هل قائمة التهيئة جزء من جسم المُنشئ؟",
+  "code": "MaintenanceRequest(string name, int id)\n    : deviceName(name), requestId(id) {\n}",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، هي أول سطر فيه",
+    "correct": false,
+    "misconception_id": "init-list-syntax",
+    "explanation": "الجسم هو ما بين { و }."
+   },
+   {
+    "id": "w1",
+    "label": "نعم إن كان الجسم فارغاً",
+    "correct": false,
+    "misconception_id": "init-list-syntax",
+    "explanation": "موضعها لا يتغير بمحتوى الجسم."
+   },
+   {
+    "id": "ok",
+    "label": "لا، تأتي قبل الجسم",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "li-first",
+  "concept": "init-order",
+  "type": "multiple",
+  "prompt": "إذا كتبنا تهيئة `total` أولاً في القائمة، فهل تُهيّأ أولاً؟",
+  "code": "int subtotal;\nint tax;\nint total;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، ترتيب تعريف الأعضاء هو الذي يقرر",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، القائمة تُنفَّذ بترتيب كتابتها",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "C++ لا تعتمد على ترتيب القائمة."
+   },
+   {
+    "id": "w1",
+    "label": "الترتيب عشوائي",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "الترتيب ثابت ومحدد."
+   }
+  ]
+ },
+ {
+  "id": "li-predict",
+  "concept": "init-order",
+  "type": "multiple",
+  "prompt": "ما قيمة `total` التي ستُطبع؟",
+  "code": "int subtotal;\nint tax;\nint total;\n\nInvoice()\n    : total(subtotal + tax),\n      tax(5),\n      subtotal(100) {\n}",
+  "options": [
+   {
+    "id": "w0",
+    "label": "0",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "subtotal وtax يُهيّآن قبل total."
+   },
+   {
+    "id": "ok",
+    "label": "105",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "قيمة غير معروفة",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "تبدو كذلك لأن total مكتوب أولاً، لكنه معرّف أخيراً."
+   }
+  ]
+ },
+ {
+  "id": "li-decides",
+  "concept": "init-order",
+  "type": "multiple",
+  "prompt": "ما الذي يحدد ترتيب تهيئة الأعضاء؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "ترتيبها في قائمة التهيئة",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "القائمة لا تغيّر الترتيب."
+   },
+   {
+    "id": "w1",
+    "label": "ترتيب معاملات المُنشئ",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "المعاملات مجرد قيم قادمة."
+   },
+   {
+    "id": "ok",
+    "label": "ترتيب تعريفها داخل الفئة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "li-salary",
+  "concept": "init-order",
+  "type": "multiple",
+  "prompt": "كُتب `salary` أولاً في القائمة، لكنه العضو الأخير في الفئة. متى يُهيّأ؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "أخيراً",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "أولاً",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "مكانه في الفئة هو الذي يقرر."
+   },
+   {
+    "id": "w1",
+    "label": "مرتين",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "كل عضو يُهيّأ مرة واحدة."
+   }
+  ]
+ },
+ {
+  "id": "li-why-match",
+  "concept": "init-order",
+  "type": "multiple",
+  "prompt": "لماذا الأفضل أن يطابق ترتيب القائمة ترتيب التعريف؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن C++ ترفض غير ذلك دائماً",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "الكود يُترجم، لكنه قد يُضلل."
+   },
+   {
+    "id": "ok",
+    "label": "ليُقرأ الكود كما يُنفَّذ فعلاً، دون مفاجآت",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "ليصبح البرنامج أسرع",
+    "correct": false,
+    "misconception_id": "init-order",
+    "explanation": "السرعة لا تتغير."
+   }
+  ]
+ },
+ {
+  "id": "li-const-means",
+  "concept": "init-const",
+  "type": "multiple",
+  "prompt": "ماذا تعني `const` عند تعريف عضو؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لا يمكن قراءته",
+    "correct": false,
+    "misconception_id": "init-const",
+    "explanation": "القراءة مسموحة."
+   },
+   {
+    "id": "w1",
+    "label": "لا يحتاج إلى قيمة",
+    "correct": false,
+    "misconception_id": "init-const",
+    "explanation": "يجب أن يُهيّأ عند الإنشاء."
+   },
+   {
+    "id": "ok",
+    "label": "لا تتغير قيمته بعد تهيئته",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "li-const-assign",
+  "concept": "init-const",
+  "type": "multiple",
+  "prompt": "لماذا لا نستطيع كتابة `requestId = id` داخل جسم المُنشئ؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأن الجسم يبدأ بعد التهيئة، والإسناد تغيير لعضو ثابت",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن id من نوع int",
+    "correct": false,
+    "misconception_id": "init-const",
+    "explanation": "النوعان متطابقان."
+   },
+   {
+    "id": "w1",
+    "label": "لأن العضو private",
+    "correct": false,
+    "misconception_id": "init-const",
+    "explanation": "المُنشئ داخل الفئة ويصل إليه."
+   }
+  ]
+ },
+ {
+  "id": "li-const-read",
+  "concept": "init-const",
+  "type": "multiple",
+  "prompt": "هل يمكن عرض `requestId` باستخدام `cout`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لا، العضو الثابت مخفي",
+    "correct": false,
+    "misconception_id": "init-const",
+    "explanation": "const لا تخفي العضو."
+   },
+   {
+    "id": "ok",
+    "label": "نعم، const تمنع التغيير لا القراءة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "فقط خارج الفئة",
+    "correct": false,
+    "misconception_id": "init-const",
+    "explanation": "هو private، ونعرضه من داخل الفئة."
+   }
+  ]
+ },
+ {
+  "id": "li-final-where",
+  "concept": "init-list-project",
+  "type": "multiple",
+  "prompt": "أين تبدأ قائمة التهيئة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "داخل جسم المُنشئ",
+    "correct": false,
+    "misconception_id": "init-list-project",
+    "explanation": "الجسم يأتي بعدها."
+   },
+   {
+    "id": "ok",
+    "label": "بعد معاملات المُنشئ باستخدام :",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "بعد return",
+    "correct": false,
+    "misconception_id": "init-list-project",
+    "explanation": "المُنشئ لا يُرجع شيئاً."
+   }
+  ]
+ },
+ {
+  "id": "li-final-order",
+  "concept": "init-list-project",
+  "type": "multiple",
+  "prompt": "ما الذي يحدد ترتيب تهيئة أعضاء الفئة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "ترتيب القائمة",
+    "correct": false,
+    "misconception_id": "init-list-project",
+    "explanation": "القائمة لا تغيّر الترتيب."
+   },
+   {
+    "id": "w1",
+    "label": "ترتيب إنشاء الكائنات",
+    "correct": false,
+    "misconception_id": "init-list-project",
+    "explanation": "هذا يخص الكائنات لا أعضاءها."
+   },
+   {
+    "id": "ok",
+    "label": "ترتيب تعريف الأعضاء داخل الفئة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "li-final-const",
+  "concept": "init-list-project",
+  "type": "multiple",
+  "prompt": "لماذا نهيّئ عضو `const` في القائمة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنه لا يمكن إسناد قيمة إليه داخل جسم المُنشئ",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأنه لا يمكن عرضه",
+    "correct": false,
+    "misconception_id": "init-list-project",
+    "explanation": "عرضه مسموح."
+   },
+   {
+    "id": "w1",
+    "label": "لأنه لا يقبل الأعداد",
+    "correct": false,
+    "misconception_id": "init-list-project",
+    "explanation": "requestId عدد صحيح."
+   }
+  ]
+ }
+]
