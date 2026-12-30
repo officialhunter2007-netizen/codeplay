@@ -84,6 +84,17 @@ const projectStarter = program(`// تعريف المتغيرات
 // عرض النتيجة
 `);
 
+// ما يجب أن يظهر في نتيجة الطالب عند إدخال قيم المثال (مع ما يكتبه).
+const cardSample = `Enter your name:
+Sara Ahmed
+Enter your age:
+14
+Enter your average:
+91.5
+Name: Sara Ahmed
+Age: 14
+Average: 91.5`;
+
 const ran: CheckCondition = { type: 'ran_without_error' };
 const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
 const prints = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value });
@@ -355,7 +366,8 @@ const project: Scene = {
   steps: [
     ...show(projectStarter, true),
     { clear_highlights: true },
-    say("وصلنا إلى التطبيق النهائي.\n\nأنت تعرف الآن كيف يستقبل البرنامج النصوص والأعداد، وكيف يقرأ اسماً كاملاً، وكيف يستخدم المدخلات في إخراج النتائج.\n\nاجمع هذه المهارات في برنامج واحد.\n\nالمطلوب: إنشاء برنامج يستقبل:\n\n- الاسم الكامل.\n- العمر.\n- المعدل.\n\nثم يعرض بطاقة البيانات.\n\n**الخطوة 1: إنشاء المتغيرات**\n\n`name` من نوع `string`.\n\n`age` من نوع `int`.\n\n`average` من نوع `double`."),
+    { reference_output: { code: '', label: 'كيف يجب أن تكون النتيجة', staticOutput: cardSample } },
+    say("وصلنا إلى التطبيق النهائي.\n\nأنت تعرف الآن كيف يستقبل البرنامج النصوص والأعداد، وكيف يقرأ اسماً كاملاً، وكيف يستخدم المدخلات في إخراج النتائج.\n\nاجمع هذه المهارات في برنامج واحد.\n\nالمطلوب: إنشاء برنامج يستقبل:\n\n- الاسم الكامل.\n- العمر.\n- المعدل.\n\nثم يعرض بطاقة البيانات.\n\nفي المربع **الذهبي** ترى الناتج المطلوب عند إدخال `Sara Ahmed` ثم `14` ثم `91.5`. قارن به نتيجتك وأنت تبني الكود.\n\n**الخطوة 1: إنشاء المتغيرات**\n\n`name` من نوع `string`.\n\n`age` من نوع `int`.\n\n`average` من نوع `double`."),
     { wait_for: { event: 'edit', check: all(has('\\bstring\\s+name\\s*(=\\s*"[^"]*"\\s*)?;'), has('\\bint\\s+age\\s*(=\\s*\\d+\\s*)?;'), has('\\bdouble\\s+average\\s*(=\\s*[\\d.]+\\s*)?;')), hints: ['لكل متغير: النوع ثم الاسم ثم `;`.'] } },
     say("**الخطوة 2:** اطلب من المستخدم اسمه بالسؤال `Enter your name:` مع `endl`، ثم اقرأ السطر كاملاً باستخدام `getline`."),
     { wait_for: { event: 'edit', check: has('\\bgetline\\s*\\(\\s*cin\\s*(>>\\s*ws\\s*)?,\\s*name\\s*\\)\\s*;'), hints: ['اكتب `getline(cin, name);` بعد السؤال.'] } },
