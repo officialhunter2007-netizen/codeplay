@@ -281,7 +281,7 @@ describe('fail-closed hidden plans and runtime/logic display', () => {
     expect(response.remainingDiagnostics?.some((item) => item.id === 'runtime_div_zero' && item.line === null)).toBe(true);
     expect(JSON.stringify(response)).not.toContain('replacement');
     const message = formatDiagnosticsMessage(diagnostics, code);
-    expect(message).toContain('هذا يحتاج إلى مراجعة يدوية:');
+    expect(message).toContain('ماذا تفعل:');
     expect(message).not.toContain('قبل:');
     expect(message).not.toContain('بعد:');
     expect(message).not.toContain('تعال نصلحه');
@@ -375,3 +375,24 @@ describe('complete fallback display', () => {
     expect(message).not.toContain('```cpp');
   });
 });
+
+describe('misspelled command with a missing semicolon', () => {
+  const code = '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string fullName;\n    gitline(cin,fullName)\n    return 0;\n}';
+  const diagnostics = collectCompilerDiagnostics({
+    ok: false, stdout: '', stderr: '',
+    compileOutput: "main.cpp:7:5: error: 'gitline' was not declared in this scope; did you mean 'getline'?\nmain.cpp:8:5: error: expected ';' before 'return'",
+  } as Parameters<typeof collectCompilerDiagnostics>[0], code);
+
+  it('highlights the whole wrong word and the exact insertion point', () => {
+    expect(diagnostics.map((item) => [item.id, item.range?.line, item.range?.from, item.range?.to])).toContainEqual(['misspelled_std_name', 7, 5, 12]);
+    expect(diagnostics.map((item) => [item.id, item.range?.line, item.range?.from, item.range?.to])).toContainEqual(['missing_semicolon', 7, 26, 26]);
+  });
+
+  it('names both mistakes and shows the finished line', () => {
+    const message = formatDiagnosticsMessage(diagnostics, code);
+    expect(message).toContain('غيّر الحرف `i` إلى `e`');
+    expect(message).toContain('اكتب `;` مباشرة بعد `)`');
+    expect(message).toContain('السطر بعد الإصلاح: `getline(cin,fullName);`');
+  });
+});
+
