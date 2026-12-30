@@ -1,0 +1,1010 @@
+[
+ {
+  "id": "cl-where-data",
+  "concept": "oop-data-ops",
+  "type": "multiple",
+  "prompt": "أين جمعنا بيانات الطلب؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "داخل `main` فقط",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "في `main` نملأ القيم. ابحث عن اسم `ServiceRequest` أين عُرّف."
+   },
+   {
+    "id": "ok",
+    "label": "داخل `struct ServiceRequest`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "داخل `printRequest`",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "هذه دالة تعرض البيانات ولا تعرّفها."
+   }
+  ]
+ },
+ {
+  "id": "cl-where-print",
+  "concept": "oop-data-ops",
+  "type": "multiple",
+  "prompt": "أين وضعنا عملية عرض الطلب؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "في الدالة الخارجية `printRequest`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "داخل `struct`",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "انظر بين قوسي `struct`: لا يوجد إلا الحقول."
+   },
+   {
+    "id": "w1",
+    "label": "داخل `changeStatus`",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "هذه تغيّر الحالة. ابحث عن الدالة التي فيها `cout`."
+   }
+  ]
+ },
+ {
+  "id": "cl-can-change",
+  "concept": "oop-data-ops",
+  "type": "multiple",
+  "prompt": "هل يمكننا تغيير حالة الطلب؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لا، الحالة ثابتة",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "انظر إلى الناتج: تغيّرت حالة الأول."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، باستخدام `printRequest`",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "`printRequest` تعرض فقط."
+   },
+   {
+    "id": "ok",
+    "label": "نعم، باستخدام `changeStatus`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-is-broken",
+  "concept": "oop-data-ops",
+  "type": "multiple",
+  "prompt": "هل توجد مشكلة تمنع البرنامج من العمل؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، لأن الدوال خارج `struct`",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "وجود الدوال خارج `struct` ليس خطأ، فالبرنامج عمل كما رأيت."
+   },
+   {
+    "id": "ok",
+    "label": "لا، يعمل صحيحاً. ما نبحثه يتعلق بتنظيم التصميم",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، لأن `struct` لا يصلح لتخزين الطلب",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "`struct` خزّن بيانات الطلب بنجاح."
+   }
+  ]
+ },
+ {
+  "id": "cl-what-parts",
+  "concept": "oop-data-ops",
+  "type": "multiple",
+  "prompt": "ما الأجزاء التي نتعامل معها عند إدارة طلب صيانة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "بيانات الطلب، والعمليات عليه كالعرض وتغيير الحالة",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "البيانات فقط",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "من عرض الطلب وغيّر حالته؟ هذه عمليات نحتاجها."
+   },
+   {
+    "id": "w1",
+    "label": "الدوال فقط",
+    "correct": false,
+    "misconception_id": "oop-data-ops",
+    "explanation": "على ماذا تعمل الدوال؟ على بيانات الطلب."
+   }
+  ]
+ },
+ {
+  "id": "cl-what-created",
+  "concept": "oop-class",
+  "type": "multiple",
+  "prompt": "ماذا أنشأنا باستخدام `class`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "طلب صيانة فعلياً",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "كتبنا الوصف فقط، ولم نكتب اسم النوع ثم اسماً جديداً."
+   },
+   {
+    "id": "w1",
+    "label": "دالة جديدة",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "لا أقواس ولا تعليمات تنفَّذ. إنه تعريف نوع."
+   },
+   {
+    "id": "ok",
+    "label": "نوع بيانات جديداً باسم `ServiceRequest`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-is-object",
+  "concept": "oop-class",
+  "type": "multiple",
+  "prompt": "هل أنشأنا طلباً فعلياً؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، بمجرد كتابة `class ServiceRequest`",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "`class` تصف شكل الطلب، ولا تنشئ طلباً."
+   },
+   {
+    "id": "ok",
+    "label": "لا، أنشأنا تعريف النوع فقط",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، عند طباعة الرسالة",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "الرسالة مجرد نص في `cout`."
+   }
+  ]
+ },
+ {
+  "id": "cl-why-one-place",
+  "concept": "oop-class",
+  "type": "multiple",
+  "prompt": "لماذا وضعنا بيانات الطلب داخل تعريف واحد؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنها كلها تصف طلب الصيانة نفسه",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن المترجم لا يقبل غير ذلك",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "يقبل متغيرات منفصلة، لكنها تتشتت."
+   },
+   {
+    "id": "w1",
+    "label": "لتقليل عدد الأسطر فقط",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "الغاية أن يبقى ما يصف الشيء الواحد معاً."
+   }
+  ]
+ },
+ {
+  "id": "cl-date-why",
+  "concept": "oop-class",
+  "type": "multiple",
+  "prompt": "أين وضعت `receivedDate`، ولماذا هناك؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "داخل `main`، لأنه الأسهل",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "عندها يكون متغيراً منفصلاً لا يتبع أي طلب."
+   },
+   {
+    "id": "w1",
+    "label": "فوق الفئة، ليراه الجميع",
+    "correct": false,
+    "misconception_id": "oop-class",
+    "explanation": "عندها يكون تاريخاً واحداً لكل الطلبات."
+   },
+   {
+    "id": "ok",
+    "label": "داخل الفئة، لأنه يصف طلب الصيانة نفسه",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-name-enough",
+  "concept": "oop-object",
+  "type": "multiple",
+  "prompt": "هل يكفي أن نكتب اسماً لنستخدم كائناً؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، تنشئه النقطة",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "النقطة تصل إلى عضو في كائن **موجود**."
+   },
+   {
+    "id": "ok",
+    "label": "لا، يجب إنشاء الكائن أولاً بنوعه",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، إذا كان الاسم يشبه `request1`",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "المترجم لا يخمّن من شبه الأسماء."
+   }
+  ]
+ },
+ {
+  "id": "cl-type-vs-object",
+  "concept": "oop-object",
+  "type": "multiple",
+  "prompt": "ما الفرق بين `ServiceRequest` و`request1`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "الأول نوع البيانات، والثاني كائن أُنشئ منه",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "اسمان للشيء نفسه",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "أنشأنا من النوع الواحد كائنين مختلفين."
+   },
+   {
+    "id": "w1",
+    "label": "الأول كائن، والثاني نوعه",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "انظر: `ServiceRequest request1;` النوع أولاً."
+   }
+  ]
+ },
+ {
+  "id": "cl-same-request",
+  "concept": "oop-object",
+  "type": "multiple",
+  "prompt": "هل `request1` و`request2` يمثلان الطلب نفسه؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، لأنهما من الفئة نفسها",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "الفئة تحدد الشكل، أما القيم فلكل كائن."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، وإنشاء الثاني أعاد تعريف الفئة",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "إنشاء كائن لا يغيّر تعريف الفئة."
+   },
+   {
+    "id": "ok",
+    "label": "لا، إنهما كائنان منفصلان",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-why-dot",
+  "concept": "oop-object",
+  "type": "multiple",
+  "prompt": "لماذا نستخدم النقطة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لإنهاء التعليمة",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "إنهاء التعليمة بالفاصلة المنقوطة `;`."
+   },
+   {
+    "id": "ok",
+    "label": "للوصول إلى عضو معين داخل الكائن",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لإنشاء كائن جديد",
+    "correct": false,
+    "misconception_id": "oop-object",
+    "explanation": "ننشئه بكتابة النوع ثم الاسم."
+   }
+  ]
+ },
+ {
+  "id": "cl-where-method",
+  "concept": "oop-method",
+  "type": "multiple",
+  "prompt": "أين عرّفنا `printDetails`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "داخل الفئة `ServiceRequest`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "داخل `main`",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "في `main` نستدعيها فقط."
+   },
+   {
+    "id": "w1",
+    "label": "خارج الفئة كالدالة `printRequest`",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "انظر إلى القوس `};` أين يأتي."
+   }
+  ]
+ },
+ {
+  "id": "cl-method-name",
+  "concept": "oop-method",
+  "type": "multiple",
+  "prompt": "ماذا نسمي هذه الدالة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "دالة خارجية",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "الخارجية تُكتب خارج الفئة وتستقبل الطلب."
+   },
+   {
+    "id": "w1",
+    "label": "دالة رئيسية",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "الرئيسية هي `main`."
+   },
+   {
+    "id": "ok",
+    "label": "دالة عضو Member Function",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-why-call",
+  "concept": "oop-method",
+  "type": "multiple",
+  "prompt": "لماذا كتبنا `request1.printDetails()`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لنعرض كل الطلبات",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "تعرض بيانات الكائن الذي استدعاها فقط."
+   },
+   {
+    "id": "ok",
+    "label": "لننفذ الدالة التابعة للكائن `request1`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن `printDetails` اسم كائن",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "إنها دالة، والكائن هو `request1`."
+   }
+  ]
+ },
+ {
+  "id": "cl-send-number",
+  "concept": "oop-method",
+  "type": "multiple",
+  "prompt": "هل نحتاج إلى إرسال رقم الطلب إلى الدالة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، لأنها تصل إلى بيانات الكائن الذي استدعاها",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، بين القوسين",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "القوسان فارغان وظهر الرقم."
+   },
+   {
+    "id": "w1",
+    "label": "لا، لأن الرقم مكتوب داخل الدالة",
+    "correct": false,
+    "misconception_id": "oop-method",
+    "explanation": "داخلها اسم `number` لا قيمة ثابتة."
+   }
+  ]
+ },
+ {
+  "id": "cl-why-rejected",
+  "concept": "oop-encapsulation",
+  "type": "multiple",
+  "prompt": "لماذا فشل تعديل `status` مباشرة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `Completed` حالة غير معتمدة",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "إنها معتمدة. الرفض جاء من المترجم قبل أي فحص."
+   },
+   {
+    "id": "w1",
+    "label": "لأن النص لا يُعدَّل بعد إنشائه",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "النص يُعدَّل، والدالة عدّلته."
+   },
+   {
+    "id": "ok",
+    "label": "لأنه عضو `private` لا يصل إليه ما هو خارج الفئة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-can-still-change",
+  "concept": "oop-encapsulation",
+  "type": "multiple",
+  "prompt": "هل يمكن تغيير الحالة رغم أنها `private`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لا، صارت ثابتة",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "رأيت الحالة تصبح `InProgress`."
+   },
+   {
+    "id": "ok",
+    "label": "نعم، من خلال الدالة العامة `changeStatus`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، من `main` مباشرة",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "هذا ما رفضه المترجم."
+   }
+  ]
+ },
+ {
+  "id": "cl-invalid-status",
+  "concept": "oop-encapsulation",
+  "type": "multiple",
+  "prompt": "الحالة `InProgress` ثم أرسلنا `Unknown`. ماذا يحدث؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "ترفض الدالة وتبقى `InProgress`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "تصبح فارغة",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "الرفض لا يحذف الحالة القديمة."
+   },
+   {
+    "id": "w1",
+    "label": "تعود إلى `Received`",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "في فرع الرفض لا نغيّر `status` أصلاً."
+   }
+  ]
+ },
+ {
+  "id": "cl-private-public",
+  "concept": "oop-encapsulation",
+  "type": "multiple",
+  "prompt": "ما الفرق بين `private` و`public`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`private` تحذف البيانات بعد استخدامها",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "البيانات باقية، والمنع للوصول من الخارج."
+   },
+   {
+    "id": "w1",
+    "label": "لا فرق إلا في الترتيب",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "رأيت المترجم يرفض الوصول إلى `private`."
+   },
+   {
+    "id": "ok",
+    "label": "`private` يمنع الوصول المباشر من الخارج، و`public` يسمح به",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-status-public",
+  "concept": "oop-encapsulation",
+  "type": "multiple",
+  "prompt": "لو بقيت `status` تحت `public` مع دالة التحقق، هل تُمنع الحالات الخاطئة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، الدالة تحرس الحقل",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "الدالة لا تعمل إلا حين نستدعيها."
+   },
+   {
+    "id": "ok",
+    "label": "لا، يستطيع البرنامج تجاوز الدالة وتعديلها مباشرة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، المترجم يستدعيها وحده",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "المترجم لا يستدعي دالة لم تكتب استدعاءها."
+   }
+  ]
+ },
+ {
+  "id": "cl-method-private",
+  "concept": "oop-encapsulation",
+  "type": "multiple",
+  "prompt": "لو وضعنا `changeStatus` تحت `private`، ماذا يحدث؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا يستطيع `main` استدعاءها",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "تصبح الحماية أقوى ويعمل كل شيء",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "`main` خارج الفئة، فلن يصل إليها."
+   },
+   {
+    "id": "w1",
+    "label": "تتغير الحالة تلقائياً",
+    "correct": false,
+    "misconception_id": "oop-encapsulation",
+    "explanation": "لا شيء يعمل دون استدعاء."
+   }
+  ]
+ },
+ {
+  "id": "cl-error-private",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "لماذا لا يعمل `first.status = \"Completed\";`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `first` غير موجود",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "`first` أنشأته واستدعيت دواله."
+   },
+   {
+    "id": "w1",
+    "label": "لأن `Completed` مرفوضة",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "الرفض من المترجم لا من دالتك."
+   },
+   {
+    "id": "ok",
+    "label": "لأن `status` عضو خاص `private`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-error-call",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "لماذا لا يعمل `first.changeStatus = \"Completed\";`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأنها `private`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "وضعتها تحت `public` واستدعيتها."
+   },
+   {
+    "id": "ok",
+    "label": "لأنها دالة، وتُستدعى بالقوسين",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن علامة التنصيص خاطئة",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "التنصيص سليم. انظر إلى `=`."
+   }
+  ]
+ },
+ {
+  "id": "cl-second-changed",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "غيّرنا حالة الأول. هل ينبغي أن تتغير حالة الثاني؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، كل كائن يملك بياناته المستقلة",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، لأنهما من فئة واحدة",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "انظر إلى حالة Mona في الناتج."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، لأن الدالة واحدة",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "الدالة تعمل على الكائن الذي استدعاها فقط."
+   }
+  ]
+ },
+ {
+  "id": "cl-why-one-class",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "لماذا فئة واحدة لا فئة لكل طلب؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن البرنامج لا يقبل إلا فئة واحدة",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "يقبل فئات كثيرة، لكن لا حاجة هنا."
+   },
+   {
+    "id": "w1",
+    "label": "لأن الطلبات كلها متطابقة القيم",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "قيمها مختلفة، والمتشابه هو الشكل."
+   },
+   {
+    "id": "ok",
+    "label": "لأن للطلبات البنية نفسها، ومن النوع الواحد كائنات كثيرة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-what-independent",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "ما الذي جعل الطلبين مستقلين؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "اختلاف أسماء العملاء",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "لو تطابقت الأسماء لبقيا مستقلين."
+   },
+   {
+    "id": "ok",
+    "label": "أن كل كائن يملك بياناته الخاصة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "ترتيب طباعتهما",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "الترتيب لا يغيّر البيانات."
+   }
+  ]
+ },
+ {
+  "id": "cl-why-private",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "لماذا وضعنا البيانات داخل `private`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لمنع التعديل المباشر غير المنضبط",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لتصبح سرية عن المستخدم",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "ما زلنا نعرضها. المنع لتعديلها من خارج الفئة."
+   },
+   {
+    "id": "w1",
+    "label": "ليعمل البرنامج أسرع",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "لا علاقة لها بالسرعة."
+   }
+  ]
+ },
+ {
+  "id": "cl-why-inside",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "لماذا وضعنا عملية تغيير الحالة داخل الفئة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن الدوال لا تُكتب خارج الفئات",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "كتبنا دالة خارجية في المشهد الأول."
+   },
+   {
+    "id": "w1",
+    "label": "لتقليل عدد الكائنات",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "عدد الكائنات لا يتأثر."
+   },
+   {
+    "id": "ok",
+    "label": "لأنها تخص الطلب، وتتحكم في تعديل بياناته",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-class-enough",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "هل استخدام `class` وحده يضمن صحة بيانات النظام؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، `class` تفحص القيم",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "الفحص كتبته أنت في `changeStatus`."
+   },
+   {
+    "id": "ok",
+    "label": "لا، يجب تصميم الدوال والتحقق من القيم",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم، ما دامت البيانات `private`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "دالة عامة بلا فحص تقبل أي قيمة."
+   }
+  ]
+ },
+ {
+  "id": "cl-explain-type",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "أين عرّفت نوع طلب الصيانة؟",
+  "code": "class ServiceRequest { ... };\n\nint main() {\n    ServiceRequest first;\n    first.printDetails();\n}",
+  "options": [
+   {
+    "id": "ok",
+    "label": "في `class ServiceRequest { ... };`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "في `ServiceRequest first;`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "هذا ينشئ كائناً من نوع معرّف سابقاً."
+   },
+   {
+    "id": "w1",
+    "label": "في `int main()`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "`main` تستخدم النوع."
+   }
+  ]
+ },
+ {
+  "id": "cl-explain-object",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "أين أنشأت الطلب الأول؟",
+  "code": "class ServiceRequest { ... };\n\nint main() {\n    ServiceRequest first;\n    first.printDetails();\n}",
+  "options": [
+   {
+    "id": "w0",
+    "label": "في `class ServiceRequest`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "هذا تعريف النوع، لا طلب."
+   },
+   {
+    "id": "w1",
+    "label": "في `first.printDetails();`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "هذا استدعاء على كائن موجود."
+   },
+   {
+    "id": "ok",
+    "label": "في `ServiceRequest first;`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "cl-explain-call",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "كيف وصلت إلى دالة عرض الطلب؟",
+  "code": "class ServiceRequest { ... };\n\nint main() {\n    ServiceRequest first;\n    first.printDetails();\n}",
+  "options": [
+   {
+    "id": "w0",
+    "label": "باسمها وحده `printDetails()`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "رأيت هذا يفشل: أي طلب؟"
+   },
+   {
+    "id": "ok",
+    "label": "باسم الكائن ثم النقطة: `first.printDetails()`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "باسم الفئة `ServiceRequest.printDetails()`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "الفئة وصف، والبيانات في الكائن."
+   }
+  ]
+ },
+ {
+  "id": "cl-explain-protect",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "كيف منعت الوصول المباشر إلى الحالة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "وضعت `status` تحت `private`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "بكتابة `changeStatus` فقط",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "الدالة وحدها لا تمنع التعديل المباشر."
+   },
+   {
+    "id": "w1",
+    "label": "بوضعها تحت `public`",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "`public` يسمح بالوصول."
+   }
+  ]
+ },
+ {
+  "id": "cl-explain-proof",
+  "concept": "oop-project",
+  "type": "multiple",
+  "prompt": "كيف تأكدت أن تغيير الأول لم يؤثر على الثاني؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن البرنامج ترجم دون خطأ",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "الترجمة لا تثبت صحة النتائج."
+   },
+   {
+    "id": "w1",
+    "label": "عرضت الأول فقط",
+    "correct": false,
+    "misconception_id": "oop-project",
+    "explanation": "لا تعرف حالة الثاني إن لم تعرضه."
+   },
+   {
+    "id": "ok",
+    "label": "عرضت الطلبين بعد التغيير وقارنت",
+    "correct": true
+   }
+  ]
+ }
+]

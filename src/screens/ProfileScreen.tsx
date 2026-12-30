@@ -9,6 +9,12 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'oop-data-ops': { title: 'البيانات وعملياتها', example: 'struct ثم دوال', description: 'ميّزت بين بيانات الشيء والعمليات عليه.' },
+  'oop-class': { title: 'تعريف فئة', example: 'class ServiceRequest { };', description: 'عرّفت نوعاً يجمع ما يخص الطلب.' },
+  'oop-object': { title: 'إنشاء كائنات', example: 'ServiceRequest request1;', description: 'أنشأت كائنات لكل منها بياناته.' },
+  'oop-method': { title: 'دالة العضو', example: 'request1.printDetails();', description: 'جعلت الكائن ينفذ عملياته.' },
+  'oop-encapsulation': { title: 'التغليف', example: 'private:', description: 'حميت البيانات وتحكمت في تعديلها.' },
+  'oop-project': { title: 'نظام من فئة', example: 'changeStatus("Completed")', description: 'بنيت سجل طلبات واختبرته.' },
   'file-need': { title: 'لماذا نحفظ', example: 'int total = 0;', description: 'عرفت أن بيانات التشغيل لا تبقى بعده.' },
   'file-write': { title: 'الكتابة في ملف', example: 'ofstream report("daily_sales.txt");', description: 'حفظت نتيجة محسوبة في ملف.' },
   'file-read': { title: 'القراءة من ملف', example: 'report >> total;', description: 'استرجعت قيمة محفوظة إلى متغير.' },
@@ -271,6 +277,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  classes: { title: 'مصمم الأنواع', body: 'صممت فئة تحمي بياناتها وأنشأت منها كائنات' },
   saving: { title: 'أمين السجلات', body: 'حفظت بيانات حقيقية واسترجعتها في تشغيل آخر' },
   text: { title: 'خبير النصوص', body: 'جهّزت بيانات شحنة من رمزها وتعليماتها' },
   vectors: { title: 'أمين المستودع', body: 'أدرت قائمة شحنات تنمو وتتقلص' },
