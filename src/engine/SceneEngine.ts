@@ -136,6 +136,10 @@ export class SceneEngine {
     this.host.onWaiting(null);
     this.host.onChoices([]);
     this.host.onSceneChange(scene, this.scenes.indexOf(scene), this.scenes.length);
+    // استئناف من منتصف المشهد (بعد تحديث الصفحة) لا يعيد الخطوات السابقة، فنستعيد لوحة المقارنة.
+    for (const step of scene.steps.slice(0, this.stepIndex)) {
+      if ('reference_output' in step) this.host.showReferenceOutput?.(step.reference_output);
+    }
     void this.process(this.generation);
   }
 
