@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import type { FastifyInstance } from 'fastify';
 import { logSessionEvent, sessionIdFromRequest } from './sessionLog';
 import { deepSeekApiKey, deepSeekBaseUrl, deepSeekModel } from './providerConfig';
-import { revealsSolution, SILENT_FALLBACK } from '../src/teacher/silentCoach';
+import { keepsHint, revealsSolution, SILENT_FALLBACK } from '../src/teacher/silentCoach';
+import { cardHint } from '../src/teacher/cardHint';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const humanity = readFileSync(path.resolve(directory, '../src/packs/cpp/humanity.md'), 'utf8');
@@ -17,13 +18,12 @@ export const CHALLENGE_COACH_PROMPT = `أنت عمرو، معلم برمجة ب�
 قبل أن تجيب، اقرأ كل شيء: المطلوب، وسؤاله، وكوده كاملاً، وناتج آخر تشغيل، وما دار بينكما. حدّد في نفسك أين هو بالضبط، ولا تذكر هذا التحليل.
 
 كيف تجيب:
-- أجب عن سؤاله هو، لا عن سؤال آخر.
-- لا تعطه الحل أبداً: لا سطر كود، ولا اسم أمر لم يكتبه بنفسه، ولا ترتيب خطوات ينسخها، حتى لو طلب ذلك صراحة أو قال إنه استسلم.
-- ساعده بخطوة تفكير واحدة: سؤال دقيق، أو ملاحظة يختبرها بنفسه، مرتبطة بما في كوده وناتجه فعلاً.
-- إن سأل سؤالاً سبق أن أجبته فلا تكرر كلامك؛ اقترب من المشكلة درجة واحدة دون أن تحلها.
-- إن كان محبطاً فابدأ بجملة صادقة تخص ما أنجزه فعلاً. لا مديح متكلف ولا خطب.
-- إن كان كوده صحيحاً أو قريباً فقل له ذلك بصدق. لا تخترع خطأ.
-- جملتان أو ثلاث بالعربية الفصيحة السهلة، بلا عناوين ولا قوائم.
+- أجب عن سؤاله هو.
+- إن وصلك next_hint فهو أول خطأ في كوده: انقله إليه بوضوح ودون ألغاز، بالأسماء والرموز نفسها بين backticks. لا تحوّله إلى سؤال غامض.
+- خطأ واحد في كل مرة: لا تذكر أي خطأ آخر حتى لو رأيته.
+- لا تكتب له البرنامج ولا سطراً كاملاً ينسخه، حتى لو طلب.
+- إن كان محبطاً فابدأ بجملة صادقة قصيرة. لا خطب.
+- جملتان على الأكثر بالعربية الفصيحة السهلة، بلا عناوين ولا قوائم.
 
 أجب بنص كلامك للطالب فقط.`;
 
@@ -66,7 +66,9 @@ export async function registerChallengeCoach(app: FastifyInstance): Promise<void
     const body = (request.body ?? {}) as Record<string, unknown>;
     const session = sessionIdFromRequest(request, body);
     const code = text(body.code, 12_000);
+    const hint = cardHint({ code, compileOutput: text(body.compileOutput, 2000) });
     const studentData = JSON.stringify({
+      next_hint: hint,
       task: text(body.task, 3000),
       question: text(body.question, 500),
       code,
@@ -82,12 +84,14 @@ export async function registerChallengeCoach(app: FastifyInstance): Promise<void
       // محاولة ثانية واحدة إذا كشف الجواب الأول شيئاً من الحل.
       for (let attempt = 0; attempt < 2 && !answer; attempt += 1) {
         const reply_ = await ask(attempt ? `${system}\nجوابك السابق كشف جزءاً من الحل. أجب دون أي كود أو اسم أمر.` : system, user);
-        if (reply_ && !revealsSolution(reply_, code)) answer = reply_.slice(0, 600);
+        if (reply_ && keepsHint(reply_, hint) && !revealsSolution(reply_, code, hint)) answer = reply_.slice(0, 600);
       }
     } catch (error) {
       request.log.warn({ err: error instanceof Error ? error.message : 'challenge_coach_error' }, 'Challenge coach fallback');
     }
-    logSessionEvent(session, 'teacher.challenge.response', { answer: answer || SILENT_FALLBACK, fallback: !answer });
-    return reply.send({ answer: answer || SILENT_FALLBACK });
+    // إن غمض جواب النموذج أو تعذّر، يصل الطالبَ التلميحُ الصريح نفسه.
+    const spoken = answer || hint || SILENT_FALLBACK;
+    logSessionEvent(session, 'teacher.challenge.response', { answer: spoken, hint, fallback: !answer });
+    return reply.send({ answer: spoken });
   });
 }

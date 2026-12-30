@@ -1436,8 +1436,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           task,
           question,
           code: codeRef.current,
-          output: resultRef.current?.stdout ?? '',
-          compileOutput: resultRef.current?.compileOutput ?? '',
+          output: freshExecutionResult()?.stdout ?? '',
+          compileOutput: freshExecutionResult()?.compileOutput ?? '',
           previous: talk.lines,
         }),
       });
