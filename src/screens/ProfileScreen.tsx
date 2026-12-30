@@ -9,6 +9,10 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'constructor-default': { title: 'مُنشئ دون معاملات', example: 'MaintenanceRequest() { status = "New"; }', description: 'جهّزت الكائن لحظة إنشائه.' },
+  'constructor-params': { title: 'مُنشئ بمعاملات', example: 'MaintenanceRequest first("Printer", "Waiting");', description: 'مررت بيانات الكائن عند إنشائه.' },
+  'constructor-overload': { title: 'تعدد المُنشئات', example: 'MaintenanceRequest request;', description: 'أنشأت الكائن بطريقتين.' },
+  'constructors-project': { title: 'نظام بلاغات بالمُنشئات', example: 'MaintenanceRequest b("Router", "New");', description: 'بنيت برنامجك وفسرت اختيار المُنشئ.' },
   'objvec-create': { title: 'مجموعة من الكائنات', example: 'vector<Employee> employees;', description: 'خزنت كائنات في مجموعة واحدة.' },
   'objvec-loop': { title: 'تقرير لكل الكائنات', example: 'employees[i].showData();', description: 'عرضت الجميع بحلقة واحدة.' },
   'objvec-search': { title: 'البحث عن كائن', example: 'employees[i].getName() == searchName', description: 'وجدت كائناً ببياناته.' },
@@ -289,6 +293,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  constructors: { title: 'صانع البدايات', body: 'جعلت كل كائن يولد وبياناته جاهزة' },
   'object-lists': { title: 'مدير السجل', body: 'أدرت سجل موظفين من كائنات: عرضت وبحثت وعدّلت' },
   classes: { title: 'مصمم الأنواع', body: 'صممت فئة تحمي بياناتها وأنشأت منها كائنات' },
   saving: { title: 'أمين السجلات', body: 'حفظت بيانات حقيقية واسترجعتها في تشغيل آخر' },

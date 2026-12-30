@@ -19,6 +19,7 @@ import { pointerArraysChallenge } from './pointerArrays';
 import { dynamicMemoryChallenge } from './dynamicMemory';
 import { classesChallenge } from './classes';
 import { objectListsChallenge } from './objectLists';
+import { constructorsChallenge } from './constructors';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-active-challenge';
@@ -42,6 +43,7 @@ export const challengeRegistry: Record<string, Challenge> = {
   [dynamicMemoryChallenge.id]: dynamicMemoryChallenge,
   [classesChallenge.id]: classesChallenge,
   [objectListsChallenge.id]: objectListsChallenge,
+  [constructorsChallenge.id]: constructorsChallenge,
 };
 
 export const challengesByNumber: Challenge[] = [
@@ -63,6 +65,7 @@ export const challengesByNumber: Challenge[] = [
   dynamicMemoryChallenge,
   classesChallenge,
   objectListsChallenge,
+  constructorsChallenge,
 ].sort((a, b) => a.number - b.number);
 
 export function getChallenge(id?: string | null): Challenge {

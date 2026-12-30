@@ -1,0 +1,506 @@
+[
+ {
+  "id": "ct-order",
+  "concept": "constructor-default",
+  "type": "multiple",
+  "prompt": "ما ترتيب ما يحدث في هذا الكود؟",
+  "code": "MaintenanceRequest first;\ncout << \"First created\" << endl;\nMaintenanceRequest second;\ncout << \"Second created\" << endl;",
+  "options": [
+   {
+    "id": "ok",
+    "label": "المُنشئ لـ first، ثم First created، ثم المُنشئ لـ second، ثم Second created",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "المُنشئ مرتين أولاً، ثم الرسالتان",
+    "correct": false,
+    "misconception_id": "constructor-default",
+    "explanation": "second لم يُنشأ بعد حين طُبعت الرسالة الأولى."
+   },
+   {
+    "id": "w1",
+    "label": "الرسالتان أولاً، ثم المُنشئ مرتين",
+    "correct": false,
+    "misconception_id": "constructor-default",
+    "explanation": "المُنشئ يعمل لحظة الإنشاء، لا في النهاية."
+   }
+  ]
+ },
+ {
+  "id": "ct-times",
+  "concept": "constructor-default",
+  "type": "multiple",
+  "prompt": "هل يعمل المُنشئ مرة واحدة عند تشغيل البرنامج، أم مرة لكل كائن؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "مرة واحدة عند تشغيل البرنامج",
+    "correct": false,
+    "misconception_id": "constructor-default",
+    "explanation": "كل كائن يحتاج إلى تهيئة خاصة به."
+   },
+   {
+    "id": "ok",
+    "label": "مرة عند إنشاء كل كائن",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "حين نستدعيه بأنفسنا فقط",
+    "correct": false,
+    "misconception_id": "constructor-default",
+    "explanation": "المُنشئ يعمل تلقائياً."
+   }
+  ]
+ },
+ {
+  "id": "ct-why-auto",
+  "concept": "constructor-default",
+  "type": "multiple",
+  "prompt": "لماذا تهيأ كل كائن دون أن نكتب دالة إضافية؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن display تهيئ البيانات",
+    "correct": false,
+    "misconception_id": "constructor-default",
+    "explanation": "display تعرض فقط."
+   },
+   {
+    "id": "w1",
+    "label": "لأن string يبدأ بالقيمة New",
+    "correct": false,
+    "misconception_id": "constructor-default",
+    "explanation": "string يبدأ فارغاً. المُنشئ هو من وضع New."
+   },
+   {
+    "id": "ok",
+    "label": "لأن المُنشئ يعمل تلقائياً لحظة إنشاء كل كائن",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ct-d",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "ما القيمة التي يحملها `d`؟",
+  "code": "MaintenanceRequest first(\"Printer\", \"Waiting\");",
+  "options": [
+   {
+    "id": "ok",
+    "label": "Printer",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "Waiting",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "راجع الترتيب: القيمة الأولى للمعامل الأول."
+   },
+   {
+    "id": "w1",
+    "label": "Not assigned",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "هذه قيمة المُنشئ السابق."
+   }
+  ]
+ },
+ {
+  "id": "ct-s",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "ما القيمة التي يحملها `s`؟",
+  "code": "MaintenanceRequest first(\"Printer\", \"Waiting\");",
+  "options": [
+   {
+    "id": "w0",
+    "label": "Printer",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "راجع الترتيب: القيمة الأولى للمعامل الأول."
+   },
+   {
+    "id": "ok",
+    "label": "Waiting",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "Not assigned",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "هذه قيمة المُنشئ السابق."
+   }
+  ]
+ },
+ {
+  "id": "ct-device",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "ما القيمة التي يحملها `device`؟",
+  "code": "MaintenanceRequest first(\"Printer\", \"Waiting\");",
+  "options": [
+   {
+    "id": "w0",
+    "label": "Waiting",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "راجع الترتيب: القيمة الأولى للمعامل الأول."
+   },
+   {
+    "id": "w1",
+    "label": "Not assigned",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "هذه قيمة المُنشئ السابق."
+   },
+   {
+    "id": "ok",
+    "label": "Printer",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ct-status",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "ما القيمة التي يحملها `status`؟",
+  "code": "MaintenanceRequest first(\"Printer\", \"Waiting\");",
+  "options": [
+   {
+    "id": "ok",
+    "label": "Waiting",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "Printer",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "راجع الترتيب: القيمة الأولى للمعامل الأول."
+   },
+   {
+    "id": "w1",
+    "label": "Not assigned",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "هذه قيمة المُنشئ السابق."
+   }
+  ]
+ },
+ {
+  "id": "ct-d-device",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "هل `d` هو نفسه `device`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، اسمان للمتغير نفسه",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "d يختفي بانتهاء المُنشئ، وdevice يبقى في الكائن."
+   },
+   {
+    "id": "ok",
+    "label": "لا: d معامل داخل المُنشئ، وdevice عضو في الكائن",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا: d عضو في الكائن، وdevice معامل",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "العكس هو الصحيح."
+   }
+  ]
+ },
+ {
+  "id": "ct-when",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "متى يعمل المُنشئ هنا؟",
+  "code": "MaintenanceRequest request(\"Camera\", \"Under Repair\");",
+  "options": [
+   {
+    "id": "w0",
+    "label": "عند استدعاء display",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "display لا تستدعي المُنشئ."
+   },
+   {
+    "id": "w1",
+    "label": "حين نستدعيه لاحقاً باسم الكائن",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "لا يُستدعى المُنشئ بعد الإنشاء."
+   },
+   {
+    "id": "ok",
+    "label": "لحظة إنشاء request",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ct-receives",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "ما القيم التي يستقبلها المُنشئ؟",
+  "code": "MaintenanceRequest request(\"Camera\", \"Under Repair\");",
+  "options": [
+   {
+    "id": "ok",
+    "label": "d تستقبل Camera، وs تستقبل Under Repair",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "d تستقبل Under Repair، وs تستقبل Camera",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "الترتيب مهم."
+   },
+   {
+    "id": "w1",
+    "label": "لا يستقبل شيئاً",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "القيمتان بين القوسين تصلان إليه."
+   }
+  ]
+ },
+ {
+  "id": "ct-stored",
+  "concept": "constructor-params",
+  "type": "multiple",
+  "prompt": "أين تُخزَّن هذه القيم؟",
+  "code": "MaintenanceRequest request(\"Camera\", \"Under Repair\");",
+  "options": [
+   {
+    "id": "w0",
+    "label": "في d وs إلى نهاية البرنامج",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "المعاملان ينتهيان بانتهاء المُنشئ."
+   },
+   {
+    "id": "ok",
+    "label": "في device وstatus داخل الكائن request",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "في الفئة، فتشترك فيها كل الكائنات",
+    "correct": false,
+    "misconception_id": "constructor-params",
+    "explanation": "لكل كائن متغيراته الخاصة."
+   }
+  ]
+ },
+ {
+  "id": "ct-pick-a",
+  "concept": "constructor-overload",
+  "type": "multiple",
+  "prompt": "أي مُنشئ سيعمل؟",
+  "code": "MaintenanceRequest a;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "المُنشئ ذو المعاملين",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "لا توجد قيم، فلا يطابق إلا المُنشئ دون معاملات."
+   },
+   {
+    "id": "w1",
+    "label": "لا يعمل أي مُنشئ",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "كل إنشاء لكائن يشغّل مُنشئاً."
+   },
+   {
+    "id": "ok",
+    "label": "المُنشئ دون معاملات",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ct-pick-b",
+  "concept": "constructor-overload",
+  "type": "multiple",
+  "prompt": "أي مُنشئ سيعمل؟",
+  "code": "MaintenanceRequest b(\"PC\", \"New\");",
+  "options": [
+   {
+    "id": "ok",
+    "label": "المُنشئ ذو المعاملين",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "المُنشئ دون معاملات",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "هنا نصّان، فيطابقان المُنشئ ذا المعاملين، حتى لو كانت الحالة New."
+   },
+   {
+    "id": "w1",
+    "label": "لا يعمل أي مُنشئ",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "كل إنشاء لكائن يشغّل مُنشئاً."
+   }
+  ]
+ },
+ {
+  "id": "ct-pick-c",
+  "concept": "constructor-overload",
+  "type": "multiple",
+  "prompt": "أي مُنشئ سيعمل؟",
+  "code": "MaintenanceRequest c(\"Router\", \"Waiting\");",
+  "options": [
+   {
+    "id": "w0",
+    "label": "المُنشئ دون معاملات",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "هنا نصّان، فيطابقان المُنشئ ذا المعاملين، حتى لو كانت الحالة New."
+   },
+   {
+    "id": "ok",
+    "label": "المُنشئ ذو المعاملين",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا يعمل أي مُنشئ",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "كل إنشاء لكائن يشغّل مُنشئاً."
+   }
+  ]
+ },
+ {
+  "id": "ct-grad-a",
+  "concept": "constructor-overload",
+  "type": "multiple",
+  "prompt": "أي مُنشئ سيعمل، ولماذا؟",
+  "code": "MaintenanceRequest a;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "المُنشئ ذو المعاملين لأنه يأتي أولاً في الفئة",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "لا توجد قيم، فلا يطابق إلا المُنشئ دون معاملات."
+   },
+   {
+    "id": "w1",
+    "label": "لا يعمل أي مُنشئ",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "كل إنشاء لكائن يشغّل مُنشئاً."
+   },
+   {
+    "id": "ok",
+    "label": "المُنشئ دون معاملات لأنه لا قيم ممررة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ct-grad-b",
+  "concept": "constructor-overload",
+  "type": "multiple",
+  "prompt": "أي مُنشئ سيعمل، ولماذا؟",
+  "code": "MaintenanceRequest b(\"Printer\", \"Waiting\");",
+  "options": [
+   {
+    "id": "ok",
+    "label": "المُنشئ ذو المعاملين لأنه مررنا قيمتين نصيتين",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "المُنشئ دون معاملات لأنه يأتي أولاً في الفئة",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "هنا نصّان، فيطابقان المُنشئ ذا المعاملين، حتى لو كانت الحالة New."
+   },
+   {
+    "id": "w1",
+    "label": "لا يعمل أي مُنشئ",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "كل إنشاء لكائن يشغّل مُنشئاً."
+   }
+  ]
+ },
+ {
+  "id": "ct-grad-c",
+  "concept": "constructor-overload",
+  "type": "multiple",
+  "prompt": "أي مُنشئ سيعمل، ولماذا؟",
+  "code": "MaintenanceRequest c(\"Router\", \"New\");",
+  "options": [
+   {
+    "id": "w0",
+    "label": "المُنشئ دون معاملات لأنه القيمة New افتراضية",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "هنا نصّان، فيطابقان المُنشئ ذا المعاملين، حتى لو كانت الحالة New."
+   },
+   {
+    "id": "ok",
+    "label": "المُنشئ ذو المعاملين لأنه مررنا قيمتين نصيتين",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا يعمل أي مُنشئ",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "كل إنشاء لكائن يشغّل مُنشئاً."
+   }
+  ]
+ },
+ {
+  "id": "ct-delete-default",
+  "concept": "constructor-overload",
+  "type": "multiple",
+  "prompt": "إذا حذفنا المُنشئ دون معاملات، فهل يبقى هذا السطر صالحاً؟",
+  "code": "MaintenanceRequest request;",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، تضيفه C++ وحدها دائماً",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "تضيفه C++ فقط إن لم تعرّف أي مُنشئ."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، وتأخذ d وs قيمتين فارغتين",
+    "correct": false,
+    "misconception_id": "constructor-overload",
+    "explanation": "مُنشئ المعاملين يطلب قيمتين."
+   },
+   {
+    "id": "ok",
+    "label": "لا، فلم يعد هناك مُنشئ يُستدعى دون معاملات",
+    "correct": true
+   }
+  ]
+ }
+]

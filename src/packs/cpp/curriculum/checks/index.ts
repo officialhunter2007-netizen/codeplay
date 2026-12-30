@@ -10,6 +10,7 @@ import vectorsQuestions from './vectors.questions.json' with { type: 'json' };
 import recordsQuestions from './records.questions.json' with { type: 'json' };
 import classesQuestions from './classes.questions.json' with { type: 'json' };
 import objectListsQuestions from './objectLists.questions.json' with { type: 'json' };
+import constructorsQuestions from './constructors.questions.json' with { type: 'json' };
 import savingQuestions from './saving.questions.json' with { type: 'json' };
 import textQuestions from './text.questions.json' with { type: 'json' };
 import dynamicMemoryQuestions from './dynamicMemory.questions.json' with { type: 'json' };
@@ -45,6 +46,7 @@ export const questionBanks: Record<string, unknown[]> = {
   arrays: arraysQuestions,
   classes: classesQuestions,
   'object-lists': objectListsQuestions,
+  constructors: constructorsQuestions,
 };
 
 export const bugBanks: Record<string, unknown[]> = {
