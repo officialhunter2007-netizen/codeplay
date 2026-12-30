@@ -12,6 +12,8 @@ import classesQuestions from './classes.questions.json' with { type: 'json' };
 import objectListsQuestions from './objectLists.questions.json' with { type: 'json' };
 import constructorsQuestions from './constructors.questions.json' with { type: 'json' };
 import initListsQuestions from './initLists.questions.json' with { type: 'json' };
+import enumStatesQuestions from './enumStates.questions.json' with { type: 'json' };
+import enumStatesBugs from './enumStates.bugs.json' with { type: 'json' };
 import savingQuestions from './saving.questions.json' with { type: 'json' };
 import textQuestions from './text.questions.json' with { type: 'json' };
 import dynamicMemoryQuestions from './dynamicMemory.questions.json' with { type: 'json' };
@@ -49,6 +51,7 @@ export const questionBanks: Record<string, unknown[]> = {
   'object-lists': objectListsQuestions,
   constructors: constructorsQuestions,
   'init-lists': initListsQuestions,
+  'enum-states': enumStatesQuestions,
 };
 
 export const bugBanks: Record<string, unknown[]> = {
@@ -58,4 +61,5 @@ export const bugBanks: Record<string, unknown[]> = {
   'pass-by-ref': passByRefBugs,
   'ptr-basics': ptrBugs,
   'pointer-arrays': pointerArraysBugs,
+  'enum-states': enumStatesBugs,
 };

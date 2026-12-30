@@ -21,6 +21,7 @@ import { classesChallenge } from './classes';
 import { objectListsChallenge } from './objectLists';
 import { constructorsChallenge } from './constructors';
 import { initListsChallenge } from './initLists';
+import { enumStatesChallenge } from './enumStates';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-active-challenge';
@@ -46,6 +47,7 @@ export const challengeRegistry: Record<string, Challenge> = {
   [objectListsChallenge.id]: objectListsChallenge,
   [constructorsChallenge.id]: constructorsChallenge,
   [initListsChallenge.id]: initListsChallenge,
+  [enumStatesChallenge.id]: enumStatesChallenge,
 };
 
 export const challengesByNumber: Challenge[] = [
@@ -69,6 +71,7 @@ export const challengesByNumber: Challenge[] = [
   objectListsChallenge,
   constructorsChallenge,
   initListsChallenge,
+  enumStatesChallenge,
 ].sort((a, b) => a.number - b.number);
 
 export function getChallenge(id?: string | null): Challenge {

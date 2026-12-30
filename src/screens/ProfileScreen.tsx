@@ -9,6 +9,7 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'enum-states': { title: 'حالات بأسماء واضحة', example: 'enum Status { Pending, InProgress, Completed };', description: 'مثلت حالات الطلب بأسماء واضحة بدل الأرقام المبهمة.' },
   'init-list-syntax': { title: 'قائمة التهيئة', example: 'Product(string n) : name(n) { }', description: 'هيّأت الأعضاء أثناء إنشاء الكائن.' },
   'init-order': { title: 'ترتيب التهيئة', example: 'Rectangle(int w, int h) : width(w), height(h) { }', description: 'رتبت القائمة كترتيب الأعضاء.' },
   'init-const': { title: 'تهيئة عضو ثابت', example: 'Product(int id) : productId(id) { }', description: 'أعطيت العضو الثابت قيمته عند الإنشاء.' },
@@ -297,6 +298,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  'enum-states': { title: 'منظم الحالات', body: 'مثلت حالات الطلب بأسماء واضحة باستخدام enum وenum class' },
   'init-lists': { title: 'متقن التهيئة', body: 'هيأت أعضاء الفئة بقائمة التهيئة بالترتيب الصحيح' },
   constructors: { title: 'صانع البدايات', body: 'جعلت كل كائن يولد وبياناته جاهزة' },
   'object-lists': { title: 'مدير السجل', body: 'أدرت سجل موظفين من كائنات: عرضت وبحثت وعدّلت' },

@@ -1,0 +1,390 @@
+[
+ {
+  "id": "es-why-enum",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "لماذا استخدمنا enum بدلاً من int؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لتظهر الحالة باسم واضح المعنى",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "ليصبح البرنامج يطبع أسرع",
+    "correct": false,
+    "misconception_id": "es-why-enum-1",
+    "explanation": "المشكلة أن الرقم لا يوضّح معناه."
+   }
+  ]
+ },
+ {
+  "id": "es-value-or-type",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ما هو InProgress؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "اسم نوع جديد",
+    "correct": false,
+    "misconception_id": "es-value-or-type-0",
+    "explanation": "اسم النوع هو Status."
+   },
+   {
+    "id": "o1",
+    "label": "قيمة داخل النوع Status",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "es-completed",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ماذا تمثل القيمة Completed؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "حالة اكتمال الطلب",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "عدد الطلبات",
+    "correct": false,
+    "misconception_id": "es-completed-1",
+    "explanation": "هي إحدى حالات الطلب."
+   }
+  ]
+ },
+ {
+  "id": "es-current",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "Status currentStatus = Completed; ما الصحيح؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "النوع Status، والقيمة Completed، أي أن الطلب اكتمل",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "النوع Completed، والقيمة Status",
+    "correct": false,
+    "misconception_id": "es-current-1",
+    "explanation": "يُكتب النوع أولاً، ثم اسم المتغير، ثم القيمة."
+   }
+  ]
+ },
+ {
+  "id": "es-assign",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ماذا يحدث عند تنفيذ status = Completed؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "تتغير قيمة status إلى Completed",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "يفحص هل status تساوي Completed",
+    "correct": false,
+    "misconception_id": "es-assign-1",
+    "explanation": "علامة = تُسند قيمة."
+   }
+  ]
+ },
+ {
+  "id": "es-assign-compare",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ما الفرق بين = و == هنا؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "= تغيّر القيمة، و == تقارنها",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "= تقارن القيمة، و == تغيّرها",
+    "correct": false,
+    "misconception_id": "es-assign-compare-1",
+    "explanation": "الإسناد بعلامة واحدة."
+   }
+  ]
+ },
+ {
+  "id": "es-same-variable",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "هل تغيير الحالة ينشئ متغيراً جديداً؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لا، يغيّر قيمة المتغير نفسه",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "نعم، متغيراً لكل حالة",
+    "correct": false,
+    "misconception_id": "es-same-variable-1",
+    "explanation": "لم نكتب اسم النوع مرة أخرى."
+   }
+  ]
+ },
+ {
+  "id": "es-finished",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "Status status = Pending; status = Completed; ثم نطبع Waiting عند Pending و Finished عند Completed. ماذا يظهر؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "Waiting",
+    "correct": false,
+    "misconception_id": "es-finished-0",
+    "explanation": "القيمة وقت الفحص هي Completed."
+   },
+   {
+    "id": "o1",
+    "label": "Finished، لأن القيمة تغيّرت قبل الفحص",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "es-why-failed",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "لماذا فشل المثال الأول؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لأن Low و High عُرّفتا مرتين في النطاق نفسه",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لأن main لا تطبع شيئاً",
+    "correct": false,
+    "misconception_id": "es-why-failed-1",
+    "explanation": "أسماء قيم enum العادي تتعارض."
+   }
+  ]
+ },
+ {
+  "id": "es-qualified",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ما فائدة Priority::High بدلاً من High؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "تحدد التعداد الذي تنتمي إليه القيمة",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "تحوّل القيمة إلى نص",
+    "correct": false,
+    "misconception_id": "es-qualified-1",
+    "explanation": "ما قبل :: هو اسم التعداد."
+   }
+  ]
+ },
+ {
+  "id": "es-two-pending",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "هل يمكن وجود Pending في تعدادين من نوع enum class؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "نعم، لكل قيمة نطاق تعدادها",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لا، يحدث تعارض",
+    "correct": false,
+    "misconception_id": "es-two-pending-1",
+    "explanation": "enum class يفصل النطاقين."
+   }
+  ]
+ },
+ {
+  "id": "es-mix-types",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "هل هذا صحيح؟ Priority p = RiskLevel::High;",
+  "options": [
+   {
+    "id": "o0",
+    "label": "نعم، لأن الاسم High",
+    "correct": false,
+    "misconception_id": "es-mix-types-0",
+    "explanation": "لا تُسند قيمة نوع إلى متغير من نوع آخر."
+   },
+   {
+    "id": "o1",
+    "label": "لا، لأنهما نوعان مختلفان",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "es-explain-line",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ماذا يعني: RequestStatus status = RequestStatus::Pending;",
+  "options": [
+   {
+    "id": "o0",
+    "label": "متغير من نوع RequestStatus قيمته Pending",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "نص مكتوب فيه Pending",
+    "correct": false,
+    "misconception_id": "es-explain-line-1",
+    "explanation": "المتغير يخزّن قيمة من التعداد، لا كلمة."
+   }
+  ]
+ },
+ {
+  "id": "es-new-variable",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "لنغيّر القيمة إلى Completed، هل نحتاج متغيراً جديداً؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لا، نُسند القيمة للمتغير نفسه",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "es-new-variable-1",
+    "explanation": "الإسناد يغيّر قيمة المتغير الموجود."
+   }
+  ]
+ },
+ {
+  "id": "es-q1",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ما الغرض الأساسي من enum؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "إنشاء مجموعة قيم محددة بأسماء",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "تكرار الأوامر",
+    "correct": false,
+    "misconception_id": "es-q1-1",
+    "explanation": "enum تسمّي خيارات محددة."
+   },
+   {
+    "id": "o2",
+    "label": "تخزين النصوص الطويلة",
+    "correct": false,
+    "misconception_id": "es-q1-2",
+    "explanation": "enum تسمّي خيارات محددة."
+   }
+  ]
+ },
+ {
+  "id": "es-q2",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "ما القيمة التي يخزنها هذا المتغير؟ Status s = InProgress;",
+  "options": [
+   {
+    "id": "o0",
+    "label": "Pending",
+    "correct": false,
+    "misconception_id": "es-q2-0",
+    "explanation": "القيمة هي المكتوبة بعد علامة =."
+   },
+   {
+    "id": "o1",
+    "label": "InProgress",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "Completed",
+    "correct": false,
+    "misconception_id": "es-q2-2",
+    "explanation": "القيمة هي المكتوبة بعد علامة =."
+   }
+  ]
+ },
+ {
+  "id": "es-q3",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "كيف نصل إلى قيمة داخل enum class اسمه Priority؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "High",
+    "correct": false,
+    "misconception_id": "es-q3-0",
+    "explanation": "نكتب اسم التعداد ثم :: ثم القيمة."
+   },
+   {
+    "id": "o1",
+    "label": "Priority.High",
+    "correct": false,
+    "misconception_id": "es-q3-1",
+    "explanation": "نكتب اسم التعداد ثم :: ثم القيمة."
+   },
+   {
+    "id": "o2",
+    "label": "Priority::High",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "es-q4",
+  "concept": "enum-states",
+  "type": "multiple",
+  "prompt": "لماذا نستخدم enum class؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لمنع تعارض أسماء القيم وتحديد نطاقها",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لتحويل كل القيم إلى نصوص",
+    "correct": false,
+    "misconception_id": "es-q4-1",
+    "explanation": "فائدته فصل نطاق الأسماء."
+   },
+   {
+    "id": "o2",
+    "label": "لإنشاء حلقات تكرار",
+    "correct": false,
+    "misconception_id": "es-q4-2",
+    "explanation": "فائدته فصل نطاق الأسماء."
+   }
+  ]
+ }
+]

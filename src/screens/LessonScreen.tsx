@@ -58,6 +58,7 @@ import { diagnoseClassMistake } from '../teacher/ClassFeedback';
 import { diagnoseObjectListMistake } from '../teacher/ObjectListFeedback';
 import { diagnoseConstructorMistake } from '../teacher/ConstructorFeedback';
 import { diagnoseInitListMistake } from '../teacher/InitListFeedback';
+import { diagnoseEnumMistake } from '../teacher/EnumFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { diagnoseLoopMistake } from '../teacher/LoopFeedback';
 import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
@@ -1815,6 +1816,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
+    }
+    if (worldId === 'cpp' && activeChallenge.id === 'enum-states' && wait?.event === 'run' && !checkPassed) {
+      const enumMessage = diagnoseEnumMistake(executedCode, wait.hints ?? [], attemptsRef.current, execution.ok);
+      if (enumMessage) void setMessage(enumMessage, 'thinking', 'diagnostic');
     }
     if (worldId === 'cpp' && activeChallenge.id === 'dynamic-memory' && wait?.event === 'run' && !checkPassed) {
       const memoryMessage = diagnoseMemoryMistake(snapshot.sceneId, executedCode);
