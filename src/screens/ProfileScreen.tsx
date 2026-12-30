@@ -9,6 +9,7 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'static-members': { title: 'بيانات مشتركة بين الكائنات', example: 'static int deviceCount;', description: 'جعلت لكل الفئة عداداً واحداً مشتركاً ووصلت إليه باسم الفئة.' },
   'enum-states': { title: 'حالات بأسماء واضحة', example: 'enum Status { Pending, InProgress, Completed };', description: 'مثلت حالات الطلب بأسماء واضحة بدل الأرقام المبهمة.' },
   'init-list-syntax': { title: 'قائمة التهيئة', example: 'Product(string n) : name(n) { }', description: 'هيّأت الأعضاء أثناء إنشاء الكائن.' },
   'init-order': { title: 'ترتيب التهيئة', example: 'Rectangle(int w, int h) : width(w), height(h) { }', description: 'رتبت القائمة كترتيب الأعضاء.' },
@@ -298,6 +299,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  'static-members': { title: 'حافظ العدّاد', body: 'أنشأت عضواً ودالة ثابتة تشترك فيهما جميع كائنات الفئة' },
   'enum-states': { title: 'منظم الحالات', body: 'مثلت حالات الطلب بأسماء واضحة باستخدام enum وenum class' },
   'init-lists': { title: 'متقن التهيئة', body: 'هيأت أعضاء الفئة بقائمة التهيئة بالترتيب الصحيح' },
   constructors: { title: 'صانع البدايات', body: 'جعلت كل كائن يولد وبياناته جاهزة' },

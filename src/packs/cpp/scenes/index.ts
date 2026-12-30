@@ -22,11 +22,13 @@ import { objectListsChallenge } from './objectLists';
 import { constructorsChallenge } from './constructors';
 import { initListsChallenge } from './initLists';
 import { enumStatesChallenge } from './enumStates';
+import { staticMembersChallenge } from './staticMembers';
 
 export const DEFAULT_CHALLENGE_ID = 'first-word';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-active-challenge';
 
 export const challengeRegistry: Record<string, Challenge> = {
+  [staticMembersChallenge.id]: staticMembersChallenge,
   [firstWordChallenge.id]: firstWordChallenge,
   [variablesChallenge.id]: variablesChallenge,
   [inputChallenge.id]: inputChallenge,
@@ -51,6 +53,7 @@ export const challengeRegistry: Record<string, Challenge> = {
 };
 
 export const challengesByNumber: Challenge[] = [
+  staticMembersChallenge,
   firstWordChallenge,
   variablesChallenge,
   inputChallenge,

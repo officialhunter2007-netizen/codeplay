@@ -29,8 +29,11 @@ import { loopsQuestions } from '../../scenes/loopsLesson.js';
 import { functionsQuestions } from '../../scenes/functionsLesson.js';
 
 import { arraysQuestions } from '../../scenes/arraysLesson.js';
+import staticMembersQuestions from './staticMembers.questions.json' with { type: 'json' };
+import staticMembersBugs from './staticMembers.bugs.json' with { type: 'json' };
 
 export const questionBanks: Record<string, unknown[]> = {
+  'static-members': staticMembersQuestions,
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
   input: inputQuestions,
@@ -55,6 +58,7 @@ export const questionBanks: Record<string, unknown[]> = {
 };
 
 export const bugBanks: Record<string, unknown[]> = {
+  'static-members': staticMembersBugs,
   'first-word': firstWordBugs,
   variables: variablesBugs,
   input: inputBugs,

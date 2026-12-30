@@ -59,6 +59,7 @@ import { diagnoseObjectListMistake } from '../teacher/ObjectListFeedback';
 import { diagnoseConstructorMistake } from '../teacher/ConstructorFeedback';
 import { diagnoseInitListMistake } from '../teacher/InitListFeedback';
 import { diagnoseEnumMistake } from '../teacher/EnumFeedback';
+import { diagnoseStaticMistake } from '../teacher/StaticFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { diagnoseLoopMistake } from '../teacher/LoopFeedback';
 import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
@@ -1853,6 +1854,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       hintsRef.current += 1;
       void setMessage(wait.hints[Math.min(seen, wait.hints.length - 1)]!, 'thinking', 'diagnostic');
     }
+    if (worldId === 'cpp' && activeChallenge.id === 'static-members' && wait?.event === 'run' && !checkPassed) {
+      const staticMessage = diagnoseStaticMistake(snapshot.sceneId, executedCode, wait.hints ?? [], attemptsRef.current, execution.ok);
+      if (staticMessage) void setMessage(staticMessage, 'thinking', 'diagnostic');
+    }
     previousCodeRef.current = executedCode;
     if (execution.ok && wait?.event === 'edit') {
       setNotice(`البرنامج عمل، لكن خطوة التعديل لم تكتمل بعد. ${wait.hints?.[0] ?? ''}`.trim());
@@ -3505,6 +3510,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (!correct && activeChallenge.id === 'conditions') {
       // الطالب قرأ الشرح وضغط «حاول مرة أخرى»، فيعود السؤال فوراً.
       setQuickCheck({ ...question });
+      return;
+    }
+    // أسئلة هذا الدرس تعود بعد الشرح إذا كانت الإجابة خاطئة
+    if (!correct && activeChallenge.id === 'static-members') {
+      const scene = currentSceneRef.current.id;
+      window.setTimeout(() => { if (currentSceneRef.current.id === scene) setQuickCheck(question); }, 4_000);
       return;
     }
     engineRef.current?.choose(option.id);

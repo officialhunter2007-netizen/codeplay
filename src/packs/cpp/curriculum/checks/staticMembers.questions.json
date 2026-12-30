@@ -1,0 +1,542 @@
+[
+ {
+  "id": "st-why-separate",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا عداد d1 مستقل عن عداد d2؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأن العضو العادي له نسخة في كل كائن",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن اسمي الجهازين مختلفان",
+    "correct": false,
+    "misconception_id": "st-why-separate-1",
+    "explanation": "كل عضو عادي يُنسخ لكل كائن."
+   }
+  ]
+ },
+ {
+  "id": "st-where-problem",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "أين المشكلة؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "في createdCount++",
+    "correct": false,
+    "misconception_id": "st-where-problem-1",
+    "explanation": "الزيادة صحيحة، لكنها تزيد نسخة الكائن وحده."
+   },
+   {
+    "id": "ok",
+    "label": "في تعريف المتغير",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-five-copies",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "أنشأنا خمسة كائنات. كم نسخة من createdCount؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "5",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "1",
+    "correct": false,
+    "misconception_id": "st-five-copies-1",
+    "explanation": "لكل كائن نسخته في هذا التصميم."
+   }
+  ]
+ },
+ {
+  "id": "st-complete",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "كل كائن من Device يمتلك ... من العضو العادي createdCount.",
+  "options": [
+   {
+    "id": "w1",
+    "label": "نسخة مشتركة",
+    "correct": false,
+    "misconception_id": "st-complete-1",
+    "explanation": "لذلك لا يحسب وحده العدد الإجمالي."
+   },
+   {
+    "id": "ok",
+    "label": "نسخة مستقلة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-which-change",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "ما التغيير المطلوب؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "static int createdCount;",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "int createdCount = 1;",
+    "correct": false,
+    "misconception_id": "st-which-change-1",
+    "explanation": "نحتاج كلمة static لا قيمة أخرى."
+   }
+  ]
+ },
+ {
+  "id": "st-difference",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "ما الفرق بين int createdCount و static int createdCount؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "الأول مشترك، والثاني لكل كائن",
+    "correct": false,
+    "misconception_id": "st-difference-1",
+    "explanation": "static تعني متغيراً واحداً للفئة."
+   },
+   {
+    "id": "ok",
+    "label": "الأول لكل كائن، والثاني واحد مشترك",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-why-outside",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا كتبنا int Device::createdCount = 0; خارج الفئة؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لتعريف العضو وإعطائه قيمته الابتدائية",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لإنشاء كائن جديد",
+    "correct": false,
+    "misconception_id": "st-why-outside-1",
+    "explanation": "التصريح وحده لا يكفي في هذا الأسلوب."
+   }
+  ]
+ },
+ {
+  "id": "st-fourth",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "ماذا يحدث للعداد عند إنشاء كائن رابع؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "يزيد بمقدار واحد",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "يبدأ من جديد",
+    "correct": false,
+    "misconception_id": "st-fourth-1",
+    "explanation": "المُنشئ ينفّذ createdCount++."
+   }
+  ]
+ },
+ {
+  "id": "st-four",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "عداد يبدأ من صفر، وأنشأنا أربعة كائنات. ما قيمته؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "4",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "1",
+    "correct": false,
+    "misconception_id": "st-four-1",
+    "explanation": "المُنشئ نُفّذ مرة لكل كائن."
+   }
+  ]
+ },
+ {
+  "id": "st-why-no-object",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا قرأنا Device::createdCount دون كائن؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنه تابع للفئة نفسها",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأنه عضو عادي",
+    "correct": false,
+    "misconception_id": "st-why-no-object-1",
+    "explanation": "العضو العادي يحتاج كائناً."
+   }
+  ]
+ },
+ {
+  "id": "st-colons",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "ماذا تعني :: هنا؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "تحدد أن العضو تابع لهذه الفئة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "تقارن قيمتين",
+    "correct": false,
+    "misconception_id": "st-colons-1",
+    "explanation": "هي معامل تحديد النطاق."
+   }
+  ]
+ },
+ {
+  "id": "st-same-way",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "هل نصل إلى Device::createdCount و d1.name بالطريقة نفسها؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، الأول باسم الفئة والثاني بكائن",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "st-same-way-1",
+    "explanation": "العادي عبر كائن، والثابت عبر اسم الفئة."
+   }
+  ]
+ },
+ {
+  "id": "st-parts",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "في Employee::createdCount، ما هي الأجزاء؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "Employee الفئة، و:: النطاق، و createdCount العضو",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "Employee كائن، و createdCount دالة",
+    "correct": false,
+    "misconception_id": "st-parts-1",
+    "explanation": "Employee اسم فئة لا كائن."
+   }
+  ]
+ },
+ {
+  "id": "st-what-static-fn",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "ما الذي يجعل getCreatedCount دالة ثابتة؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "كلمة static قبلها",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "أنها تعيد int",
+    "correct": false,
+    "misconception_id": "st-what-static-fn-1",
+    "explanation": "نوع الإرجاع لا يجعلها ثابتة."
+   }
+  ]
+ },
+ {
+  "id": "st-need-object",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "هل نحتاج إلى كائن لاستدعائها؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "نعم",
+    "correct": false,
+    "misconception_id": "st-need-object-1",
+    "explanation": "نستدعيها باسم الفئة."
+   }
+  ]
+ },
+ {
+  "id": "st-why-return",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا return وليس cout داخلها؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأن cout ممنوعة داخل الفئة",
+    "correct": false,
+    "misconception_id": "st-why-return-1",
+    "explanation": "cout مسموحة، لكننا نريد إرجاع القيمة."
+   },
+   {
+    "id": "ok",
+    "label": "لتعيد القيمة إلى من استدعاها",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-seven",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "العداد 7. ماذا تعيد Device::getCreatedCount()؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "0",
+    "correct": false,
+    "misconception_id": "st-seven-1",
+    "explanation": "تعيد قيمة العداد الحالية."
+   },
+   {
+    "id": "ok",
+    "label": "7",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-why-failed",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا فشلت showName الثابتة؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأنها لا ترتبط بكائن يحدد أي name",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن name خاص private",
+    "correct": false,
+    "misconception_id": "st-why-failed-1",
+    "explanation": "الدالة داخل الفئة تصل إلى private."
+   }
+  ]
+ },
+ {
+  "id": "st-why-fixed",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا نجحت بعد إزالة static؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لأن name أصبح عاماً",
+    "correct": false,
+    "misconception_id": "st-why-fixed-1",
+    "explanation": "لم يتغير name."
+   },
+   {
+    "id": "ok",
+    "label": "لأنها تعمل على كائن محدد",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-access-total",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "هل تصل الدالة الثابتة إلى totalOrders الثابت؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "لا",
+    "correct": false,
+    "misconception_id": "st-access-total-1",
+    "explanation": "كلاهما تابع للفئة."
+   },
+   {
+    "id": "ok",
+    "label": "نعم",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-show-total",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "static void showTotal() تطبع totalOrders الثابت. هل هذا صحيح؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "نعم، تصل إليه مباشرة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لا، تحتاج كائناً",
+    "correct": false,
+    "misconception_id": "st-show-total-1",
+    "explanation": "العضو الثابت لا يحتاج كائناً."
+   }
+  ]
+ },
+ {
+  "id": "st-project-why",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا تكون showDeviceName عادية؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأن الاسم يخص جهازاً محدداً",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن الدوال الثابتة لا تطبع",
+    "correct": false,
+    "misconception_id": "st-project-why-1",
+    "explanation": "الثابتة تطبع، لكنها لا تعرف أي كائن."
+   }
+  ]
+ },
+ {
+  "id": "st-m-why-static",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "لماذا يحتاج العداد إلى static؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "ليبقى خاصاً",
+    "correct": false,
+    "misconception_id": "st-m-why-static-1",
+    "explanation": "الخصوصية شأن private."
+   },
+   {
+    "id": "ok",
+    "label": "ليكون واحداً لكل الكائنات",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-m-define",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "ما التعريف الصحيح خارج الفئة؟",
+  "options": [
+   {
+    "id": "w1",
+    "label": "static Device.createdCount = 0;",
+    "correct": false,
+    "misconception_id": "st-m-define-1",
+    "explanation": "النوع ثم الفئة ثم :: ثم العضو."
+   },
+   {
+    "id": "ok",
+    "label": "int Device::createdCount = 0;",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "st-m-access",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "كيف تقرأ العدد دون كائن؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "Device::createdCount",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "Device.createdCount",
+    "correct": false,
+    "misconception_id": "st-m-access-1",
+    "explanation": "النقطة تحتاج كائناً."
+   }
+  ]
+ },
+ {
+  "id": "st-m-function",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "ما الدالة المناسبة لإعادة العدد المشترك؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "دالة ثابتة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "دالة عادية فقط",
+    "correct": false,
+    "misconception_id": "st-m-function-1",
+    "explanation": "لا حاجة إلى كائن."
+   }
+  ]
+ },
+ {
+  "id": "st-m-error",
+  "concept": "static-members",
+  "type": "multiple",
+  "prompt": "دالة ثابتة تقرأ name العادي. ما الإصلاح لعرض اسم جهاز محدد؟",
+  "options": [
+   {
+    "id": "ok",
+    "label": "جعلها دالة عادية واستدعاؤها بكائن",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "جعل name عاماً",
+    "correct": false,
+    "misconception_id": "st-m-error-1",
+    "explanation": "المشكلة غياب الكائن."
+   }
+  ]
+ }
+]

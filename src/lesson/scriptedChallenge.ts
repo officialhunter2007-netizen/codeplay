@@ -3,7 +3,7 @@
  * حتى لو كان MODEL_ONLY مفعّلاً في config/flags.json.
  */
 export function isScriptedChallenge(worldId: string, challengeId: string): boolean {
-  return worldId === 'cpp' && ['input', 'math', 'conditions', 'loops', 'functions', 'arrays', 'vectors', 'records', 'text', 'saving', 'pass-by-ref', 'ptr-basics', 'pointer-arrays', 'dynamic-memory', 'classes', 'object-lists', 'constructors', 'init-lists', 'enum-states'].includes(challengeId);
+  return (worldId === 'cpp' && challengeId === 'static-members') || (worldId === 'cpp' && ['input', 'math', 'conditions', 'loops', 'functions', 'arrays', 'vectors', 'records', 'text', 'saving', 'pass-by-ref', 'ptr-basics', 'pointer-arrays', 'dynamic-memory', 'classes', 'object-lists', 'constructors', 'init-lists', 'enum-states'].includes(challengeId));
 }
 
 /** جلسة محفوظة من وضع النموذج لا تصلح للمشاهد: رسالتها وكودها من درس آخر. */
