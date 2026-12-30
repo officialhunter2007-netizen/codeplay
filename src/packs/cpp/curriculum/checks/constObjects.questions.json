@@ -1,0 +1,137 @@
+[
+ {
+  "id": "co-proof-price",
+  "concept": "const-protection",
+  "type": "multiple",
+  "prompt": "هل تستطيع showPrice() const عرض السعر؟ وهل تستطيع تنفيذ `price = 100`؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "تعرض السعر، ولا تستطيع تعديله",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "تعرض السعر وتستطيع تعديله",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "القراءة مسموحة، أما التعديل المباشر لعضو الكائن العادي داخل دالة const فغير مسموح."
+   },
+   {
+    "id": "o2",
+    "label": "لا تعرضه ولا تعدله",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "القراءة مسموحة، أما التعديل المباشر لعضو الكائن العادي داخل دالة const فغير مسموح."
+   }
+  ]
+ },
+ {
+  "id": "co-final-function",
+  "concept": "const-protection",
+  "type": "multiple",
+  "prompt": "ما وظيفة const بعد تعريف دالة عضو؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "تمنع الدالة من قراءة البيانات",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "const تمنع التعديل المباشر، وتبقى القراءة مسموحة."
+   },
+   {
+    "id": "o1",
+    "label": "تمنعها من تعديل أعضاء الكائن العادية مباشرة",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "تحذف الكائن بعد انتهاء الدالة",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "const تمنع التعديل المباشر، وتبقى القراءة مسموحة."
+   }
+  ]
+ },
+ {
+  "id": "co-final-object",
+  "concept": "const-protection",
+  "type": "multiple",
+  "prompt": "ما نتيجة هذا التعريف؟ `const Device d1(\"Laptop\", 101);`",
+  "options": [
+   {
+    "id": "o0",
+    "label": "كائن يمكن تعديل بياناته",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "const قبل اسم الفئة تجعل الكائن ثابتاً."
+   },
+   {
+    "id": "o1",
+    "label": "كائن ثابت لا يمكن تعديل بياناته من خلاله",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "دالة ثابتة",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "const قبل اسم الفئة تجعل الكائن ثابتاً."
+   }
+  ]
+ },
+ {
+  "id": "co-final-call",
+  "concept": "const-protection",
+  "type": "multiple",
+  "prompt": "أي دالة يستطيع كائن ثابت استدعاءها؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "void update();",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "الكائن الثابت يستدعي دوال const فقط من دوال الأعضاء العادية."
+   },
+   {
+    "id": "o1",
+    "label": "void display() const;",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "كل الدوال دون استثناء",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "الكائن الثابت يستدعي دوال const فقط من دوال الأعضاء العادية."
+   }
+  ]
+ },
+ {
+  "id": "co-final-error",
+  "concept": "const-protection",
+  "type": "multiple",
+  "prompt": "ما سبب خطأ هذا الاستدعاء إذا كانت display معرفة دون const؟ `const Device d1(\"Printer\", 202); d1.display();`",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لأن الكائن لا يمكنه عرض البيانات",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "الكائن ثابت، والدالة لا تضمن عدم تعديله."
+   },
+   {
+    "id": "o1",
+    "label": "لأن display غير معلنة const",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "لأن constructor لا يقبل النصوص",
+    "correct": false,
+    "misconception_id": "const-protection",
+    "explanation": "الكائن ثابت، والدالة لا تضمن عدم تعديله."
+   }
+  ]
+ }
+]
