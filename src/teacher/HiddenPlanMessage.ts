@@ -446,7 +446,7 @@ export function formatDiagnosticsMessage(diagnostics: Diagnostic[], code = ''): 
       replacement: diagnostic.candidateFix.replacement,
       errorId: diagnostic.id,
     } : diagnostic.params?.right ? at(diagnostic.params.right)
-      : diagnostic.id === 'missing_semicolon' ? at(';')
+      : diagnostic.id === 'missing_semicolon' ? { ...at(';'), to: range.from }
         : undefined;
     byLine.set(range.line, [...(byLine.get(range.line) ?? []), { issue, edit }]);
   }

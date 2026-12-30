@@ -77,26 +77,27 @@ cin >> number;
 cout << "Enter your name:" << endl;
 getline(cin, name);
 cout << number << " " << name << endl;`);
-const projectStarter = program(`// تعريف المتغيرات
-
-// طلب البيانات واستقبالها
-
-// عرض النتيجة
-`);
+const projectStarter = program('');
 
 // البرنامج الذي يجربه الطالب في اللوحة الذهبية؛ لا يظهر في محرره.
-const cardSolution = program(`string name;
-int age;
-double average;
-cout << "Enter your name:" << endl;
-getline(cin, name);
+const cardSolution = program(`int age;
+string fullName;
+string city;
 cout << "Enter your age:" << endl;
 cin >> age;
-cout << "Enter your average:" << endl;
-cin >> average;
-cout << "Name: " << name << endl;
-cout << "Age: " << age << endl;
-cout << "Average: " << average << endl;`);
+cout << "Enter your full name:" << endl;
+getline(cin >> ws, fullName);
+cout << "Enter your city:" << endl;
+getline(cin >> ws, city);
+cout << "Name: " << fullName << endl;
+cout << "City: " << city << endl;
+cout << "Age: " << age << endl;`);
+
+/** ناتج البطاقة: ترتيب العرض غير ترتيب الإدخال. */
+const card = (age: string, name: string, city: string): [string, string] => [
+  `${age}\n${name}\n${city}\n`,
+  `Enter your age:\nEnter your full name:\nEnter your city:\nName: ${name}\nCity: ${city}\nAge: ${age}\n`,
+];
 
 const ran: CheckCondition = { type: 'ran_without_error' };
 const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
@@ -363,32 +364,25 @@ const plan: Array<[id: string, title: string, steps: SceneStep[]]> = [
 
 const project: Scene = {
   id: 'i-card-project',
-  title: 'المشروع الختامي: برنامج يستقبل بيانات المستخدم',
+  title: 'التحدي الأخير: بطاقة المسافر',
   checkpoint: true,
-  goal: 'برنامج يقرأ الاسم الكامل والعمر والمعدل من المستخدم ثم يعرضها.',
+  goal: 'برنامج يقرأ العمر ثم الاسم الكامل ثم المدينة، ويعرض الاسم والمدينة كاملين.',
   steps: [
     ...show(projectStarter, true),
     { clear_highlights: true },
-    { reference_output: { code: cardSolution, label: 'كيف يجب أن تكون النتيجة', stdin: 'Sara Ahmed\n14\n91.5\n', terminal: true, split: true } },
-    say("وصلنا إلى التطبيق النهائي.\n\nأنت تعرف الآن كيف يستقبل البرنامج النصوص والأعداد، وكيف يقرأ اسماً كاملاً، وكيف يستخدم المدخلات في إخراج النتائج.\n\nاجمع هذه المهارات في برنامج واحد.\n\nالمطلوب: إنشاء برنامج يستقبل:\n\n- الاسم الكامل.\n- العمر.\n- المعدل.\n\nثم يعرض بطاقة البيانات.\n\nفي المربع **الذهبي** برنامج جاهز يعمل مثل المطلوب. جرّبه: اكتب اسمك ثم Enter، ثم عمرك ثم Enter، ثم معدلك ثم Enter. وقارن به نتيجتك وأنت تبني الكود.\n\n**الخطوة 1: إنشاء المتغيرات**\n\n`name` من نوع `string`.\n\n`age` من نوع `int`.\n\n`average` من نوع `double`."),
-    { wait_for: { event: 'edit', check: all(has('\\bstring\\s+name\\s*(=\\s*"[^"]*"\\s*)?;'), has('\\bint\\s+age\\s*(=\\s*\\d+\\s*)?;'), has('\\bdouble\\s+average\\s*(=\\s*[\\d.]+\\s*)?;')), hints: ['لكل متغير: النوع ثم الاسم ثم `;`.'] } },
-    say("**الخطوة 2:** اطلب من المستخدم اسمه بالسؤال `Enter your name:` مع `endl`، ثم اقرأ السطر كاملاً باستخدام `getline`."),
-    { wait_for: { event: 'edit', check: has('\\bgetline\\s*\\(\\s*cin\\s*(>>\\s*ws\\s*)?,\\s*name\\s*\\)\\s*;'), hints: ['اكتب `getline(cin, name);` بعد السؤال.'] } },
-    say("**الخطوة 3:** اطلب العمر بالسؤال `Enter your age:` واستقبله باستخدام `cin`.\n\nثم اطلب المعدل بالسؤال `Enter your average:` واستخدم `cin` لاستقباله. ضع `endl` بعد كل سؤال."),
-    { wait_for: { event: 'edit', check: all(has('\\bcin\\s*>>\\s*(ws\\s*>>\\s*)?age\\b'), has('\\bcin\\s*>>[^;]*\\baverage\\s*;')), hints: ['اكتب `cin >> age;` ثم `cin >> average;` بعد سؤاليهما.'] } },
-    say("**الخطوة 4:** اعرض المعلومات بالترتيب، كلٌّ في سطر: `Name: ` ثم `Age: ` ثم `Average: `.\n\nشغّل وأدخل `Sara Ahmed` ثم `14` ثم `91.5`."),
-    task(all(
-      ran,
-      has('\\bgetline\\s*\\([^;]*\\bname\\s*\\)\\s*;[\\s\\S]*?\\bcin\\s*>>\\s*(ws\\s*>>\\s*)?age\\b[\\s\\S]*?\\baverage\\s*;'),
-      tests(
-        ['Sara Ahmed\n14\n91.5\n', 'Enter your name:\nEnter your age:\nEnter your average:\nName: Sara Ahmed\nAge: 14\nAverage: 91.5\n'],
-        ['Omar Ali\n20\n85.75\n', 'Enter your name:\nEnter your age:\nEnter your average:\nName: Omar Ali\nAge: 20\nAverage: 85.75\n'],
-      ),
-    ), [
-      'اطبع كل معلومة بأمر `cout` مستقل، واستخدم المتغير خارج علامتي التنصيص.',
-      'مثال السطر الأول: `cout << "Name: " << name << endl;`.',
-      'تأكد أن الأسئلة هي: `Enter your name:` ثم `Enter your age:` ثم `Enter your average:`.',
-    ]),
+    { reference_output: { code: cardSolution, label: 'كيف يجب أن تكون النتيجة', stdin: '14\nSara Ahmed\nNew York\n', terminal: true, split: true } },
+    say("**التحدي الأخير:** اكتب البرنامج كاملاً بنفسك.\n\nموظف المطار يسأل المسافر بهذا الترتيب:\n\n1. `Enter your age:`\n2. `Enter your full name:`\n3. `Enter your city:`\n\nثم يطبع البطاقة بهذا الشكل:\n\n```\nName: Sara Ahmed\nCity: New York\nAge: 14\n```\n\nانتبه: الاسم والمدينة قد يكونان **أكثر من كلمة**. ضع `endl` بعد كل سؤال.\n\nقبل أن تكتب، اسأل نفسك: ما الأمر المناسب لكل إجابة؟ وماذا يبقى بعد أن تكتب العمر وتضغط Enter؟\n\nجرّب البرنامج الجاهز في المربع **الذهبي**، ثم ابنِ مثله وشغّله بالقيم `14` ثم `Sara Ahmed` ثم `New York`.", 'playful'),
+    { wait_for: { event: 'run', check: all(ran, tests(
+      card('14', 'Sara Ahmed', 'New York'),
+      card('30', 'Omar Ali Hassan', 'Aden'),
+      card('9', 'Lina Saleh', 'Kuala Lumpur'),
+    )), hints: [
+      'هل ظهر الاسم والمدينة كاملين؟ أيّ أمر يقرأ السطر كله، وليس كلمة واحدة؟',
+      'إذا تجاوز البرنامج سؤال الاسم: تذكّر ماذا يبقى بعد `cin >> age;`.',
+      'اقرأ العمر بـ `cin >>`، واقرأ الاسم والمدينة بـ `getline(cin >> ws, ...)`.',
+      'قارن الترتيب: البطاقة تعرض الاسم ثم المدينة ثم العمر، وكل معلومة في سطر.',
+    ], hint_after_sec: 90 } },
+    say("رائع! كتبت برنامجاً كاملاً يقرأ أكثر من كلمة دون أن يضيع منها شيء.\n\nعرفت متى تكفي `cin >>`، ومتى تحتاج إلى `getline`، ولماذا تضيف `ws`.", 'proud'),
     { celebrate: { level: 'high' } },
     { award_stars: { count: 3 } },
     { mark_concept_learned: { concept_id: 'cin-input' } },

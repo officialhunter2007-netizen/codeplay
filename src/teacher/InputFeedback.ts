@@ -1,7 +1,7 @@
 /** ردود عمرو المخصصة لأخطاء درس الإدخال؛ تظهر في فقاعة المعلم نفسها. */
 const NUMERIC_LINES: Record<string, number[]> = {
   'in-age': [0], 'in-next-year': [0], 'in-decimal': [0], 'in-two-values': [0, 1], 'in-sum': [0, 1],
-  'in-empty-line': [0], 'in-fix-ws': [0], 'i-card-project': [1, 2],
+  'in-empty-line': [0], 'in-fix-ws': [0], 'i-card-project': [0],
 };
 const VARS = '(name|fullName|city|age|average)';
 
