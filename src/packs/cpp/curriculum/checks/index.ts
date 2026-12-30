@@ -13,6 +13,8 @@ import textQuestions from './text.questions.json' with { type: 'json' };
 
 import constructorsQuestions from './constructors.questions.json' with { type: 'json' };
 
+import initListsQuestions from './initLists.questions.json' with { type: 'json' };
+
 export const questionBanks: Record<string, unknown[]> = {
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
@@ -20,6 +22,7 @@ export const questionBanks: Record<string, unknown[]> = {
   vectors: vectorsQuestions,
   records: recordsQuestions,
   constructors: constructorsQuestions,
+  'init-lists': initListsQuestions,
   text: textQuestions,
   saving: savingQuestions,
   classes: classesQuestions,

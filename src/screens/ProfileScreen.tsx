@@ -57,6 +57,10 @@ const conceptDetails: Record<string, { title: string; example: string; descripti
   'constructor-params': { title: 'مُنشئ بمعاملات', example: 'MaintenanceRequest first("Printer", "Waiting");', description: 'مررت بيانات الكائن عند إنشائه.' },
   'constructor-overload': { title: 'تعدد المُنشئات', example: 'MaintenanceRequest request;', description: 'أنشأت الكائن بطريقتين.' },
   'constructors-project': { title: 'نظام بلاغات بالمُنشئات', example: 'MaintenanceRequest b("Router", "New");', description: 'بنيت برنامجك وفسرت اختيار المُنشئ.' },
+  'init-list-syntax': { title: 'قائمة التهيئة', example: 'Product(string n) : name(n) { }', description: 'هيّأت الأعضاء أثناء إنشاء الكائن.' },
+  'init-order': { title: 'ترتيب التهيئة', example: 'Rectangle(int w, int h) : width(w), height(h) { }', description: 'رتبت القائمة كترتيب الأعضاء.' },
+  'init-const': { title: 'تهيئة عضو ثابت', example: 'Product(int id) : productId(id) { }', description: 'أعطيت العضو الثابت قيمته عند الإنشاء.' },
+  'init-list-project': { title: 'سجلات أجهزة ثابتة الأرقام', example: 'Device d1(101, "Laptop", 50);', description: 'بنيت فئة كاملة بقائمة التهيئة.' },
   'print-text': { title: 'طباعة النصوص', example: 'cout << "مرحبا";', description: 'تطلب من الكمبيوتر أن يكتب رسالة على الشاشة.' },
   'new-line': { title: 'الانتقال لسطر جديد', example: 'cout << endl;', description: 'تجعل الكلام التالي يبدأ في سطر مستقل.' },
   'fix-semicolon': { title: 'إصلاح أول خطأ', example: 'cout << "تم!";', description: 'قرأت رسالة المترجم وأعدت الفاصلة المنقوطة.' },
@@ -287,6 +291,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
   'object-lists': { title: 'مدير السجل', body: 'أدرت سجل موظفين من كائنات: عرضت وبحثت وعدّلت' },
+  'init-lists': { title: 'متقن التهيئة', body: 'هيأت أعضاء الفئة بقائمة التهيئة بالترتيب الصحيح' },
   constructors: { title: 'صانع البدايات', body: 'جعلت كل كائن يولد وبياناته جاهزة' },
   classes: { title: 'مصمم الأنواع', body: 'صممت فئة تحمي بياناتها وأنشأت منها كائنات' },
   saving: { title: 'أمين السجلات', body: 'حفظت بيانات حقيقية واسترجعتها في تشغيل آخر' },
