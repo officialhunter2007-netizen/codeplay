@@ -1,0 +1,110 @@
+[
+ {
+  "id": "c21-object",
+  "concept": "const-members",
+  "type": "multiple",
+  "prompt": "ما الذي تعنيه const في تعريف الكائن؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "أن الكائن لا يمكن إنشاؤه",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "الكائن الثابت يُنشأ ويُقرأ، لكن لا تُعدّل بياناته."
+   },
+   {
+    "id": "o1",
+    "label": "أن استخدام الكائن لا يسمح بتعديل بياناته",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "أن الكائن لا يمكن عرضه",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "الكائن الثابت يُنشأ ويُقرأ، لكن لا تُعدّل بياناته."
+   }
+  ]
+ },
+ {
+  "id": "c21-place",
+  "concept": "const-members",
+  "type": "multiple",
+  "prompt": "أين نكتب const عند تعريف دالة عضو ثابتة؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "قبل نوع الإرجاع",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "الصيغة: void display() const"
+   },
+   {
+    "id": "o1",
+    "label": "داخل أقواس المعاملات",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "الصيغة: void display() const"
+   },
+   {
+    "id": "o2",
+    "label": "بعد أقواس المعاملات",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "c21-read",
+  "concept": "const-members",
+  "type": "multiple",
+  "prompt": "هل تستطيع دالة عضو ثابتة قراءة بيانات الكائن؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "نعم",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "لا",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "القراءة مسموحة دائماً، والممنوع هو التعديل."
+   },
+   {
+    "id": "o2",
+    "label": "فقط إذا كان الكائن عاديًا",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "القراءة مسموحة دائماً، والممنوع هو التعديل."
+   }
+  ]
+ },
+ {
+  "id": "c21-call",
+  "concept": "const-members",
+  "type": "multiple",
+  "prompt": "أي كائن يستطيع استدعاء دالة عضو غير ثابتة؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "الكائن الثابت فقط",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "الدالة غير الثابتة قد تعدّل، فيرفضها المترجم مع الكائن الثابت."
+   },
+   {
+    "id": "o1",
+    "label": "الكائن العادي فقط",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "كلاهما",
+    "correct": false,
+    "misconception_id": "const-members",
+    "explanation": "الدالة غير الثابتة قد تعدّل، فيرفضها المترجم مع الكائن الثابت."
+   }
+  ]
+ }
+]

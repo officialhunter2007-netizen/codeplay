@@ -1,3 +1,4 @@
+import constMembersQuestions from './constMembers.questions.json' with { type: 'json' };
 import constObjectsQuestions from './constObjects.questions.json' with { type: 'json' };
 import copyConstructorQuestions from './copyConstructor.questions.json' with { type: 'json' };
 import firstWordQuestions from './questions.json' with { type: 'json' };
@@ -46,6 +47,7 @@ export const questionBanks: Record<string, unknown[]> = {
   text: textQuestions,
   saving: savingQuestions,
   'dynamic-memory': dynamicMemoryQuestions,
+  'const-members': constMembersQuestions,
   'const-objects': constObjectsQuestions,
   'copy-constructor': copyConstructorQuestions,
   'pass-by-ref': passByRefQuestions,
