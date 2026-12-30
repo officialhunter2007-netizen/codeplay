@@ -20,5 +20,6 @@
   {"id":"constructors","number":19,"title":"المُنشئات: كائنات ببيانات جاهزة","shortTitle":"المُنشئات","learn":"تكتب مُنشئاً دون معاملات وآخر بمعاملات، وتفسر أيهما تختاره C++.","duration":"٣٥–٤٥ دقيقة","icon":"box"},
   {"id":"init-lists","number":20,"title":"قائمة تهيئة الأعضاء","shortTitle":"قائمة التهيئة","learn":"تهيّئ الأعضاء بقائمة التهيئة، وتفهم ترتيبها، وتهيّئ العضو الثابت.","duration":"٣٠–٤٠ دقيقة","icon":"box"},
   {"id":"static-members","number":22,"title":"static: بيانات مشتركة بين الكائنات","shortTitle":"static","learn":"عدّ كل الأجهزة بعداد واحد مشترك بين الكائنات.","duration":"٣٠–٤٠ دقيقة","icon":"box"},
-  {"id":"enum-states","number":23,"title":"enum: حالات محددة بأسماء","shortTitle":"enum","learn":"مثّل حالات الطلب بأسماء واضحة باستخدام enum وenum class.","duration":"٢٥–٣٥ دقيقة","icon":"box"}
+  {"id":"enum-states","number":23,"title":"enum: حالات محددة بأسماء","shortTitle":"enum","learn":"مثّل حالات الطلب بأسماء واضحة باستخدام enum وenum class.","duration":"٢٥–٣٥ دقيقة","icon":"box"},
+  { "id": "copy-constructor", "number": 25, "title": "نسخ كائنات C++ باستخدام المُنشئ الناسخ", "shortTitle": "المُنشئ الناسخ", "learn": "تنشئ كائناً من كائن موجود، وتكتب مُنشئاً ناسخاً ينسخ كل الأعضاء.", "duration": "٣٥–٥٠ دقيقة", "icon": "struct" }
 ]

@@ -1,0 +1,110 @@
+[
+ {
+  "id": "cc-final-line",
+  "concept": "copy-constructor",
+  "type": "multiple",
+  "prompt": "ما وظيفة هذا السطر؟ `Device d2 = d1;`",
+  "options": [
+   {
+    "id": "o0",
+    "label": "إنشاء كائن جديد بنسخ d1",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "حذف d1",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "السطر يعرّف كائناً جديداً يبدأ ببيانات d1، ويبقى d1 كما هو."
+   },
+   {
+    "id": "o2",
+    "label": "جعل d2 اسمًا آخر لـ d1",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "السطر يعرّف كائناً جديداً يبدأ ببيانات d1، ويبقى d1 كما هو."
+   }
+  ]
+ },
+ {
+  "id": "cc-final-default",
+  "concept": "copy-constructor",
+  "type": "multiple",
+  "prompt": "ما الذي يوفره C++ إذا لم نكتب مُنشئًا ناسخًا مخصصًا؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لا يسمح بنسخ الكائن",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "C++ يولّد مُنشئاً ناسخاً ينسخ الأعضاء متى أمكن ذلك."
+   },
+   {
+    "id": "o1",
+    "label": "يوفر مُنشئًا ناسخًا تلقائيًا في الحالات التي يمكنه توليده فيها",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "يحذف المُنشئ العادي",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "C++ يولّد مُنشئاً ناسخاً ينسخ الأعضاء متى أمكن ذلك."
+   }
+  ]
+ },
+ {
+  "id": "cc-final-signature",
+  "concept": "copy-constructor",
+  "type": "multiple",
+  "prompt": "أي تعريف يمثل مُنشئًا ناسخًا صحيحًا لفئة Device؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "void Device(Device other);",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "المُنشئ الناسخ بلا نوع إرجاع، ويستقبل مرجعاً ثابتاً لكائن من الفئة نفسها."
+   },
+   {
+    "id": "o1",
+    "label": "Device(const Device& other);",
+    "correct": true
+   },
+   {
+    "id": "o2",
+    "label": "Device(int other);",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "المُنشئ الناسخ بلا نوع إرجاع، ويستقبل مرجعاً ثابتاً لكائن من الفئة نفسها."
+   }
+  ]
+ },
+ {
+  "id": "cc-final-self",
+  "concept": "copy-constructor",
+  "type": "multiple",
+  "prompt": "ما الخطأ في السطر `id = id;` داخل المُنشئ الناسخ؟",
+  "options": [
+   {
+    "id": "o0",
+    "label": "لم نستخدم الكائن المصدر",
+    "correct": true
+   },
+   {
+    "id": "o1",
+    "label": "يجب تحويل id إلى string",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "رقم التعريف يجب أن يأتي من المصدر: id = other.id;"
+   },
+   {
+    "id": "o2",
+    "label": "يجب حذف id من الفئة",
+    "correct": false,
+    "misconception_id": "copy-constructor",
+    "explanation": "رقم التعريف يجب أن يأتي من المصدر: id = other.id;"
+   }
+  ]
+ }
+]

@@ -1,3 +1,4 @@
+import copyConstructorQuestions from './copyConstructor.questions.json' with { type: 'json' };
 import firstWordQuestions from './questions.json' with { type: 'json' };
 import firstWordBugs from './bugs.json' with { type: 'json' };
 import variablesQuestions from './variables.questions.json' with { type: 'json' };
@@ -44,6 +45,7 @@ export const questionBanks: Record<string, unknown[]> = {
   text: textQuestions,
   saving: savingQuestions,
   'dynamic-memory': dynamicMemoryQuestions,
+  'copy-constructor': copyConstructorQuestions,
   'pass-by-ref': passByRefQuestions,
   'ptr-basics': ptrQuestions,
   'pointer-arrays': pointerArraysQuestions,
