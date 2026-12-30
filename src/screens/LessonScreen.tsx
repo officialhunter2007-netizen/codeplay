@@ -61,6 +61,7 @@ import { diagnoseInitListMistake } from '../teacher/InitListFeedback';
 import { diagnoseEnumMistake } from '../teacher/EnumFeedback';
 import { diagnoseStaticMistake } from '../teacher/StaticFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
+import { SILENT_FALLBACK } from '../teacher/silentCoach';
 import { diagnoseLoopMistake } from '../teacher/LoopFeedback';
 import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
 import { diagnoseArrayMistake } from '../teacher/ArrayFeedback';
@@ -607,6 +608,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   /** مدخلات التشغيلات الناجحة، ليذكرها المعلم كما كُتبت. */
   const studentInputsRef = useRef<string[]>([]);
   const runningRef = useRef(false);
+  /** حوار الطالب مع المعلم داخل التحدي الصامت. */
+  const silentTalkRef = useRef<{ sceneId: string; lines: string[] }>({ sceneId: '', lines: [] });
   const waitingRef = useRef<WaitSpec | null>(null);
   const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? activeChallenge.scenes[0].id, stepIndex: initialSession.current?.stepIndex ?? 0 });
   const attemptsRef = useRef(0);
@@ -813,6 +816,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
   function runPermitted(automatic = false): boolean {
     if (automatic || modelOnlyRef.current) return true;
+    // في التحدي الصامت لا ينتظر الطالب انتهاء كلام المعلم كي يجرّب.
+    if (currentSceneRef.current.silent_coach && waitingRef.current?.event === 'run') return true;
     const bugFix = activeBugRef.current?.phase === 'fix';
     // انتظار التعديل لا يمنع الطالب من تجربة كوده.
     const tryingEdit = waitingRef.current?.event === 'edit';
@@ -1412,6 +1417,43 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setOutputHighlighted(false);
   }
 
+  /** جواب المعلم يظهر فوق نص المهمة، فلا يختفي المطلوب. */
+  async function askSilentCoach(question: string): Promise<void> {
+    const scene = currentSceneRef.current;
+    if (silentTalkRef.current.sceneId !== scene.id) silentTalkRef.current = { sceneId: scene.id, lines: [] };
+    const talk = silentTalkRef.current;
+    const step = scene.steps.find((item) => 'say' in item);
+    const task = step && 'say' in step ? interpolateTeacherText(step.say) : '';
+    setChatBusy(true);
+    let answer = SILENT_FALLBACK;
+    try {
+      const response = await fetch('/api/challenge-coach', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(45_000),
+        body: JSON.stringify({
+          task,
+          question,
+          code: codeRef.current,
+          output: resultRef.current?.stdout ?? '',
+          compileOutput: resultRef.current?.compileOutput ?? '',
+          previous: talk.lines,
+        }),
+      });
+      if (response.ok) answer = ((await response.json()) as { answer?: string }).answer || answer;
+    } catch {
+      // يبقى الرد الاحتياطي.
+    } finally {
+      setChatBusy(false);
+    }
+    if (currentSceneRef.current.id !== scene.id) return;
+    talk.lines = [...talk.lines, `الطالب: ${question}`, `عمرو: ${answer}`].slice(-6);
+    // لا يُقفل المحرر أثناء ظهور الجواب.
+    watchMessageRef.current = `${answer}\n\n${task}`;
+    void setMessage(watchMessageRef.current, 'encouraging', 'diagnostic');
+  }
+
   async function completeExecution(
     execution: ExecutionResult,
     input: string,
@@ -1514,6 +1556,15 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     syncObserver();
 
     if (finishBugHunt(execution)) return;
+
+    // التحدي الصامت: لا يظهر أي كلام ولا إضاءة عند التشغيل.
+    if (currentSceneRef.current.silent_coach && wait?.event === 'run' && !checkPassed) {
+      editorRef.current?.clearHighlights();
+      setOutputHighlighted(false);
+      previousCodeRef.current = executedCode;
+      engineRef.current?.notifyRun(execution);
+      return;
+    }
 
     if (errors.length && !checkPassed) {
       const error = errors[0];
@@ -3432,6 +3483,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   const requestSimplerHelp = () => {
+    if (currentSceneRef.current.silent_coach) {
+      void askSilentCoach('لم أفهم، ساعدني دون أن تعطيني الحل.');
+      return;
+    }
     if (modelOnlyRef.current && !teacherReadingRef.current) {
       hintsRef.current += 1;
       helpCountRef.current += 1;
@@ -3572,6 +3627,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       useProgressStore.getState().recordLearningEvent('interests_disabled');
       setMessage('أوقفت الأمثلة الشخصية. سنكمل بأمثلة محايدة، ويمكنك تغييرها من الملف لاحقاً.');
       setEmotion('happy');
+      return;
+    }
+    if (currentSceneRef.current.silent_coach) {
+      await askSilentCoach(question);
       return;
     }
     if (modelOnlyRef.current) {

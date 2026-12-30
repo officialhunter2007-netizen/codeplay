@@ -244,6 +244,8 @@ export interface Scene {
   next?: string;
   predict?: boolean;
   checkpoint?: boolean;
+  /** تحدٍّ يراقبه المعلم بصمت: لا تشخيص ولا تلميح ولا إصلاح، وتبقى المهمة ظاهرة. */
+  silent_coach?: boolean;
   personalizable?: boolean;
   allowed_tools?: string[];
   goal?: string;
