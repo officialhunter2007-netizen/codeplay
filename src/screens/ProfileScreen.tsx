@@ -9,6 +9,11 @@ import { ar } from '../i18n/ar';
 import { useProgressStore, useTotalStars } from '../store/useProgressStore';
 
 const conceptDetails: Record<string, { title: string; example: string; description: string }> = {
+  'objvec-create': { title: 'مجموعة من الكائنات', example: 'vector<Employee> employees;', description: 'خزنت كائنات في مجموعة واحدة.' },
+  'objvec-loop': { title: 'تقرير لكل الكائنات', example: 'employees[i].showData();', description: 'عرضت الجميع بحلقة واحدة.' },
+  'objvec-search': { title: 'البحث عن كائن', example: 'employees[i].getName() == searchName', description: 'وجدت كائناً ببياناته.' },
+  'objvec-update': { title: 'تعديل كائن محدد', example: 'employees[i].setSalary(1100);', description: 'عدّلت كائناً دون غيره.' },
+  'objvec-project': { title: 'تقرير بشرط', example: 'employees[i].getSalary() > 800', description: 'بنيت تقريراً من مجموعة كائنات.' },
   'oop-data-ops': { title: 'البيانات وعملياتها', example: 'struct ثم دوال', description: 'ميّزت بين بيانات الشيء والعمليات عليه.' },
   'oop-class': { title: 'تعريف فئة', example: 'class ServiceRequest { };', description: 'عرّفت نوعاً يجمع ما يخص الطلب.' },
   'oop-object': { title: 'إنشاء كائنات', example: 'ServiceRequest request1;', description: 'أنشأت كائنات لكل منها بياناته.' },
@@ -284,6 +289,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 }
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
+  'object-lists': { title: 'مدير السجل', body: 'أدرت سجل موظفين من كائنات: عرضت وبحثت وعدّلت' },
   classes: { title: 'مصمم الأنواع', body: 'صممت فئة تحمي بياناتها وأنشأت منها كائنات' },
   saving: { title: 'أمين السجلات', body: 'حفظت بيانات حقيقية واسترجعتها في تشغيل آخر' },
   text: { title: 'خبير النصوص', body: 'جهّزت بيانات شحنة من رمزها وتعليماتها' },

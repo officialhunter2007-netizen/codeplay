@@ -1,0 +1,751 @@
+[
+ {
+  "id": "ol-which-type",
+  "concept": "objvec-create",
+  "type": "multiple",
+  "prompt": "نريد تخزين كائنات الموظفين في المجموعة. أي تعريف صحيح؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`vector<int> employees;`",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "هذه مجموعة أعداد صحيحة، والموظف ليس عدداً. ما بين الزاويتين هو نوع العنصر."
+   },
+   {
+    "id": "ok",
+    "label": "`vector<Employee> employees;`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-element-type",
+  "concept": "objvec-create",
+  "type": "multiple",
+  "prompt": "إذا كتبنا `vector<Employee>`، فما نوع العنصر المخزن؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "كائن من الفئة `Employee`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "عدد صحيح هو الراتب",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "الراتب داخل الكائن، والعنصر هو الكائن كله."
+   },
+   {
+    "id": "w1",
+    "label": "نص هو اسم الموظف",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "الاسم داخل الكائن، والعنصر هو الكائن كله."
+   }
+  ]
+ },
+ {
+  "id": "ol-why-two",
+  "concept": "objvec-loop",
+  "type": "multiple",
+  "prompt": "بعد تغيير الشرط إلى `i < 2`، لماذا ظهر موظفان فقط؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن Omar حُذف من المجموعة",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "الشرط لا يحذف شيئاً. المجموعة ما زالت ثلاثة."
+   },
+   {
+    "id": "w1",
+    "label": "لأن `i` تبدأ من 1",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "انظر: `int i = 0`."
+   },
+   {
+    "id": "ok",
+    "label": "لأن `i` أخذت 0 و1 ثم توقفت الحلقة",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-what-changes",
+  "concept": "objvec-loop",
+  "type": "multiple",
+  "prompt": "ما الذي يتغير في كل دورة من الحلقة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "تعريف الفئة `Employee`",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "التعريف ثابت. تتبّع المتغير بين قوسي `for`."
+   },
+   {
+    "id": "ok",
+    "label": "قيمة `i`، فنصل إلى كائن مختلف",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "عدد الموظفين في المجموعة",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "العدد ثابت أثناء العرض."
+   }
+  ]
+ },
+ {
+  "id": "ol-what-is-ei",
+  "concept": "objvec-loop",
+  "type": "multiple",
+  "prompt": "ماذا تمثل `employees[i]`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "الكائن الموجود في الموقع `i`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "راتب الموظف رقم `i`",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "إنها الكائن كله، ومنه نستدعي دواله."
+   },
+   {
+    "id": "w1",
+    "label": "عدد الموظفين",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "العدد هو `employees.size()`."
+   }
+  ]
+ },
+ {
+  "id": "ol-why-one-line",
+  "concept": "objvec-loop",
+  "type": "multiple",
+  "prompt": "لماذا لا نحتاج أمر عرض منفصلاً لكل موظف؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `vector` يعرض محتواه وحده",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "لا يطبع شيئاً دون أن نطلب."
+   },
+   {
+    "id": "w1",
+    "label": "لأن الموظفين لهم الاسم نفسه",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "أسماؤهم مختلفة، والمتكرر هو العملية."
+   },
+   {
+    "id": "ok",
+    "label": "لأن السطر نفسه يتكرر لكل موقع",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-why-not-found",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "لماذا ظهر `Employee not found.`؟ وهل توقف البحث عند أول موظف؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، توقف عند أول موظف",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "`break` داخل `if`، ولا تعمل إلا عند التطابق."
+   },
+   {
+    "id": "ok",
+    "label": "لا، فحص الجميع ولم يتطابق اسم، فبقيت `found` خاطئة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن البرنامج فيه خطأ",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "عمل كما ينبغي: لا يوجد Nader في السجل."
+   }
+  ]
+ },
+ {
+  "id": "ol-why-getname",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "لماذا استخدمنا `getName()` بدلاً من `name`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأن `name` عضو `private` ونقرؤه بدالة عامة",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن `name` كلمة محجوزة",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "اسم عادي استخدمته داخل الفئة."
+   },
+   {
+    "id": "w1",
+    "label": "لأن `getName` أسرع",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "السبب هو الحماية لا السرعة."
+   }
+  ]
+ },
+ {
+  "id": "ol-when-if",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "ما الذي يجعل شرط `if` يتحقق؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "أن يكون في المجموعة موظفون",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "وجود موظفين لا يكفي."
+   },
+   {
+    "id": "w1",
+    "label": "أن تكون `found` صحيحة",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "`found` تتغير **داخل** الشرط لا قبله."
+   },
+   {
+    "id": "ok",
+    "label": "أن يساوي اسم الموظف الحالي الاسم المطلوب",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-what-found",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "ما وظيفة `found`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "تحفظ اسم الموظف",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "الاسم المطلوب في `searchName`."
+   },
+   {
+    "id": "ok",
+    "label": "تتذكر هل عثرنا على الموظف",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "تعد الموظفين",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "قيمتها `true` أو `false` فقط."
+   }
+  ]
+ },
+ {
+  "id": "ol-found-after",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "لماذا فحصنا `found` بعد انتهاء الحلقة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأننا لا نعرف أنه غير موجود إلا بعد فحص الجميع",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن `if` لا تعمل داخل الحلقة",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "داخل الحلقة `if` تعمل فعلاً."
+   },
+   {
+    "id": "w1",
+    "label": "لتكرار البحث مرة ثانية",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "لا حلقة هنا بعد الفحص."
+   }
+  ]
+ },
+ {
+  "id": "ol-how-walked",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "كيف وصل البرنامج إلى Sara؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "ذهب إلى اسمها مباشرة",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "`vector` لا يعرف الأسماء. نمر بالمواقع."
+   },
+   {
+    "id": "w1",
+    "label": "فحص الأخير أولاً",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "`i` تبدأ من صفر وتزيد."
+   },
+   {
+    "id": "ok",
+    "label": "فحص الموقع 0 ولم يتطابق، ثم الموقع 1 فتطابق",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-why-not-direct",
+  "concept": "objvec-update",
+  "type": "multiple",
+  "prompt": "لماذا لا نكتب `employees[i].salary = 1100`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأن `salary` لا تتغير أبداً",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "تغيرت فعلاً عبر `setSalary`."
+   },
+   {
+    "id": "ok",
+    "label": "لأن `salary` عضو `private` فنمر بدالة عامة",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن الفهرسة لا تعمل مع الفئات",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "استخدمت `employees[i].showData()`."
+   }
+  ]
+ },
+ {
+  "id": "ol-which-changes",
+  "concept": "objvec-update",
+  "type": "multiple",
+  "prompt": "ما الذي يحدد الموظف الذي سيتغير راتبه؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "الموقع `i` الذي تطابق فيه الاسم",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "اسم الدالة `setSalary`",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "الدالة واحدة للجميع."
+   },
+   {
+    "id": "w1",
+    "label": "قيمة الراتب الجديد",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "القيمة تحدد **ماذا** يصبح لا **من**."
+   }
+  ]
+ },
+ {
+  "id": "ol-adds-element",
+  "concept": "objvec-update",
+  "type": "multiple",
+  "prompt": "هل تغيير الراتب يضيف عنصراً إلى `vector`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "نعم، نسخة براتب جديد",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "لم نستدعِ `push_back`."
+   },
+   {
+    "id": "w1",
+    "label": "نعم، ويحذف القديم",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "العدد بقي ثلاثة."
+   },
+   {
+    "id": "ok",
+    "label": "لا، يعدّل كائناً موجوداً",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-name-missing",
+  "concept": "objvec-update",
+  "type": "multiple",
+  "prompt": "ماذا يحدث إذا لم نجد الاسم المطلوب؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "يتغير راتب آخر موظف",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "التعديل داخل الشرط فقط."
+   },
+   {
+    "id": "ok",
+    "label": "لا يتغير أي راتب، وتظهر `Employee not found.`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "يضاف موظف بالاسم",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "لا توجد إضافة في فرع عدم العثور."
+   }
+  ]
+ },
+ {
+  "id": "ol-why-different",
+  "concept": "objvec-project",
+  "type": "multiple",
+  "prompt": "لماذا ظهرت نتائج مختلفة عن المطلوب؟",
+  "code": "if (employees[i].getSalary() < 800)",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لأن `<` تعني أصغر من 800",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "لأن بيانات الموظفين تغيرت",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "البيانات كما هي. قارن سطر الشرط."
+   },
+   {
+    "id": "w1",
+    "label": "لأن `getSalary` تعيد الاسم",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "أعادت رواتب صحيحة."
+   }
+  ]
+ },
+ {
+  "id": "ol-why-sara",
+  "concept": "objvec-project",
+  "type": "multiple",
+  "prompt": "لماذا ظهرت `Sara` في التقرير؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأنها ثانية في المجموعة",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "الموقع لا دخل له."
+   },
+   {
+    "id": "w1",
+    "label": "لأن التقرير يعرض الجميع",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "Ahmed لم يظهر."
+   },
+   {
+    "id": "ok",
+    "label": "لأن 950 أكبر من 800 فتحقق الشرط",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-why-mona",
+  "concept": "objvec-project",
+  "type": "multiple",
+  "prompt": "لماذا استُبعدت `Mona`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "لأنها لم تُضف بـ `push_back`",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "أضيفت، وفُحص راتبها."
+   },
+   {
+    "id": "ok",
+    "label": "لأن 700 ليست أكبر من 800",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "لأن الحلقة تتوقف قبلها",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "ظهر Khaled بعدها."
+   }
+  ]
+ },
+ {
+  "id": "ol-exactly-800",
+  "concept": "objvec-project",
+  "type": "multiple",
+  "prompt": "موظف راتبه 800 بالضبط: هل يظهر؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "لا، المطلوب أكبر من 800 و800 ليست أكبر من نفسها",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "نعم، لأنه بلغ 800",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "`>` لا تشمل المساواة."
+   },
+   {
+    "id": "w1",
+    "label": "يعتمد على ترتيبه",
+    "correct": false,
+    "misconception_id": "objvec-project",
+    "explanation": "الشرط ينظر إلى الراتب فقط."
+   }
+  ]
+ },
+ {
+  "id": "ol-m1",
+  "concept": "objvec-create",
+  "type": "multiple",
+  "prompt": "تقييم 1/7: كيف أنشئ مجموعة موظفين فارغة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`Employee<vector> employees;`",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "`vector` أولاً، والنوع بين الزاويتين."
+   },
+   {
+    "id": "w1",
+    "label": "`Employee employees;`",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "هذا كائن واحد."
+   },
+   {
+    "id": "ok",
+    "label": "`vector<Employee> employees;`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-m2",
+  "concept": "objvec-create",
+  "type": "multiple",
+  "prompt": "تقييم 2/7: كيف أضيف `emp1` إلى المجموعة؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`employees = emp1;`",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "لا نسند كائناً إلى المجموعة."
+   },
+   {
+    "id": "ok",
+    "label": "`employees.push_back(emp1);`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`emp1.push_back(employees);`",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "المجموعة هي التي تستقبل."
+   }
+  ]
+ },
+ {
+  "id": "ol-m3",
+  "concept": "objvec-create",
+  "type": "multiple",
+  "prompt": "تقييم 3/7: كيف أعرض **ثاني** موظف؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "`employees[1].showData();`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "`employees[2].showData();`",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "المواقع تبدأ من صفر."
+   },
+   {
+    "id": "w1",
+    "label": "`employees.showData(1);`",
+    "correct": false,
+    "misconception_id": "objvec-create",
+    "explanation": "الدالة للكائن لا للمجموعة."
+   }
+  ]
+ },
+ {
+  "id": "ol-m4",
+  "concept": "objvec-loop",
+  "type": "multiple",
+  "prompt": "تقييم 4/7: أي شرط يمر على الجميع؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`i <= employees.size()`",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "يتجاوز آخر موقع بواحد."
+   },
+   {
+    "id": "w1",
+    "label": "`i < employees.size() - 1`",
+    "correct": false,
+    "misconception_id": "objvec-loop",
+    "explanation": "يترك الأخير."
+   },
+   {
+    "id": "ok",
+    "label": "`i < employees.size()`",
+    "correct": true
+   }
+  ]
+ },
+ {
+  "id": "ol-m5",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "تقييم 5/7: كيف أقرأ راتب موظف من `main`؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`employees[i].salary`",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "`salary` محمية."
+   },
+   {
+    "id": "ok",
+    "label": "`employees[i].getSalary()`",
+    "correct": true
+   },
+   {
+    "id": "w1",
+    "label": "`employees.getSalary()`",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "اختر موظفاً أولاً."
+   }
+  ]
+ },
+ {
+  "id": "ol-m6",
+  "concept": "objvec-search",
+  "type": "multiple",
+  "prompt": "تقييم 6/7: كيف أعرف أن الموظف الحالي هو المطلوب؟",
+  "code": "",
+  "options": [
+   {
+    "id": "ok",
+    "label": "`employees[i].getName() == searchName`",
+    "correct": true
+   },
+   {
+    "id": "w0",
+    "label": "`employees[i] == searchName`",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "نقارن اسم الكائن لا الكائن نفسه."
+   },
+   {
+    "id": "w1",
+    "label": "`employees[i].getName() = searchName`",
+    "correct": false,
+    "misconception_id": "objvec-search",
+    "explanation": "`=` إسناد، والمقارنة `==`."
+   }
+  ]
+ },
+ {
+  "id": "ol-m7",
+  "concept": "objvec-update",
+  "type": "multiple",
+  "prompt": "تقييم 7/7: كيف أعدّل راتب موظف واحد دون البقية؟",
+  "code": "",
+  "options": [
+   {
+    "id": "w0",
+    "label": "`setSalary` لكل المواقع في الحلقة",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "هذا يغيّر الجميع."
+   },
+   {
+    "id": "w1",
+    "label": "`employees.setSalary(s)`",
+    "correct": false,
+    "misconception_id": "objvec-update",
+    "explanation": "المجموعة ليست موظفاً."
+   },
+   {
+    "id": "ok",
+    "label": "`employees[i].setSalary(s)` على من تطابق اسمه",
+    "correct": true
+   }
+  ]
+ }
+]

@@ -55,6 +55,7 @@ import { diagnoseTextMistake } from '../teacher/TextFeedback';
 import { diagnoseRecordMistake } from '../teacher/RecordFeedback';
 import { diagnoseSavingMistake } from '../teacher/SavingFeedback';
 import { diagnoseClassMistake } from '../teacher/ClassFeedback';
+import { diagnoseObjectListMistake } from '../teacher/ObjectListFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { diagnoseLoopMistake } from '../teacher/LoopFeedback';
 import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
@@ -1805,7 +1806,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       : activeChallenge.id === 'records' ? diagnoseRecordMistake
       : activeChallenge.id === 'text' ? diagnoseTextMistake
       : activeChallenge.id === 'saving' ? diagnoseSavingMistake
-      : activeChallenge.id === 'classes' ? diagnoseClassMistake : null;
+      : activeChallenge.id === 'classes' ? diagnoseClassMistake
+      : activeChallenge.id === 'object-lists' ? diagnoseObjectListMistake : null;
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
