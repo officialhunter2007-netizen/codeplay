@@ -53,6 +53,10 @@ const conceptDetails: Record<string, { title: string; example: string; descripti
   'record-element': { title: 'حقل داخل القائمة', example: 'tickets[1].customer', description: 'اخترت سجلاً ثم حقلاً منه.' },
   'record-report': { title: 'تقرير لكل السجلات', example: 'cout << tickets[i].number << endl;', description: 'عرضت كل سجل بحلقة واحدة.' },
   'records-project': { title: 'نظام سجلات كامل', example: 'loans.push_back(currentLoan);', description: 'بنيت برنامج سجلات وحدك.' },
+  'constructor-default': { title: 'مُنشئ دون معاملات', example: 'MaintenanceRequest() { status = "New"; }', description: 'جهّزت الكائن لحظة إنشائه.' },
+  'constructor-params': { title: 'مُنشئ بمعاملات', example: 'MaintenanceRequest first("Printer", "Waiting");', description: 'مررت بيانات الكائن عند إنشائه.' },
+  'constructor-overload': { title: 'تعدد المُنشئات', example: 'MaintenanceRequest request;', description: 'أنشأت الكائن بطريقتين.' },
+  'constructors-project': { title: 'نظام بلاغات بالمُنشئات', example: 'MaintenanceRequest b("Router", "New");', description: 'بنيت برنامجك وفسرت اختيار المُنشئ.' },
   'print-text': { title: 'طباعة النصوص', example: 'cout << "مرحبا";', description: 'تطلب من الكمبيوتر أن يكتب رسالة على الشاشة.' },
   'new-line': { title: 'الانتقال لسطر جديد', example: 'cout << endl;', description: 'تجعل الكلام التالي يبدأ في سطر مستقل.' },
   'fix-semicolon': { title: 'إصلاح أول خطأ', example: 'cout << "تم!";', description: 'قرأت رسالة المترجم وأعدت الفاصلة المنقوطة.' },
@@ -283,6 +287,7 @@ export function detailForConcept(id: string): { title: string; example: string; 
 
 const journeyMilestones: Record<string, { title: string; body: string }> = {
   'object-lists': { title: 'مدير السجل', body: 'أدرت سجل موظفين من كائنات: عرضت وبحثت وعدّلت' },
+  constructors: { title: 'صانع البدايات', body: 'جعلت كل كائن يولد وبياناته جاهزة' },
   classes: { title: 'مصمم الأنواع', body: 'صممت فئة تحمي بياناتها وأنشأت منها كائنات' },
   saving: { title: 'أمين السجلات', body: 'حفظت بيانات حقيقية واسترجعتها في تشغيل آخر' },
   text: { title: 'خبير النصوص', body: 'جهّزت بيانات شحنة من رمزها وتعليماتها' },

@@ -11,12 +11,15 @@ import objectListsQuestions from './objectLists.questions.json' with { type: 'js
 import savingQuestions from './saving.questions.json' with { type: 'json' };
 import textQuestions from './text.questions.json' with { type: 'json' };
 
+import constructorsQuestions from './constructors.questions.json' with { type: 'json' };
+
 export const questionBanks: Record<string, unknown[]> = {
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
   input: inputQuestions,
   vectors: vectorsQuestions,
   records: recordsQuestions,
+  constructors: constructorsQuestions,
   text: textQuestions,
   saving: savingQuestions,
   classes: classesQuestions,

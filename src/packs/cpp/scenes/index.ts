@@ -6,6 +6,7 @@ import { variablesChallenge } from './variables';
 import { inputChallenge } from './input';
 import { vectorsChallenge } from './vectors';
 import { recordsChallenge } from './records';
+import { constructorsChallenge } from './constructors';
 import { textChallenge } from './text';
 import { savingChallenge } from './saving';
 import { classesChallenge } from './classes';
@@ -20,6 +21,7 @@ export const challengeRegistry: Record<string, Challenge> = {
   [inputChallenge.id]: inputChallenge,
   [vectorsChallenge.id]: vectorsChallenge,
   [recordsChallenge.id]: recordsChallenge,
+  [constructorsChallenge.id]: constructorsChallenge,
   [textChallenge.id]: textChallenge,
   [savingChallenge.id]: savingChallenge,
   [classesChallenge.id]: classesChallenge,
@@ -32,6 +34,7 @@ export const challengesByNumber: Challenge[] = [
   inputChallenge,
   vectorsChallenge,
   recordsChallenge,
+  constructorsChallenge,
   textChallenge,
   savingChallenge,
   classesChallenge,
