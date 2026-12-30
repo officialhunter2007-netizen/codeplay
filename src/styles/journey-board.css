@@ -1,0 +1,65 @@
+.board {
+  --disc: 76px; min-height: 100dvh; display: flex; flex-direction: column; color: var(--board-text); background: radial-gradient(80% 60% at 40% 40%, var(--board-glow), var(--board-bg) 75%); }
+.board button { font-family: inherit; cursor: pointer; }
+.board button:focus-visible { outline: 3px solid var(--board-path); outline-offset: 3px; }
+
+.board-top { display: flex; align-items: center; gap: 10px; width: min(1200px, 100%); margin-inline: auto; padding: 16px 20px 8px; }
+body:has(.reviewer-session-bar) .board-top { padding-top: 76px; }
+.board-title { flex: 1; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 2px 14px; margin-inline-start: 4px; }
+.board-title h1 { margin: 0; font-size: 1.5rem; }
+.board-title p { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--board-muted); font-size: 0.875rem; }
+.board-title progress { width: min(220px, 100%); height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: var(--board-line); appearance: none; }
+.board-title progress::-webkit-progress-bar { background: var(--board-line); }
+.board-title progress::-webkit-progress-value { background: var(--board-done); }
+.board-title progress::-moz-progress-bar { background: var(--board-done); }
+.board-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--board-line); border-radius: 12px; color: var(--board-text); background: var(--board-panel); }
+
+.board-main { flex: 1; display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: center; gap: 28px; width: min(1200px, 100%); margin-inline: auto; padding: 8px 20px 20px; }
+
+.board-lesson { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--board-line); border-radius: 22px; background: var(--board-panel); }
+.board-lesson-glyph { align-self: flex-start; padding: 8px 16px; border-radius: 10px; color: var(--board-path); background: var(--board-bg); font: 700 1.6rem/1.3 var(--font-code); }
+.board-lesson small, .board-duration { display: flex; align-items: center; gap: 6px; color: var(--board-muted); font-size: 0.8125rem; }
+.board-lesson h2 { margin: 0; font-size: 1.35rem; line-height: 1.5; }
+.board-lesson p { margin: 0; color: var(--board-muted); line-height: 1.8; }
+.board-go { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 52px; border: 0; border-radius: 14px; color: var(--board-now-ink); background: var(--board-now); font-size: 1.05rem; font-weight: 700; }
+.board-go:hover:not(:disabled) { filter: brightness(1.08); }
+.board-go:disabled { opacity: .45; cursor: default; }
+
+/* المسار المتعرج: كل صف مرحلة، والخط يصل المحطات بترتيبها. */
+.board-path { display: flex; flex-direction: column; }
+.board-stage { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; height: 128px; }
+.board-stage > h2 { margin: 0; height: var(--disc); display: flex; align-items: center; color: var(--board-muted); font-size: 0.875rem; font-weight: 600; }
+.board-stage ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.journey-stop { position: relative; display: flex; justify-content: center; }
+.journey-stop:not(:last-child)::after { content: ''; position: absolute; top: calc(var(--disc) / 2 - 2px); inset-inline-start: 50%; width: 100%; height: 4px; background: var(--board-line); }
+.board-stage:not(:last-child) .journey-stop:last-child::after { content: ''; position: absolute; top: calc(var(--disc) / 2); left: calc(50% - 2px); width: 4px; height: 128px; background: var(--board-line); }
+.board-stage .journey-stop.is-done:not(.x)::after { background: var(--board-done); }
+.challenge-node { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; color: var(--board-text); background: none; }
+.node-disc { position: relative; display: grid; place-items: center; width: var(--disc); height: var(--disc); border: 3px solid var(--board-path); border-radius: 50%; background: var(--board-panel); transition: transform .15s ease; }
+.node-disc b { font: 700 0.9375rem/1 var(--font-code); }
+.node-disc i { position: absolute; bottom: -4px; right: -4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--board-bg); background: var(--board-path); font: 700 0.8125rem/1 var(--font-ui); }
+.node-name { font-size: 0.875rem; line-height: 1.4; text-align: center; }
+.challenge-node:hover .node-disc { transform: translateY(-3px); }
+.challenge-node[aria-pressed='true'] .node-disc { border-color: var(--board-now); box-shadow: 0 0 0 6px var(--board-now-halo); }
+.challenge-node[aria-pressed='true'] .node-disc i { background: var(--board-now); }
+.challenge-node[aria-pressed='true'] .node-name { color: var(--board-now); font-weight: 700; }
+.is-done .node-disc { border-color: var(--board-done); }
+.is-done .node-disc i { background: var(--board-done); }
+.is-locked .challenge-node { color: var(--board-muted); }
+.is-locked .node-disc { border: 3px dashed var(--board-line); }
+
+@media (max-width: 860px) {
+  .board { --disc: 56px; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .board-top { flex-wrap: wrap; }
+  .board-top > .board-icon:not(:first-child) { display: none; }
+  .board-title { grid-template-columns: auto 1fr; }
+  .board-title progress { grid-column: 1 / -1; width: 100%; }
+  .board-main { display: flex; flex-direction: column; align-items: stretch; padding-inline: 12px; }
+  .board-stage { grid-template-columns: minmax(0, 1fr); height: 138px; }
+  .board-stage > h2 { height: 28px; }
+  .board-stage:not(:last-child) .journey-stop:last-child::after { height: 138px; }
+  .node-disc b { font-size: 0.8125rem; }
+  .board-lesson { order: 1; position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 2; padding: 14px 16px; gap: 6px; box-shadow: 0 -8px 24px var(--board-shadow); }
+  .board-lesson-glyph, .board-lesson p, .board-duration { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .node-disc { transition: none; } }

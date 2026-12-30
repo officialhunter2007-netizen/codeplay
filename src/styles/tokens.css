@@ -1,4 +1,17 @@
 :root {
+  --board-done: #5fd6a4;
+  --board-bg: #0a1030;
+  --board-panel: #131b45;
+  --board-line: #2b3770;
+  --board-text: #f2f4ff;
+  --board-muted: #aab6e8;
+  --board-path: #3ee7ff;
+  --board-now: #ffc857;
+  --board-done: #5fd6a4;
+  --board-glow: #1b2463;
+  --board-now-ink: #1c1204;
+  --board-now-halo: rgb(255 200 87 / 25%);
+  --board-shadow: rgb(0 0 0 / 40%);
   color-scheme: light;
   --bg: #f6f7fb;
   --page-bg: var(--bg);
