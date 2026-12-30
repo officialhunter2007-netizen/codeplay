@@ -3484,14 +3484,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const basePrompt = question.prompt.split('\n\n').at(-1)!;
       setQuickCheck({
         ...question,
-        prompt: `${option.explanation ?? 'ليست هذه.'} حاول مرة أخرى.\n\n${basePrompt}`,
+        prompt: basePrompt,
         options: question.options.filter((item) => item.id !== option.id),
       });
       return;
     }
     if (!correct && activeChallenge.id === 'conditions') {
-      const scene = currentSceneRef.current.id;
-      window.setTimeout(() => { if (currentSceneRef.current.id === scene) setQuickCheck(question); }, 4_000);
+      // الطالب قرأ الشرح وضغط «حاول مرة أخرى»، فيعود السؤال فوراً.
+      setQuickCheck({ ...question });
       return;
     }
     engineRef.current?.choose(option.id);
@@ -3799,6 +3799,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             key={quickCheck.id}
             question={quickCheck}
             busy={false}
+            retryOnWrong={activeChallenge.id === 'math' || activeChallenge.id === 'conditions'}
             onAnswer={answerQuickCheck}
           />
         )}

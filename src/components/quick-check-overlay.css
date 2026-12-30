@@ -403,3 +403,18 @@
     .quick-check-overlay__option { transition: none; }
   }
 }
+
+/* نتيجة الإجابة: لون وأيقونة وكلمة، وتبقى حتى يضغط الطالب. */
+@layer utilities {
+  .quick-check-overlay__option.is-correct,
+  .quick-check-overlay__option.is-correct:disabled { border: 2px solid var(--terminal-cursor); background: color-mix(in srgb, var(--terminal-cursor) 18%, transparent); opacity: 1; }
+  .quick-check-overlay__option.is-wrong,
+  .quick-check-overlay__option.is-wrong:disabled { border: 2px solid var(--danger); background: color-mix(in srgb, var(--danger) 22%, transparent); opacity: 1; }
+  .quick-check-overlay__option.is-dimmed:disabled { opacity: 0.45; }
+  .quick-check-overlay__result { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); text-align: center; }
+  .quick-check-overlay__result strong { display: flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--font-subtitle); }
+  .quick-check-overlay__result.is-correct strong { color: var(--terminal-cursor); }
+  .quick-check-overlay__result.is-wrong strong { color: color-mix(in srgb, var(--danger) 55%, var(--quiz-text)); }
+  .quick-check-overlay__result p { margin: var(--space-2) 0 0; line-height: 1.8; }
+  .quick-check-overlay__continue { min-height: 48px; border: 0; border-radius: var(--radius-md); color: var(--primary-contrast); background: var(--primary-strong); font: inherit; font-weight: 700; cursor: pointer; }
+}

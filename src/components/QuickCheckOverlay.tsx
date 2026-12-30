@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, CircleHelp } from 'lucide-react';
+import { Check, ChevronLeft, CircleHelp, X } from 'lucide-react';
 import type { QuickCheckOption, QuickCheckQuestion } from './LearningCards';
 import { HighlightedCode, TeacherInlineText } from './TeacherText';
 import { ar } from '../i18n/ar';
@@ -13,13 +13,31 @@ const optionMarkers = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
 /** اختيار هو سطر كود كامل: يُعرض قطعة واحدة من اليسار، لا رقاقات متفرقة يعيد الاتجاه ترتيبها. */
 export const isCodeOption = (label: string) => !/[\u0600-\u06FF`]/.test(label) && /;|<<|>>/.test(label) && label.length > 2;
 
-export function QuickCheckOverlay({ question, busy, onAnswer }: {
+export function QuickCheckOverlay({ question, busy, retryOnWrong = false, onAnswer }: {
   question: QuickCheckQuestion;
   busy: boolean;
+  /** في الدروس التي تعيد السؤال لا نكشف الإجابة الصحيحة بعد الخطأ. */
+  retryOnWrong?: boolean;
   onAnswer: (option: QuickCheckOption) => void;
 }) {
   const reducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  // الاختيار مربوط بنسخة السؤال: إعادة المحاولة تبدأ نظيفة من تلقاء نفسها.
+  const [answer, setAnswer] = useState<{ question: QuickCheckQuestion; option: QuickCheckOption } | null>(null);
+  const picked = answer?.question === question ? answer.option : null;
+  // أسئلة النموذج لا تحمل مفتاح الإجابة، فتُرسل مباشرة.
+  const graded = question.options.some((option) => option.correct === true);
+  const right = picked?.correct === true;
+
+  useEffect(() => {
+    if (picked) {
+      continueRef.current?.focus({ preventScroll: true });
+      continueRef.current?.scrollIntoView?.({ block: 'nearest' });
+    } else {
+      cardRef.current?.querySelector<HTMLButtonElement>('.quick-check-overlay__option')?.focus({ preventScroll: true });
+    }
+  }, [picked, question]);
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -124,11 +142,14 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
               <motion.button
                 key={option.id}
                 type="button"
-                className="quick-check-overlay__option"
-                disabled={busy}
-                onClick={() => onAnswer(option)}
-                whileHover={reducedMotion ? undefined : { y: -2 }}
-                whileTap={reducedMotion ? undefined : { scale: 0.985 }}
+                className={`quick-check-overlay__option${!picked ? ''
+                  : option.id === picked.id ? (right ? ' is-correct' : ' is-wrong')
+                    : option.correct && !retryOnWrong ? ' is-correct' : ' is-dimmed'}`}
+                disabled={busy || Boolean(picked)}
+                aria-pressed={picked ? option.id === picked.id : undefined}
+                onClick={() => (graded ? setAnswer({ question, option }) : onAnswer(option))}
+                whileHover={reducedMotion || picked ? undefined : { y: -2 }}
+                whileTap={reducedMotion || picked ? undefined : { scale: 0.985 }}
               >
                 <span className="quick-check-overlay__marker" aria-hidden="true">{optionMarkers[index] ?? index + 1}</span>
                 {/* الجملة العربية تُقرأ من اليمين ولو بدأت بكلمة إنجليزية، والكود وحده من اليسار. */}
@@ -146,7 +167,22 @@ export function QuickCheckOverlay({ question, busy, onAnswer }: {
           </div>
           </div>
 
-          <p id={`quick-check-help-${question.id}`} className="quick-check-overlay__help">اختر إجابة واحدة للمتابعة</p>
+          {picked ? (
+            <div className={`quick-check-overlay__result${right ? ' is-correct' : ' is-wrong'}`}>
+              <div id={`quick-check-help-${question.id}`} role="status">
+                <strong>
+                  {right ? <Check size={22} aria-hidden="true" /> : <X size={22} aria-hidden="true" />}
+                  {right ? 'إجابة صحيحة' : 'إجابة غير صحيحة'}
+                </strong>
+                {!right && picked.explanation && <p><TeacherInlineText text={picked.explanation} deferPartial={false} /></p>}
+              </div>
+              <button ref={continueRef} type="button" className="quick-check-overlay__continue" disabled={busy} onClick={() => onAnswer(picked)}>
+                {!right && retryOnWrong ? 'حاول مرة أخرى' : 'متابعة'}
+              </button>
+            </div>
+          ) : (
+            <p id={`quick-check-help-${question.id}`} className="quick-check-overlay__help">اختر إجابة واحدة للمتابعة</p>
+          )}
         </motion.section>
       </div>
     </motion.div>,

@@ -40,7 +40,8 @@ const show = (body: string, editable = true): SceneStep[] => [
 const task = (check: CheckCondition, hints: [string, string, string]): SceneStep => ({
   wait_for: { event: 'run', check, hints, hint_after_sec: 35 },
 });
-const ask = (...ids: string[]): SceneStep[] => ids.map((question_id) => ({ quick_check: { question_id } }));
+// لا يقفز السؤال فوق الرسالة والناتج: يقرأ الطالب أولاً ثم يضغط «التالي».
+const ask = (...ids: string[]): SceneStep[] => [next, ...ids.map((question_id): SceneStep => ({ quick_check: { question_id } }))];
 
 const countsBody = (first: string, second: string) => `int coffeeCount;\nint cakeCount;\n\ncout << "How many coffees?" << endl;\n${first}\n\ncout << "How many cakes?" << endl;\n${second}\n\ncout << "Coffee: " << coffeeCount << endl;\ncout << "Cake: " << cakeCount << endl;`;
 const subtotalBody = (calc: string) => `int coffeeCount;\nint cakeCount;\n\ncin >> coffeeCount;\ncin >> cakeCount;\n\n${calc}\n\ncout << "Subtotal: " << subtotal << endl;`;
@@ -120,6 +121,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     task(all(ran, prints('35\n')), ['اضغط تشغيل فقط.', 'لا تغيّر الكود.', 'السطر هو `int remaining = money - paid;`.']),
     say("**افعل:** دفعت الآن 72. في السطر `int paid = 65;` امسح `65` واكتب `72`.\n\n**توقّع أولاً:** ما العدد الذي سيظهر؟ ثم اضغط **تشغيل** وقارن."),
     task(all(ran, has('\\bpaid\\s*=\\s*72\\b'), has('\\bmoney\\s*-\\s*paid\\b'), prints('28\n'), fresh('int money = 100;\nint paid = 72;\nint remaining = money - paid;\ncout << remaining << endl;', ['100', '150'], ['72', '40'])), ['غيّر قيمة `paid` فقط.', 'أبقِ `money - paid`.', 'اكتب `int paid = 72;`.']),
+    say("أحسنت! انظر إلى الناتج: ظهر `28`، وهو ما بقي من 100 بعد دفع 72.", 'proud'),
     ...ask('m-sub-order'),
     next,
   ]],
