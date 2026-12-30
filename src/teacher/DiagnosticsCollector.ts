@@ -3,6 +3,7 @@ import type { CodeRange, ExecutionResult } from '../types/scene';
 import type { ErrorEntry } from '../engine/ErrorCoach';
 import type { Diagnostic, DiagnosticClass } from './types';
 import { inspectCodeV2 } from './StaticAnalysis';
+import { lexCpp } from './Lexer';
 
 /** Hard safety ceiling; overflow is always reported explicitly, never dropped silently. */
 export const MAX_COMPILER_DIAGNOSTICS = 50;
@@ -109,6 +110,25 @@ function editDistance(left: string, right: string): number {
   return row[b.length];
 }
 
+/** Standard names a beginner types by hand; a near miss of one of these is a spelling mistake. */
+const STD_NAMES = ['cout', 'cin', 'endl', 'string', 'getline', 'to_string', 'length', 'push_back', 'vector', 'ifstream', 'ofstream', 'sqrt', 'srand', 'rand', 'time'];
+
+function undeclaredName(message: string): string | undefined {
+  const match = /['‘`]([^'‘’`]+)['’`]?\s+was not declared|([A-Za-z_]\w*)\s+was not declared/i.exec(message);
+  return match?.[1] ?? match?.[2];
+}
+
+/** The intended name: the compiler's own "did you mean" first, then a one-edit std name. */
+function intendedName(message: string, wrong: string, code: string): string | undefined {
+  if (wrong.length < 3) return undefined;
+  const suggestion = /did you mean\s+['‘`]([A-Za-z_]\w*)['’`]/i.exec(message)?.[1];
+  if (suggestion && suggestion !== wrong && editDistance(wrong, suggestion) <= 2
+    && editDistance(wrong, suggestion) < wrong.length / 2
+    && (STD_NAMES.includes(suggestion) || isDeclaredIdentifier(code, suggestion))) return suggestion;
+  if (wrong.length < 5) return undefined;
+  return STD_NAMES.find((name) => name !== wrong && editDistance(wrong, name) === 1);
+}
+
 export function errorClass(id: string): DiagnosticClass {
   if (id.startsWith('runtime_')) return 'runtime';
   if (id.startsWith('logic_')) return 'logic';
@@ -166,8 +186,7 @@ export function classifyCompilerMessage(message: string, code = '', line = 1): C
     const nearest = candidates.map((name) => ({ name, distance: editDistance(wrongType, name) })).sort((a, b) => a.distance - b.distance)[0];
     if (nearest.distance <= 2 && nearest.distance > 0) return { id: 'misspelled_std_name', params: { wrong: wrongType, right: nearest.name } };
   }
-  const declaration = /['‘`]([^'‘`]+)['’`]?\s+was not declared|([A-Za-z_]\w*)\s+was not declared/i.exec(decoded);
-  const wrong = declaration?.[1] ?? declaration?.[2];
+  const wrong = undeclaredName(decoded);
   if (wrong) {
     const hasInclude = /^\s*#include\s*[<"]iostream[>"]/m.test(code);
     const hasNamespace = /\busing\s+namespace\s+std\s*;|\bstd::/.test(code);
@@ -189,6 +208,8 @@ export function classifyCompilerMessage(message: string, code = '', line = 1): C
     if (wrong.length >= 3 && wrong.length <= 4 && nearest.distance <= 2 && nearest.distance > 0) {
       return { id: 'misspelled_std_name', params: { wrong, right: nearest.name } };
     }
+    const right = intendedName(decoded, wrong, code);
+    if (right) return { id: STD_NAMES.includes(right) ? 'misspelled_std_name' : 'undeclared_variable', params: { wrong, right } };
     return { id: 'undeclared_variable', entry: dictionary.find((entry) => entry.id === 'undeclared_variable') };
   }
 
@@ -228,6 +249,24 @@ function nearestTokenRange(line: number, lineText: string, token: string, column
     cursor = index + Math.max(1, token.length);
   }
   return best >= 0 ? { line, from: best + 1, to: best + token.length + 1 } : null;
+}
+
+/** Where the `;` belongs: after the last real character before the compiler's position. */
+function semicolonRange(code: string, line: number, column: number): CodeRange {
+  const chars = code.split('');
+  for (const token of lexCpp(code)) {
+    if (token.kind !== 'comment') continue;
+    for (let index = token.start; index < token.end; index += 1) if (chars[index] !== '\n') chars[index] = ' ';
+  }
+  const lines = chars.join('').split('\n');
+  let target = Math.max(1, Math.min(line, lines.length));
+  let prefix = (lines[target - 1] ?? '').slice(0, Math.max(0, column - 1)).trimEnd();
+  // gcc often points at the first token of the *next* statement.
+  while (!prefix.trim() && target > 1) {
+    target -= 1;
+    prefix = (lines[target - 1] ?? '').trimEnd();
+  }
+  return { line: target, from: prefix.length + 1, to: prefix.length + 1 };
 }
 
 /** Sanitizes once, then classifies only primary messages (never template notes). */
@@ -284,13 +323,19 @@ export function collectCompilerDiagnostics(result: ExecutionResult, code: string
     const finding = chosen?.candidate;
     if (chosen) usedFindings.add(chosen.index);
     const lineText = lines[line - 1] ?? '';
-    const wrongToken = classified.params?.wrong;
+    const wrongToken = classified.params?.wrong
+      ?? (classified.id === 'undeclared_variable' ? undeclaredName(decodeCompilerUnicode(item.message)) : undefined);
     const declaredToken = classified.id === 'cout_not_declared' ? 'Cout'
       : classified.id === 'endl_not_declared' ? 'Endl'
         : classified.id === 'cin_not_declared' ? 'Cin'
           : undefined;
     const fallbackFrom = Math.max(1, Math.min(item.column, lineText.length + 1));
+    const semicolon = classified.id === 'missing_semicolon' && !finding?.range
+      ? semicolonRange(code, item.line, item.column)
+      : undefined;
+    if (semicolon) line = semicolon.line;
     const range = finding?.range
+      ?? semicolon
       ?? nearestTokenRange(line, lineText, wrongToken ?? declaredToken ?? '', item.column)
       ?? {
         line,
@@ -306,7 +351,7 @@ export function collectCompilerDiagnostics(result: ExecutionResult, code: string
       language: 'cpp',
       origin: 'compiler',
       line,
-      column: finding?.column ?? item.column,
+      column: semicolon?.from ?? finding?.column ?? item.column,
       range,
       rawMessage: item.message,
       confidence: finding?.confidence ?? 'high',

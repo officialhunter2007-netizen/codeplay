@@ -11,6 +11,48 @@ function issueKey(issue: TeachingIssue): string {
   return `${issue.id}:${range?.line ?? 0}:${range?.from ?? 0}:${range?.to ?? 0}`;
 }
 
+const STD_MEANING: Record<string, string> = {
+  cout: 'أمر الطباعة على الشاشة',
+  cin: 'أمر استقبال ما يكتبه المستخدم',
+  endl: 'أمر الانتقال إلى سطر جديد',
+  getline: 'الأمر الذي يقرأ سطرًا كاملًا بما فيه المسافات',
+  string: 'نوع المتغير الذي يحفظ النصوص',
+};
+
+/** One concrete keyboard action that turns the typed name into the intended one. */
+function spellingStep(wrong: string, right: string): string {
+  if (wrong.toLowerCase() === right.toLowerCase()) return `اكتبها هكذا: \`${right}\` (انتبه للحروف الكبيرة والصغيرة).`;
+  let start = 0;
+  while (start < wrong.length && wrong[start] === right[start]) start += 1;
+  let end = 0;
+  while (end < wrong.length - start && end < right.length - start && wrong[wrong.length - 1 - end] === right[right.length - 1 - end]) end += 1;
+  const removed = wrong.slice(start, wrong.length - end);
+  const added = right.slice(start, right.length - end);
+  const after = start > 0 ? ` بعد الحرف \`${right[start - 1]}\`` : ' في أول الكلمة';
+  if (removed.length === 1 && added.length === 1) return `غيّر الحرف \`${removed}\` إلى \`${added}\` فتصبح \`${right}\`.`;
+  if (!removed && added.length === 1) return `أضف الحرف \`${added}\`${after} فتصبح \`${right}\`.`;
+  if (removed.length === 1 && !added) return `احذف الحرف الزائد \`${removed}\` فتصبح \`${right}\`.`;
+  return `اكتبها هكذا: \`${right}\`.`;
+}
+
+function spellingReason(wrong: string, right: string): string {
+  const meaning = STD_MEANING[right];
+  return meaning
+    ? `المترجم لا يعرف \`${wrong}\`؛ ${meaning} اسمه \`${right}\`.`
+    : `المترجم لا يعرف \`${wrong}\`؛ الاسم الذي عرّفته أنت هو \`${right}\`.`;
+}
+
+function semicolonStep(lineText: string, column: number): string {
+  const previous = lineText.slice(0, Math.max(0, column - 1)).trimEnd().slice(-1);
+  return previous ? `اكتب \`;\` مباشرة بعد \`${previous}\`.` : 'اكتب `;` في آخر الأمر.';
+}
+
+function reminder(ids: string[]): string {
+  if (ids.includes('missing_semicolon')) return '\n\n💡 تذكر: الفاصلة المنقوطة `;` هي نهاية الأمر في C++.';
+  if (ids.includes('misspelled_std_name')) return '\n\n💡 تذكر: المترجم يقرأ أسماء الأوامر حرفًا بحرف.';
+  return '';
+}
+
 export function labelFor(issue: Pick<TeachingIssue, 'id' | 'token'>): string {
   switch (issue.id) {
     case 'cout_not_declared': return 'كلمة Cout غير معروفة';
@@ -75,7 +117,7 @@ export function formatStructuredCorrection(input: StructuredCorrectionInput): st
   const lines = [head];
   if (manual) {
     const guidance = input.guidance?.trim();
-    lines.push(guidance ? `هذا يحتاج إلى مراجعة يدوية: ${guidance}` : 'هذا يحتاج إلى مراجعة يدوية.');
+    lines.push(guidance ? `ماذا تفعل: ${guidance}` : 'ماذا تفعل: راجع الموضع المظلل وصحّحه بيدك.');
     return lines.join('\n');
   }
   lines.push(formatCorrectionChange(input.issueId, input.before!, input.after!));
@@ -96,7 +138,7 @@ export interface CorrectionEdit {
 export function correctionDescription(issue: TeachingIssue): string {
   switch (issue.id) {
     case 'cout_not_declared': return 'اسم أمر الطباعة يحتاج حروفاً صغيرة';
-    case 'misspelled_std_name': return 'كلمة غير معروفة في أمر الطباعة';
+    case 'misspelled_std_name': return issue.token ? `كلمة \`${issue.token}\` مكتوبة خطأ` : 'اسم أمر مكتوب خطأ';
     case 'wrong_stream_direction': return 'اتجاه السهمين في أمر الطباعة معكوس';
     case 'missing_semicolon': return 'فاصلة منقوطة ناقصة في نهاية السطر';
     case 'stray_quote_inside_string': return 'علامة تنصيص زائدة في منتصف الكلمة';
@@ -130,8 +172,7 @@ export function correctionInstruction(issue: TeachingIssue, edit: CorrectionEdit
     case 'misspelled_std_name': {
       const right = edit?.replacement || 'cout';
       const wrong = issue.token || '';
-      const hint = wrong === 'cot' && right === 'cout' ? ' (ينقصه حرف u)' : '';
-      return `استبدل الاسم بالصيغة الصحيحة${hint} دون تغيير بقية السطر.`;
+      return wrong ? spellingStep(wrong, right) : `اكتب الاسم هكذا: \`${right}\`.`;
     }
     case 'wrong_stream_direction':
       return 'اجعل السهمين يشيران إلى `cout` دون تغيير بقية السطر.';
@@ -170,7 +211,11 @@ export function correctionInstruction(issue: TeachingIssue, edit: CorrectionEdit
     case 'arabic_digit':
       return 'استبدل الرقم العربي بالرقم الإنجليزي المقابل دون تغيير بقية السطر.';
     default:
-      return 'راجع الموضع المضاء وطبّق الإصلاح المناسب دون تغيير بقية الكود.';
+      if (issue.id === 'undeclared_variable') {
+        const name = issue.token ? `\`${issue.token}\`` : 'هذا الاسم';
+        return `المترجم لا يعرف ${name}. تأكد من إملائه، أو عرّفه قبل هذا السطر.`;
+      }
+      return `قارن الموضع المظلل بمثال الدرس: ${labelFor(issue)}.`;
   }
 }
 
@@ -298,7 +343,7 @@ export function describeIssueCorrection(
   if (!change) {
     return [
       head,
-      `هذا يحتاج إلى مراجعة يدوية: ${correctionInstruction(issue, edit)}`,
+      `ماذا تفعل: ${correctionInstruction(issue, edit)}`,
     ].join('\n');
   }
   return [
@@ -339,7 +384,7 @@ export function formatFullDiagnosisMessage(plan: TeachingPlan, _correctedCode: s
     const [first, ...rest] = trimmed.split('\n');
     return [`- ${first}`, ...rest.map((line) => `  ${line.trimStart()}`)].join('\n');
   }).join('\n');
-  return `الكود فيه ${what}، ${invite}\n\n${lines}\n\n💡 تذكر: C++ دقيقة جدًا؛ اختم كل سطر بفاصلة منقوطة.`;
+  return `الكود فيه ${what}، ${invite}\n\n${lines}${reminder(plan.issues.map((issue) => issue.id))}`;
 }
 
 export function planHighlightRanges(plan: TeachingPlan): CodeRange[] {
@@ -372,12 +417,13 @@ export function formatDiagnosticsMessage(diagnostics: Diagnostic[], code = ''): 
       || left.id.localeCompare(right.id);
   });
   const linesForCode = code.split('\n');
-  let manualCount = 0;
-  const items = ordered.map((diagnostic) => {
+  const manualItems: string[] = [];
+  const byLine = new Map<number, Array<{ issue: TeachingIssue; edit: CorrectionEdit | undefined }>>();
+  for (const diagnostic of ordered) {
     const range = diagnostic.range ?? (diagnostic.line
       ? { line: diagnostic.line, from: diagnostic.column ?? 1, to: (diagnostic.column ?? 1) + 1 }
       : undefined);
-    const token = diagnostic.params?.token ?? rangeToken(code, range) ?? diagnostic.params?.wrong ?? '';
+    const token = diagnostic.params?.wrong ?? diagnostic.params?.token ?? rangeToken(code, range) ?? '';
     const issue: TeachingIssue = {
       id: diagnostic.id,
       group: diagnosticPositionKey(diagnostic),
@@ -389,59 +435,50 @@ export function formatDiagnosticsMessage(diagnostics: Diagnostic[], code = ''): 
     const manual = diagnostic.cls === 'runtime' || diagnostic.cls === 'logic'
       || diagnostic.line === null || diagnostic.line === undefined || !range;
     if (manual) {
-      const description = diagnostic.params?.message
+      manualItems.push(`- ${diagnostic.params?.message
         ?? (diagnostic.id === 'additional_errors' ? diagnostic.rawMessage : undefined)
-        ?? labelFor(issue);
-      manualCount += 1;
-      return `- هذا يحتاج إلى مراجعة يدوية: ${description}`;
+        ?? labelFor(issue)}`);
+      continue;
     }
-    const description = correctionDescription(issue);
+    const at = (replacement: string): CorrectionEdit => ({ line: range.line, from: range.from, to: range.to, replacement, errorId: diagnostic.id });
     const edit = diagnostic.candidateFix ? {
-      line: diagnostic.candidateFix.range.line,
-      from: diagnostic.candidateFix.range.from,
-      to: diagnostic.candidateFix.range.to,
-      ...(diagnostic.candidateFix.range.endLine !== undefined ? { endLine: diagnostic.candidateFix.range.endLine } : {}),
+      ...diagnostic.candidateFix.range,
       replacement: diagnostic.candidateFix.replacement,
       errorId: diagnostic.id,
-    } : diagnostic.params?.wrong && diagnostic.params?.right
-      ? {
-        line: range.line,
-        from: range.from,
-        to: range.to,
-        replacement: diagnostic.params.right,
-        errorId: diagnostic.id,
-      }
-      : diagnostic.id === 'missing_semicolon'
-        ? {
-          line: range.line,
-          from: range.from,
-          to: range.to,
-          replacement: ';',
-          errorId: diagnostic.id,
-        }
+    } : diagnostic.params?.right ? at(diagnostic.params.right)
+      : diagnostic.id === 'missing_semicolon' ? at(';')
         : undefined;
-    const itemLines = [`- السطر ${range.line} — ${description}`];
-    let changeLine: string | null = null;
-    if (edit && edit.line === range.line) {
-      const lineText = linesForCode[range.line - 1] ?? '';
-      const snippet = lineSnippetForEdit(lineText, edit);
-      if (snippet && snippet.before !== snippet.after) {
-        changeLine = formatCorrectionChange(issue.id, snippet.before, snippet.after);
+    byLine.set(range.line, [...(byLine.get(range.line) ?? []), { issue, edit }]);
+  }
+  const items = [...byLine].map(([line, entries]) => {
+    const text = linesForCode[line - 1] ?? '';
+    const titles = entries.map(({ issue }) => correctionDescription(issue));
+    const head = entries.length === 1
+      ? `- السطر ${line} — ${titles[0]}`
+      : `- السطر ${line} — ${entries.length === 2 ? 'خطآن' : `${entries.length} أخطاء`}: ${joinArabicList(titles)}`;
+    const body = entries.flatMap(({ issue, edit }) => {
+      const wrong = issue.token;
+      const right = edit?.replacement;
+      if (right && (issue.id === 'misspelled_std_name' || (issue.id === 'undeclared_variable' && wrong))) {
+        return [spellingReason(wrong, right), spellingStep(wrong, right)];
       }
-    }
-    if (changeLine) {
-      itemLines.push(`  ${changeLine}`, `  ${correctionInstruction(issue, edit)}`);
-    } else {
-      manualCount += 1;
-      itemLines.push(`  هذا يحتاج إلى مراجعة يدوية: ${correctionInstruction(issue, edit)}`);
-    }
-    return itemLines.join('\n');
+      if (issue.id === 'missing_semicolon' && edit) return [semicolonStep(text, edit.from)];
+      const snippet = edit && edit.line === line ? lineSnippetForEdit(text, edit) : null;
+      if (snippet && snippet.before !== snippet.after) {
+        return [formatCorrectionChange(issue.id, snippet.before, snippet.after), correctionInstruction(issue, edit)];
+      }
+      return [`ماذا تفعل: ${correctionInstruction(issue, edit)}`];
+    });
+    // Show the finished line only when every mistake on it has a concrete edit.
+    const edits = entries.flatMap(({ edit }) => (edit ? [edit] : []));
+    const teachesByName = entries.some(({ issue }) => ['misspelled_std_name', 'undeclared_variable', 'missing_semicolon'].includes(issue.id));
+    const fixed = teachesByName && edits.length === entries.length ? lineWithEdits(code, line, edits).trim() : '';
+    if (fixed && fixed !== text.trim()) body.push(`السطر بعد الإصلاح: ${codeSpan(fixed)}`);
+    return [head, ...body.map((item) => `  ${item}`)].join('\n');
   });
   const { what, invite } = diagnosisCount(ordered.length);
-  const hasManual = manualCount > 0;
-  const list = items.join('\n');
-  const lead = hasManual ? `الكود فيه ${what}، راجع المواضع التالية بعناية:` : `الكود فيه ${what}، ${invite}`;
-  return `${lead}\n\n${list}\n\n💡 تذكر: C++ دقيقة جدًا؛ اختم كل سطر بفاصلة منقوطة.`;
+  const list = [...items, ...manualItems].join('\n');
+  return `الكود فيه ${what}، ${invite}\n\n${list}${reminder(ordered.map((item) => item.id))}`;
 }
 
 function countNoun(count: number, form: 'found' | 'remaining' | 'existing'): string {

@@ -1053,7 +1053,7 @@ function summarizeRemainingDiagnostics(diagnostics: Diagnostic[], code: string):
       group: diagnosticPositionKey(diagnostic),
       cls: diagnostic.cls,
       ranges: range ? [range] : [],
-      token: diagnostic.params?.token ?? rangeToken(code, range) ?? diagnostic.params?.wrong ?? '',
+      token: diagnostic.params?.wrong ?? diagnostic.params?.token ?? rangeToken(code, range) ?? '',
       hasFix: Boolean(diagnostic.candidateFix),
     };
     const title = labelFor(issue);

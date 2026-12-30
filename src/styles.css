@@ -1004,7 +1004,8 @@ mark.diff-same { color: inherit; background: transparent; }
 .cm-teacher-error { color: var(--editor-text); background: color-mix(in srgb, var(--danger) 40%, transparent); box-shadow: inset 0 -2px 0 var(--danger), 0 0 0 1px color-mix(in srgb, var(--danger) 72%, transparent); text-decoration: underline; text-decoration-color: var(--danger); text-decoration-thickness: 2px; text-underline-offset: 2px; }
 .cm-teacher-insertion-point { display: inline-block; width: 2px; height: 1.15em; margin: 0 1px; vertical-align: text-bottom; border-inline-start: 2px solid var(--highlight); background: transparent; box-shadow: var(--legacy-shadow-046); pointer-events: none; }
 .cm-teacher-insertion-point.cm-teacher-soft { border-inline-start-color: var(--info); box-shadow: var(--legacy-shadow-047); }
-.cm-teacher-insertion-point.cm-teacher-error { border-inline-start-color: var(--danger); box-shadow: var(--legacy-shadow-048); }
+.cm-teacher-insertion-point.cm-teacher-error,
+.cm-teacher-insertion-point.cm-teacher-glow { width: .6em; border-inline-start: 2px solid var(--danger); background: color-mix(in srgb, var(--danger) 45%, transparent); box-shadow: var(--legacy-shadow-048); }
 .code-editor-host { position: relative; }
 /* إشارة هادئة أثناء تعديل المعلم: شارة صغيرة وإضاءة ثابتة، دون وميض أو مسح ضوئي. */
 .code-editor-host[data-teacher-stage]::after { position: absolute; z-index: var(--z-sheet); bottom: 14px; left: 14px; max-width: calc(100% - 28px); padding: 8px 13px; border: 1px solid color-mix(in srgb, var(--info) 70%, transparent); border-radius: var(--legacy-radius-006); color: var(--editor-text); background: color-mix(in srgb, var(--editor-gutter) 88%, transparent); box-shadow: var(--shadow-lg); direction: rtl; font: 500 var(--font-xs)/1.5 var(--font-ui); white-space: nowrap; pointer-events: none; animation: teacher-stage-arrive .8s ease both; }

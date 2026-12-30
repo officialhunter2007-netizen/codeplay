@@ -216,7 +216,7 @@ int main() {
     const corrections = (response.corrections ?? []).join('\n');
     expect(corrections).toContain('ملاحظة في سطر خاطئ');
     expect(corrections).toContain('مقطع غير موجود');
-    expect(corrections).toContain('هذا يحتاج إلى مراجعة يدوية:');
+    expect(corrections).toContain('ماذا تفعل:');
     expect(corrections).not.toContain('قبل:');
     expect(corrections).not.toContain('بعد:');
     expect(corrections).not.toContain('السطر 99');
@@ -291,7 +291,7 @@ int main() {
     expect(literalResponse.correctedCode).toContain('"عمرو"');
     expect(literalResponse.correctedCode).not.toContain('"عمر"');
     expect(literalsPreserved(literalCode, literalResponse.correctedCode ?? '')).toBe(true);
-    expect((literalResponse.corrections ?? []).join('\n')).toContain('يحتاج إلى مراجعة يدوية');
+    expect((literalResponse.corrections ?? []).join('\n')).toContain('ماذا تفعل:');
     expect((literalResponse.corrections ?? []).join('\n')).not.toContain('"عمر"');
 
     const logicCode = wrap('    cout << 1;');
@@ -480,7 +480,7 @@ int main() {
     expect(response.source).toBe('model_first');
     expect(response.edits).toEqual([{ line: 5, from: 5, to: 9, replacement: 'cout' }]);
     const manual = (response.corrections ?? []).join('\n');
-    expect(manual).toContain('يحتاج إلى مراجعة يدوية');
+    expect(manual).toContain('ماذا تفعل:');
     expect(manual).not.toContain('السطر 1 —');
     expect(response.remainingDiagnostics?.some((item) => item.line === null && item.fixable === false)).toBe(true);
     expect(JSON.stringify(response.remainingDiagnostics)).not.toContain('replacement');
@@ -520,7 +520,7 @@ int main() {
     expect(duplicateResponse.accepted).toBe(true);
     expect(duplicateResponse.source).toBe('model_first');
     const duplicateText = (duplicateResponse.corrections ?? []).join('\n');
-    expect(duplicateText).toContain('مراجعة يدوية');
+    expect(duplicateText).toContain('ماذا تفعل:');
     expect(duplicateText).not.toContain('السطر 5 —');
     expect(duplicateResponse.edits).toEqual([{ line: 6, from: 5, to: 9, replacement: 'cout' }]);
     expect(duplicateResponse.plan?.issues.filter((issue) => issue.ranges.length === 0)).toHaveLength(1);

@@ -36,7 +36,7 @@ describe('formatFullDiagnosisMessage', () => {
     expect(message).toContain('احذف علامة التنصيص الزائدة من منتصف الكلمة حتى يصبح النص كلمة واحدة.');
     expect(message).not.toContain('قبل:');
     expect(message).not.toContain('بعد:');
-    expect(message).toContain('💡 تذكر: C++ دقيقة جدًا؛ اختم كل سطر بفاصلة منقوطة.');
+    expect(message).not.toContain('💡 تذكر:');
     expect(message).not.toContain('الكود بعد التصحيح');
     expect(message).not.toContain('```cpp');
     expect(message).not.toContain('#include <iostream>');
@@ -45,11 +45,10 @@ describe('formatFullDiagnosisMessage', () => {
     const prose = message.replace(/`[^`]*`/g, '');
     expect(prose).not.toContain('"');
     expect(prose).not.toContain(';');
-    expect(prose).toContain('فاصلة منقوطة');
-
+    
     const document = render(message);
     expect(document.querySelectorAll('ul.coach-text-list li')).toHaveLength(1);
-    expect(document.querySelectorAll('p.coach-text-block')).toHaveLength(2);
+    expect(document.querySelectorAll('p.coach-text-block')).toHaveLength(1);
     const itemText = document.querySelector('ul.coach-text-list li')?.textContent ?? '';
     expect(itemText).toContain('السطر 5');
     expect(itemText).toContain('اجعلها من');
@@ -115,7 +114,7 @@ describe('formatFullDiagnosisMessage', () => {
   it('uses manual-review wording without قبل/بعد when no safe edit exists', () => {
     const manual = describeIssueCorrection(referenceIssue, undefined, referenceCode);
     expect(manual).toContain('السطر 5 — علامة تنصيص زائدة في منتصف الكلمة');
-    expect(manual).toContain('هذا يحتاج إلى مراجعة يدوية:');
+    expect(manual).toContain('ماذا تفعل:');
     expect(manual).not.toContain('قبل:');
     expect(manual).not.toContain('بعد:');
     expect(manual).not.toContain('اجعلها من');
@@ -128,7 +127,7 @@ describe('formatFullDiagnosisMessage', () => {
       guidance: 'راجع سبب الاختلاف.',
       manual: true,
     });
-    expect(structured).toContain('هذا يحتاج إلى مراجعة يدوية: راجع سبب الاختلاف.');
+    expect(structured).toContain('ماذا تفعل: راجع سبب الاختلاف.');
     expect(structured).not.toContain('قبل:');
     expect(structured).not.toContain('بعد:');
     expect(structured).not.toContain('اجعلها من');
