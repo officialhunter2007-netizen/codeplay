@@ -173,6 +173,87 @@ function renderInline(source: string, deferPartial: boolean): ReactNode {
   });
 }
 
+type SectionKind = 'action' | 'predict' | 'result' | 'why' | 'note';
+
+const labelPattern = /^\*\*([^*\n]{1,24}[:؟])\*\*/;
+
+function sectionKind(label: string): SectionKind {
+  if (/^(افعل|دورك|المطلوب|جرّب)/.test(label)) return 'action';
+  if (/^توقّ?ع/.test(label)) return 'predict';
+  if (/^(سيظهر|الناتج)/.test(label)) return 'result';
+  if (/^(لماذا|السياق)/.test(label)) return 'why';
+  return 'note';
+}
+
+/** كل عنوان مثل «افعل:» في أول السطر يبدأ قسماً مستقلاً. */
+function splitSections(text: string): string[] {
+  return text.split(/\n(?=\*\*[^*\n]{1,24}[:؟]\*\*)/);
+}
+
+/** يقسم الفقرة إلى جمل، ولا يقطع داخل الكود أو التغميق. العناصر الفردية هي الفواصل. */
+function splitSentences(text: string): string[] {
+  const out: string[] = [];
+  let start = 0;
+  let inCode = false;
+  let strong = false;
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === '`') inCode = !inCode;
+    else if (!inCode && text.startsWith('**', index)) { strong = !strong; index += 1; }
+    else if (!inCode && !strong && /\s/.test(text[index])
+      && (text[index] === '\n' || /[.!؟](?:\*\*)?$/.test(text.slice(start, index)))) {
+      const gap = /^\s+/.exec(text.slice(index))![0];
+      out.push(text.slice(start, index), gap);
+      index += gap.length - 1;
+      start = index + 1;
+    }
+  }
+  out.push(text.slice(start));
+  return out;
+}
+
+// سطر كود كامل (فيه مسافة وينتهي بـ ; أو قوس معقوف) يُقرأ أسهل وحده، لا وسط الجملة العربية.
+const statementPattern = /(`[^`\n]*\s[^`\n]*[;{}]`[.،؛:,]?)/;
+
+function renderLine(line: string, deferPartial: boolean, key: number): ReactNode {
+  const pieces = line.split(statementPattern);
+  return pieces.map((piece, index) => {
+    if (!piece.trim()) return piece;
+    const last = deferPartial && index === pieces.length - 1;
+    const statement = index % 2 === 1 && (pieces.slice(0, index).join('').split('**').length % 2 === 1);
+    if (!statement) return <span className="coach-line" key={`${key}-${index}`}>{renderInline(piece.trim(), last)}</span>;
+    const end = piece.lastIndexOf('`') + 1;
+    return (
+      <span className="coach-line coach-line-code" key={`${key}-${index}`}>
+        {renderInline(piece.slice(0, end), false)}
+        {piece.slice(end) && <span className="sr-only">{piece.slice(end)}</span>}
+      </span>
+    );
+  });
+}
+
+/** فقرة أو بند: جملة واحدة بلا عنوان ولا سطر كود تبقى كما هي، وما عداها يُرتَّب في أسطر. */
+function proseContent(text: string, deferPartial: boolean): { structured: boolean; kind?: SectionKind; content: ReactNode } {
+  const match = labelPattern.exec(text);
+  const body = match ? text.slice(match[0].length) : text;
+  const sentences = splitSentences(body.trim());
+  if (!match && sentences.length === 1 && !statementPattern.test(body)) {
+    return { structured: false, content: renderInline(text, deferPartial) };
+  }
+  return {
+    structured: true,
+    kind: match ? sectionKind(match[1]) : undefined,
+    content: (
+      <>
+        {match && <strong className="coach-label">{renderInline(match[1], false)}</strong>}
+        {match && body && ' '}
+        {sentences.map((sentence, index) => (index % 2
+          ? sentence
+          : <Fragment key={index}>{renderLine(sentence, deferPartial && index === sentences.length - 1, index)}</Fragment>))}
+      </>
+    ),
+  };
+}
+
 export function TeacherRichText({ text, revealing = false }: { text: string; revealing?: boolean }): ReactNode {
   const blocks = parseBlocks(text);
   return (
@@ -198,16 +279,32 @@ export function TeacherRichText({ text, revealing = false }: { text: string; rev
             </table>
           );
         }
-        if (block.kind === 'heading') return <h3 className="coach-text-heading" key={key}>{renderInline(block.text, deferPartial)}</h3>;
+        if (block.kind === 'heading') {
+          const kind = /[:؟]$/.test(block.text) ? sectionKind(block.text) : undefined;
+          return <h3 className="coach-text-heading" data-kind={kind} key={key}>{renderInline(block.text, deferPartial)}</h3>;
+        }
         if (block.kind === 'list') {
-          const items = block.items.map((item, itemIndex) => (
-            <li key={`item-${itemIndex}`}>{renderInline(item, deferPartial && itemIndex === block.items.length - 1)}</li>
-          ));
+          const items = block.items.map((item, itemIndex) => {
+            const line = proseContent(item, deferPartial && itemIndex === block.items.length - 1);
+            return <li className={line.structured ? 'coach-structured' : undefined} key={`item-${itemIndex}`}>{line.content}</li>;
+          });
           return block.ordered
             ? <ol className="coach-text-list" start={block.start} key={key}>{items}</ol>
             : <ul className="coach-text-list" key={key}>{items}</ul>;
         }
-        return <p className="coach-text-block" key={key}>{renderInline(block.text, deferPartial)}</p>;
+        const sections = splitSections(block.text);
+        return sections.map((section, sectionIndex) => {
+          const prose = proseContent(section, deferPartial && sectionIndex === sections.length - 1);
+          return (
+            <p
+              className={prose.structured ? 'coach-text-block coach-structured' : 'coach-text-block'}
+              data-kind={prose.kind}
+              key={`${key}-${sectionIndex}`}
+            >
+              {prose.content}
+            </p>
+          );
+        });
       })}
     </div>
   );

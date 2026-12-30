@@ -26,6 +26,7 @@ import './styles/challenge-theme.css';
 import './styles/challenge-desktop.css';
 import './styles/coach-identity.css';
 import './styles/challenge-mobile.css';
+import './styles/coach-reading.css';
 import { installTelemetry } from './engine/telemetry';
 
 startStudentArchive(() => useProgressStore.getState().studentName);

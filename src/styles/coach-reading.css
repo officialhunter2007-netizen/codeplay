@@ -1,0 +1,35 @@
+/* ترتيب كلام المعلّم للقراءة السهلة: قسم لكل مهمة، وسطر لكل جملة. */
+.coach-rich-text .coach-structured { white-space: normal; }
+.coach-rich-text .coach-line { display: block; }
+.coach-rich-text .coach-line ~ .coach-line { margin-block-start: var(--space-1); }
+
+.coach-rich-text .coach-label { display: block; margin-block-end: var(--space-1); font-weight: var(--weight-bold); }
+
+.coach-rich-text .coach-text-block[data-kind='action'],
+.coach-rich-text .coach-text-block[data-kind='predict'] {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+}
+.coach-rich-text .coach-text-block[data-kind='action'] {
+  border-inline-start: 3px solid var(--stage-accent, var(--primary));
+  background: var(--surface-2);
+}
+.coach-rich-text .coach-text-block[data-kind='predict'] {
+  color: var(--coach-note-text);
+  background: var(--coach-note-bg);
+}
+.coach-rich-text [data-kind='predict'] .coach-label { color: inherit; }
+.coach-rich-text [data-kind='action'] > .coach-label,
+.coach-rich-text .coach-text-heading[data-kind='action'] { color: var(--stage-accent, var(--primary)); }
+.coach-rich-text [data-kind='result'] > .coach-label { color: var(--success); }
+.coach-rich-text [data-kind='why'] > .coach-label { color: var(--text-muted); }
+
+/* سطر الكود المطلوب: صندوق كامل العرض من اليسار إلى اليمين. */
+.coach-rich-text .coach-line-code .teacher-code-phrase,
+.coach-rich-text .coach-line-code .teacher-code-phrase > bdi { display: block; }
+.coach-rich-text .coach-line-code .teacher-code-phrase > bdi { padding: var(--space-2) var(--space-3); direction: ltr; text-align: left; }
+
+/* الخطوات المرتبة تحتفظ بأرقامها حتى داخل البطاقات. */
+.lesson-screen .coach-message .coach-rich-text ol.coach-text-list > li { list-style: decimal inside; line-height: var(--leading-body); }
+.coach-rich-text ol.coach-text-list > li::marker { color: var(--stage-accent, var(--primary)); font-weight: var(--weight-bold); }
+.lesson-screen .coach-message .coach-rich-text .coach-text-list > li { line-height: 1.7; }
