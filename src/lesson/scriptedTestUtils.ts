@@ -46,7 +46,7 @@ export function passes(check: CheckCondition, code: string, input = '') {
   }));
   return evaluateCheck(check, {
     code, initialCode: '', output: result.stdout,
-    result: { ok: result.ok, stdout: result.stdout, stderr: '', compileOutput: '', exitCode: 0, timedOut: false, durationMs: 1 },
+    result: { ok: result.ok, stdout: result.stdout, stderr: '', compileOutput: result.ok ? '' : result.stdout, exitCode: 0, timedOut: false, durationMs: 1 },
     behavioralResultsByCondition: byCondition,
   });
 }

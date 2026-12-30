@@ -54,6 +54,7 @@ import { diagnoseVectorMistake } from '../teacher/VectorFeedback';
 import { diagnoseTextMistake } from '../teacher/TextFeedback';
 import { diagnoseRecordMistake } from '../teacher/RecordFeedback';
 import { diagnoseSavingMistake } from '../teacher/SavingFeedback';
+import { diagnoseClassMistake } from '../teacher/ClassFeedback';
 import { fillStudentInputs } from '../teacher/studentInputs';
 import { diagnoseLoopMistake } from '../teacher/LoopFeedback';
 import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
@@ -1803,7 +1804,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       : activeChallenge.id === 'vectors' ? diagnoseVectorMistake
       : activeChallenge.id === 'records' ? diagnoseRecordMistake
       : activeChallenge.id === 'text' ? diagnoseTextMistake
-      : activeChallenge.id === 'saving' ? diagnoseSavingMistake : null;
+      : activeChallenge.id === 'saving' ? diagnoseSavingMistake
+      : activeChallenge.id === 'classes' ? diagnoseClassMistake : null;
     if (worldId === 'cpp' && diagnoseMistake && wait?.event === 'run' && !checkPassed) {
       const inputMessage = diagnoseMistake(snapshot.sceneId, executedCode, input, execution.ok);
       if (inputMessage) void setMessage(inputMessage, 'thinking', 'diagnostic');
