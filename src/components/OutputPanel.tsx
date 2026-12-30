@@ -15,8 +15,6 @@ export interface OutputPanelProps {
   language?: ProgrammingLanguage;
   title?: string;
   reference?: boolean;
-  /** نص ثابت للمقارنة: لا حالة تشغيل ولا أزرار. */
-  sample?: boolean;
   stdin: string;
   blurred: boolean;
   highlighted: boolean;
@@ -74,7 +72,6 @@ export default function OutputPanel({
   language = 'cpp',
   title,
   reference = false,
-  sample = false,
   stdin,
   blurred,
   highlighted,
@@ -129,16 +126,14 @@ export default function OutputPanel({
     >
       <header className="output-header">
         <div className="output-title"><TerminalSquare size={17} aria-hidden="true" /><span>{title ?? ar.output}</span></div>
-        {!sample && (
-          <div className="output-status">
-            {interactive?.awaitingInput ? null : running ? <><LoaderCircle className="spin" size={14} aria-hidden="true" /><span>{ar.running}</span></> : result ? (
-              result.ok ? <><Check size={14} aria-hidden="true" /><span>{ar.outputSuccess}</span></> : <><AlertCircle size={14} aria-hidden="true" /><span>{result.timedOut ? 'توقف آمن' : ar.outputError}</span></>
-            ) : <><Circle size={8} aria-hidden="true" /><span>جاهز</span></>}
-            {result && <span className="output-time" dir="ltr">{(result.durationMs / 1000).toFixed(2)}s</span>}
-            {reference && <button className="output-clear reference-rerun" onClick={onRun} disabled={running || actionsLocked} title="إعادة تشغيل نتيجة المعلم" aria-label="إعادة تشغيل نتيجة المعلم"><RotateCcw size={15} aria-hidden="true" /></button>}
-            {!reference && (result || outputText) && <button className="output-clear" onClick={onClear} disabled={actionsLocked} title={ar.clearOutput} aria-label={ar.clearOutput}><Eraser size={15} aria-hidden="true" /></button>}
-          </div>
-        )}
+        <div className="output-status">
+          {interactive?.awaitingInput ? null : running ? <><LoaderCircle className="spin" size={14} aria-hidden="true" /><span>{ar.running}</span></> : result ? (
+            result.ok ? <><Check size={14} aria-hidden="true" /><span>{ar.outputSuccess}</span></> : <><AlertCircle size={14} aria-hidden="true" /><span>{result.timedOut ? 'توقف آمن' : ar.outputError}</span></>
+          ) : <><Circle size={8} aria-hidden="true" /><span>جاهز</span></>}
+          {result && <span className="output-time" dir="ltr">{(result.durationMs / 1000).toFixed(2)}s</span>}
+          {reference && <button className="output-clear reference-rerun" onClick={onRun} disabled={running || actionsLocked} title="إعادة تشغيل نتيجة المعلم" aria-label="إعادة تشغيل نتيجة المعلم"><RotateCcw size={15} aria-hidden="true" /></button>}
+          {!reference && (result || outputText) && <button className="output-clear" onClick={onClear} disabled={actionsLocked} title={ar.clearOutput} aria-label={ar.clearOutput}><Eraser size={15} aria-hidden="true" /></button>}
+        </div>
       </header>
 
       <div className="output-body">
@@ -209,7 +204,7 @@ export default function OutputPanel({
                     data-testid="program-output"
                     data-output-lines={count}
                     data-output-collapsed={hasHiddenLines && !showAllLines ? 'true' : 'false'}
-                  >{visibleOutput}{!sample && <span className="terminal-cursor" aria-hidden="true" />}</pre>
+                  >{visibleOutput}<span className="terminal-cursor" aria-hidden="true" /></pre>
                 )}
                 {result?.outputTruncated && (!hasHiddenLines || showAllLines) && (
                   <p className="output-truncation-note" role="status" data-output-character-truncated>الناتج الطويل عُرض ضمن حد آمن؛ التنفيذ والتحقق استعملا الناتج الكامل.</p>

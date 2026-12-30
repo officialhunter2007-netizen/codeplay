@@ -460,25 +460,3 @@
   .lesson-screen:not(.is-keyboard-open) .lesson-heading h1 { font-size: var(--font-sm); }
   .lesson-screen .file-tab span:not(.cpp-file-icon) { display: none; }
 }
-
-/* لوحة «كيف يجب أن تكون النتيجة»: إطار ذهبي متوهج يميّزها عن نتيجة الطالب. */
-.lesson-screen .output-stack .output-panel.reference-output-panel {
-  border: 2px solid var(--reference-gold);
-  box-shadow:
-    0 0 6px var(--reference-gold),
-    0 0 20px color-mix(in srgb, var(--reference-gold) 55%, transparent),
-    inset 0 0 24px color-mix(in srgb, var(--reference-gold) 16%, transparent);
-}
-
-.lesson-screen .output-stack .reference-output-panel .output-header {
-  background: color-mix(in srgb, var(--reference-gold) 14%, var(--surface));
-  border-block-end: 1px solid color-mix(in srgb, var(--reference-gold) 55%, transparent);
-}
-
-.lesson-screen .output-stack .reference-output-panel .output-title,
-.lesson-screen .output-stack .reference-output-panel .output-title svg {
-  color: var(--reference-gold);
-}
-
-/* مسافة حول العمود كي لا يُقص التوهج. */
-.lesson-screen .output-stack.has-reference { padding: 6px; margin: -6px; }

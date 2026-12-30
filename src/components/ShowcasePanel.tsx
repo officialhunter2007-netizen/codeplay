@@ -41,7 +41,7 @@ export default function ShowcasePanel({ request }: { request: ReferenceOutputReq
   }, [run]);
 
   return (
-    <div className="showcase">
+    <div className={request.split ? 'showcase is-split' : 'showcase'}>
       <OutputPanel
         reference
         title={request.label}
@@ -54,7 +54,8 @@ export default function ShowcasePanel({ request }: { request: ReferenceOutputReq
           awaitingInput,
           onSubmit: async () => {
             const accepted = await clientRef.current!.sendInput(input.trim());
-            if (accepted) { setInput(''); setAwaitingInput(false); }
+            // لا نخفي الحقل هنا: قد يسبق طلبُ الإدخال التالي ردَّ الخادم، فيعلق البرنامج.
+            if (accepted) setInput('');
             return accepted;
           },
         }}

@@ -16,7 +16,6 @@ export default function ReferenceOutputPanel({ request, language }: ReferenceOut
   const generationRef = useRef(0);
 
   const run = useCallback(async () => {
-    if (request.staticOutput !== undefined) return;
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -31,7 +30,7 @@ export default function ReferenceOutputPanel({ request, language }: ReferenceOut
     if (generation !== generationRef.current || controller.signal.aborted) return;
     setResult(execution);
     setRunning(false);
-  }, [language, request.code, request.stdin, request.staticOutput]);
+  }, [language, request.code, request.stdin]);
 
   useEffect(() => {
     void run();
@@ -41,17 +40,12 @@ export default function ReferenceOutputPanel({ request, language }: ReferenceOut
     };
   }, [run]);
 
-  const sample: ExecutionResult | null = request.staticOutput === undefined ? null : {
-    ok: true, stdout: request.staticOutput, stderr: '', compileOutput: '', exitCode: 0, timedOut: false, durationMs: 0,
-  };
-
   return (
     <OutputPanel
       reference
-      sample={sample !== null}
       title={request.label}
-      result={sample ?? result}
-      running={sample === null && running}
+      result={result}
+      running={running}
       code={request.code}
       language={language}
       stdin=""

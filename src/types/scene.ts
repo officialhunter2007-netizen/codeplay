@@ -7,9 +7,9 @@ export interface ReferenceOutputRequest {
   stdin?: string;
   /** طرفية ذهبية يكتب فيها الطالب ليجرب البرنامج. */
   terminal?: boolean;
-  /** Fixed sample shown as is, without running anything. */
-  staticOutput?: string;
-  /** Used only for checking/feedback; without staticOutput the panel shows server stdout. */
+  /** الطرفية الذهبية تأخذ نصف العمود بجانب نتيجة الطالب. */
+  split?: boolean;
+  /** Used only for checking/feedback; the visible panel always shows server stdout. */
   expectedOutput?: string;
 }
 
