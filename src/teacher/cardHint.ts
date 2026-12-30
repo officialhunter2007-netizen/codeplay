@@ -63,7 +63,12 @@ export function cardHint({ code, compileOutput = '' }: CardRun): string | null {
   }
   const number = source.search(/cin\s*>>\s*(?!ws\b)\w+/);
   const reading = source.indexOf('getline', number);
-  if (number >= 0 && reading >= 0 && !/\bws\b|ignore\s*\(/.test(source.slice(number))) {
+  const firstGetlineEnd = reading >= 0 ? source.indexOf(';', reading) : -1;
+  // افحص أول getline بعد قراءة الرقم فقط؛ قد يكون ws مستعملاً في getline التالي.
+  const firstRead = number >= 0 && reading >= 0
+    ? source.slice(number, firstGetlineEnd >= 0 ? firstGetlineEnd + 1 : undefined)
+    : '';
+  if (number >= 0 && reading >= 0 && !/\bws\b|ignore\s*\(/.test(firstRead)) {
     return 'لاحظ أن Enter يبقى بعد قراءة العمر، فيقرأ `getline` سطراً فارغاً. اكتب `cin >> ws` مكان `cin` داخل أول `getline`.';
   }
 
