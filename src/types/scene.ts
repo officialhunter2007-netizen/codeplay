@@ -198,6 +198,8 @@ export type SceneStep =
   | { edit_range: { range: CodeRange; new_text: string } }
   | { insert_at: { line: number; text: string } }
   | { delete_range: { range: CodeRange } }
+  /** يضيف نصاً قبل أول سطر يحتوي anchor، دون المساس ببقية الكود. */
+  | { insert_before: { anchor: string; text: string } }
   | { clear_code: true }
   | { restore_code: { snapshot_id: string } }
   | { snapshot: { id: string } }

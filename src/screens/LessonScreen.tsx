@@ -1908,7 +1908,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         ?? diagnoseArrayMistake(snapshot.sceneId, executedCode, execution.ok);
       if (lessonMessage) void setMessage(lessonMessage, 'thinking', 'diagnostic');
     }
-    if (worldId === 'cpp' && activeChallenge.id === 'math' && wait?.event === 'run' && !checkPassed) {
+    if (worldId === 'cpp' && activeChallenge.id === 'math' && (wait?.event === 'run' || wait?.event === 'edit') && !checkPassed) {
       const previous = mathAttemptsRef.current;
       const attempt = previous.wait === wait ? previous.count + 1 : 1;
       mathAttemptsRef.current = { wait, count: attempt };
@@ -2931,6 +2931,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       },
       insertAt: (line: number, text: string) => {
         return mutationQueue.run(async () => editorRef.current?.insertAt(line, text, 'typewriter'));
+      },
+      insertBefore: (anchor: string, text: string) => {
+        return mutationQueue.run(async () => {
+          const line = codeRef.current.split('\n').findIndex((item) => item.includes(anchor)) + 1;
+          if (line) await editorRef.current?.insertAt(line, text, 'typewriter');
+        });
       },
       deleteRange: (range: Parameters<CodeEditorHandle['deleteRange']>[0]) => {
         return mutationQueue.run(async () => editorRef.current?.deleteRange(range, 'typewriter'));

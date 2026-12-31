@@ -47,6 +47,7 @@ export interface SceneEngineHost {
   setCode(code: string, mode: 'instant' | 'typewriter', options?: { keepOutput?: boolean }): Promise<void>;
   editRange(range: CodeRange, text: string): void | Promise<unknown>;
   insertAt(line: number, text: string): void | Promise<unknown>;
+  insertBefore?(anchor: string, text: string): void | Promise<unknown>;
   deleteRange(range: CodeRange): void | Promise<unknown>;
   clearCode(): void | Promise<unknown>;
   snapshot(id: string): void;
@@ -300,6 +301,10 @@ export class SceneEngine {
       }
       else if ('insert_at' in step) {
         const writing = this.host.insertAt(step.insert_at.line, step.insert_at.text);
+        if (writing) await writing;
+      }
+      else if ('insert_before' in step) {
+        const writing = this.host.insertBefore?.(step.insert_before.anchor, step.insert_before.text);
         if (writing) await writing;
       }
       else if ('delete_range' in step) {

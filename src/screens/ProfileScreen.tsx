@@ -139,7 +139,7 @@ const journeyConceptTitles: Record<string, string> = {
   'pointer-array-access': 'الوصول إلى المصفوفة بمؤشر', 'pointer-array-bounds': 'حدود المصفوفة',
   'copy-constructor': 'نسخ الكائنات بالمُنشئ الناسخ', 'const-protection': 'حماية الكائنات باستخدام const', 'const-members': 'الكائنات الثابتة ودوالها', 'dynamic-arrays': 'حجز ذاكرة ديناميكية بـnew[]', 'delete-array': 'تحرير الذاكرة بـdelete[]',
   'cin-input': 'قراءة المستخدم بـcin', 'input-project': 'مشروع الإدخال التفاعلي',
-  'math-operators': 'العمليات الحسابية', 'cafe-invoice': 'فاتورة المقهى',
+  'math-operators': 'العمليات الحسابية', 'cafe-invoice': 'فاتورة المكتبة',
   'if-conditions': 'الشروط بـif وelse', 'smart-cashier': 'الكاشير الذكي',
   'logic-not': 'النفي بـ!', 'try-catch': 'شبكة try/catch', 'throw-message': 'إعلان الخطأ بـthrow',
   'safe-function': 'دالة آمنة', 'safe-loop': 'إعادة السؤال بشبكة', 'try-catch-project': 'مشروع حاسبة الأمان',
