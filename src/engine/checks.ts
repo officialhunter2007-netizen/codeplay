@@ -5,6 +5,15 @@ import { codeRangeToOffsets } from './ranges';
 const normalize = (value: string) => value.replace(/\r/g, '').replace(/\s+/g, ' ').trim();
 const comparableOutput = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
 
+/** يقارن حرفياً، إلا إذا حددت الحالة قيماً: عندها يكفي ظهورها كلها كاملةً. */
+export function outputMeetsTest(actual: string, expected: string, values?: readonly string[]): boolean {
+  if (!values?.length) return comparableOutput(actual) === comparableOutput(expected);
+  return values.every((value) => {
+    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'u').test(actual);
+  });
+}
+
 export interface CodeReplacement {
   from: string;
   to: string;

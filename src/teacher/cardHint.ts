@@ -9,8 +9,6 @@ export interface CardRun {
 }
 
 const STD_NAMES = ['getline', 'string', 'return', 'cout', 'endl', 'cin'];
-const PROMPTS = ['Enter your age:', 'Enter your full name:', 'Enter your city:'];
-const LABELS = ['Name: ', 'City: ', 'Age: '];
 
 function distance(a: string, b: string): number {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -72,15 +70,5 @@ export function cardHint({ code, compileOutput = '' }: CardRun): string | null {
     return 'لاحظ أن Enter يبقى بعد قراءة العمر، فيقرأ `getline` سطراً فارغاً. اكتب `cin >> ws` مكان `cin` داخل أول `getline`.';
   }
 
-  // 4) نصوص الأسئلة والبطاقة.
-  const text = lines.join('\n');
-  for (const prompt of PROMPTS) {
-    if (!text.includes(`"${prompt}"`)) return `لاحظ نص السؤال: المطلوب أن تطبع \`${prompt}\` حرفاً بحرف.`;
-    const line = lines.findIndex((item) => item.includes(`"${prompt}"`));
-    if (!/endl|\\n/.test(lines[line]!)) return `لاحظ أن السؤال في السطر ${line + 1} ينقصه \`endl\` بعده.`;
-  }
-  for (const label of LABELS) {
-    if (!text.includes(`"${label}`)) return `لاحظ سطر البطاقة: المطلوب أن يبدأ بـ \`${label}\` بحرف أول كبير ومسافة بعد النقطتين.`;
-  }
   return null;
 }

@@ -38,7 +38,7 @@ import { requestNarration, type NarrationBeat, type NarrationContext } from '../
 import { appendTeacherNote, formatTeacherNotes, loadTeacherNotes, type TeacherNote } from '../engine/teacherMemory';
 import { logEvent } from '../engine/telemetry';
 import { useVisualViewport } from '../hooks/useVisualViewport';
-import { applyCodeReplacements, behavioralConditionKey, evaluateCheck } from '../engine/checks';
+import { applyCodeReplacements, behavioralConditionKey, outputMeetsTest, evaluateCheck } from '../engine/checks';
 import { createLiveSnapshot, verifySnapshotAnchor, type EditorSelection, type LiveSnapshot } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets } from '../engine/ranges';
 import { answerCodeQuestion, coachError, confirmedFixInstruction, detectTriangleMistake, inspectCode, parseCompilerErrors, recoverBrokenCoutProgram, reviewWholeCode, type StructuredError } from '../engine/ErrorCoach';
@@ -341,9 +341,10 @@ export async function runBehavioralCheck(
 
     if (condition.type === 'custom_tests') {
       const expected = 'expected' in test ? test.expected : '';
+      const values = 'values' in test ? test.values : undefined;
       customTestResults.push(Boolean(
         student?.ok
-        && comparableOutput(student.fullStdout ?? student.stdout) === comparableOutput(expected)
+        && outputMeetsTest(student.fullStdout ?? student.stdout, expected, values)
         && filesMatchExpected(student.files, expectedFilesForTest(test)),
       ));
       referenceOutputs.push(expected);
@@ -376,7 +377,7 @@ export async function runBehavioralCheck(
     const matchingTests = condition.tests.filter((test) => test.input === snapshot.stdin);
     if (matchingTests.length) {
       primaryRunPassed = matchingTests.every(
-        (test) => comparableOutput(primaryResult.stdout) === comparableOutput(test.expected)
+        (test) => outputMeetsTest(primaryResult.stdout, test.expected, test.values)
           && filesMatchExpected(primaryResult.files, expectedFilesForTest(test)),
       );
     }
@@ -1431,6 +1432,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const task = step && 'say' in step ? interpolateTeacherText(step.say) : '';
     setChatBusy(true);
     let answer = SILENT_FALLBACK;
+    let passed = false;
+    const askedCode = codeRef.current;
     try {
       const response = await fetch('/api/challenge-coach', {
         method: 'POST',
@@ -1440,13 +1443,18 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         body: JSON.stringify({
           task,
           question,
-          code: codeRef.current,
+          code: askedCode,
+          runOk: freshExecutionResult()?.ok === true,
           output: freshExecutionResult()?.stdout ?? '',
           compileOutput: freshExecutionResult()?.compileOutput ?? '',
           previous: talk.lines,
         }),
       });
-      if (response.ok) answer = ((await response.json()) as { answer?: string }).answer || answer;
+      if (response.ok) {
+        const data = (await response.json()) as { answer?: string; passed?: boolean };
+        answer = data.answer || answer;
+        passed = data.passed === true;
+      }
     } catch {
       // يبقى الرد الاحتياطي.
     } finally {
@@ -1454,6 +1462,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     }
     if (currentSceneRef.current.id !== scene.id) return;
     talk.lines = [...talk.lines, `الطالب: ${question}`, `عمرو: ${answer}`].slice(-6);
+    // اعتمد عمرو الحل: نكمل المشهد فيظهر التهنئة وزر «التالي».
+    if (passed && codeRef.current === askedCode && waitingRef.current?.event === 'run') {
+      logEvent('teacher.challenge.passed', { scene: scene.id });
+      engineRef.current?.cancelWait();
+      return;
+    }
     // لا يُقفل المحرر أثناء ظهور الجواب.
     watchMessageRef.current = `${answer}\n\n${task}`;
     void setMessage(watchMessageRef.current, 'encouraging', 'diagnostic');

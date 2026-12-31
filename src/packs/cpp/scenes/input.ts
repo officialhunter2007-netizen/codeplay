@@ -110,6 +110,16 @@ const tests = (...cases: Array<[string, string]>): CheckCondition => ({
   tests: cases.map(([input, expected], index) => ({ input, expected, hidden: index > 0 })),
 });
 
+/** يُقبل أي برنامج يقرأ القيم الثلاث ويعرضها كاملة، دون تقيد بنص الأسئلة أو التسميات. */
+const cardTests = (...cases: Array<[age: string, name: string, city: string]>): CheckCondition => ({
+  type: 'custom_tests',
+  inputRules: { minTokens: 3 },
+  tests: cases.map((values, index) => {
+    const [input, expected] = card(...values);
+    return { input, expected, values, hidden: index > 0 };
+  }),
+});
+
 const say = (text: string, emotion: Extract<SceneStep, { say: string }>['emotion'] = 'encouraging'): SceneStep => ({ say: text, emotion });
 const next: SceneStep = { wait_for: { event: 'next' } };
 const show = (code: string, editable: boolean): SceneStep[] => [
@@ -372,11 +382,11 @@ const project: Scene = {
     ...show(projectStarter, true),
     { clear_highlights: true },
     { reference_output: { code: cardSolution, label: 'كيف يجب أن تكون النتيجة', stdin: '14\nSara Ahmed\nNew York\n', terminal: true, split: true } },
-    say("**التحدي الأخير:** اكتب البرنامج كاملاً بنفسك.\n\nوإذا احتجت شيئاً فلا تتردد، اسألني من خانة «اسأل عمرو عن الكود…» في الأسفل.\n\nموظف المطار يسأل المسافر بهذا الترتيب:\n\n1. `Enter your age:`\n2. `Enter your full name:`\n3. `Enter your city:`\n\nثم يطبع البطاقة بهذا الشكل:\n\n```\nName: Sara Ahmed\nCity: New York\nAge: 14\n```\n\nانتبه: الاسم والمدينة قد يكونان **أكثر من كلمة**. ضع `endl` بعد كل سؤال.\n\nجرّب البرنامج الجاهز في المربع **الذهبي**، ثم ابنِ مثله وشغّله بالقيم `14` ثم `Sara Ahmed` ثم `New York`.", 'playful'),
-    { wait_for: { event: 'run', check: all(ran, tests(
-      card('14', 'Sara Ahmed', 'New York'),
-      card('30', 'Omar Ali Hassan', 'Aden'),
-      card('9', 'Lina Saleh', 'Kuala Lumpur'),
+    say("**التحدي الأخير:** اكتب البرنامج كاملاً بنفسك.\n\nوإذا احتجت شيئاً فلا تتردد، اسألني من خانة «اسأل عمرو عن الكود…» في الأسفل.\n\nموظف المطار يسأل المسافر بهذا الترتيب:\n\n1. `Enter your age:`\n2. `Enter your full name:`\n3. `Enter your city:`\n\nثم يطبع البطاقة بهذا الشكل:\n\n```\nName: Sara Ahmed\nCity: New York\nAge: 14\n```\n\nانتبه: الاسم والمدينة قد يكونان **أكثر من كلمة**. لا يلزم أن تطابق النصوص حرفياً؛ المهم أن يقرأ برنامجك القيم الثلاث بهذا الترتيب ويعرضها كاملة.\n\nجرّب البرنامج الجاهز في المربع **الذهبي**، ثم ابنِ مثله وشغّله بالقيم `14` ثم `Sara Ahmed` ثم `New York`.", 'playful'),
+    { wait_for: { event: 'run', check: all(ran, cardTests(
+      ['14', 'Sara Ahmed', 'New York'],
+      ['30', 'Omar Ali Hassan', 'Aden'],
+      ['9', 'Lina Saleh', 'Kuala Lumpur'],
     )) } },
     say("رائع! كتبت برنامجاً كاملاً يقرأ أكثر من كلمة دون أن يضيع منها شيء.\n\nعرفت متى تكفي `cin >>`، ومتى تحتاج إلى `getline`، ولماذا تضيف `ws`.", 'proud'),
     { celebrate: { level: 'high' } },

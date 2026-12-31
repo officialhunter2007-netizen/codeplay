@@ -19,6 +19,10 @@ int main() {
 describe('تلميح بطاقة المسافر', () => {
   it('لا تلميح للحل الصحيح', () => expect(cardHint({ code: solution })).toBeNull());
 
+  it('لا يعدّ اختلاف صياغة النصوص خطأ', () => {
+    expect(cardHint({ code: solution.replace('"Enter your age:" << endl', '"age?"').replace('"Name: "', '"name "') })).toBeNull();
+  });
+
   it('يذكر الخطأ الإملائي والصحيح، وخطأ واحداً فقط', () => {
     const hint = cardHint({ code: solution.replace('getline', 'gitline').replace('"Name: "', '"name: "') });
     expect(hint).toContain('`gitline`');
@@ -29,9 +33,6 @@ describe('تلميح بطاقة المسافر', () => {
   it.each([
     ['getline(cin >> ws, name);', 'cin >> name;', 'كلمة واحدة'],
     ['getline(cin >> ws, name);', 'getline(cin, name);', '`cin >> ws`'],
-    ['"Enter your age:" << endl', '"enter age:" << endl', 'Enter your age:'],
-    ['"Enter your city:" << endl', '"Enter your city:"', '`endl`'],
-    ['"Age: "', '"age: "', '`Age: `'],
   ])('%s', (from, to, expected) => {
     expect(cardHint({ code: solution.replace(from, to) })).toContain(expected);
   });

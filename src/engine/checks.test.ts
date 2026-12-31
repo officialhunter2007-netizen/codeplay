@@ -6,8 +6,7 @@ import {
   isCurrentBehavioralRun,
   runMutateAndRunTests,
   type BehavioralRunKey,
-  type MutateAndRunCondition,
-} from './checks';
+  type MutateAndRunCondition, outputMeetsTest } from './checks';
 import type { CheckContext, ExecutionResult } from '../types/scene';
 
 const successful: ExecutionResult = {
@@ -247,5 +246,18 @@ describe('behavioral result identity', () => {
       type: condition.type,
     };
     expect(behavioralConditionKey(reordered)).toBe(run.conditionKey);
+  });
+});
+
+describe('outputMeetsTest', () => {
+  const values = ['9', 'Lina Saleh', 'Kuala Lumpur'];
+
+  it('يقبل أي صياغة تعرض القيم كاملة', () => {
+    expect(outputMeetsTest('age?name?city?name: Lina Saleh\ncity Kuala Lumpur\nage:9\n', '', values)).toBe(true);
+  });
+
+  it('يرفض قيمة ناقصة أو مبتورة', () => {
+    expect(outputMeetsTest('Lina\nKuala Lumpur\n9', '', values)).toBe(false);
+    expect(outputMeetsTest('Lina Saleh Kuala Lumpur 19', '', values)).toBe(false);
   });
 });
