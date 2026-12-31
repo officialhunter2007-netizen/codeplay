@@ -1,0 +1,219 @@
+[
+  {
+    "id": "pyi-first",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "ماذا يفعل الأمر `print`؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-first-0",
+        "label": "يعرض شيئاً على الشاشة",
+        "correct": true
+      },
+      {
+        "id": "pyi-first-1",
+        "label": "يطبع ورقة من الطابعة",
+        "correct": false,
+        "misconception_id": "pyi-first-1",
+        "explanation": "اقرأ معنى `print` من جديد: ماذا ظهر على الشاشة عندما شغّلته؟"
+      },
+      {
+        "id": "pyi-first-2",
+        "label": "يمسح الشاشة",
+        "correct": false,
+        "misconception_id": "pyi-first-2",
+        "explanation": "اقرأ معنى `print` من جديد: ماذا ظهر على الشاشة عندما شغّلته؟"
+      }
+    ]
+  },
+  {
+    "id": "pyi-order",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "تعليمة في السطر الأخير، متى تُنفذ؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-order-0",
+        "label": "أولاً",
+        "correct": false,
+        "misconception_id": "pyi-order-0",
+        "explanation": "تذكّر: الأسطر تُنفذ من الأعلى إلى الأسفل، سطراً بعد سطر."
+      },
+      {
+        "id": "pyi-order-1",
+        "label": "بعد كل ما قبلها",
+        "correct": true
+      },
+      {
+        "id": "pyi-order-2",
+        "label": "لا تُنفذ",
+        "correct": false,
+        "misconception_id": "pyi-order-2",
+        "explanation": "تذكّر: الأسطر تُنفذ من الأعلى إلى الأسفل، سطراً بعد سطر."
+      }
+    ]
+  },
+  {
+    "id": "pyi-math",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "ماذا يعرض `print(\"5 + 3\")`؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-math-0",
+        "label": "8",
+        "correct": false,
+        "misconception_id": "pyi-math-0",
+        "explanation": "انتبه إلى علامتي التنصيص: هل ما بينهما يُحسب أم يُعرض كما هو؟"
+      },
+      {
+        "id": "pyi-math-1",
+        "label": "5 + 3",
+        "correct": true
+      },
+      {
+        "id": "pyi-math-2",
+        "label": "خطأ",
+        "correct": false,
+        "misconception_id": "pyi-math-2",
+        "explanation": "انتبه إلى علامتي التنصيص: هل ما بينهما يُحسب أم يُعرض كما هو؟"
+      }
+    ]
+  },
+  {
+    "id": "pyi-variable",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "بعد `price = 9`، ماذا يعرض `print(price)`؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-variable-0",
+        "label": "price",
+        "correct": false,
+        "misconception_id": "pyi-variable-0",
+        "explanation": "لا توجد علامتا تنصيص حول `price`، فماذا تعرض Python: الاسم أم قيمته؟"
+      },
+      {
+        "id": "pyi-variable-1",
+        "label": "9",
+        "correct": true
+      },
+      {
+        "id": "pyi-variable-2",
+        "label": "خطأ",
+        "correct": false,
+        "misconception_id": "pyi-variable-2",
+        "explanation": "لا توجد علامتا تنصيص حول `price`، فماذا تعرض Python: الاسم أم قيمته؟"
+      }
+    ]
+  },
+  {
+    "id": "pyi-cups",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "أين حُفظت تكلفة الطلب بعد الضرب؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-cups-0",
+        "label": "في price",
+        "correct": false,
+        "misconception_id": "pyi-cups-0",
+        "explanation": "انظر إلى الاسم الذي على يسار `=` في سطر الضرب."
+      },
+      {
+        "id": "pyi-cups-1",
+        "label": "في cups",
+        "correct": false,
+        "misconception_id": "pyi-cups-1",
+        "explanation": "انظر إلى الاسم الذي على يسار `=` في سطر الضرب."
+      },
+      {
+        "id": "pyi-cups-2",
+        "label": "في total",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "id": "pyi-trap",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "لماذا كتبنا الحساب مرة أخرى؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-trap-0",
+        "label": "لأن total لا تتغير وحدها",
+        "correct": true
+      },
+      {
+        "id": "pyi-trap-1",
+        "label": "لأن print تحتاج سطرين",
+        "correct": false,
+        "misconception_id": "pyi-trap-1",
+        "explanation": "تذكّر تجربتك: تغيّر `cups` ولم يتغير `total`."
+      },
+      {
+        "id": "pyi-trap-2",
+        "label": "لأن price تغيرت",
+        "correct": false,
+        "misconception_id": "pyi-trap-2",
+        "explanation": "تذكّر تجربتك: تغيّر `cups` ولم يتغير `total`."
+      }
+    ]
+  },
+  {
+    "id": "pyi-label",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "ما الفرق بين `print(\"total\")` و`print(total)`؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-label-0",
+        "label": "لا فرق",
+        "correct": false,
+        "misconception_id": "pyi-label-0",
+        "explanation": "قارن: أيهما بين علامتي تنصيص، وأيهما بدونهما؟"
+      },
+      {
+        "id": "pyi-label-1",
+        "label": "الأولى تعرض الكلمة، والثانية القيمة",
+        "correct": true
+      },
+      {
+        "id": "pyi-label-2",
+        "label": "الأولى تعرض القيمة، والثانية الكلمة",
+        "correct": false,
+        "misconception_id": "pyi-label-2",
+        "explanation": "قارن: أيهما بين علامتي تنصيص، وأيهما بدونهما؟"
+      }
+    ]
+  },
+  {
+    "id": "pyi-error",
+    "concept": "python-invoice",
+    "type": "multiple",
+    "prompt": "هل `price` و`Price` اسم واحد عند Python؟",
+    "code": "",
+    "options": [
+      {
+        "id": "pyi-error-0",
+        "label": "نعم",
+        "correct": false,
+        "misconception_id": "pyi-error-0",
+        "explanation": "تذكّر رسالة الخطأ بسبب `Cups` و`cups`."
+      },
+      {
+        "id": "pyi-error-1",
+        "label": "لا",
+        "correct": true
+      }
+    ]
+  }
+]

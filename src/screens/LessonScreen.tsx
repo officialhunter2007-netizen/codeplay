@@ -3588,7 +3588,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       });
       return;
     }
-    if (!correct && activeChallenge.id === 'conditions') {
+    if (!correct && (activeChallenge.id === 'conditions' || activeChallenge.id === 'python-invoice')) {
       // الطالب قرأ الشرح وضغط «حاول مرة أخرى»، فيعود السؤال فوراً.
       setQuickCheck({ ...question });
       return;
@@ -3912,7 +3912,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
             key={quickCheck.id}
             question={quickCheck}
             busy={false}
-            retryOnWrong={activeChallenge.id === 'math' || activeChallenge.id === 'conditions'}
+            retryOnWrong={activeChallenge.id === 'math' || activeChallenge.id === 'conditions' || activeChallenge.id === 'python-invoice'}
             onAnswer={answerQuickCheck}
           />
         )}

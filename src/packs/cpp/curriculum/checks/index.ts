@@ -35,8 +35,11 @@ import { arraysQuestions } from '../../scenes/arraysLesson.js';
 import staticMembersQuestions from './staticMembers.questions.json' with { type: 'json' };
 import staticMembersBugs from './staticMembers.bugs.json' with { type: 'json' };
 
+import pythonInvoiceQuestions from '../../../python/curriculum/invoice.questions.json' with { type: 'json' };
+
 export const questionBanks: Record<string, unknown[]> = {
   'static-members': staticMembersQuestions,
+  'python-invoice': pythonInvoiceQuestions,
   'first-word': firstWordQuestions,
   variables: variablesQuestions,
   input: inputQuestions,
