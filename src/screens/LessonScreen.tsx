@@ -66,6 +66,7 @@ import { diagnoseLoopMistake } from '../teacher/LoopFeedback';
 import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
 import { diagnoseArrayMistake } from '../teacher/ArrayFeedback';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
+import { lessonHelp } from '../packs/python/help';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
@@ -3508,7 +3509,20 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     return freshExecutionResult()?.ok === false || (worldId !== 'python' && inspectCode(codeRef.current).length > 0);
   }
 
+  function tryLessonHelp(question: string): boolean {
+    if (activeChallenge.id !== 'python-invoice') return false;
+    const sceneId = currentSceneRef.current.id;
+    // خطأ تشغيل غير متوقع يشرحه مسار الأخطاء، لا الشرح العام للمشهد.
+    if (sceneId !== 'py-error' && freshExecutionResult()?.ok === false) return false;
+    const text = lessonHelp(sceneId, codeRef.current, question);
+    if (!text) return false;
+    setMessage(text);
+    setEmotion('encouraging');
+    return true;
+  }
+
   const requestSimplerHelp = () => {
+    if (tryLessonHelp('لم أفهم')) return;
     if (currentSceneRef.current.silent_coach) {
       void askSilentCoach('لم أفهم، ساعدني دون أن تعطيني الحل.');
       return;
@@ -3655,6 +3669,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       setEmotion('happy');
       return;
     }
+    if (tryLessonHelp(question)) return;
     if (currentSceneRef.current.silent_coach) {
       await askSilentCoach(question);
       return;
