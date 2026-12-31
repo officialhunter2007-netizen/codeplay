@@ -1,30 +1,19 @@
 import type { Challenge } from '../../../types/scene';
 import { useProgressStore } from '../../../store/useProgressStore';
 import { scopedStorageKey } from '../../../reviewers/storageScope';
-import { firstWordChallenge } from './firstWord';
-import { variablesChallenge } from './variables';
-import { inputChallenge } from './input';
-import { mathChallenge } from './math';
+import { invoiceChallenge } from './invoice';
 
-export const DEFAULT_CHALLENGE_ID = 'python-first-word';
+export const DEFAULT_CHALLENGE_ID = 'python-invoice';
 export const ACTIVE_CHALLENGE_KEY = 'codeplay-python-active-challenge';
 
 export const challengeRegistry: Record<string, Challenge> = {
-  [firstWordChallenge.id]: firstWordChallenge,
-  [variablesChallenge.id]: variablesChallenge,
-  [inputChallenge.id]: inputChallenge,
-  [mathChallenge.id]: mathChallenge,
+  [invoiceChallenge.id]: invoiceChallenge,
 };
 
-export const challengesByNumber: Challenge[] = [
-  firstWordChallenge,
-  variablesChallenge,
-  inputChallenge,
-  mathChallenge,
-].sort((a, b) => a.number - b.number);
+export const challengesByNumber: Challenge[] = [invoiceChallenge];
 
 export function getChallenge(id?: string | null): Challenge {
-  return (id ? challengeRegistry[id] : undefined) ?? firstWordChallenge;
+  return (id ? challengeRegistry[id] : undefined) ?? invoiceChallenge;
 }
 
 export function setActiveChallenge(id: string): void {

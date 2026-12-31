@@ -7,6 +7,13 @@ import {
   getChallenge as getCppChallenge,
   setActiveChallenge as setCppChallenge,
 } from './cpp/scenes';
+import pythonCurriculum from './python/curriculum/challenges.json';
+import {
+  challengesByNumber as pythonChallenges,
+  getActiveChallengeId as getPythonChallengeId,
+  getChallenge as getPythonChallenge,
+  setActiveChallenge as setPythonChallenge,
+} from './python/scenes';
 
 export type WorldId = ProgrammingLanguage;
 
@@ -36,7 +43,7 @@ export interface WorldPack {
 
 const ACTIVE_WORLD_KEY = 'codeplay-active-world';
 
-export const worldPacks: Record<'cpp', WorldPack> = {
+export const worldPacks: Record<WorldId, WorldPack> = {
   cpp: {
     id: 'cpp',
     languageLabel: 'C++',
@@ -50,16 +57,33 @@ export const worldPacks: Record<'cpp', WorldPack> = {
     getChallenge: getCppChallenge,
     setActiveChallenge: setCppChallenge,
   },
+  python: {
+    id: 'python',
+    languageLabel: 'Python',
+    worldName: 'عالم Python',
+    worldTitle: 'خطواتك الأولى مع Python',
+    teacherName: 'المعلم عمرو',
+    fileName: 'main.py',
+    curriculum: pythonCurriculum,
+    challenges: pythonChallenges,
+    getActiveChallengeId: getPythonChallengeId,
+    getChallenge: getPythonChallenge,
+    setActiveChallenge: setPythonChallenge,
+  },
 };
 
 export function getWorldPack(id?: string | null): WorldPack {
-  // دروس Python ستأتي قريباً، فكل معرّف يفتح عالم C++.
-  void id;
-  return worldPacks.cpp;
+  return id === 'python' ? worldPacks.python : worldPacks.cpp;
 }
 
 export function getActiveWorldId(): WorldId {
-  return 'cpp';
+  try {
+    const key = scopedStorageKey(ACTIVE_WORLD_KEY);
+    const stored = window.sessionStorage.getItem(key) ?? window.localStorage.getItem(key);
+    return stored === 'python' ? 'python' : 'cpp';
+  } catch {
+    return 'cpp';
+  }
 }
 
 export function setActiveWorld(id: WorldId): void {

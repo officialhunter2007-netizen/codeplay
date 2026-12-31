@@ -58,6 +58,7 @@ import { TeacherHand, type Point } from './teacherHand';
 import { TYPING, teacherDiff, humanRhythm, typePause, typingScale, type OffsetEdit } from './teacherTyping';
 import { codeSlots } from './codeSlots';
 import './codeSlots.css';
+import { fitEditor } from './editorFit';
 
 export interface EditorScopeEdit {
   line: number;
@@ -424,6 +425,20 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
   callbacksRef.current = { onChange, onStudentEdit, onRun, onSelectionChange, onGhostDecision, onPasteNotice, onTeacherTyping };
   /** رقم الكتابة الجارية للمعلم، و0 حين لا يكتب. */
   const typingLockRef = useRef(0);
+  const fitFrame = useRef(0);
+  /** الكود النهائي أثناء كتابة المعلم، فيتسع المحرر مرة واحدة لا حرفاً حرفاً. */
+  const fitTarget = useRef<string>();
+  const scheduleFit = () => {
+    cancelAnimationFrame(fitFrame.current);
+    fitFrame.current = requestAnimationFrame(() => {
+      const view = viewRef.current;
+      const host = containerRef.current;
+      if (!view || !host) return;
+      // 0.6 هو عرض حرف JetBrains Mono بالنسبة لحجم الخط.
+      fitEditor(host, fitTarget.current ?? view.state.doc.toString(), 0.6);
+      view.requestMeasure();
+    });
+  };
   const setTeacherStage = (stage?: 'preparing' | 'editing') => {
     const host = containerRef.current;
     if (!host) return;
@@ -497,6 +512,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged) {
+          scheduleFit();
           const isTeacherEdit = update.transactions.some((transaction) => transaction.annotation(teacherEdit));
           const source = isTeacherEdit ? 'teacher' : 'student';
           if (!isTeacherEdit) {
@@ -539,6 +555,19 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
     });
     viewRef.current = view;
     let disposed = false;
+    const workspace = containerRef.current.closest('.editor-panel')?.parentElement;
+    const layoutResize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleFit) : null;
+    const layoutChange = typeof MutationObserver !== 'undefined' ? new MutationObserver(scheduleFit) : null;
+    if (workspace) {
+      layoutResize?.observe(workspace);
+      layoutChange?.observe(workspace, { childList: true });
+      // طي لوحة عمرو أو فتحها يغير المساحة المتاحة.
+      for (const child of Array.from(workspace.children)) {
+        layoutChange?.observe(child, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
+    scheduleFit();
+    if (typeof document !== 'undefined' && document.fonts?.ready) void document.fonts.ready.then(scheduleFit);
     const remeasure = () => {
       if (!disposed) view.requestMeasure();
     };
@@ -549,6 +578,10 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
     window.setTimeout(remeasure, 0);
     return () => {
       disposed = true;
+      layoutResize?.disconnect();
+      layoutChange?.disconnect();
+      cancelAnimationFrame(fitFrame.current);
+      workspace?.style.removeProperty('grid-template-columns');
       resizeObserver?.disconnect();
       window.removeEventListener('load', remeasure);
       typingGeneration.current += 1;
@@ -594,6 +627,8 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
     const annotations = () => [teacherEdit.of(true), Transaction.addToHistory.of(firstChange)];
 
     typingLockRef.current = generation;
+    fitTarget.current = finalCode;
+    scheduleFit();
     callbacksRef.current.onTeacherTyping?.(true, finalCode);
     setTeacherStage('editing');
     try {
@@ -658,6 +693,8 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
     } finally {
       if (typingLockRef.current === generation) {
         typingLockRef.current = 0;
+        fitTarget.current = undefined;
+        scheduleFit();
         setTeacherStage();
         callbacksRef.current.onTeacherTyping?.(false);
         void handRef.current?.leave();

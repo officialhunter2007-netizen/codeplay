@@ -3,6 +3,7 @@ import TrackHeader from '../components/TrackHeader';
 import cppWorldArt from '../assets/cpp-world.jpeg';
 import { ar } from '../i18n/ar';
 import curriculum from '../packs/cpp/curriculum/challenges.json';
+import pythonCurriculum from '../packs/python/curriculum/challenges.json';
 import type { WorldId } from '../packs';
 import { calculateChallengeProgress, useProgressStore } from '../store/useProgressStore';
 import '../styles/worlds-theme.css';
@@ -20,7 +21,7 @@ interface World {
 
 const worlds: World[] = [
   { key: 'cpp', id: 'cpp', name: ar.cppWorld, description: ar.cppDescription, challenges: curriculum.map((item) => item.id), moons: ['cout <<', '{ }'], surface: '' },
-  { key: 'python', name: 'عالم Python', description: ar.pythonDescription, moons: ['print()', 'def'], surface: 'name = input()\nfor i in range(5):\n    print(name)\nif score > 90:\n    win = True\ndef greet(who):\n    return who\nitems = [1, 2, 3]' },
+  { key: 'python', id: 'python', challenges: pythonCurriculum.map((item) => item.id), name: 'عالم Python', description: ar.pythonDescription, moons: ['print()', 'def'], surface: 'name = input()\nfor i in range(5):\n    print(name)\nif score > 90:\n    win = True\ndef greet(who):\n    return who\nitems = [1, 2, 3]' },
   { key: 'js', name: 'عالم JavaScript', description: ar.jsDescription, moons: ['=>', 'let'], surface: 'const hero = {};\nbutton.onclick = () => {\n  score += 1;\n};\nconsole.log(score);\nlet map = [];\nawait load();\nexport default app;' },
 ];
 

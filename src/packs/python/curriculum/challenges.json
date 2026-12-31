@@ -1,6 +1,11 @@
 [
-  { "id": "python-first-word", "number": 1, "title": "أول كلمة تقولها للكمبيوتر", "shortTitle": "أول كلمة", "learn": "اكتب وشغّل أول برامج Python، واستخدم print واصلح أخطاء النصوص ثم ارسم صاروخاً.", "duration": "١٢ دقيقة تقريباً", "icon": "message" },
-  { "id": "python-variables", "number": 2, "title": "الصناديق التي تتذكر", "shortTitle": "المتغيرات", "learn": "خزّن الأسماء والأرقام في متغيرات، وحدّث قيمها وابنِ بطاقة قبطان.", "duration": "١٧ دقيقة تقريباً", "icon": "box" },
-  { "id": "python-input", "number": 3, "title": "الصندوق الذي يسمع", "shortTitle": "الإدخال", "learn": "استخدم input ليسأل برنامجك ويستمع، ثم ابنِ أخباراً مضحكة وبطاقة نادٍ لأي شخص.", "duration": "١٧ دقيقة تقريباً", "icon": "messages" },
-  { "id": "python-math", "number": 4, "title": "كاشير المقهى", "shortTitle": "كاشير المقهى", "learn": "استخدم الجمع والضرب والطرح والقسمة وint لبناء كاشير يحسب فاتورتين وإجمالي الوردية.", "duration": "١٨ دقيقة تقريباً", "icon": "calculator" }
+  {
+    "id": "python-invoice",
+    "number": 1,
+    "title": "بناء نظام فاتورة لمقهى",
+    "shortTitle": "فاتورة المقهى",
+    "learn": "ستستعمل print والمتغيرات والحساب، وتقرأ أول رسالة خطأ وتصلحها.",
+    "duration": "١٥–٢٠ دقيقة",
+    "icon": "calculator"
+  }
 ]

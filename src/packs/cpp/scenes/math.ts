@@ -18,10 +18,10 @@ const all = (...conditions: CheckCondition[]): CheckCondition => ({ type: 'all',
 const pair = (a: string, op: string, b: string) => `(?:\\b${a}\\s*${op}\\s*${b}\\b|\\b${b}\\s*${op}\\s*${a}\\b)`;
 const declares = (name: string, expression: string) => has(`\\bint\\s+${name}\\s*=\\s*${expression}\\s*;`);
 
-const notebookLine = declares('notebookTotal', pair('notebookPrice', '\\*', 'notebookCount'));
-const penLine = declares('penTotal', pair('penPrice', '\\*', 'penCount'));
-const totalLine = declares('total', pair('notebookTotal', '\\+', 'penTotal'));
-const remainingLine = declares('remaining', 'budget\\s*-\\s*total\\b');
+const bookLine = declares('bookCost', pair('bookPrice', '\\*', 'books'));
+const penLine = declares('penCost', pair('penPrice', '\\*', 'pens'));
+const totalLine = declares('total', pair('bookCost', '\\+', 'penCost'));
+const changeLine = declares('change', 'money\\s*-\\s*total\\b');
 
 type Emotion = Extract<SceneStep, { say: string }>['emotion'];
 const say = (text: string, emotion: Emotion = 'encouraging'): SceneStep => ({ say: text, emotion });
@@ -43,18 +43,18 @@ const open = (anchor: string, comment: string): SceneStep => ({ insert_before: {
 // لا يقفز السؤال فوق الرسالة والناتج: يقرأ الطالب أولاً ثم يضغط «التالي».
 const ask = (id: string): SceneStep[] => [next, { quick_check: { question_id: id } }];
 
-const prices = 'int notebookPrice = 10;\nint notebookCount = 2;';
-const notebooks = `${prices}\n\n// اكتب حساب تكلفة الدفاتر هنا\n\ncout << "Notebooks total: " << notebookTotal << endl;\n`;
-const pens = `${prices}\n\nint penPrice = 5;\nint penCount = 3;\n\nint notebookTotal = notebookPrice * notebookCount;\nint penTotal = penPrice * penCount;\n\n// اكتب سطر حساب الإجمالي هنا\n\ncout << "Total: " << total << endl;\n`;
-const remainingStarter = 'int budget = 50;\nint total = 35;\n\n// احسب المبلغ المتبقي هنا\n\ncout << "Remaining: " << remaining << endl;\n';
+const prices = 'int bookPrice = 10;\nint books = 2;';
+const notebooks = `${prices}\n\n// اكتب حساب تكلفة الدفاتر هنا\n\ncout << "Books: " << bookCost << endl;\n`;
+const pens = `${prices}\n\nint penPrice = 5;\nint pens = 3;\n\nint bookCost = bookPrice * books;\nint penCost = penPrice * pens;\n\n// اكتب سطر حساب الإجمالي هنا\n\ncout << "Total: " << total << endl;\n`;
+const changeStarter = 'int money = 50;\nint total = 35;\n\n// احسب المبلغ المتبقي هنا\n\ncout << "Change: " << change << endl;\n';
 const orderStarter = 'cout << 10 + 5 * 2 << endl;\n';
 
-const declarations = 'int notebookCount;\nint penCount;\nint budget;';
-const inputs = (first: string, second: string, third: string) => `cout << "Notebook count:" << endl;\n${first}\n\ncout << "Pen count:" << endl;\n${second}\n\ncout << "Budget:" << endl;\n${third}\n`;
+const declarations = 'int books;\nint pens;\nint money;';
+const inputs = (first: string, second: string, third: string) => `cout << "Books?" << endl;\n${first}\n\ncout << "Pens?" << endl;\n${second}\n\ncout << "Money?" << endl;\n${third}\n`;
 const inputStarter = `${declarations}\n\n${inputs('// استقبل عدد الدفاتر هنا', '// استقبل عدد الأقلام هنا', '// استقبل الميزانية هنا')}`;
-const projectHead = `${declarations}\n\nint notebookPrice = 10;\nint penPrice = 5;\n\n${inputs('cin >> notebookCount;', 'cin >> penCount;', 'cin >> budget;')}`;
-const projectStarter = `${projectHead}\n// احسب تكلفة الدفاتر هنا\n\ncout << "Total: " << total << endl;\n\ncout << "Remaining: " << remaining << endl;\n`;
-const solution = `${projectHead}\nint notebookTotal = notebookCount * notebookPrice;\nint penTotal = penCount * penPrice;\n\nint total = notebookTotal + penTotal;\nint remaining = budget - total;\n\ncout << "Total: " << total << endl;\ncout << "Remaining: " << remaining << endl;\n`;
+const projectHead = `${declarations}\n\nint bookPrice = 10;\nint penPrice = 5;\n\n${inputs('cin >> books;', 'cin >> pens;', 'cin >> money;')}`;
+const projectStarter = `${projectHead}\n// احسب تكلفة الدفاتر هنا\n\ncout << "Total: " << total << endl;\n\ncout << "Change: " << change << endl;\n`;
+const solution = `${projectHead}\nint bookCost = books * bookPrice;\nint penCost = pens * penPrice;\n\nint total = bookCost + penCost;\nint change = money - total;\n\ncout << "Total: " << total << endl;\ncout << "Change: " << change << endl;\n`;
 
 /** يعيد تشغيل حل الطالب بطلبات لم يرها ويقارنه بالحل المرجعي. */
 const behaves: CheckCondition = {
@@ -69,79 +69,79 @@ const reads = (prompt: string, name: string) => `"${prompt}"[^;]*;\\s*cin\\s*>>\
 const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]> = [
   ['welcome', 'برنامج حساب مشتريات المكتبة', 'أن تعرف البرنامج الذي ستبنيه والنتيجة التي ستصل إليها.', [
     ...show('', false),
-    say("اليوم سننشئ برنامجاً بسيطاً لمكتبة يحسب تكلفة مشتريات الزبون.\n\nسعر الدفتر الواحد 10، وسعر القلم الواحد 5. سيدخل البائع عدد الدفاتر والأقلام، وسيحسب البرنامج تكلفة كل نوع، ثم إجمالي المشتريات، وبعدها المبلغ المتبقي من ميزانية الزبون.\n\n**بيانات طلب تجريبي:**\n\n| البيان | القيمة |\n|---|---|\n| عدد الدفاتر | 2 |\n| عدد الأقلام | 3 |\n| ميزانية الزبون | 50 |\n\n**النتيجة التي نريد الوصول إليها:**\n\n| البيان | القيمة |\n|---|---|\n| إجمالي المشتريات | 35 |\n| المبلغ المتبقي | 15 |", 'welcome'),
+    say("سنبني برنامجاً لمكتبة.\n\nالدفتر بـ 10، والقلم بـ 5.\n\nالبرنامج سيحسب **الإجمالي** و**الباقي** للزبون.\n\n| البيان | القيمة |\n|---|---|\n| الدفاتر | 2 |\n| الأقلام | 3 |\n| المبلغ مع الزبون | 50 |\n| الإجمالي | 35 |\n| الباقي | 15 |", 'welcome'),
     next,
   ]],
   ['lib-notebooks', 'حساب تكلفة الدفاتر', 'حساب ثمن عدة قطع بالضرب *.', [
     ...show(notebooks),
-    say("سعر الدفتر الواحد 10، والزبون يريد دفترين. يمكن حساب التكلفة بجمع 10 مرتين، أي `10 + 10`، فتكون 20.\n\nبدلاً من تكرار الجمع، نستطيع استخدام الضرب. في C++ نكتب علامة الضرب هكذا: `*`.\n\n**المهمة:** استبدل التعليق بسطر واحد يحفظ تكلفة الدفاتر في متغير اسمه `notebookTotal`، ثم اضغط **تشغيل**."),
-    task(all(ran, notebookLine, shows('Notebooks total:\\s*20\\b')), ['نريد حساب تكلفة جميع الدفاتر، وليس سعر دفتر واحد.', 'استخدم سعر الدفتر وعدد الدفاتر في عملية ضرب.', 'السطر المطلوب هو `int notebookTotal = notebookPrice * notebookCount;`.']),
-    say("الآن غيّر عدد الدفاتر من 2 إلى 3، ولا تغيّر سطر الحساب. توقّع النتيجة ثم شغّل البرنامج."),
-    task(all(ran, has('\\bnotebookCount\\s*=\\s*3\\s*;'), notebookLine, shows('Notebooks total:\\s*30\\b')), ['غيّر العدد الذي في `notebookCount` فقط.', 'أبقِ سطر الحساب كما هو.', 'اكتب `int notebookCount = 3;`.']),
+    say("الدفتر بـ 10، والزبون يريد دفترين.\n\nبدل `10 + 10` نستخدم الضرب، ورمزه `*`.\n\n- `bookPrice`: سعر الدفتر\n- `books`: عدد الدفاتر\n\n**المهمة:** احسب التكلفة في متغير اسمه `bookCost`، ثم اضغط **تشغيل**."),
+    task(all(ran, bookLine, shows('Books:\\s*20\\b')), ['نريد حساب تكلفة جميع الدفاتر، وليس سعر دفتر واحد.', 'استخدم سعر الدفتر وعدد الدفاتر في عملية ضرب.', 'السطر المطلوب هو `int bookCost = bookPrice * books;`.']),
+    say("غيّر `books` إلى 3 فقط.\n\nتوقّع النتيجة، ثم اضغط **تشغيل**."),
+    task(all(ran, has('\\bbooks\\s*=\\s*3\\s*;'), bookLine, shows('Books:\\s*30\\b')), ['غيّر العدد الذي في `books` فقط.', 'أبقِ سطر الحساب كما هو.', 'اكتب `int books = 3;`.']),
     ...ask('lib-mul'),
     next,
   ]],
   ['lib-pens', 'إضافة تكلفة الأقلام', 'إضافة تكلفة صنف إلى آخر بالجمع +.', [
     ...show(pens),
-    say("تكلفة الدفاتر 20، وسعر القلم الواحد 5، والزبون اشترى 3 أقلام.\n\nسنحسب تكلفة الأقلام بالضرب أولاً، ثم نجمع تكلفة الأقلام وتكلفة الدفاتر لنحصل على إجمالي المشتريات."),
+    say("تكلفة الدفاتر 20.\n\nالقلم بـ 5، والزبون يريد 3 أقلام.\n\nالآن نجمع تكلفة الدفاتر مع تكلفة الأقلام."),
     next,
-    say("- `notebookTotal` يحتوي تكلفة الدفاتر.\n- `penTotal` يحتوي تكلفة الأقلام.\n- نريد جمع هاتين القيمتين، لا جمع أسعار القطع أو أعدادها.\n\n**المهمة:** اكتب تعليمة تحفظ مجموع تكلفة الدفاتر والأقلام داخل متغير اسمه `total`، ثم اضغط **تشغيل**."),
-    task(all(ran, totalLine, shows('Total:\\s*35\\b')), ['تكلفة الدفاتر موجودة في `notebookTotal`.', 'تكلفة الأقلام موجودة في `penTotal`.', 'اجمع المتغيرين باستخدام `+`.']),
-    say("**تجربة إضافية:** غيّر عدد الأقلام من 3 إلى 4 فقط، ثم توقّع النتيجة وشغّل البرنامج."),
-    task(all(ran, has('\\bpenCount\\s*=\\s*4\\s*;'), totalLine, shows('Total:\\s*40\\b')), ['غيّر العدد الذي في `penCount` فقط.', 'أبقِ سطر الإجمالي كما هو.', 'اكتب `int penCount = 4;`.']),
+    say("- `bookCost`: تكلفة الدفاتر\n- `penCost`: تكلفة الأقلام\n\n**المهمة:** اجمعهما في متغير اسمه `total`، ثم اضغط **تشغيل**."),
+    task(all(ran, totalLine, shows('Total:\\s*35\\b')), ['تكلفة الدفاتر موجودة في `bookCost`.', 'تكلفة الأقلام موجودة في `penCost`.', 'اجمع المتغيرين باستخدام `+`.']),
+    say("غيّر `pens` إلى 4 فقط.\n\nتوقّع النتيجة، ثم اضغط **تشغيل**."),
+    task(all(ran, has('\\bpens\\s*=\\s*4\\s*;'), totalLine, shows('Total:\\s*40\\b')), ['غيّر العدد الذي في `pens` فقط.', 'أبقِ سطر الإجمالي كما هو.', 'اكتب `int pens = 4;`.']),
     next,
   ]],
   ['lib-remaining', 'حساب المبلغ المتبقي', 'معرفة ما بقي من الميزانية بالطرح -.', [
-    ...show(remainingStarter),
-    say("أصبح لدينا إجمالي المشتريات، وهو 35، وميزانية الزبون، وهي 50.\n\nلمعرفة المبلغ المتبقي، نطرح تكلفة المشتريات من الميزانية. لاحظ أننا نبدأ بالمبلغ الذي كان مع الزبون، ثم نطرح منه ما أنفقه.\n\n**المهمة:** أنشئ متغيراً باسم `remaining` يحفظ ناتج طرح `total` من `budget`، ثم اضغط **تشغيل**."),
-    task(all(ran, remainingLine, shows('Remaining:\\s*15\\b')), ['المتبقي هو الميزانية بعد دفع ثمن المشتريات.', 'نحتاج إلى عملية طرح.', 'ابدأ بـ `budget` ثم اطرح منه `total`.']),
-    say("**تجربة فهم:** غيّر الميزانية إلى 40، مع إبقاء إجمالي المشتريات 35، ثم شغّل البرنامج."),
-    task(all(ran, has('\\bbudget\\s*=\\s*40\\s*;'), has('\\btotal\\s*=\\s*35\\s*;'), remainingLine, shows('Remaining:\\s*5\\b')), ['غيّر قيمة `budget` فقط.', 'أبقِ `total` كما هو.', 'اكتب `int budget = 40;`.']),
+    ...show(changeStarter),
+    say("مع الزبون 50، ومشترياته 35.\n\nالباقي = ما معه ناقص ما اشتراه.\n\n**المهمة:** احسبه في متغير اسمه `change`، ثم اضغط **تشغيل**."),
+    task(all(ran, changeLine, shows('Change:\\s*15\\b')), ['المتبقي هو الميزانية بعد دفع ثمن المشتريات.', 'نحتاج إلى عملية طرح.', 'ابدأ بـ `money` ثم اطرح منه `total`.']),
+    say("غيّر `money` إلى 40 فقط.\n\nثم اضغط **تشغيل**."),
+    task(all(ran, has('\\bmoney\\s*=\\s*40\\s*;'), has('\\btotal\\s*=\\s*35\\s*;'), changeLine, shows('Change:\\s*5\\b')), ['غيّر قيمة `money` فقط.', 'أبقِ `total` كما هو.', 'اكتب `int money = 40;`.']),
     next,
   ]],
   ['lib-order', 'عندما تجتمع عمليتان في حساب واحد', 'ترتيب العمليات واستخدام الأقواس.', [
     ...show(orderStarter),
-    say("قررت المكتبة بيع مجموعة تحتوي على دفتر سعره 10 وقلم سعره 5. اشترى الزبون مجموعتين متطابقتين.\n\nقبل حساب سعر المجموعتين، علينا معرفة سعر المجموعة الواحدة: سعر الدفتر زائد سعر القلم.\n\nبعد ذلك نضرب سعر المجموعة الواحدة في عدد المجموعات. لكن عندما نجمع ونضرب في تعبير واحد، يجب أن نحدد للكمبيوتر ما الذي نريد حسابه أولاً.\n\n**المهمة:** شغّل البرنامج دون تعديل."),
+    say("مجموعة فيها دفتر بـ 10 وقلم بـ 5.\n\nالزبون يريد مجموعتين.\n\n**المهمة:** شغّل البرنامج دون تعديل."),
     task(all(ran, has('10\\s*\\+\\s*5\\s*\\*\\s*2'), shows('^\\s*20\\s*$')), ['اضغط تشغيل دون تعديل.']),
-    say("الناتج 20، وليس المطلوب.\n\nالكمبيوتر ينفّذ الضرب قبل الجمع. لذلك حسب 5 في 2 أولاً، فحصل على 10، ثم أضاف إليها 10، فكانت النتيجة 20.\n\nلكننا نريد حساب سعر المجموعة كاملة أولاً، ثم ضربه في عدد المجموعات.", 'thinking'),
+    say("ظهر 20، لكن الصحيح 30.\n\nالكمبيوتر يضرب أولاً: `5 * 2`، ثم يضيف 10.", 'thinking'),
     next,
     say("**سعر المجموعة الواحدة**\n\n```\n10 + 5 = 15\n```\n\n**سعر مجموعتين**\n\n```\n15 × 2 = 30\n```"),
     next,
-    say("نستخدم القوسين `()` لإخبار الكمبيوتر أن يحسب ما بداخلهما أولاً. لذلك نضع الجمع بين القوسين، ونترك الضرب خارجها.\n\n**المهمة:** عدّل سطر الحساب بإضافة قوسين حول الجمع، بحيث يصبح:\n\n```cpp\ncout << (10 + 5) * 2 << endl;\n```\n\nثم اضغط **تشغيل**."),
+    say("القوسان `()` يُحسب ما بداخلهما أولاً.\n\n**المهمة:** اجعل السطر هكذا:\n\n```cpp\ncout << (10 + 5) * 2 << endl;\n```\n\nثم اضغط **تشغيل**."),
     task(all(ran, has('\\(\\s*10\\s*\\+\\s*5\\s*\\)\\s*\\*\\s*2'), shows('^\\s*30\\s*$')), ['نريد أن يحسب البرنامج `10 + 5` أولاً.', 'ضع قوساً قبل العدد 10، وقوساً بعد العدد 5.', 'يجب أن يكون السطر `(10 + 5) * 2`.']),
     ...ask('lib-parens'),
     next,
   ]],
   ['lib-input', 'استقبال بيانات الزبون', 'استقبال عدد الدفاتر والأقلام والميزانية باستعمال cin.', [
     ...show(inputStarter),
-    say("حتى الآن كانت أعداد الدفاتر والأقلام مكتوبة مسبقاً في البرنامج. لكن البائع لا يعرف ما سيطلبه الزبون قبل أن يصل.\n\nسنجعل البرنامج يسأل عن عدد الدفاتر والأقلام والميزانية، ثم يستقبل الإجابات من المستخدم.\n\n**المهمة:** استبدل كل تعليق بتعليمة إدخال القيمة المناسبة في المتغير المحدد. ثم شغّل البرنامج وأدخل `2` ثم `3` ثم `50`."),
-    task(all(ran, has(reads('Notebook count:', 'notebookCount')), has(reads('Pen count:', 'penCount')), has(reads('Budget:', 'budget'))), ['لكل سؤال تعليمة `cin` تحته مباشرة.', 'احفظ كل قيمة في المتغير الذي يسأل عنه السطر الذي قبلها.', 'الأسطر بالترتيب: `cin >> notebookCount;` ثم `cin >> penCount;` ثم `cin >> budget;`.']),
-    say("أصبح البرنامج قادراً على استقبال بيانات أي طلب، وليس طلباً محدداً كتبناه مسبقاً. بقي أن نربط هذه البيانات بالحسابات التي تعلمناها.", 'proud'),
+    say("لا نعرف طلب الزبون مسبقاً، لذلك نسأله.\n\n**المهمة:** اكتب `cin` مكان كل تعليق.\n\nثم شغّل وأدخل: `2` ثم `3` ثم `50`."),
+    task(all(ran, has(reads('Books\\?', 'books')), has(reads('Pens\\?', 'pens')), has(reads('Money\\?', 'money'))), ['لكل سؤال تعليمة `cin` تحته مباشرة.', 'احفظ كل قيمة في المتغير الذي يسأل عنه السطر الذي قبلها.', 'الأسطر بالترتيب: `cin >> books;` ثم `cin >> pens;` ثم `cin >> money;`.']),
+    say("ممتاز! برنامجك يستقبل أي طلب.\n\nبقي أن نضيف الحسابات.", 'proud'),
     next,
   ]],
   ['lib-project', 'أكمل برنامج المكتبة', 'المشروع: استخدام العمليات التي تعلمتها داخل برنامج واحد متكامل.', [
     ...show(projectStarter),
-    say("وصلنا الآن إلى الجزء المهم: سنجمع ما تعلمته في برنامج واحد.\n\nالبرنامج يستقبل عدد الدفاتر والأقلام والميزانية، ثم يحسب تكلفة كل صنف، والإجمالي، والمبلغ المتبقي. سأترك لك أماكن الحساب، وأنت ستكملها واحدة بعد الأخرى.\n\n**الخطوة الأولى:** أنشئ `notebookTotal` من السعر والعدد."),
-    write(notebookLine, ['تكلفة الدفاتر تساوي سعر الدفتر مضروباً في عدد الدفاتر.', 'تكلفة الصنف تحتاج إلى السعر والعدد.', 'السطر المطلوب: `int notebookTotal = notebookCount * notebookPrice;`.']),
+    say("الآن نجمع كل ما تعلمته، سطراً بعد سطر.\n\n**الخطوة 1:** احسب تكلفة الدفاتر في `bookCost`."),
+    write(bookLine, ['تكلفة الدفاتر تساوي سعر الدفتر مضروباً في عدد الدفاتر.', 'تكلفة الصنف تحتاج إلى السعر والعدد.', 'السطر المطلوب: `int bookCost = books * bookPrice;`.']),
     open('cout << "Total: "', 'احسب تكلفة الأقلام هنا'),
-    say("**الخطوة الثانية:** أنشئ `penTotal` من سعر القلم وعدد الأقلام."),
-    write(all(notebookLine, penLine), ['راجع ما الذي تريد حسابه في هذه الخطوة: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'تكلفة الصنف تحتاج إلى السعر والعدد.', 'السطر المطلوب: `int penTotal = penCount * penPrice;`.']),
+    say("**الخطوة 2:** احسب تكلفة الأقلام في `penCost`."),
+    write(all(bookLine, penLine), ['راجع ما الذي تريد حسابه في هذه الخطوة: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'تكلفة الصنف تحتاج إلى السعر والعدد.', 'السطر المطلوب: `int penCost = pens * penPrice;`.']),
     open('cout << "Total: "', 'احسب إجمالي المشتريات هنا'),
-    say("**الخطوة الثالثة:** أنشئ المتغير `total` بجمع تكلفة الدفاتر والأقلام."),
-    write(all(notebookLine, penLine, totalLine), ['راجع ما الذي تريد حسابه في هذه الخطوة: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'الإجمالي يحتاج إلى جمع التكاليف.', 'السطر المطلوب: `int total = notebookTotal + penTotal;`.']),
-    open('cout << "Remaining: "', 'احسب المبلغ المتبقي هنا'),
-    say("**الخطوة الرابعة:** أنشئ المتغير `remaining` بطرح الإجمالي من الميزانية."),
-    write(all(notebookLine, penLine, totalLine, remainingLine), ['راجع ما الذي تريد حسابه في هذه الخطوة: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'المتبقي يحتاج إلى طرح الإجمالي من الميزانية.', 'السطر المطلوب: `int remaining = budget - total;`.']),
-    say("اكتملت الأسطر الأربعة. اضغط **تشغيل**، ثم أدخل `2` ثم `3` ثم `50`."),
-    task(all(ran, notebookLine, penLine, totalLine, remainingLine, behaves), ['راجع ما الذي تريد حسابه: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'تكلفة الصنف تحتاج إلى السعر والعدد. والإجمالي يحتاج إلى جمع التكاليف. والمتبقي يحتاج إلى طرح الإجمالي من الميزانية.', 'أدخل ثلاثة أعداد بالترتيب: الدفاتر ثم الأقلام ثم الميزانية.']),
+    say("**الخطوة 3:** احسب الإجمالي في `total`."),
+    write(all(bookLine, penLine, totalLine), ['راجع ما الذي تريد حسابه في هذه الخطوة: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'الإجمالي يحتاج إلى جمع التكاليف.', 'السطر المطلوب: `int total = bookCost + penCost;`.']),
+    open('cout << "Change: "', 'احسب المبلغ المتبقي هنا'),
+    say("**الخطوة 4:** احسب الباقي في `change`."),
+    write(all(bookLine, penLine, totalLine, changeLine), ['راجع ما الذي تريد حسابه في هذه الخطوة: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'المتبقي يحتاج إلى طرح الإجمالي من الميزانية.', 'السطر المطلوب: `int change = money - total;`.']),
+    say("اكتملت الأسطر.\n\nاضغط **تشغيل**، وأدخل: `2` ثم `3` ثم `50`."),
+    task(all(ran, bookLine, penLine, totalLine, changeLine, behaves), ['راجع ما الذي تريد حسابه: تكلفة صنف، أم إجمالي، أم متبقٍ؟', 'تكلفة الصنف تحتاج إلى السعر والعدد. والإجمالي يحتاج إلى جمع التكاليف. والمتبقي يحتاج إلى طرح الإجمالي من الميزانية.', 'أدخل ثلاثة أعداد بالترتيب: الدفاتر ثم الأقلام ثم الميزانية.']),
     next,
   ]],
   ['lib-test', 'اختبر البرنامج بطلب جديد', 'التأكد أن برنامجك يحسب اعتماداً على المدخلات.', [
     ...show(solution, false),
-    say("برنامجك جاهز. لكن نجاحه مع طلب واحد لا يكفي؛ نحتاج إلى التأكد أنه يحسب بشكل صحيح عندما تتغير بيانات الزبون.\n\nلا تعدّل الكود. أدخل الطلب الجديد وشاهد ما إذا كانت النتائج صحيحة.\n\n| الإدخال | القيمة |\n|---|---|\n| عدد الدفاتر | 1 |\n| عدد الأقلام | 4 |\n| الميزانية | 40 |"),
+    say("لنجرّب طلباً جديداً دون تعديل الكود.\n\n| الإدخال | القيمة |\n|---|---|\n| الدفاتر | 1 |\n| الأقلام | 4 |\n| المبلغ | 40 |"),
     ...ask('lib-predict'),
-    say("الآن اضغط **تشغيل**، وأدخل القيم بالترتيب: `1` ثم `4` ثم `40`."),
-    task(all(ran, shows('Total:\\s*30\\b'), shows('Remaining:\\s*10\\b'), behaves), ['لا تغيّر الكود.', 'أدخل القيم بالترتيب الذي يسأل عنه البرنامج.', 'أدخل `1` ثم `4` ثم `40`.']),
+    say("اضغط **تشغيل**، وأدخل: `1` ثم `4` ثم `40`."),
+    task(all(ran, shows('Total:\\s*30\\b'), shows('Change:\\s*10\\b'), behaves), ['لا تغيّر الكود.', 'أدخل القيم بالترتيب الذي يسأل عنه البرنامج.', 'أدخل `1` ثم `4` ثم `40`.']),
     ...ask('lib-why'),
     { set_editable: false },
     { celebrate: { level: 'high' } },
