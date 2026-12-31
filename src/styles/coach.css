@@ -1041,3 +1041,19 @@
   }
 
 }
+
+/* زر «لم أفهم» بجانب «التالي». */
+.coach-explain {
+  flex: none;
+  min-height: 40px;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.coach-explain:disabled { opacity: 0.5; cursor: default; }

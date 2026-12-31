@@ -12,9 +12,10 @@ interface CoachActionsProps {
   onNext: () => void;
   onReveal?: () => void;
   onRetry: () => void;
+  onExplain?: () => void;
 }
 
-export function CoachActions({ status, canGoBack, nextDisabled = false, nextDisabledHint, nextAvailable = false, onPrevious, onNext, onReveal, onRetry }: CoachActionsProps) {
+export function CoachActions({ status, canGoBack, nextDisabled = false, nextDisabledHint, nextAvailable = false, onPrevious, onNext, onReveal, onRetry, onExplain }: CoachActionsProps) {
   const disabled = status === 'thinking';
   const runPending = nextDisabled && status === 'awaiting_task';
   const previous = canGoBack && ['awaiting_next', 'idle', 'error'].includes(status);
@@ -50,8 +51,13 @@ export function CoachActions({ status, canGoBack, nextDisabled = false, nextDisa
       {previous ? (
         <button type="button" className="coach-icon-action" onClick={onPrevious} aria-label="السابق" disabled={disabled}><ChevronLeft size={19} className="coach-previous-icon" aria-hidden="true" /></button>
       ) : <span />}
-      <div className="coach-primary-slot">
-        {disabled ? <button type="button" className="coach-primary" disabled aria-label="عمرو يفكر">{primary}</button> : primary}
+      <div className="coach-primary-slot" style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+        <div style={{ flex: 1, display: 'grid' }}>
+          {disabled ? <button type="button" className="coach-primary" disabled aria-label="عمرو يفكر">{primary}</button> : primary}
+        </div>
+        {onExplain && (
+          <button type="button" className="coach-explain" onClick={onExplain} disabled={disabled}>لم أفهم</button>
+        )}
       </div>
       <span />
     </div>

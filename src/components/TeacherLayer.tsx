@@ -43,6 +43,8 @@ export interface TeacherLayerProps {
   onChoice: (id: string) => void;
   onShow: () => void;
   onDontUnderstand: () => void;
+  /** زر «لم أفهم» الدائم بجانب «التالي». */
+  onExplain?: () => void;
   onRetry?: () => void;
   nextAlwaysAvailable?: boolean;
   openSheetSignal?: number;
@@ -84,7 +86,7 @@ function TeacherLayer({
   onPrevious,
   onChoice,
   onShow,
-  onDontUnderstand,
+  onExplain, onDontUnderstand,
   onRetry,
   nextAlwaysAvailable = false,
   openSheetSignal = 0,
@@ -306,6 +308,7 @@ function TeacherLayer({
           onPrevious={onPrevious}
           onNext={onNext}
           onReveal={revealAll}
+          onExplain={onExplain}
           onRetry={() => { if (onRetry) onRetry(); else onDontUnderstand(); }}
         />
         {chat && <CoachAsk>{chat}</CoachAsk>}

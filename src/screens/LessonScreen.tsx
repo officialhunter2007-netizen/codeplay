@@ -67,6 +67,7 @@ import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
 import { diagnoseArrayMistake } from '../teacher/ArrayFeedback';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { lessonHelp } from '../packs/python/help';
+import { lessonMistake } from '../packs/python/mistakes';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
@@ -710,6 +711,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const [bonusOffer, setBonusOffer] = useState(false);
   const [helpOffer, setHelpOffer] = useState<TeacherFixOffer | null>(null);
   const [chatBusy, setChatBusy] = useState(false);
+  const explainRef = useRef({ busy: false, key: '', current: '', answer: '', times: 0 });
   // التحدي الصامت: بعد تشغيل لم ينجح، نذكّر الطالب بأن يخبر المعلم حين ينتهي.
   const [finishReminder, setFinishReminder] = useState(false);
   const [reminderSheetSignal, setReminderSheetSignal] = useState(0);
@@ -1925,6 +1927,12 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       missedHintRef.current = { wait, count: seen + 1 };
       hintsRef.current += 1;
       void setMessage(wait.hints[Math.min(seen, wait.hints.length - 1)]!, 'thinking', 'diagnostic');
+    }
+    if (activeChallenge.id === 'python-invoice' && wait?.event === 'run' && !checkPassed && wait.hints?.length) {
+      const seen = missedHintRef.current.wait === wait ? missedHintRef.current.count : 0;
+      missedHintRef.current = { wait, count: seen + 1 };
+      hintsRef.current += 1;
+      void setMessage(lessonMistake(executedCode, `${execution.stdout}\n${execution.stderr}`, execution.ok, seen + 1, wait.hints), 'encouraging', 'diagnostic');
     }
     if (worldId === 'cpp' && activeChallenge.id === 'static-members' && wait?.event === 'run' && !checkPassed) {
       const staticMessage = diagnoseStaticMistake(snapshot.sceneId, executedCode, wait.hints ?? [], attemptsRef.current, execution.ok);
@@ -3521,6 +3529,58 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     return true;
   }
 
+  /** زر «لم أفهم»: يرسل للنموذج سياق الدرس والمشهد والخطوة كاملاً، ولا يغيّر موضع الطالب في الدرس. */
+  async function explainStep(question = 'لم أفهم'): Promise<void> {
+    if (explainRef.current.busy) return;
+    const scene = currentSceneRef.current;
+    const key = `${activeChallenge.id}:${scene.id}`;
+    // إن كانت الرسالة الظاهرة شرحاً سابقاً، نبقى على رسالة الدرس الأصلية.
+    const repeat = explainRef.current.key === key && explainRef.current.answer === messageRef.current;
+    const current = repeat ? explainRef.current.current : messageRef.current;
+    const times = repeat ? explainRef.current.times + 1 : 1;
+    const wait = waitingRef.current;
+    const code = codeRef.current;
+    const run = freshExecutionResult();
+    explainRef.current = { ...explainRef.current, busy: true };
+    setChatBusy(true);
+    let answer = '';
+    try {
+      const response = await fetch('/api/teacher/clarify', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(30_000),
+        body: JSON.stringify({
+          language: worldId,
+          lesson: `${activeChallenge.title}: ${activeChallenge.learn}`,
+          scenes: activeChallenge.scenes.map((item, index) => `${index + 1}. ${item.title}`).join('\n'),
+          scene: `${scene.title}: ${scene.goal}`,
+          script: scene.steps.map((step) => ('say' in step ? step.say : '')).filter(Boolean).join('\n---\n'),
+          current,
+          required: wait ? JSON.stringify(wait) : '',
+          question,
+          times,
+          code,
+          output: run ? `${run.stdout}\n${run.stderr}` : '',
+        }),
+      });
+      if (response.ok) answer = String(((await response.json()) as { answer?: string }).answer ?? '').trim();
+    } catch {
+      answer = '';
+    }
+    setChatBusy(false);
+    // انتقل الطالب أو عدّل الكود أثناء الانتظار: لا نعرض شرحاً قديماً.
+    const moved = currentSceneRef.current !== scene || waitingRef.current !== wait || codeRef.current !== code;
+    const text = answer || (activeChallenge.id === 'python-invoice' ? lessonHelp(scene.id, code, 'لم أفهم') ?? '' : '');
+    explainRef.current = { busy: false, key, current, answer: text, times };
+    if (moved) return;
+    if (!text) {
+      requestSimplerHelp();
+      return;
+    }
+    setMessage(text, 'encouraging', 'diagnostic');
+  }
+
   const requestSimplerHelp = () => {
     if (tryLessonHelp('لم أفهم')) return;
     if (currentSceneRef.current.silent_coach) {
@@ -3667,6 +3727,10 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       useProgressStore.getState().recordLearningEvent('interests_disabled');
       setMessage('أوقفت الأمثلة الشخصية. سنكمل بأمثلة محايدة، ويمكنك تغييرها من الملف لاحقاً.');
       setEmotion('happy');
+      return;
+    }
+    if (/(لم\s*[أا]فهم|ما\s*فهمت|مش\s*فاهم|لا\s*[أا]فهم)/.test(question) && !currentSceneRef.current.silent_coach) {
+      await explainStep(question);
       return;
     }
     if (tryLessonHelp(question)) return;
@@ -3915,6 +3979,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           onShow={() => setTeacherVisible(true)}
           nextAlwaysAvailable={modelOnlyRef.current && modelNextReady}
           openSheetSignal={modelSheetSignal + reminderSheetSignal}
+          onExplain={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); void explainStep(); }}
           onDontUnderstand={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); requestSimplerHelp(); }}
         />
       </main>
