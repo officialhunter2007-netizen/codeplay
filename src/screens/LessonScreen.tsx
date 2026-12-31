@@ -73,6 +73,7 @@ import { alternativeExplanations, InteractionScheduler, triangleVariants, varian
 import { startPrediction, revealPrediction, type PredictionSession } from '../engine/prediction';
 import { streamDirector, type DirectorAction } from '../engine/director';
 import { driveModelTeacher, buildModelChallengeBrief, type ModelTeacherAction, type ModelTeacherHistoryEntry } from '../engine/modelTeacher';
+import FinishReminder from '../components/coach/FinishReminder';
 import { PredictionCard, BugHuntCard, DirectorChat, type BugHuntState, type QuickCheckQuestion, type QuickCheckOption } from '../components/LearningCards';
 import { QuickCheckOverlay } from '../components/QuickCheckOverlay';
 import { TeacherThreads } from '../components/TeacherThreads';
@@ -707,6 +708,9 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const [bonusOffer, setBonusOffer] = useState(false);
   const [helpOffer, setHelpOffer] = useState<TeacherFixOffer | null>(null);
   const [chatBusy, setChatBusy] = useState(false);
+  // التحدي الصامت: بعد تشغيل لم ينجح، نذكّر الطالب بأن يخبر المعلم حين ينتهي.
+  const [finishReminder, setFinishReminder] = useState(false);
+  const [reminderSheetSignal, setReminderSheetSignal] = useState(0);
   const [earlyRunBlocked, setEarlyRunBlocked] = useState(false);
   const [teacherReading, setTeacherReading] = useState(false);
   const teacherReadingRef = useRef(false);
@@ -849,6 +853,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   function prepareScene(scene: Scene): void {
     invalidateExecution();
     setReferenceOutput(null);
+    setFinishReminder(false);
     pendingRunRef.current = null;
     logEvent('scene.enter', {
       challenge: activeChallenge.id,
@@ -1561,6 +1566,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     if (currentSceneRef.current.silent_coach && wait?.event === 'run' && !checkPassed) {
       editorRef.current?.clearHighlights();
       setOutputHighlighted(false);
+      setFinishReminder(true);
       previousCodeRef.current = executedCode;
       engineRef.current?.notifyRun(execution);
       return;
@@ -3696,9 +3702,13 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }, [predictionSession, predictionBusy, quickCheck, interestOpen, selectedInterests, activeBug, bonusOffer]);
 
   const lineAnswerMax = activeBug?.phase === 'find' ? code.split('\n').length : null;
+  const showFinishReminder = finishReminder && waiting?.event === 'run' && Boolean(currentSceneRef.current.silent_coach);
   const chat = useMemo(() => (
-    <DirectorChat busy={chatBusy} onSend={sendQuestion} onEscape={focusEditor} lineMax={lineAnswerMax} onLine={handleLineSelect} />
-  ), [chatBusy, focusEditor, lineAnswerMax, handleLineSelect]);
+    <>
+      {showFinishReminder && <FinishReminder onOpen={() => setReminderSheetSignal((signal) => signal + 1)} />}
+      <DirectorChat busy={chatBusy} onSend={sendQuestion} onEscape={focusEditor} lineMax={lineAnswerMax} onLine={handleLineSelect} />
+    </>
+  ), [showFinishReminder, chatBusy, focusEditor, lineAnswerMax, handleLineSelect]);
 
   const sceneExplanationLocked = isExplanationScene(currentSceneRef.current) || waiting?.event === 'next';
   const lessonActionsLocked = sceneExplanationLocked || (teacherReading && message !== watchMessageRef.current);
@@ -3869,7 +3879,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           onChoice={(id) => { logEvent('teacher.choice_clicked', { scene: currentSceneRef.current.id, id }); engineRef.current?.choose(id); }}
           onShow={() => setTeacherVisible(true)}
           nextAlwaysAvailable={modelOnlyRef.current && modelNextReady}
-          openSheetSignal={modelSheetSignal}
+          openSheetSignal={modelSheetSignal + reminderSheetSignal}
           onDontUnderstand={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); requestSimplerHelp(); }}
         />
       </main>
