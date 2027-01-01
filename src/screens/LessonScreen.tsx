@@ -67,7 +67,7 @@ import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
 import { diagnoseArrayMistake } from '../teacher/ArrayFeedback';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { lessonHelp } from '../packs/python/help';
-import { lessonMistake } from '../packs/python/mistakes';
+import { diagnoseLesson } from '../packs/python/mistakes';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
 import { StudentObserver } from '../engine/StudentObserver';
@@ -711,7 +711,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const [bonusOffer, setBonusOffer] = useState(false);
   const [helpOffer, setHelpOffer] = useState<TeacherFixOffer | null>(null);
   const [chatBusy, setChatBusy] = useState(false);
-  const explainRef = useRef({ busy: false, key: '', current: '', answer: '', times: 0 });
+  const explainRef = useRef({ busy: false, key: '', current: '', answer: '', times: 0, history: [] as string[] });
   // التحدي الصامت: بعد تشغيل لم ينجح، نذكّر الطالب بأن يخبر المعلم حين ينتهي.
   const [finishReminder, setFinishReminder] = useState(false);
   const [reminderSheetSignal, setReminderSheetSignal] = useState(0);
@@ -1932,7 +1932,14 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       const seen = missedHintRef.current.wait === wait ? missedHintRef.current.count : 0;
       missedHintRef.current = { wait, count: seen + 1 };
       hintsRef.current += 1;
-      void setMessage(lessonMistake(executedCode, `${execution.stdout}\n${execution.stderr}`, execution.ok, seen + 1, wait.hints), 'encouraging', 'diagnostic');
+      const diagnosis = diagnoseStudent(executedCode, execution, wait, seen + 1);
+      if (diagnosis.certain) {
+        void setMessage(diagnosis.message, 'encouraging', 'diagnostic');
+        editorRef.current?.highlightTexts(diagnosis.highlights);
+      } else {
+        // السبب غير مؤكد: يقرأ المعلم الذكي السياق كله، والتشخيص المحلي احتياط.
+        void askLessonCoach('mistake', '', diagnosis.message, seen + 1);
+      }
     }
     if (worldId === 'cpp' && activeChallenge.id === 'static-members' && wait?.event === 'run' && !checkPassed) {
       const staticMessage = diagnoseStaticMistake(snapshot.sceneId, executedCode, wait.hints ?? [], attemptsRef.current, execution.ok);
@@ -3529,18 +3536,42 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     return true;
   }
 
+  const READING = 'لحظة، أقرأ ما كتبته.';
+
+  function diagnoseStudent(code: string, run: ExecutionResult, wait: WaitSpec, attempt: number) {
+    const done = currentSceneRef.current.steps.slice(0, engineRef.current?.currentStepIndex ?? 0);
+    const starter = done.reduce((last, step) => ('set_code' in step ? step.set_code.code : last), '');
+    return diagnoseLesson({ code, starter, stdout: run.stdout, stderr: run.stderr, ran: run.ok, check: wait.check, hints: wait.hints ?? [], attempt });
+  }
+
+  /** درس الفاتورة: رد من المعلم الذكي يرى المشهد والكود والناتج وما شُخّص بيقين. */
+  async function askLessonCoach(mode: 'mistake' | 'question', question: string, fallback: string, attempt = 0): Promise<void> {
+    if (mode === 'mistake') void setMessage(READING, 'thinking', 'diagnostic');
+    await explainStep(question || 'أخطأتُ، ساعدني.', mode, fallback, attempt);
+  }
+
   /** زر «لم أفهم»: يرسل للنموذج سياق الدرس والمشهد والخطوة كاملاً، ولا يغيّر موضع الطالب في الدرس. */
-  async function explainStep(question = 'لم أفهم'): Promise<void> {
-    if (explainRef.current.busy) return;
+  async function explainStep(question = 'لم أفهم', mode: 'confused' | 'mistake' | 'question' = 'confused', fallback = '', attempt = 0): Promise<void> {
+    if (explainRef.current.busy) {
+      if (fallback) void setMessage(fallback, 'encouraging', 'diagnostic');
+      return;
+    }
     const scene = currentSceneRef.current;
     const key = `${activeChallenge.id}:${scene.id}`;
     // إن كانت الرسالة الظاهرة شرحاً سابقاً، نبقى على رسالة الدرس الأصلية.
     const repeat = explainRef.current.key === key && explainRef.current.answer === messageRef.current;
     const current = repeat ? explainRef.current.current : messageRef.current;
+    const history = explainRef.current.key === key ? explainRef.current.history : [];
     const times = repeat ? explainRef.current.times + 1 : 1;
     const wait = waitingRef.current;
     const code = codeRef.current;
     const run = freshExecutionResult();
+    const misses = missedHintRef.current.wait === wait ? missedHintRef.current.count : 0;
+    const diagnosis = activeChallenge.id === 'python-invoice' && run && wait?.event === 'run'
+      ? diagnoseStudent(code, run, wait, Math.max(1, misses)) : undefined;
+    const facts = diagnosis ? [diagnosis.expected === undefined ? '' : `الناتج المطلوب:\n${diagnosis.expected}`, diagnosis.certain ? diagnosis.message : ''].filter(Boolean).join('\n') : '';
+    // الحل الكامل للمهمة الأخيرة لا يُكشف قبل المحاولة الثالثة.
+    const protect = scene.id === 'py-invoice' && misses < 3 ? ['coffee * coffees + cake * cakes', 'paid - total'] : [];
     explainRef.current = { ...explainRef.current, busy: true };
     setChatBusy(true);
     let answer = '';
@@ -3560,6 +3591,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           required: wait ? JSON.stringify(wait) : '',
           question,
           times,
+          mode,
+          attempt: attempt || misses,
+          facts,
+          history,
+          protect,
           code,
           output: run ? `${run.stdout}\n${run.stderr}` : '',
         }),
@@ -3571,14 +3607,22 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setChatBusy(false);
     // انتقل الطالب أو عدّل الكود أثناء الانتظار: لا نعرض شرحاً قديماً.
     const moved = currentSceneRef.current !== scene || waitingRef.current !== wait || codeRef.current !== code;
-    const text = answer || (activeChallenge.id === 'python-invoice' ? lessonHelp(scene.id, code, 'لم أفهم') ?? '' : '');
-    explainRef.current = { busy: false, key, current, answer: text, times };
-    if (moved) return;
+    const local = activeChallenge.id === 'python-invoice'
+      ? fallback || (diagnosis?.certain ? diagnosis.message : '') || lessonHelp(scene.id, code, question) || lessonHelp(scene.id, code, 'لم أفهم') || ''
+      : '';
+    const text = answer || local;
+    explainRef.current = { busy: false, key, current, answer: text, times, history: [...history, `الطالب: ${question}\nعمرو: ${text}`].slice(-4) };
+    if (moved) {
+      // لا نترك «لحظة» معلقة على الشاشة إن تغيّر الكود أثناء الانتظار.
+      if (mode === 'mistake' && messageRef.current === READING && local) void setMessage(local, 'encouraging', 'diagnostic');
+      return;
+    }
     if (!text) {
       requestSimplerHelp();
       return;
     }
     setMessage(text, 'encouraging', 'diagnostic');
+    if (mode !== 'question' && diagnosis?.highlights.length) editorRef.current?.highlightTexts(diagnosis.highlights);
   }
 
   const requestSimplerHelp = () => {
@@ -3733,7 +3777,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       await explainStep(question);
       return;
     }
-    if (tryLessonHelp(question)) return;
+    // في درس الفاتورة يجيب المعلم الذكي بالسياق كله؛ الردود المحفوظة احتياط فقط.
+    if (activeChallenge.id === 'python-invoice') {
+      await askLessonCoach('question', question, '');
+      return;
+    }
     if (currentSceneRef.current.silent_coach) {
       await askSilentCoach(question);
       return;

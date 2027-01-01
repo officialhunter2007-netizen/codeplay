@@ -1,20 +1,198 @@
-/** دعم فوري دافئ لأخطاء المبتدئ الشائعة في الدرس الأول. */
-export function lessonMistake(code: string, output: string, ran: boolean, attempt: number, hints: readonly string[]): string {
-  const hint = hints[Math.min(attempt - 1, hints.length - 1)] ?? '';
-  const help = attempt >= 3 ? '\n\nإن بقيت متعثراً فاضغط **لم أفهم**، وسأشرح لك من جديد.' : '';
-  return `${cause(code, output, ran)}\n\n${hint}${help}`;
+/**
+ * تشخيص دقيق لمحاولة الطالب في درس الفاتورة: يقارن ما ظهر بالمطلوب حرفاً حرفاً،
+ * ويقول أين الخطأ بالتحديد. ما لا يُعرف سببه بيقين (certain = false) يذهب إلى المعلم الذكي.
+ */
+import type { CheckCondition, HighlightAnchor } from '../../types/scene';
+
+export interface Attempt {
+  code: string;
+  /** الكود كما تركه عمرو قبل أن يعدله الطالب. */
+  starter: string;
+  stdout: string;
+  stderr: string;
+  ran: boolean;
+  check?: CheckCondition;
+  hints: readonly string[];
+  attempt: number;
 }
 
-function cause(code: string, output: string, ran: boolean): string {
-  if (ran) return 'البرنامج عمل، وهذا جيد. لكن النتيجة أو طريقة الكتابة تختلف قليلاً عن المطلوب.';
-  if (/[“”«»‘’]/.test(code)) return 'لا بأس. علامة التنصيص مكتوبة بشكل لا يفهمه الكمبيوتر.\n\nحوّل لوحة المفاتيح إلى الإنجليزية، وامسح العلامة، واكتب `"` من جديد.';
+export interface Diagnosis {
+  message: string;
+  certain: boolean;
+  highlights: HighlightAnchor[];
+  expected?: string;
+}
+
+const RUN = 'اضغط **تشغيل**.';
+
+export function expectedOutput(check?: CheckCondition): string | undefined {
+  if (!check) return undefined;
+  if (check.type === 'output_equals_trim_end') return check.value;
+  if (check.type === 'all') return check.conditions.map(expectedOutput).find((value) => value !== undefined);
+  return undefined;
+}
+
+const block = (value: string) => `\`\`\`\n${value}\n\`\`\``;
+/** الناتج الحالي ظاهر في لوحة «النتيجة»، فلا نعيده هنا: السبب أولاً ثم المطلوب. */
+const wantedBlock = (expected: string) => `المطلوب أن يظهر:\n\n${block(expected)}`;
+
+/** موضع الكلمة داخل نص بين علامتي تنصيص، أي حيث يصلحها الطالب. */
+function inString(code: string, word: string): { line: number } | null {
+  const lines = code.split('\n');
+  for (let index = 0; index < lines.length; index += 1) {
+    const strings = lines[index].match(/"[^"]*"|'[^']*'/g) ?? [];
+    if (strings.some((item) => item.slice(1, -1).split(/\s+/).includes(word))) return { line: index + 1 };
+  }
+  return null;
+}
+
+/** يصف الفرق بين كلمة مكتوبة وكلمة مطلوبة بجملة واحدة واضحة. */
+function wordDifference(actual: string, wanted: string): string {
+  const write = `\`${actual}\` اجعلها \`${wanted}\``;
+  if (actual.toLowerCase() === wanted.toLowerCase()) {
+    const at = [...wanted].findIndex((letter, index) => letter !== actual[index]);
+    const size = wanted[at] === wanted[at].toUpperCase() ? 'كبيراً' : 'صغيراً';
+    const single = [...wanted].filter((letter, index) => letter !== actual[index]).length === 1;
+    return single ? `${write}: الحرف \`${wanted[at]}\` يُكتب ${size}.` : `${write}: انتبه إلى الحروف الكبيرة والصغيرة.`;
+  }
+  const [short, long] = actual.length < wanted.length ? [actual, wanted] : [wanted, actual];
+  if (long.length - short.length === 1) {
+    const at = [...long].findIndex((letter, index) => letter !== short[index]);
+    if (long.slice(0, at) + long.slice(at + 1) === short) {
+      const place = at === long.length - 1 ? 'في آخرها' : at === 0 ? 'في أولها' : 'في وسطها';
+      const sign = /[A-Za-z]/.test(long[at]) ? 'الحرف' : 'الرمز';
+      return actual === short
+        ? `${write}: ينقصها ${sign} \`${long[at]}\` ${place}.`
+        : `${write}: فيها ${sign === 'الحرف' ? 'حرف' : 'رمز'} زائد \`${long[at]}\` ${place}.`;
+    }
+  }
+  return `${write}.`;
+}
+
+/** سبب مؤكد يخص مهمة بعينها، يُقرأ من كود الطالب لا من ترتيب المحاولات. */
+function taskCause(code: string, actual: string, expected = ''): string | undefined {
+  const source = code.replace(/#.*$/gm, '');
+  // الحساب المكتوب بين علامتي تنصيص يظهر كما هو.
+  if (expected === '' && /print\(\s*["']\s*\d+\s*\*\s*\d+\s*["']\s*\)\s*$/.test(source.trim())) return 'وضعت الحساب بين علامتي تنصيص، فعرضه الكمبيوتر ككلام ولم يحسبه.\n\nاحذف العلامتين من السطر الأخير فقط.';
+  if (expected === '' && /print\(\s*20\s*\)/.test(source)) return 'الرقم `20` صحيح، لكنك كتبته بيدك.\n\nالمطلوب أن يحسبه الكمبيوتر: اكتب داخل القوسين ضرب `4` بالعدد `5`، وعلامة الضرب `*`.';
+  // المصيدة: العدد الجديد كُتب، لكن الحساب لم يُعد بعده.
+  if (expected === '30' && /cups\s*=\s*6/.test(source) && !/cups\s*=\s*6[\s\S]*total\s*=/.test(source)) return 'غيّرت العدد إلى `6`، وهذا صحيح.\n\nبقي أن يضرب الكمبيوتر **من جديد**: أضف `total = price * cups` تحت سطر `cups = 6`، وفوق سطر `print`.';
+  if (!expected.startsWith('Total: ') || !expected.includes('Change: ')) return undefined;
+  const [total, change] = expected.split('\n').map((line) => line.replace(/^\D+/, ''));
+  const lines = actual.split('\n');
+  if (actual === expected) return 'الأرقام الظاهرة صحيحة، لكنك كتبت بعضها بيدك.\n\nاجعل الكمبيوتر يحسب `total` و`change` من أسماء المتغيرات، ثم اعرضهما.';
+  if (!lines.includes(`Total: ${total}`)) {
+    return lines.some((line) => line.startsWith('Total:'))
+      ? `سطر \`Total\` غير صحيح، والمطلوب \`${total}\`.\n\nالمجموع: ثمن القهوة (السعر ضرب العدد) **زائد** ثمن الكيك (السعر ضرب العدد).`
+      : 'لم يظهر سطر `Total`.\n\nأضف سطر `print` يعرض الكلام `Total:` ثم المتغير `total`.';
+  }
+  if (!lines.some((line) => line.startsWith('Change:'))) return 'سطر `Total` صحيح.\n\nبقي سطر `print` آخر يعرض الكلام `Change:` ثم المتغير `change`.';
+  if (!lines.includes(`Change: ${change}`)) return 'سطر `Total` صحيح، والخطأ في الباقي فقط.\n\nالباقي هو المبلغ المدفوع `paid` **ناقص** المجموع `total`، بهذا الترتيب.';
+  return undefined;
+}
+
+function outputDifference(attempt: Attempt, actual: string, expected: string): Diagnosis {
+  const { code, starter, hints } = attempt;
+  const hint = hints[Math.min(attempt.attempt - 1, hints.length - 1)] ?? '';
+  const result = (message: string, highlights: HighlightAnchor[] = []): Diagnosis => ({ message, certain: true, highlights, expected });
+  const finish = (...parts: string[]) => parts.filter(Boolean).join('\n\n');
+
+  if (code.trim() === starter.trim()) {
+    return result(finish('شغّلت الكود كما هو، دون تغيير. نفّذ المهمة أولاً.', hint, wantedBlock(expected), `بعد التعديل ${RUN}`));
+  }
+
+  const cause = taskCause(code, actual, expected);
+  if (cause) return result(finish(cause, wantedBlock(expected), RUN));
+
+  const got = actual.split('\n');
+  const want = expected.split('\n');
+  if (got.length > 1 && got.length === want.length && [...got].sort().join('\n') === [...want].sort().join('\n')) {
+    return result(finish('الأسطر كلها صحيحة، لكن **ترتيبها** مختلف.', 'الكمبيوتر ينفذ من الأعلى إلى الأسفل. رتّب أسطر `print` بترتيب المطلوب.', wantedBlock(expected), RUN));
+  }
+
+  if (got.length === want.length) {
+    const fixes: string[] = [];
+    const highlights: HighlightAnchor[] = [];
+    let explained = true;
+    for (let row = 0; row < want.length; row += 1) {
+      if (got[row] === want[row]) continue;
+      const a = got[row].trim().split(/\s+/);
+      const w = want[row].trim().split(/\s+/);
+      if (a.join(' ') === w.join(' ')) { explained = false; break; }
+      if (a.length !== w.length) { explained = false; break; }
+      for (let index = 0; index < w.length; index += 1) {
+        if (a[index] === w[index]) continue;
+        // التعليمة بتغيير كلمة لا تصح إلا إذا كانت الكلمة مكتوبة في نص داخل الكود.
+        const at = inString(code, a[index]);
+        if (!at) { explained = false; break; }
+        fixes.push(`في السطر \`${at.line}\`: ${wordDifference(a[index], w[index])}`);
+        highlights.push({ anchor: a[index], line: at.line, style: 'error' });
+      }
+    }
+    if (explained && fixes.length) {
+      const title = fixes.length === 1 ? 'بقي **تعديل واحد** فقط:' : fixes.length === 2 ? 'بقي **تعديلان** فقط:' : 'بقيت هذه التعديلات:';
+      return result(finish(`قريب جداً! ${title}`, fixes.map((fix, index) => `${index + 1}. ${fix}`).join('\n'), `عدّل داخل علامتي التنصيص فقط، ثم ${RUN}`, wantedBlock(expected)), highlights);
+    }
+  }
+
+  if (got.length === 1 && want.length === 1) {
+    const a = actual.trim().split(/\s+/);
+    const w = expected.split(/\s+/);
+    const lacking = w.filter((word) => !a.includes(word));
+    const surplus = a.filter((word) => !w.includes(word));
+    const names = (words: string[]) => words.map((word) => `\`${word}\``).join(' و');
+    if (lacking.length && !surplus.length && inString(code, a[0])) {
+      return result(finish(`البرنامج عمل. ينقص من كلامك: ${names(lacking)}.`, `أضف الناقص داخل علامتي التنصيص في مكانه، ثم ${RUN}`, wantedBlock(expected)));
+    }
+    if (surplus.length && !lacking.length && inString(code, surplus[0])) {
+      return result(finish(`البرنامج عمل. في كلامك زيادة: ${names(surplus)}.`, `احذف الزائد من داخل علامتي التنصيص، ثم ${RUN}`, wantedBlock(expected)));
+    }
+  }
+
+  const missing = want.filter((line) => !got.includes(line));
+  const extra = got.filter((line) => line && !want.includes(line));
+  const what = got.length < want.length && !extra.length ? `ينقص من النتيجة:\n\n${block(missing.join('\n'))}`
+    : got.length > want.length && !missing.length ? 'ظهرت أسطر **أكثر** من المطلوب. احذف الزائد.'
+    : actual.replace(/\s+/g, '') === expected.replace(/\s+/g, '') ? 'الحروف صحيحة، والفرق في **المسافات** فقط.'
+    : '';
+  return result(finish('البرنامج عمل، لكن النتيجة لا تطابق المطلوب.', what, hint, wantedBlock(expected), RUN));
+}
+
+function errorDiagnosis(attempt: Attempt): Diagnosis {
+  const { code, stderr } = attempt;
+  const line = Number([...stderr.matchAll(/line (\d+)/g)].at(-1)?.[1]) || undefined;
+  const where = line ? ` في السطر \`${line}\`` : '';
+  const known = (message: string): Diagnosis => ({
+    message: `${message}\n\nأصلحه، ثم ${RUN}`,
+    certain: true,
+    highlights: line && code.split('\n')[line - 1]?.trim() ? [{ anchor: code.split('\n')[line - 1].trim(), line, style: 'error' }] : [],
+  });
+  if (/[“”«»‘’]/.test(code)) return known(`علامة التنصيص${where} مكتوبة بشكل لا يفهمه الكمبيوتر.\n\nحوّل لوحة المفاتيح إلى الإنجليزية، وامسح العلامة، واكتب \`"\` من جديد.`);
   const bare = code.replace(/"[^"\n]*"|'[^'\n]*'/g, '""').replace(/#.*$/gm, '');
-  if (/["']/.test(bare.replace(/""/g, ''))) return 'لا بأس. توجد علامة تنصيص واحدة بلا الثانية.\n\nضع `"` قبل الكلام و `"` بعده.';
-  if (bare.split('(').length !== bare.split(')').length) return 'لا بأس. يوجد قوس ناقص.\n\nكل `(` يحتاج إلى `)` يغلقه.';
-  if (/\b(Print|PRINT)\b/.test(bare)) return 'لا بأس. `print` تُكتب كلها بحروف صغيرة، فغيّر `P` إلى `p`.';
-  if (/[\u0621-\u064A]/.test(bare)) return 'لا بأس. توجد حروف عربية خارج علامتي التنصيص.\n\nامسحها، وحوّل لوحة المفاتيح إلى الإنجليزية.';
-  if (/IndentationError/.test(output)) return 'لا بأس. توجد مسافة زائدة في أول أحد الأسطر.\n\nامسحها حتى يبدأ السطر من البداية.';
-  const name = /name '([^']+)' is not defined/.exec(output)?.[1];
-  if (name) return `لا بأس. الكمبيوتر لا يعرف الكلمة \`${name}\`.\n\nتأكد من حروفها، ومن أنك خزنت فيها رقماً في سطر **قبل** استعمالها.\n\nوإن أردت عرضها ككلام، فضعها بين علامتي تنصيص.`;
-  return 'لا بأس، الخطأ جزء من التعلم. قارن سطرك بالمطلوب حرفاً حرفاً.';
+  if (/["']/.test(bare.replace(/""/g, ''))) return known(`توجد${where} علامة تنصيص واحدة بلا الثانية.\n\nالكلام يحتاج علامة قبله وعلامة بعده.`);
+  if (bare.split('(').length !== bare.split(')').length) return known(`يوجد${where} قوس ناقص أو زائد.\n\nكل قوس فتح يحتاج إلى قوس إغلاق.`);
+  if (/\b(Print|PRINT)\b/.test(bare)) return known(`كلمة \`print\`${where} تُكتب كلها بحروف صغيرة.`);
+  if (/[\u0621-\u064A]/.test(bare)) return known(`توجد${where} حروف عربية خارج علامتي التنصيص.\n\nامسحها، وحوّل لوحة المفاتيح إلى الإنجليزية.`);
+  if (/IndentationError/.test(stderr)) return known(`توجد${where} مسافة زائدة في أول السطر.\n\nامسحها حتى يبدأ السطر من البداية.`);
+  const name = /name '([^']+)' is not defined/.exec(stderr)?.[1];
+  const twin = name && [...bare.matchAll(/^\s*([A-Za-z_]\w*)\s*=/gm)].map((match) => match[1]).find((item) => item !== name && item.toLowerCase() === name.toLowerCase());
+  if (twin) return known(`خزنت الرقم باسم \`${twin}\`، ثم كتبت${where} \`${name}\`.\n\nالحرف الكبير غير الصغير عند الكمبيوتر. اجعلها \`${twin}\`.`);
+  if (name) return known(`الكمبيوتر${where} لا يعرف الكلمة \`${name}\`.\n\nتأكد من حروفها، ومن أنك خزنت فيها رقماً في سطر **قبل** استعمالها.\n\nوإن أردت عرضها ككلام، فضعها بين علامتي تنصيص.`);
+  return { message: `توقف البرنامج بسبب خطأ${where}.\n\nقارن هذا السطر بالمطلوب حرفاً حرفاً، أو اضغط **لم أفهم**.`, certain: false, highlights: [] };
+}
+
+export function diagnoseLesson(attempt: Attempt): Diagnosis {
+  const expected = expectedOutput(attempt.check);
+  if (!attempt.ran) return { ...errorDiagnosis(attempt), expected };
+  const actual = attempt.stdout.replace(/\s+$/, '');
+  if (expected !== undefined && actual !== expected) return outputDifference(attempt, actual, expected);
+  const cause = taskCause(attempt.code, actual, expected);
+  if (cause) return { message: `${cause}\n\nثم ${RUN}`, certain: true, highlights: [], expected };
+  const hint = attempt.hints[Math.min(attempt.attempt - 1, attempt.hints.length - 1)] ?? '';
+  return {
+    message: `البرنامج عمل، لكن طريقة كتابة الكود ليست المطلوبة في هذه المهمة.\n\n${hint}\n\nثم ${RUN}`,
+    certain: false,
+    highlights: [],
+    expected,
+  };
 }
