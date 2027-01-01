@@ -807,7 +807,7 @@
     "label": "ليعمل البرنامج أسرع",
     "correct": false,
     "misconception_id": "oop-project",
-    "explanation": "لا علاقة لها بالسرعة."
+    "explanation": "`private` تحدد من يستطيع تعديل البيانات."
    }
   ]
  },

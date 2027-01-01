@@ -74,7 +74,7 @@
     "label": "لأن الصفر يسرّع البرنامج",
     "correct": false,
     "misconception_id": "text-vs-number",
-    "explanation": "لا علاقة له بالسرعة؛ هو جزء من البيانات."
+    "explanation": "الصفر جزء من الرمز، وحذفه يغيّر الرمز."
    },
    {
     "id": "ok",

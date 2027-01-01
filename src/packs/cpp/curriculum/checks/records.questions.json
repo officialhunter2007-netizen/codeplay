@@ -1078,7 +1078,7 @@
     "label": "لتسريع cin",
     "correct": false,
     "misconception_id": "record-list",
-    "explanation": "لا علاقة له بالإدخال."
+    "explanation": "`vector` تحفظ عدداً متغيراً من السجلات."
    }
   ]
  },

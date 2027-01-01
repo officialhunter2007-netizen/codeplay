@@ -115,7 +115,6 @@ export const arraysChallenge: Challenge = challengeBase(
     explanationScene('arrays-anatomy', 'التعريف والوصول', [
       'في int scores[5] الرقم 5 يعني عدد العربات. أما scores[2] فتعني العربة رقم 2، وهي الثالثة لأن العد يبدأ من صفر.',
       'أول عربة scores[0] وآخر عربة scores[4]. العربة scores[5] خارج القطار، ولهذا نستعمل i < 5 لا i <= 5.',
-      'لا يهمك الآن لماذا بدأ المبرمجون من صفر؛ ستلاحظ أنه يناسب for تماماً.',
     ], 'array_flow', 'arrays-first-last', 'ar-index'),
     ...taskScenes({
       id: 'arrays-first-last', title: 'أول وآخر', next: 'arrays-change', concept: 'array-index',

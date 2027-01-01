@@ -13,7 +13,7 @@
       },
       {
         "id": "pyi-first-1",
-        "label": "يطبع ورقة من الطابعة",
+        "label": "يحسب عدد الحروف",
         "correct": false,
         "misconception_id": "pyi-first-1",
         "explanation": "اقرأ معنى `print` من جديد: ماذا ظهر على الشاشة عندما شغّلته؟"
