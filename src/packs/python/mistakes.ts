@@ -107,18 +107,19 @@ function taskCause(code: string, actual: string, expected = ''): string | undefi
   }
   // المصيدة: العدد الجديد كُتب، لكن الحساب لم يُعد بعده.
   if (expected === '30' && /cups\s*=\s*6/.test(source) && !/cups\s*=\s*6[\s\S]*total\s*=/.test(source)) return 'غيّرت العدد إلى `6`، وهذا صحيح.\n\nبقي أن يضرب الكمبيوتر **من جديد**: أضف `total = price * cups` تحت سطر `cups = 6`، وفوق سطر `print`.';
-  if (!expected.startsWith('Total: ') || !expected.includes('Change: ')) return undefined;
-  const [total, change] = expected.split('\n').map((line) => line.replace(/^\D+/, ''));
+  if (!expected.startsWith('Total: ')) return undefined;
+  const [total, rest] = expected.split('\n').map((line) => line.replace(/^\D+/, ''));
   const lines = actual.split('\n');
-  if (actual === expected) return 'الأرقام الظاهرة صحيحة، لكنك كتبت بعضها بيدك.\n\nاجعل الكمبيوتر يحسب `total` و`change` من أسماء المتغيرات، ثم اعرضهما.';
+  if (actual === expected) return 'الأرقام الظاهرة صحيحة، لكنك كتبت بعضها بيدك.\n\nاجعل الكمبيوتر يحسبها من أسماء المتغيرات، ثم اعرضها.';
+  if (!expected.includes('Rest: ')) return undefined;
   const shows = (value: string) => lines.some((line) => lastNumber(line) === value);
   if (!shows(total)) {
     return lines.length > 1 || /^total/i.test(actual)
-      ? `سطر \`Total\` غير صحيح، والمطلوب \`${total}\`.\n\nالمجموع: ثمن القهوة (السعر ضرب العدد) **زائد** ثمن الكيك (السعر ضرب العدد).`
-      : 'لم يظهر سطر `Total`.\n\nأضف سطر `print` يعرض الكلام `Total:` ثم المتغير `total`.';
+      ? `سطر \`Total\` غير صحيح، والمطلوب \`${total}\`.\n\nالمجموع: السعر \`price\` **ضرب** العدد \`count\`.`
+      : 'لم يظهر سطر `Total`.\n\nأضف سطر `print` يعرض كلاماً ثم المتغير `total`.';
   }
-  if (lines.length < 2) return 'سطر `Total` صحيح.\n\nبقي سطر `print` آخر يعرض الكلام `Change:` ثم المتغير `change`.';
-  if (!shows(change)) return 'سطر `Total` صحيح، والخطأ في الباقي فقط.\n\nالباقي هو المبلغ المدفوع `paid` **ناقص** المجموع `total`، بهذا الترتيب.';
+  if (lines.length < 2) return 'سطر `Total` صحيح.\n\nبقي سطر `print` آخر يعرض كلاماً ثم المتغير `rest`.';
+  if (!shows(rest)) return 'سطر `Total` صحيح، والخطأ في الباقي فقط.\n\nالباقي هو المبلغ المدفوع `paid` **ناقص** المجموع `total`، بهذا الترتيب.';
   return undefined;
 }
 

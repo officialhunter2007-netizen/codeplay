@@ -57,3 +57,14 @@ describe('الكلام قبل القيمة من اختيار الطالب', () =
     expect(message).not.toMatch(/prise|نقطتان|كبير/);
   });
 });
+
+describe('المشهد الأخير: كل خطوة تنجح بحلها المطلوب', () => {
+  const steps3 = tasks.filter((item) => item.scene.id === 'py-invoice');
+  const first = 'price = 5\ncount = 3\npaid = 50\n\ntotal = price * count\nprint("المجموع", total)';
+  const second = `${first}\nrest = paid - total\nprint("الباقي", rest)`;
+  it.each([[0, first], [1, second], [2, second.replace('count = 3', 'count = 4')]])('الخطوة %i', (task, code) => {
+    const run = spawnSync('python3', ['-I', '-X', 'utf8', '-c', code], { encoding: 'utf8' });
+    expect(evaluateCheck(steps3[task]!.wait.check!, { code, initialCode: '', output: run.stdout,
+      result: { ok: true, stdout: run.stdout, stderr: '', compileOutput: '', exitCode: 0, timedOut: false, durationMs: 1 } })).toBe(true);
+  });
+});
