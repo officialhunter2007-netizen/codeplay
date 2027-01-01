@@ -367,7 +367,7 @@ export async function runBehavioralCheck(
       student?.ok && reference?.ok
       && sameOutput(student.fullStdout ?? student.stdout, reference.fullStdout ?? reference.stdout, studentCode)
       && filesMatchExpected(student.files, expectedFiles, code)
-      && filesMatchExpected(reference.files, expectedFiles, condition.type === 'custom_tests' ? '' : referenceCode),
+      && filesMatchExpected(reference.files, expectedFiles, referenceCode),
     ));
     referenceOutputs.push(reference?.fullStdout ?? reference?.stdout ?? '');
   }
