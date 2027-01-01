@@ -1,4 +1,5 @@
 import type { Challenge, CheckCondition, HighlightAnchor, Scene, SceneStep } from '../../../types/scene';
+import { ENGLISH_NAME } from '../mistakes';
 
 const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
 const out = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value });
@@ -73,8 +74,8 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     next,
     { set_editable: true },
     mark(at('Welcome', 1)),
-    say("الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها:\n\n`Welcome to our cafe`\n\nاترك علامتي التنصيص والقوسين في مكانها، ثم اضغط **تشغيل**."),
-    run(ran(out('Welcome to our cafe')), 'غيّر ما بين علامتي التنصيص فقط، ولا تمسح العلامتين.', 'السطر المطلوب: `print("Welcome to our cafe")`'),
+    say("الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها **اسمك بالحروف الإنجليزية**.\n\nمثلاً، من اسمه أحمد يكتب:\n\n`Ahmed`\n\nاترك علامتي التنصيص والقوسين في مكانها، ثم اضغط **تشغيل**."),
+    run(ran({ type: 'output_matches_regex', pattern: ENGLISH_NAME, flags: 'i' }), 'اكتب اسمك بالإنجليزية بين علامتي التنصيص، ولا تمسح العلامتين.', 'مثال لمن اسمه أحمد: `print("Ahmed")`. اكتب اسمك أنت.'),
     ...ask('pyi-first', '`print` يعرض على الشاشة ما بين القوسين. لا علاقة له بالطابعة.'),
   ]],
   ['py-order', 'تجهيز لوحة القائمة', 'أن يفهم أن التعليمات تُنفذ من الأعلى إلى الأسفل.', [

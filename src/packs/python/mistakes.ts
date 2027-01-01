@@ -26,6 +26,16 @@ export interface Diagnosis {
 
 const RUN = 'اضغط **تشغيل**.';
 
+/** اسم بحروف إنجليزية، وليس كلمة `Welcome` التي بدأ بها المحرر. يُستعمل مع العلم `i`. */
+export const ENGLISH_NAME = String.raw`^\s*(?!welcome\s*$)[a-z][a-z .'-]*\s*$`;
+
+/** سبب رفض الاسم في المهمة الأولى. */
+function nameCause(written: string): string {
+  if (/[\u0600-\u06FF]/.test(written)) return 'ظهر اسمك بالحروف العربية، وهنا نريده **بالحروف الإنجليزية**.\n\nمثلاً: أحمد يُكتب `Ahmed`.';
+  if (/^\s*welcome\s*$/i.test(written)) return 'ما زالت كلمة `Welcome` هي التي تظهر، دون تغيير.\n\nامسحها، واكتب مكانها اسمك بالإنجليزية.';
+  return 'المطلوب أن يظهر **اسمك** بحروف إنجليزية، مثل `Ahmed`.\n\nاكتبه بين علامتي التنصيص.';
+}
+
 export function expectedOutput(check?: CheckCondition): string | undefined {
   if (!check) return undefined;
   if (check.type === 'output_equals_trim_end') return check.value;
@@ -191,6 +201,9 @@ export function diagnoseLesson(attempt: Attempt): Diagnosis {
   const actual = expected === undefined ? written
     : sameOutput(written, expected, attempt.code) ? expected : forgive(attempt.code, written, [expected]).output;
   if (expected !== undefined && actual !== expected) return outputDifference(attempt, actual, expected);
+  if (JSON.stringify(attempt.check ?? '').includes(JSON.stringify(ENGLISH_NAME))) {
+    return { message: `${nameCause(written)}\n\nثم ${RUN}`, certain: true, highlights: [], expected };
+  }
   const cause = taskCause(attempt.code, actual, expected);
   if (cause) return { message: `${cause}\n\nثم ${RUN}`, certain: true, highlights: [], expected };
   const hint = attempt.hints[Math.min(attempt.attempt - 1, attempt.hints.length - 1)] ?? '';
