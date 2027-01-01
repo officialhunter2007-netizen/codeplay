@@ -4,7 +4,6 @@
   "concept": "oop-data-ops",
   "type": "multiple",
   "prompt": "أين جمعنا بيانات الطلب؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -32,7 +31,6 @@
   "concept": "oop-data-ops",
   "type": "multiple",
   "prompt": "أين وضعنا عملية عرض الطلب؟",
-  "code": "",
   "options": [
    {
     "id": "ok",
@@ -60,7 +58,6 @@
   "concept": "oop-data-ops",
   "type": "multiple",
   "prompt": "هل يمكننا تغيير حالة الطلب؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -88,7 +85,6 @@
   "concept": "oop-data-ops",
   "type": "multiple",
   "prompt": "هل توجد مشكلة تمنع البرنامج من العمل؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -200,7 +196,6 @@
   "concept": "oop-class",
   "type": "multiple",
   "prompt": "لماذا وضعنا بيانات الطلب داخل تعريف واحد؟",
-  "code": "",
   "options": [
    {
     "id": "ok",
@@ -228,7 +223,6 @@
   "concept": "oop-class",
   "type": "multiple",
   "prompt": "أين وضعت `receivedDate`، ولماذا هناك؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -312,7 +306,6 @@
   "concept": "oop-object",
   "type": "multiple",
   "prompt": "هل `request1` و`request2` يمثلان الطلب نفسه؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -424,7 +417,6 @@
   "concept": "oop-method",
   "type": "multiple",
   "prompt": "لماذا كتبنا `request1.printDetails()`؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -452,7 +444,6 @@
   "concept": "oop-method",
   "type": "multiple",
   "prompt": "هل نحتاج إلى إرسال رقم الطلب إلى الدالة؟",
-  "code": "",
   "options": [
    {
     "id": "ok",
@@ -620,7 +611,6 @@
   "concept": "oop-encapsulation",
   "type": "multiple",
   "prompt": "لو وضعنا `changeStatus` تحت `private`، ماذا يحدث؟",
-  "code": "",
   "options": [
    {
     "id": "ok",
@@ -760,7 +750,6 @@
   "concept": "oop-project",
   "type": "multiple",
   "prompt": "ما الذي جعل الطلبين مستقلين؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -788,7 +777,6 @@
   "concept": "oop-project",
   "type": "multiple",
   "prompt": "لماذا وضعنا البيانات داخل `private`؟",
-  "code": "",
   "options": [
    {
     "id": "ok",
@@ -816,7 +804,6 @@
   "concept": "oop-project",
   "type": "multiple",
   "prompt": "لماذا وضعنا عملية تغيير الحالة داخل الفئة؟",
-  "code": "",
   "options": [
    {
     "id": "w0",

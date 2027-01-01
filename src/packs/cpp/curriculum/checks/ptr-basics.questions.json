@@ -103,7 +103,6 @@
   "concept": "pointers",
   "type": "multiple",
   "prompt": "لماذا كتبنا int* لا int؟",
-  "code": "",
   "options": [
    {
     "id": "w0",

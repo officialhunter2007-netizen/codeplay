@@ -4,7 +4,6 @@
   "concept": "file-need",
   "type": "multiple",
   "prompt": "أين أصبح المجموع 500 بعد إغلاق البرنامج؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -452,7 +451,6 @@
   "concept": "file-project",
   "type": "multiple",
   "prompt": "لماذا بقيت المصروفات هذه المرة بعد إغلاق البرنامج؟",
-  "code": "",
   "options": [
    {
     "id": "ok",

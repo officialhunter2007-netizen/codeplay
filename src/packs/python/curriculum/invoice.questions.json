@@ -32,7 +32,7 @@
     "concept": "python-invoice",
     "type": "multiple",
     "prompt": "تعليمة في السطر الأخير، متى تُنفذ؟",
-    "code": "",
+    "code": "print(\"Coffee: 5\")\nprint(\"Cake: 8\")\nprint(\"MENU\")",
     "options": [
       {
         "id": "pyi-order-0",
@@ -88,7 +88,7 @@
     "concept": "python-invoice",
     "type": "multiple",
     "prompt": "أين حُفظت تكلفة الطلب بعد الضرب؟",
-    "code": "",
+    "code": "price = 5\ncups = 4\ntotal = price * cups",
     "options": [
       {
         "id": "pyi-cups-0",
@@ -116,7 +116,7 @@
     "concept": "python-invoice",
     "type": "multiple",
     "prompt": "لماذا كتبنا الحساب مرة أخرى؟",
-    "code": "",
+    "code": "price = 5\ncups = 2\ntotal = price * cups\ncups = 6\ntotal = price * cups",
     "options": [
       {
         "id": "pyi-trap-0",

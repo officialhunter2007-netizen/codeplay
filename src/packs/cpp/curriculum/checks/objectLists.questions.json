@@ -305,7 +305,6 @@
   "concept": "objvec-search",
   "type": "multiple",
   "prompt": "كيف وصل البرنامج إلى Sara؟",
-  "code": "",
   "options": [
    {
     "id": "w0",

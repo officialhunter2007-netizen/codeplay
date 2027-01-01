@@ -676,7 +676,6 @@
   "concept": "text-update",
   "type": "multiple",
   "prompt": "لماذا كتبنا `'E'` لا `\"E\"`؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
@@ -788,7 +787,6 @@
   "concept": "text-append",
   "type": "multiple",
   "prompt": "لماذا وضعنا مسافة داخل النص المضاف؟",
-  "code": "",
   "options": [
    {
     "id": "ok",

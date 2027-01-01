@@ -32,7 +32,6 @@
   "concept": "constructor-default",
   "type": "multiple",
   "prompt": "هل يعمل المُنشئ مرة واحدة عند تشغيل البرنامج، أم مرة لكل كائن؟",
-  "code": "",
   "options": [
    {
     "id": "w0",
