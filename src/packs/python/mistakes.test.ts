@@ -11,7 +11,7 @@ function attempt(sceneId: string, task: number, code: string, times = 1) {
   const runs = scene.steps.flatMap((step, index) => ('wait_for' in step && step.wait_for.event === 'run' ? [{ wait: step.wait_for, index }] : []));
   const { wait, index } = runs[task];
   const starter = scene.steps.slice(0, index).reduce((last, step) => ('set_code' in step ? step.set_code.code : last), '');
-  const run = spawnSync('python3', ['-I', '-c', code], { encoding: 'utf8' });
+  const run = spawnSync('python3', ['-I', '-X', 'utf8', '-c', code], { encoding: 'utf8' });
   return diagnoseLesson({ code, starter, stdout: run.stdout, stderr: run.stderr, ran: run.status === 0, check: wait.check, hints: wait.hints ?? [], attempt: times });
 }
 
@@ -56,7 +56,7 @@ describe('تشخيص أخطاء الطالب في درس الفاتورة', () =
   ])('مهمة الاسم: %s', (_name, code, passes) => {
     const scene = invoiceChallenge.scenes.find((item) => item.id === 'py-first')!;
     const wait = scene.steps.flatMap((step) => ('wait_for' in step && step.wait_for.event === 'run' ? [step.wait_for] : []))[1]!;
-    const run = spawnSync('python3', ['-I', '-c', code], { encoding: 'utf8' });
+    const run = spawnSync('python3', ['-I', '-X', 'utf8', '-c', code], { encoding: 'utf8' });
     expect(evaluateCheck(wait.check!, {
       code, initialCode: '', output: run.stdout,
       result: { ok: true, stdout: run.stdout, stderr: '', compileOutput: '', exitCode: 0, timedOut: false, durationMs: 1 },
