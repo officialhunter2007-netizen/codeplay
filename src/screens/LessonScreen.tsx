@@ -3570,7 +3570,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const misses = missedHintRef.current.wait === wait ? missedHintRef.current.count : 0;
     const diagnosis = activeChallenge.id === 'python-invoice' && run && wait?.event === 'run'
       ? diagnoseStudent(code, run, wait, Math.max(1, misses)) : undefined;
-    const facts = diagnosis ? [diagnosis.expected === undefined ? '' : `الناتج المطلوب:\n${diagnosis.expected}`, diagnosis.certain ? diagnosis.message : ''].filter(Boolean).join('\n') : '';
+    const facts = diagnosis ? [diagnosis.expected === undefined ? '' : `الناتج المطلوب:\n${diagnosis.expected}`, diagnosis.certain ? diagnosis.message : '', run?.ok ? 'ما كتبه الطالب بين علامتي التنصيص مقبول كما هو: لا تذكره ولا تطلب تعديل حرف أو ترقيم فيه.' : ''].filter(Boolean).join('\n') : '';
     // الحل الكامل للمهمة الأخيرة لا يُكشف قبل المحاولة الثالثة.
     const protect = scene.id === 'py-invoice' && misses < 3 ? ['coffee * coffees + cake * cakes', 'paid - total'] : [];
     explainRef.current = { ...explainRef.current, busy: true };
