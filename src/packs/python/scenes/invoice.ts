@@ -27,14 +27,10 @@ const ask = (questionId: string, answer: string): SceneStep[] => [
 const menu = 'print("Coffee: 5")\nprint("Cake: 8")\nprint("MENU")\n';
 const order = 'price = 5\ncups = 2\n\ntotal = price * cups\n';
 const trap = `${order}\ncups = 4\n\nprint(total)\n`;
-const invoice = 'coffee = 5\ncake = 8\n\ncoffees = 3\ncakes = 2\n\npaid = 50\n\n# اكتب الحل هنا\n';
+const invoice = 'price = 5\ncount = 3\npaid = 50\n\n# اكتب الحل هنا\n';
 /** يقبل أي طريقة حساب صحيحة (ومنها المتغيرات الوسيطة)، ويرفض كتابة الأرقام جاهزة. */
-const invoiceFormulas = [
-  has('\\btotal\\s*=\\s*(?![\\s\\d])'),
-  has('\\bchange\\s*=\\s*(?![\\s\\d])'),
-  has('print\\([^\\n]*\\btotal\\b'),
-  has('print\\([^\\n]*\\bchange\\b'),
-];
+const totalFormulas = [has('\\btotal\\s*=\\s*(?![\\s\\d])'), has('print\\([^\\n]*\\btotal\\b')];
+const invoiceFormulas = [...totalFormulas, has('\\brest\\s*=\\s*(?![\\s\\d])'), has('print\\([^\\n]*\\brest\\b')];
 /** مشاهد «شغّل دون تعديل»: المحرر مقفل حتى لا يعلق الطالب بتعديل مبكر. */
 const runAsIs = (check: CheckCondition, hint: string): SceneStep[] => [
   { set_editable: false },
@@ -175,25 +171,25 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
   ]],
   ['py-invoice', 'الفاتورة النهائية', 'دمج المفاهيم السابقة في برنامج حقيقي.', [
     code(invoice),
-    mark(at('coffee = 5'), at('cake = 8'), at('coffees = 3'), at('cakes = 2'), at('paid = 50')),
-    say("وصلت إلى المهمة الأخيرة، وأنت مستعد لها.\n\nالزبون طلب `3` أكواب قهوة، سعر الكوب `5`.\n\nوطلب `2` من الكيك، سعر الواحدة `8`.\n\nودفع `50`."),
+    mark(at('price = 5', 1), at('count = 3', 2), at('paid = 50', 3)),
+    say("هذا آخر مشهد. ستكتب برنامجاً يحسب المال.\n\nفي المحرر `3` أرقام مخزنة:\n\n`price = 5` سعر الشيء الواحد.\n\n`count = 3` عدد الأشياء المشتراة.\n\n`paid = 50` المال المدفوع."),
     next,
-    mark(at('coffee', 1), at('cake', 2), at('coffees', 4), at('cakes', 5), at('paid', 7)),
-    say("الأرقام مخزنة لك:\n\n`coffee` سعر القهوة، و`coffees` عدد الأكواب.\n\n`cake` سعر الكيك، و`cakes` عدد القطع.\n\n`paid` المبلغ الذي دفعه الزبون."),
+    say("سنكتب البرنامج على `3` خطوات صغيرة:\n\n1. نحسب المجموع.\n\n2. نحسب الباقي.\n\n3. نغيّر العدد، ونشاهد الحساب يتغير وحده."),
     next,
-    say("ثلاث علامات تحتاجها: `*` للضرب، و`+` للجمع، و`-` للطرح.\n\nستكتب أسطرك تحت السطر `# اكتب الحل هنا`."),
-    next,
-    say("**المهمة:**\n\n1. خزّن في `total` مجموع ثمن القهوة وثمن الكيك.\n\n2. خزّن في `change` المبلغ المدفوع ناقص `total`.\n\n3. اعرضهما بسطرين، في كل سطر كلام ثم الرقم. الكلام من اختيارك، مثل:\n\n```\nTotal: 31\nChange: 19\n```\n\n**أين تكتب؟** لا تمسح أي شيء. اضغط على السطر الفارغ رقم `10`، تحت `# اكتب الحل هنا`، واكتب أسطرك هناك. اضغط **Enter** بعد كل سطر. وفي النهاية اضغط **تشغيل**."),
-    run(ran(...invoiceFormulas, labelled('Total: 31\nChange: 19')),
-      'اضرب سعر كل منتج في كميته.',
-      'اجمع تكلفة المنتجين لتحصل على الإجمالي.',
-      '`total = coffee * coffees + cake * cakes`',
-      '`change = paid - total`',
-      `${block('total = coffee * coffees + cake * cakes', 'change = paid - total', '', 'print("Total:", total)', 'print("Change:", change)')}`),
-    mark(at('coffees = 3'), at('cakes = 2'), at('paid = 50')),
-    say("برنامجك صحيح، أحسنت!\n\nالآن جاء طلب جديد. **المهمة:** غيّر ثلاثة أرقام فقط في أعلى الكود:\n\n1. في السطر `coffees = 3` امسح `3` واكتب `2`.\n\n2. في السطر `cakes = 2` امسح `2` واكتب `1`.\n\n3. في السطر `paid = 50` امسح `50` واكتب `20`.\n\nلا تمسح الأسطر التي كتبتها. ثم اضغط **تشغيل**."),
-    run(ran(has('coffees\\s*=\\s*2'), has('cakes\\s*=\\s*1'), has('paid\\s*=\\s*20'), ...invoiceFormulas, labelled('Total: 18\nChange: 2')), 'اترك أسطر الحساب والعرض كما هي.', 'غيّر القيم الثلاث في أعلى الكود.'),
-    say("رائع! غيّرت الأرقام فقط، والبرنامج حسب الفاتورة الجديدة وحده.\n\nبدأت هذا الدرس من الصفر، والآن كتبت برنامجاً يعمل. أنا فخور بك."),
+    say("**الخطوة `1`: المجموع.**\n\nالمجموع هو السعر **ضرب** العدد. وعلامة الضرب `*`.\n\n**المهمة:** اضغط على المربع المكتوب فيه **اكتب سطرك هنا**، ثم اكتب سطرين:\n\n1. سطراً يضرب `price` في `count`، ويخزن الناتج في `total`.\n\n2. اضغط **Enter**، ثم اكتب سطر `print` يعرض كلاماً من اختيارك، مثل `Total:`، وبعده `total`.\n\nثم اضغط **تشغيل**."),
+    run(ran(...totalFormulas, labelled('Total: 15')),
+      'السطر الأول يبدأ بـ `total =`، وبعده الضرب.',
+      '`total = price * count`',
+      block('total = price * count', 'print("Total:", total)')),
+    say("صحيح! ظهر المجموع `15`.\n\n**الخطوة `2`: الباقي.**\n\nالباقي هو المال المدفوع **ناقص** المجموع. وعلامة الطرح `-`.\n\n**المهمة:** لا تمسح شيئاً. اضغط في آخر سطر `print`، بعد القوس، ثم اضغط **Enter**. واكتب سطرين:\n\n1. سطراً يطرح `total` من `paid`، ويخزن الناتج في `rest`، ومعناها: الباقي.\n\n2. اضغط **Enter**، ثم اكتب سطر `print` يعرض كلاماً من اختيارك، مثل `Rest:`، وبعده `rest`.\n\nثم اضغط **تشغيل**."),
+    run(ran(...invoiceFormulas, labelled('Total: 15\nRest: 35')),
+      'السطر الأول يبدأ بـ `rest =`، وبعده `paid` ناقص `total`.',
+      '`rest = paid - total`',
+      block('rest = paid - total', 'print("Rest:", rest)')),
+    mark(at('count = 3', 2)),
+    say("صحيح! المجموع `15` والباقي `35`.\n\n**الخطوة `3`: غيّر العدد.**\n\n**المهمة:** في السطر `2`، امسح الرقم `3` واكتب `4`. لا تغيّر شيئاً آخر.\n\nثم اضغط **تشغيل**."),
+    run(ran(has('count\\s*=\\s*4'), ...invoiceFormulas, labelled('Total: 20\nRest: 30')), 'غيّر الرقم الذي في السطر `2` فقط.', 'السطر `2` يصبح: `count = 4`'),
+    say("رائع! غيّرت رقماً واحداً، فحسب البرنامج المجموع والباقي من جديد وحده.\n\nبدأت هذا الدرس من الصفر، والآن كتبت برنامجاً يعمل. أنا فخور بك."),
     { set_editable: false },
     { celebrate: { level: 'high' } },
     { award_stars: { count: 3 } },
