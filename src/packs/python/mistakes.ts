@@ -184,7 +184,8 @@ function errorDiagnosis(attempt: Attempt): Diagnosis {
 export function diagnoseLesson(attempt: Attempt): Diagnosis {
   const expected = expectedOutput(attempt.check);
   if (!attempt.ran) return { ...errorDiagnosis(attempt), expected };
-  const actual = attempt.stdout.replace(/\s+$/, '');
+  // مخرجات Python على Windows تستعمل CRLF؛ وحّد الأسطر قبل مقارنتها بالمطلوب.
+  const actual = attempt.stdout.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
   if (expected !== undefined && actual !== expected) return outputDifference(attempt, actual, expected);
   const cause = taskCause(attempt.code, actual, expected);
   if (cause) return { message: `${cause}\n\nثم ${RUN}`, certain: true, highlights: [], expected };
