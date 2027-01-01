@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { rejectReason } from '../../../server/lessonCoach';
+import { evaluateCheck } from '../../engine/checks';
 import { diagnoseLesson } from './mistakes';
 import { invoiceChallenge } from './scenes/invoice';
 
@@ -16,9 +17,6 @@ function attempt(sceneId: string, task: number, code: string, times = 1) {
 
 type Case = [name: string, scene: string, task: number, code: string, certain: boolean, ...expected: string[]];
 const cases: Case[] = [
-  ['حالة الطالب في الصورة', 'py-first', 0 + 1, 'print("welcome to our caf")', true, '`welcome` اجعلها `Welcome`', 'يُكتب كبيراً', 'ينقصها الحرف `e` في آخرها', 'تعديلان'],
-  ['حرف زائد', 'py-first', 1, 'print("Welcome to our caffe")', true, 'حرف زائد `f`', 'تعديل واحد'],
-  ['مسافة زائدة', 'py-first', 1, 'print("Welcome  to our cafe")', true, 'المسافات'],
   ['لم يغير شيئاً', 'py-first', 1, 'print("Welcome")\n', true, 'دون تغيير'],
   ['كلمة ناقصة', 'py-first', 1, 'print("Welcome to cafe")', true, 'ينقص من كلامك: `our`'],
   ['كلمة زائدة', 'py-first', 1, 'print("Welcome to our big cafe")', true, 'زيادة: `big`'],
@@ -34,7 +32,6 @@ const cases: Case[] = [
   ['عدد الأكواب خاطئ', 'py-cups', 1, 'price = 5\ncups = 3\ntotal = price * cups\nprint(total)', true, 'غيّر قيمة `cups` فقط', '20'],
   ['لم يعد الحساب', 'py-trap', 1, 'price = 5\ncups = 2\ntotal = price * cups\ncups = 6\nprint(total)', true, 'أضف `total = price * cups`'],
   ['اسم غير معروف', 'py-label', 1, 'price = 5\nprint("Coffee price:", Price)', true, 'باسم `price`', 'السطر `2`'],
-  ['نقطتان ناقصتان', 'py-label', 1, 'price = 5\nprint("Coffee price", price)', true, '`price` اجعلها `price:`'],
   ['خطأ Cups باق', 'py-error', 1, 'price = 5\ncups = 3\ntotal = price * Cups\nprint("Total:", total)', true, 'باسم `cups`', 'السطر `3`'],
   ['فاتورة: طرح معكوس', 'py-invoice', 0, 'coffee=5\ncake=8\ncoffees=3\ncakes=2\npaid=50\ntotal = coffee*coffees + cake*cakes\nchange = total - paid\nprint("Total:", total)\nprint("Change:", change)', true, 'الخطأ في الباقي فقط'],
   ['فاتورة: نسي سطر الباقي', 'py-invoice', 0, 'coffee=5\ncake=8\ncoffees=3\ncakes=2\npaid=50\ntotal = coffee*coffees + cake*cakes\nchange = paid - total\nprint("Total:", total)', true, 'بقي سطر `print` آخر'],
@@ -53,8 +50,22 @@ describe('تشخيص أخطاء الطالب في درس الفاتورة', () =
   });
 
   it('يضيء الكلمتين الخاطئتين في المحرر', () => {
-    const { highlights } = attempt('py-first', 1, 'print("welcome to our caf")');
-    expect(highlights.map((item) => [item.anchor, item.line])).toEqual([['welcome', 1], ['caf', 1]]);
+    const { highlights } = attempt('py-first', 1, 'print("Goodbye to our shop")');
+    expect(highlights.map((item) => [item.anchor, item.line])).toEqual([['Goodbye', 1], ['shop', 1]]);
+  });
+
+  it.each([
+    ['حرف كبير وحرف ناقص', 'print("welcome to our caf")'],
+    ['حرف زائد', 'print("Welcome to our caffe")'],
+    ['مسافة زائدة وترقيم', 'print("Welcome  to our cafe!")'],
+  ])('ينجح رغم %s', (_name, code) => {
+    const scene = invoiceChallenge.scenes.find((item) => item.id === 'py-first')!;
+    const wait = scene.steps.flatMap((step) => ('wait_for' in step && step.wait_for.event === 'run' ? [step.wait_for] : []))[1]!;
+    const run = spawnSync('python3', ['-I', '-c', code], { encoding: 'utf8' });
+    expect(evaluateCheck(wait.check!, {
+      code, initialCode: '', output: run.stdout,
+      result: { ok: true, stdout: run.stdout, stderr: '', compileOutput: '', exitCode: 0, timedOut: false, durationMs: 1 },
+    })).toBe(true);
   });
 });
 

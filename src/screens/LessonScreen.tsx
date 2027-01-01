@@ -39,6 +39,8 @@ import { appendTeacherNote, formatTeacherNotes, loadTeacherNotes, type TeacherNo
 import { logEvent } from '../engine/telemetry';
 import { useVisualViewport } from '../hooks/useVisualViewport';
 import { applyCodeReplacements, behavioralConditionKey, outputMeetsTest, evaluateCheck } from '../engine/checks';
+import { forgive, literalsOf, sameOutput } from '../engine/leniency';
+import { stepHelp } from '../teacher/stepHelp';
 import { createLiveSnapshot, verifySnapshotAnchor, type EditorSelection, type LiveSnapshot } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets } from '../engine/ranges';
 import { answerCodeQuestion, coachError, confirmedFixInstruction, detectTriangleMistake, inspectCode, parseCompilerErrors, recoverBrokenCoutProgram, reviewWholeCode, type StructuredError } from '../engine/ErrorCoach';
@@ -188,10 +190,6 @@ export function findBehavioralChecks(condition: CheckCondition | undefined): Beh
 
 export function findBehavioralCheck(condition: CheckCondition | undefined): BehavioralCheck | undefined {
   return findBehavioralChecks(condition)[0];
-}
-
-function comparableOutput(value: string): string {
-  return value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
 }
 
 function pythonCompilerErrors(result: ExecutionResult, code: string): StructuredError[] {
@@ -346,7 +344,8 @@ export async function runBehavioralCheck(
       const values = 'values' in test ? test.values : undefined;
       customTestResults.push(Boolean(
         student?.ok
-        && outputMeetsTest(student.fullStdout ?? student.stdout, expected, values)
+        && (outputMeetsTest(student.fullStdout ?? student.stdout, expected, values)
+          || sameOutput(forgive(code, student.fullStdout ?? student.stdout, [expected, ...(values ?? [])]).output, expected))
         && filesMatchExpected(student.files, expectedFilesForTest(test)),
       ));
       referenceOutputs.push(expected);
@@ -365,7 +364,7 @@ export async function runBehavioralCheck(
     const expectedFiles = expectedFilesForTest(test);
     customTestResults.push(Boolean(
       student?.ok && reference?.ok
-      && comparableOutput(student.fullStdout ?? student.stdout) === comparableOutput(reference.fullStdout ?? reference.stdout)
+      && sameOutput(forgive(code, student.fullStdout ?? student.stdout, literalsOf(referenceCode)).output, reference.fullStdout ?? reference.stdout)
       && filesMatchExpected(student.files, expectedFiles)
       && filesMatchExpected(reference.files, expectedFiles),
     ));
@@ -379,7 +378,8 @@ export async function runBehavioralCheck(
     const matchingTests = condition.tests.filter((test) => test.input === snapshot.stdin);
     if (matchingTests.length) {
       primaryRunPassed = matchingTests.every(
-        (test) => outputMeetsTest(primaryResult.stdout, test.expected, test.values)
+        (test) => (outputMeetsTest(primaryResult.stdout, test.expected, test.values)
+          || sameOutput(forgive(code, primaryResult.stdout, [test.expected, ...(test.values ?? [])]).output, test.expected))
           && filesMatchExpected(primaryResult.files, expectedFilesForTest(test)),
       );
     }
@@ -388,7 +388,7 @@ export async function runBehavioralCheck(
       const primaryReferenceOptions = optionsForTest(executionOptions, snapshot.testSupport);
       const primaryReference = await execute(unmodifiedReferenceCode, snapshot.stdin, signal, primaryReferenceOptions);
       primaryRunPassed = primaryReference.ok
-        && comparableOutput(primaryResult.stdout) === comparableOutput(primaryReference.stdout);
+        && sameOutput(forgive(code, primaryResult.stdout, literalsOf(unmodifiedReferenceCode)).output, primaryReference.stdout);
       if (!primaryRunPassed && (snapshot.testSupport?.runs?.length ?? 0) > 1) {
         const singleRunSupport = { ...snapshot.testSupport, runs: undefined };
         const singleRunReference = await execute(
@@ -398,7 +398,7 @@ export async function runBehavioralCheck(
           optionsForTest(executionOptions, singleRunSupport),
         );
         primaryRunPassed = singleRunReference.ok
-          && comparableOutput(primaryResult.stdout) === comparableOutput(singleRunReference.stdout);
+          && sameOutput(forgive(code, primaryResult.stdout, literalsOf(unmodifiedReferenceCode)).output, singleRunReference.stdout);
       }
     } catch {
       primaryRunPassed = false;
@@ -3607,9 +3607,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     setChatBusy(false);
     // انتقل الطالب أو عدّل الكود أثناء الانتظار: لا نعرض شرحاً قديماً.
     const moved = currentSceneRef.current !== scene || waitingRef.current !== wait || codeRef.current !== code;
-    const local = activeChallenge.id === 'python-invoice'
-      ? fallback || (diagnosis?.certain ? diagnosis.message : '') || lessonHelp(scene.id, code, question) || lessonHelp(scene.id, code, 'لم أفهم') || ''
-      : '';
+    // إن تعذر المعلم الذكي يبقى الطالب أمام شرح واضح لخطوته هو، في أي درس.
+    const local = fallback || (diagnosis?.certain ? diagnosis.message : '') || stepHelp(scene, wait, lessonHelp(scene.id, code, question) ?? lessonHelp(scene.id, code, 'لم أفهم'));
     const text = answer || local;
     explainRef.current = { busy: false, key, current, answer: text, times, history: [...history, `الطالب: ${question}\nعمرو: ${text}`].slice(-4) };
     if (moved) {

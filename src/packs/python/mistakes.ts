@@ -2,6 +2,7 @@
  * تشخيص دقيق لمحاولة الطالب في درس الفاتورة: يقارن ما ظهر بالمطلوب حرفاً حرفاً،
  * ويقول أين الخطأ بالتحديد. ما لا يُعرف سببه بيقين (certain = false) يذهب إلى المعلم الذكي.
  */
+import { forgive, sameOutput } from '../../engine/leniency';
 import type { CheckCondition, HighlightAnchor } from '../../types/scene';
 
 export interface Attempt {
@@ -185,7 +186,10 @@ export function diagnoseLesson(attempt: Attempt): Diagnosis {
   const expected = expectedOutput(attempt.check);
   if (!attempt.ran) return { ...errorDiagnosis(attempt), expected };
   // مخرجات Python على Windows تستعمل CRLF؛ وحّد الأسطر قبل مقارنتها بالمطلوب.
-  const actual = attempt.stdout.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+  const written = attempt.stdout.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+  // لا يُحاسَب الطالب على إملاء ما بين علامتي التنصيص، فلا يُذكر له حتى لو وُجد خطأ آخر.
+  const forgiven = forgive(attempt.code, written, expected === undefined ? [] : [expected]);
+  const actual = expected !== undefined && sameOutput(forgiven.output, expected) ? expected : forgiven.output;
   if (expected !== undefined && actual !== expected) return outputDifference(attempt, actual, expected);
   const cause = taskCause(attempt.code, actual, expected);
   if (cause) return { message: `${cause}\n\nثم ${RUN}`, certain: true, highlights: [], expected };

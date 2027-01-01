@@ -1,6 +1,7 @@
 import type { CheckCondition, CheckContext, CodeRange, ExecutionResult } from '../types/scene';
 import { evaluateCodeStructure, type CodeStructureCondition } from './CodeStructure';
 import { codeRangeToOffsets } from './ranges';
+import { forgive, literalsOf, sameOutput, targetsOf } from './leniency';
 
 const normalize = (value: string) => value.replace(/\r/g, '').replace(/\s+/g, ' ').trim();
 const comparableOutput = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
@@ -139,7 +140,7 @@ export async function runMutateAndRunTests(
     const referenceOutput = reference?.fullStdout ?? reference?.stdout ?? '';
     customTestResults.push(Boolean(
       student?.ok && reference?.ok && !student.timedOut && !reference.timedOut
-      && comparableOutput(studentOutput) === comparableOutput(referenceOutput),
+      && sameOutput(forgive(code, studentOutput, literalsOf(test.replacements?.length ? referenceCode : condition.referenceCode)).output, referenceOutput),
     ));
     referenceOutputs.push(referenceOutput);
   }
@@ -174,8 +175,21 @@ function evaluateBehavioralEvidence(
   return behavioralTestsPass(condition.tests, scoped, requireReference);
 }
 
+/**
+ * يفحص شرط النجاح حرفياً أولاً، فإن رفض أعاد الفحص متسامحاً مع إملاء ما بين علامتي
+ * التنصيص. كل دروس المنصة تمر من هنا، فلا يحتاج أي درس إلى ضبط خاص.
+ */
 export function evaluateCheck(condition: EngineCheckCondition, context: CheckContext): boolean {
-  const { code, initialCode, output, result } = context;
+  if (evaluate(condition, context)) return true;
+  const forgiven = forgive(context.code, context.output, targetsOf(condition, context.expectedOutput));
+  return evaluate(condition, { ...context, output: forgiven.output }, forgiven.code);
+}
+
+/** `typed` هو الكود بعد تصحيح إملاء نصوصه؛ وجوده يعني الفحص المتسامح. */
+function evaluate(condition: EngineCheckCondition, context: CheckContext, typed?: string): boolean {
+  const { initialCode, output, result } = context;
+  const code = typed ?? context.code;
+  const lenient = typed !== undefined;
   const conditionType = (condition as { type?: string }).type;
   if (conditionType === 'code_structure') {
     return evaluateCodeStructure(condition as CodeStructureCondition, code);
@@ -186,6 +200,7 @@ export function evaluateCheck(condition: EngineCheckCondition, context: CheckCon
 
   switch (condition.type) {
     case 'output_equals':
+      if (lenient && sameOutput(output, condition.value)) return true;
       return condition.ignoreWhitespace === false
         ? output.trimEnd() === condition.value.trimEnd()
         : normalize(output) === normalize(condition.value);
@@ -215,7 +230,7 @@ export function evaluateCheck(condition: EngineCheckCondition, context: CheckCon
     case 'has_compile_error':
       return Boolean(result && !result.ok && (result.compileOutput.trim() || result.error));
     case 'code_changed':
-      return code !== initialCode;
+      return context.code !== initialCode;
     case 'code_changed_in_range':
       return changedInRange(condition.range, context);
     case 'input_matches_regex':
@@ -230,18 +245,19 @@ export function evaluateCheck(condition: EngineCheckCondition, context: CheckCon
       const trimLineEnds = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
       const actual = trimLineEnds(output);
       const expected = trimLineEnds(condition.value === '{{expected_output}}' ? context.expectedOutput ?? condition.value : condition.value);
-      return condition.ignoreCase ? actual.toLowerCase() === expected.toLowerCase() : actual === expected;
+      if (condition.ignoreCase) return actual.toLowerCase() === expected.toLowerCase();
+      return lenient ? sameOutput(actual, expected) : actual === expected;
     }
     case 'custom_tests':
       return evaluateBehavioralEvidence(condition, context, false);
     case 'behaves_like':
       return evaluateBehavioralEvidence(condition, context, true);
     case 'all':
-      return condition.conditions.every((item) => evaluateCheck(item, context));
+      return condition.conditions.every((item) => evaluate(item, context, typed));
     case 'any':
-      return condition.conditions.some((item) => evaluateCheck(item, context));
+      return condition.conditions.some((item) => evaluate(item, context, typed));
     case 'not':
-      return !evaluateCheck(condition.condition, context);
+      return !evaluate(condition.condition, context, typed);
     default:
       return false;
   }
