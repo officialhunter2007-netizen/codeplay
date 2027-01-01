@@ -17,13 +17,14 @@ function attempt(sceneId: string, task: number, code: string, times = 1) {
 
 type Case = [name: string, scene: string, task: number, code: string, certain: boolean, ...expected: string[]];
 const cases: Case[] = [
+  ['ضرب: بين تنصيص', 'py-math', 0, 'print("4 * 2")', true, 'ولم يحسبه'],
+  ['ضرب: كتب الناتج', 'py-math', 0, 'print(8)', true, 'اجعل الكمبيوتر يحسب'],
+  ['ضرب: حرف x', 'py-math', 0, 'print(4x2)', true, 'النجمة'],
   ['لم يغير شيئاً', 'py-first', 1, 'print("Welcome")\n', true, 'دون تغيير'],
   ['علامة تنصيص ناقصة', 'py-first', 1, 'print("Ahmed)', true, 'علامة تنصيص واحدة', 'السطر `1`'],
   ['قوس ناقص', 'py-first', 1, 'print("Ahmed"', true, 'قوس'],
   ['Print بحرف كبير', 'py-first', 1, 'Print("Welcome to our cafe")', true, 'بحروف صغيرة'],
   ['علامة تنصيص عربية', 'py-first', 1, 'print(“Ahmed”)', true, 'الإنجليزية'],
-  ['كتب الناتج بيده', 'py-math', 1, 'print("5 * 3")\nprint(5 * 3)\nprint(20)', true, 'كتبته بيدك'],
-  ['وضع الحساب بين تنصيص', 'py-math', 1, 'print("5 * 3")\nprint(5 * 3)\nprint("4 * 5")', true, 'ولم يحسبه'],
   ['متغير: لم يعدل', 'py-variable', 2, 'price = 5\nprint(price)\nprint(price * 2)\n', true, 'دون تغيير'],
   ['متغير: رقم خاطئ', 'py-variable', 2, 'price = 7\nprint(price)\nprint(price * 2)', true, '6\n12', 'السطر الأول'],
   ['عدد الأكواب خاطئ', 'py-cups', 1, 'price = 5\ncups = 3\ntotal = price * cups\nprint(total)', true, 'غيّر قيمة `cups` فقط', '20'],

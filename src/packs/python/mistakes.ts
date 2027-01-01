@@ -83,9 +83,11 @@ function wordDifference(actual: string, wanted: string): string {
 /** سبب مؤكد يخص مهمة بعينها، يُقرأ من كود الطالب لا من ترتيب المحاولات. */
 function taskCause(code: string, actual: string, expected = ''): string | undefined {
   const source = code.replace(/#.*$/gm, '');
-  // الحساب المكتوب بين علامتي تنصيص يظهر كما هو.
-  if (expected === '' && /print\(\s*["']\s*\d+\s*\*\s*\d+\s*["']\s*\)\s*$/.test(source.trim())) return 'وضعت الحساب بين علامتي تنصيص، فعرضه الكمبيوتر ككلام ولم يحسبه.\n\nاحذف العلامتين من السطر الأخير فقط.';
-  if (expected === '' && /print\(\s*20\s*\)/.test(source)) return 'الرقم `20` صحيح، لكنك كتبته بيدك.\n\nالمطلوب أن يحسبه الكمبيوتر: اكتب داخل القوسين ضرب `4` بالعدد `5`، وعلامة الضرب `*`.';
+  // مهمة الضرب: `4 * 2`.
+  if (expected === '8') {
+    if (/["']/.test(source)) return 'وضعت الحساب بين علامتي تنصيص، فعرضه الكمبيوتر ككلام ولم يحسبه.\n\nاحذف العلامتين.';
+    return 'اجعل الكمبيوتر يحسب: اكتب داخل القوسين `4 * 2`.';
+  }
   // المصيدة: العدد الجديد كُتب، لكن الحساب لم يُعد بعده.
   if (expected === '30' && /cups\s*=\s*6/.test(source) && !/cups\s*=\s*6[\s\S]*total\s*=/.test(source)) return 'غيّرت العدد إلى `6`، وهذا صحيح.\n\nبقي أن يضرب الكمبيوتر **من جديد**: أضف `total = price * cups` تحت سطر `cups = 6`، وفوق سطر `print`.';
   if (!expected.startsWith('Total: ') || !expected.includes('Change: ')) return undefined;
@@ -178,6 +180,7 @@ function errorDiagnosis(attempt: Attempt): Diagnosis {
     certain: true,
     highlights: line && code.split('\n')[line - 1]?.trim() ? [{ anchor: code.split('\n')[line - 1].trim(), line, style: 'error' }] : [],
   });
+  if (/\d\s*[x×X]\s*\d/.test(code)) return known(`علامة الضرب${where} هي النجمة \`*\` وليست حرف \`x\`.`);
   if (/[“”«»‘’]/.test(code)) return known(`علامة التنصيص${where} مكتوبة بشكل لا يفهمه الكمبيوتر.\n\nحوّل لوحة المفاتيح إلى الإنجليزية، وامسح العلامة، واكتب \`"\` من جديد.`);
   const bare = code.replace(/"[^"\n]*"|'[^'\n]*'/g, '""').replace(/#.*$/gm, '');
   if (/["']/.test(bare.replace(/""/g, ''))) return known(`توجد${where} علامة تنصيص واحدة بلا الثانية.\n\nالكلام يحتاج علامة قبله وعلامة بعده.`);

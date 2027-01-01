@@ -14,7 +14,7 @@ const LATER: Array<[RegExp, string]> = [
 const full = (goal: string, parts: string[], example: string, shows: string, steps: string[]) => [
   `**ماذا نريد؟** ${goal}`,
   `**معنى الأجزاء:**\n${parts.map((part) => `- ${part}`).join('\n')}`,
-  `**مثال آخر:**\n\n\`\`\`python\n${example}\n\`\`\`\n\nعند تشغيله يظهر: ${shows}`,
+  ...(example ? [`**مثال آخر:**\n\n\`\`\`python\n${example}\n\`\`\`\n\nعند تشغيله يظهر: ${shows}`] : []),
   `**خطواتك الآن:**\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}`,
 ].join('\n\n');
 
@@ -34,9 +34,10 @@ function explain(sceneId: string, code: string): string | undefined {
     case 'py-order': return full('أن نرى أن الأسطر تظهر بترتيب كتابتها. الكمبيوتر ينفذ السطر الأول، ثم الثاني، ثم الثالث.', [PRINT, 'كل `print` يعرض سطراً واحداً.', QUOTES], 'print("one")\nprint("two")', '`one` في السطر الأول، و`two` تحته', [
       RUN_STEP,
     ]);
-    case 'py-math': return full('أن نعرف الفرق بين عرض الكلام وحساب الأرقام.', [PRINT, QUOTES, 'بدون علامتي التنصيص يحسب الكمبيوتر، ثم يعرض النتيجة.', 'الرمز `*` معناه الضرب.'], 'print("2 * 6")\nprint(2 * 6)', '`2 * 6` ثم `12`', [
-      'اقرأ آخر مهمة في رسالتي: ما العددان المطلوب ضربهما؟',
-      'اكتب سطراً جديداً فيه `print` وقوسان، وبينهما العددان والرمز `*`، دون علامتي تنصيص.',
+    case 'py-math': return full('أن يضرب الكمبيوتر عددين ويعرض الناتج.', [PRINT, BRACKETS, 'الرمز `*` معناه الضرب.', 'لا نضع علامتي تنصيص، حتى يحسب الكمبيوتر.'], '', '', [
+      'اضغط داخل المحرر.',
+      'اكتب `print` ثم قوسين `()`.',
+      'اكتب بين القوسين: `4 * 2`.',
       RUN_STEP,
     ]);
     case 'py-variable': return /price\s*\*/.test(code)
