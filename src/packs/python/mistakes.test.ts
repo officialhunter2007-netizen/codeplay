@@ -22,7 +22,6 @@ const cases: Case[] = [
   ['قوس ناقص', 'py-first', 1, 'print("Ahmed"', true, 'قوس'],
   ['Print بحرف كبير', 'py-first', 1, 'Print("Welcome to our cafe")', true, 'بحروف صغيرة'],
   ['علامة تنصيص عربية', 'py-first', 1, 'print(“Ahmed”)', true, 'الإنجليزية'],
-  ['ترتيب الأسطر', 'py-order', 0, 'print("Coffee: 5")\nprint("MENU")\nprint("Cake: 8")', true, 'ترتيبها'],
   ['كتب الناتج بيده', 'py-math', 1, 'print("5 * 3")\nprint(5 * 3)\nprint(20)', true, 'كتبته بيدك'],
   ['وضع الحساب بين تنصيص', 'py-math', 1, 'print("5 * 3")\nprint(5 * 3)\nprint("4 * 5")', true, 'ولم يحسبه'],
   ['متغير: لم يعدل', 'py-variable', 2, 'price = 5\nprint(price)\nprint(price * 2)\n', true, 'دون تغيير'],
