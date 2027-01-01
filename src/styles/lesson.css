@@ -1439,3 +1439,35 @@
 .output-panel .output-truncation-note {
   color: var(--output-muted);
 }
+
+.python-error { margin-block-start: var(--space-3); }
+.python-error-trace {
+  margin: 0;
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: var(--font-code-size, 13px)/1.8 "JetBrains Mono", monospace;
+  color: var(--output-text);
+}
+.python-error-where { color: var(--output-muted); }
+.python-error-where b { color: var(--warning); }
+.python-error-trace mark {
+  color: var(--danger);
+  background: transparent;
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+.python-error-caret,
+.python-error-type { color: var(--danger); font-weight: 700; }
+.python-error-meaning {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-inline-start: 3px solid var(--warning);
+  border-radius: var(--radius-md);
+  background: var(--output-surface);
+  color: var(--output-text);
+  line-height: 1.9;
+}
+.python-error-meaning strong { color: var(--warning); }
+.python-error-meaning code { font-family: "JetBrains Mono", monospace; color: var(--warning); }
