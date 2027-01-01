@@ -188,8 +188,8 @@ export function diagnoseLesson(attempt: Attempt): Diagnosis {
   // مخرجات Python على Windows تستعمل CRLF؛ وحّد الأسطر قبل مقارنتها بالمطلوب.
   const written = attempt.stdout.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
   // لا يُحاسَب الطالب على إملاء ما بين علامتي التنصيص، فلا يُذكر له حتى لو وُجد خطأ آخر.
-  const forgiven = forgive(attempt.code, written, expected === undefined ? [] : [expected]);
-  const actual = expected !== undefined && sameOutput(forgiven.output, expected) ? expected : forgiven.output;
+  const actual = expected === undefined ? written
+    : sameOutput(written, expected, attempt.code) ? expected : forgive(attempt.code, written, [expected]).output;
   if (expected !== undefined && actual !== expected) return outputDifference(attempt, actual, expected);
   const cause = taskCause(attempt.code, actual, expected);
   if (cause) return { message: `${cause}\n\nثم ${RUN}`, certain: true, highlights: [], expected };

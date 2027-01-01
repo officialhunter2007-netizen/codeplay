@@ -81,22 +81,38 @@ export function forgive(code: string, output: string, targets: readonly string[]
 
 const lines = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd().split('\n');
 
-/** سطر فيه كلام: لا تهم المسافات المكررة ولا الترقيم في آخره. */
-const tidy = (line: string) => {
-  const indent = /^[ \t]*/.exec(line)![0];
-  return indent + line.slice(indent.length)
-    // الترقيم لا يُحاسَب عليه، إلا الفاصلة العشرية وما بين رقمين.
-    .replace(/(?<!\d)[:.!?؟،,]|[:.!?؟،,](?!\d)/g, ' ')
-    .replace(/[ \t]+/g, ' ')
-    .trim();
-};
+/** كلمات السطر وأرقامه ورموزه، دون المسافات وعلامات الترقيم. */
+const TOKEN = /\d+(?:[.,:]\d+)*|[A-Za-z\u0621-\u0652]+|[^\sA-Za-z\u0621-\u0652\d.:!?؟،,]/g;
 
-/** تطابق الناتج سطراً بسطر. الأسطر التي لا حروف فيها (أرقام ورسوم) تبقى حرفية. */
-export function sameOutput(actual: string, expected: string): boolean {
+/** سطر فيه كلام: لا تهم المسافات ولا الترقيم، ولا إملاء ما كتبه الطالب بيده. */
+function sameLine(actual: string, expected: string, typed: ReadonlySet<string>): boolean {
+  if (/^[ \t]*/.exec(actual)![0] !== /^[ \t]*/.exec(expected)![0]) return false;
+  const got = actual.match(TOKEN) ?? [];
+  const want = expected.match(TOKEN) ?? [];
+  return got.length === want.length && want.every((word, index) => (
+    got[index] === word || (writtenBy(got[index]!, typed) && sameWord(got[index]!, word))
+  ));
+}
+
+/** هل جاءت الكلمة مما كتبه الطالب: كما هي، أو ملتصقة بغيرها، أو حرفاً مأخوذاً منها. */
+function writtenBy(word: string, typed: ReadonlySet<string>): boolean {
+  if (typed.has(word)) return true;
+  const parts = [...typed];
+  return word.length === 1
+    ? parts.some((part) => part.length > 1 && part.includes(word))
+    : parts.some((part) => part.length >= 3 && word.includes(part));
+}
+
+/**
+ * تطابق الناتج سطراً بسطر. `code` هو كود الطالب: منه نعرف الكلمات التي كتبها بيده.
+ * الأسطر التي لا حروف فيها (أرقام ورسوم) تبقى حرفية.
+ */
+export function sameOutput(actual: string, expected: string, code: string): boolean {
+  const typed = new Set(literalsOf(code).flatMap((text) => text.replace(/\\./g, ' ').match(WORD) ?? []));
   const got = lines(actual);
   const want = lines(expected);
   return got.length === want.length && want.every((line, index) => (
-    LETTER.test(line) ? tidy(got[index]!) === tidy(line) : got[index] === line
+    LETTER.test(line) ? sameLine(got[index]!, line, typed) : got[index] === line
   ));
 }
 

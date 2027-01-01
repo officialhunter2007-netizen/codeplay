@@ -53,6 +53,15 @@ export interface BehavioralTestResults {
   referenceOutputs: string[];
 }
 
+/**
+ * يطبّق تغييرات الاختبار على كود الطالب. المرساة قد تكون نصاً بين علامتي تنصيص كتبه
+ * الطالب بإملاء مختلف، فنعيد المحاولة بعد تصحيح إملائه.
+ */
+export function mutateStudent(code: string, referenceCode: string, replacements?: readonly CodeReplacement[]): string | null {
+  return applyCodeReplacements(code, replacements)
+    ?? applyCodeReplacements(forgive(code, '', literalsOf(referenceCode)).code, replacements);
+}
+
 /** Applies each mutation once, in order; a missing anchor closes the test as failed. */
 export function applyCodeReplacements(code: string, replacements: readonly CodeReplacement[] = []): string | null {
   let next = code;
@@ -115,7 +124,7 @@ export async function runMutateAndRunTests(
   const referenceOutputs: string[] = [];
 
   for (const test of condition.tests) {
-    const studentCode = applyCodeReplacements(code, test.replacements);
+    const studentCode = mutateStudent(code, condition.referenceCode, test.replacements);
     const referenceCode = applyCodeReplacements(condition.referenceCode, test.replacements);
     if (studentCode === null || referenceCode === null) {
       customTestResults.push(false);
@@ -140,7 +149,7 @@ export async function runMutateAndRunTests(
     const referenceOutput = reference?.fullStdout ?? reference?.stdout ?? '';
     customTestResults.push(Boolean(
       student?.ok && reference?.ok && !student.timedOut && !reference.timedOut
-      && sameOutput(forgive(code, studentOutput, literalsOf(test.replacements?.length ? referenceCode : condition.referenceCode)).output, referenceOutput),
+      && sameOutput(studentOutput, referenceOutput, studentCode),
     ));
     referenceOutputs.push(referenceOutput);
   }
@@ -200,7 +209,7 @@ function evaluate(condition: EngineCheckCondition, context: CheckContext, typed?
 
   switch (condition.type) {
     case 'output_equals':
-      if (lenient && sameOutput(output, condition.value)) return true;
+      if (lenient && sameOutput(context.output, condition.value, context.code)) return true;
       return condition.ignoreWhitespace === false
         ? output.trimEnd() === condition.value.trimEnd()
         : normalize(output) === normalize(condition.value);
@@ -246,7 +255,7 @@ function evaluate(condition: EngineCheckCondition, context: CheckContext, typed?
       const actual = trimLineEnds(output);
       const expected = trimLineEnds(condition.value === '{{expected_output}}' ? context.expectedOutput ?? condition.value : condition.value);
       if (condition.ignoreCase) return actual.toLowerCase() === expected.toLowerCase();
-      return lenient ? sameOutput(actual, expected) : actual === expected;
+      return lenient ? sameOutput(context.output, expected, context.code) : actual === expected;
     }
     case 'custom_tests':
       return evaluateBehavioralEvidence(condition, context, false);

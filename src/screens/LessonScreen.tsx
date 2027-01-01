@@ -38,8 +38,8 @@ import { requestNarration, type NarrationBeat, type NarrationContext } from '../
 import { appendTeacherNote, formatTeacherNotes, loadTeacherNotes, type TeacherNote } from '../engine/teacherMemory';
 import { logEvent } from '../engine/telemetry';
 import { useVisualViewport } from '../hooks/useVisualViewport';
-import { applyCodeReplacements, behavioralConditionKey, outputMeetsTest, evaluateCheck } from '../engine/checks';
-import { forgive, literalsOf, sameOutput } from '../engine/leniency';
+import { applyCodeReplacements, behavioralConditionKey, mutateStudent, outputMeetsTest, evaluateCheck } from '../engine/checks';
+import { sameOutput } from '../engine/leniency';
 import { stepHelp } from '../teacher/stepHelp';
 import { createLiveSnapshot, verifySnapshotAnchor, type EditorSelection, type LiveSnapshot } from '../engine/LiveSnapshot';
 import { codeRangeToOffsets } from '../engine/ranges';
@@ -246,11 +246,12 @@ function expectedFilesForTest(test: BehavioralTest): Record<string, string> | un
 function filesMatchExpected(
   actual: Record<string, string> | undefined,
   expected: Record<string, string> | undefined,
+  code: string,
 ): boolean {
   if (!expected) return true;
   if (!actual) return false;
   const trim = (text: string) => text.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
-  return Object.entries(expected).every(([path, content]) => actual[path] !== undefined && trim(actual[path]!) === trim(content));
+  return Object.entries(expected).every(([path, content]) => actual[path] !== undefined && (trim(actual[path]!) === trim(content) || sameOutput(actual[path]!, content, code)));
 }
 
 function primarySupport(wait: WaitSpec | null, stdin: string): ExecutionTestSupport | undefined {
@@ -318,7 +319,7 @@ export async function runBehavioralCheck(
     let referenceCode = condition.type === 'custom_tests' ? '' : condition.referenceCode;
     if (condition.type === 'mutate_and_run') {
       const replacements = 'replacements' in test ? test.replacements ?? [] : [];
-      const studentMutation = applyCodeReplacements(code, replacements);
+      const studentMutation = mutateStudent(code, condition.referenceCode, replacements);
       const referenceMutation = applyCodeReplacements(condition.referenceCode, replacements);
       if (studentMutation === null || referenceMutation === null) {
         // نقص أي from يفشل هذه الحالة فقط، مع متابعة بقية الاختبارات بأمان.
@@ -345,8 +346,8 @@ export async function runBehavioralCheck(
       customTestResults.push(Boolean(
         student?.ok
         && (outputMeetsTest(student.fullStdout ?? student.stdout, expected, values)
-          || sameOutput(forgive(code, student.fullStdout ?? student.stdout, [expected, ...(values ?? [])]).output, expected))
-        && filesMatchExpected(student.files, expectedFilesForTest(test)),
+          || sameOutput(student.fullStdout ?? student.stdout, expected, code))
+        && filesMatchExpected(student.files, expectedFilesForTest(test), code),
       ));
       referenceOutputs.push(expected);
       continue;
@@ -364,9 +365,9 @@ export async function runBehavioralCheck(
     const expectedFiles = expectedFilesForTest(test);
     customTestResults.push(Boolean(
       student?.ok && reference?.ok
-      && sameOutput(forgive(code, student.fullStdout ?? student.stdout, literalsOf(referenceCode)).output, reference.fullStdout ?? reference.stdout)
-      && filesMatchExpected(student.files, expectedFiles)
-      && filesMatchExpected(reference.files, expectedFiles),
+      && sameOutput(student.fullStdout ?? student.stdout, reference.fullStdout ?? reference.stdout, studentCode)
+      && filesMatchExpected(student.files, expectedFiles, code)
+      && filesMatchExpected(reference.files, expectedFiles, condition.type === 'custom_tests' ? '' : referenceCode),
     ));
     referenceOutputs.push(reference?.fullStdout ?? reference?.stdout ?? '');
   }
@@ -379,8 +380,8 @@ export async function runBehavioralCheck(
     if (matchingTests.length) {
       primaryRunPassed = matchingTests.every(
         (test) => (outputMeetsTest(primaryResult.stdout, test.expected, test.values)
-          || sameOutput(forgive(code, primaryResult.stdout, [test.expected, ...(test.values ?? [])]).output, test.expected))
-          && filesMatchExpected(primaryResult.files, expectedFilesForTest(test)),
+          || sameOutput(primaryResult.stdout, test.expected, code))
+          && filesMatchExpected(primaryResult.files, expectedFilesForTest(test), code),
       );
     }
   } else if (primaryRunPassed) {
@@ -388,7 +389,7 @@ export async function runBehavioralCheck(
       const primaryReferenceOptions = optionsForTest(executionOptions, snapshot.testSupport);
       const primaryReference = await execute(unmodifiedReferenceCode, snapshot.stdin, signal, primaryReferenceOptions);
       primaryRunPassed = primaryReference.ok
-        && sameOutput(forgive(code, primaryResult.stdout, literalsOf(unmodifiedReferenceCode)).output, primaryReference.stdout);
+        && sameOutput(primaryResult.stdout, primaryReference.stdout, code);
       if (!primaryRunPassed && (snapshot.testSupport?.runs?.length ?? 0) > 1) {
         const singleRunSupport = { ...snapshot.testSupport, runs: undefined };
         const singleRunReference = await execute(
@@ -398,7 +399,7 @@ export async function runBehavioralCheck(
           optionsForTest(executionOptions, singleRunSupport),
         );
         primaryRunPassed = singleRunReference.ok
-          && sameOutput(forgive(code, primaryResult.stdout, literalsOf(unmodifiedReferenceCode)).output, singleRunReference.stdout);
+          && sameOutput(primaryResult.stdout, singleRunReference.stdout, code);
       }
     } catch {
       primaryRunPassed = false;

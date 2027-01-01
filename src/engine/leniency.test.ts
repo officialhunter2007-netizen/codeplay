@@ -38,3 +38,9 @@ describe('تسامح الإملاء بين علامتي التنصيص', () => {
     })).toBe(false);
   });
 });
+
+describe('كلمة ترد في المطلوب مرتين بصيغتين', () => {
+  it('لا يُرفض الطالب لأن كلمته صحيحة في سطر آخر', () => {
+    expect(check(equals('shipments?\nshipment list'), 'print("shipment?")\nprint("shipment list")', 'shipment?\nshipment list\n')).toBe(true);
+  });
+});

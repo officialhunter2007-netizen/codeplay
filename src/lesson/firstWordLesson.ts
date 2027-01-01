@@ -1,3 +1,4 @@
+import { sameOutput } from '../engine/leniency';
 /**
  * مدير مشاهد الدرس الأول (first-word): 18 مشهداً في 10 مراحل.
  * النظام هو من يقرر الانتقال والتحقق والإكمال وإتاحة زر التشغيل؛ النموذج يشرح ويجيب بالكلام والإبراز فقط، ولا يتدخل إلا بعد فعل يطلب رداً من الطالب.
@@ -554,7 +555,8 @@ function meetsGoal(progress: LessonProgress, code: string, lines: string[]): boo
       const target = targetLines(progress);
       if (!target || lines.length !== target.length) return false;
       // السطر المضاف في add_task يختار الطالب كلمته.
-      return target.every((line, index) => (progress.step === 'add_task' && index === 2) || squash(lines[index]) === squash(line));
+      return target.every((line, index) => (progress.step === 'add_task' && index === 2)
+        || squash(lines[index]) === squash(line) || sameOutput(lines[index], line, code));
     }
   }
 }
