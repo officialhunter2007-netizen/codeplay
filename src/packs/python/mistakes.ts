@@ -2,7 +2,7 @@
  * تشخيص دقيق لمحاولة الطالب في درس الفاتورة: يقارن ما ظهر بالمطلوب حرفاً حرفاً،
  * ويقول أين الخطأ بالتحديد. ما لا يُعرف سببه بيقين (certain = false) يذهب إلى المعلم الذكي.
  */
-import { forgive, sameOutput } from '../../engine/leniency';
+import { endingNumber as lastNumber, forgive, sameOutput, sameValues } from '../../engine/leniency';
 import type { CheckCondition, HighlightAnchor } from '../../types/scene';
 
 export interface Attempt {
@@ -43,9 +43,26 @@ export function expectedOutput(check?: CheckCondition): string | undefined {
   return undefined;
 }
 
+const freeLabels = (check?: CheckCondition): boolean => check?.type === 'all'
+  ? check.conditions.some(freeLabels)
+  : check?.type === 'output_equals_trim_end' && Boolean(check.freeLabels);
+
+/** مهمة كلامها حر: لا يُذكر للطالب إلا الأرقام، ووجود كلام قبلها. */
+function valueCause(actual: string, expected: string): string {
+  const got = actual.split('\n');
+  const want = expected.split('\n').map((line) => lastNumber(line)!);
+  if (!actual) return 'لم يظهر شيء. أضف سطر `print`.';
+  if (got.every((line, index) => lastNumber(line) === want[index]) && got.length === want.length) {
+    return 'الأرقام صحيحة. بقي أن تكتب قبل كل رقم كلاماً من اختيارك بين علامتي تنصيص، ثم فاصلة `,`.';
+  }
+  if (got.length !== want.length) return `المطلوب عدد الأسطر الظاهرة: \`${want.length}\`. وعندك الآن: \`${got.length}\`.`;
+  const row = got.findIndex((line, index) => lastNumber(line) !== want[index]);
+  return `في السطر الظاهر رقم \`${row + 1}\`، المطلوب أن ينتهي بالرقم \`${want[row]}\`.`;
+}
+
 const block = (value: string) => `\`\`\`\n${value}\n\`\`\``;
 /** الناتج الحالي ظاهر في لوحة «النتيجة»، فلا نعيده هنا: السبب أولاً ثم المطلوب. */
-const wantedBlock = (expected: string) => `المطلوب أن يظهر:\n\n${block(expected)}`;
+const wantedBlock = (expected: string, free = false) => `${free ? 'المطلوب مثل هذا، والكلام من اختيارك:' : 'المطلوب أن يظهر:'}\n\n${block(expected)}`;
 
 /** موضع الكلمة داخل نص بين علامتي تنصيص، أي حيث يصلحها الطالب. */
 function inString(code: string, word: string): { line: number } | null {
@@ -94,33 +111,40 @@ function taskCause(code: string, actual: string, expected = ''): string | undefi
   const [total, change] = expected.split('\n').map((line) => line.replace(/^\D+/, ''));
   const lines = actual.split('\n');
   if (actual === expected) return 'الأرقام الظاهرة صحيحة، لكنك كتبت بعضها بيدك.\n\nاجعل الكمبيوتر يحسب `total` و`change` من أسماء المتغيرات، ثم اعرضهما.';
-  if (!lines.includes(`Total: ${total}`)) {
-    return lines.some((line) => line.startsWith('Total:'))
+  const shows = (value: string) => lines.some((line) => lastNumber(line) === value);
+  if (!shows(total)) {
+    return lines.length > 1 || /^total/i.test(actual)
       ? `سطر \`Total\` غير صحيح، والمطلوب \`${total}\`.\n\nالمجموع: ثمن القهوة (السعر ضرب العدد) **زائد** ثمن الكيك (السعر ضرب العدد).`
       : 'لم يظهر سطر `Total`.\n\nأضف سطر `print` يعرض الكلام `Total:` ثم المتغير `total`.';
   }
-  if (!lines.some((line) => line.startsWith('Change:'))) return 'سطر `Total` صحيح.\n\nبقي سطر `print` آخر يعرض الكلام `Change:` ثم المتغير `change`.';
-  if (!lines.includes(`Change: ${change}`)) return 'سطر `Total` صحيح، والخطأ في الباقي فقط.\n\nالباقي هو المبلغ المدفوع `paid` **ناقص** المجموع `total`، بهذا الترتيب.';
+  if (lines.length < 2) return 'سطر `Total` صحيح.\n\nبقي سطر `print` آخر يعرض الكلام `Change:` ثم المتغير `change`.';
+  if (!shows(change)) return 'سطر `Total` صحيح، والخطأ في الباقي فقط.\n\nالباقي هو المبلغ المدفوع `paid` **ناقص** المجموع `total`، بهذا الترتيب.';
   return undefined;
 }
 
 function outputDifference(attempt: Attempt, actual: string, expected: string): Diagnosis {
   const { code, starter, hints } = attempt;
+  const free = freeLabels(attempt.check);
   const hint = hints[Math.min(attempt.attempt - 1, hints.length - 1)] ?? '';
   const result = (message: string, highlights: HighlightAnchor[] = []): Diagnosis => ({ message, certain: true, highlights, expected });
   const finish = (...parts: string[]) => parts.filter(Boolean).join('\n\n');
 
+  if (!code.trim()) {
+    return result(finish('المحرر فارغ، فلم يظهر شيء. اكتب المطلوب في المحرر أولاً.', hint, wantedBlock(expected, free), `بعد الكتابة ${RUN}`));
+  }
+
   if (code.trim() === starter.trim()) {
-    return result(finish('شغّلت الكود كما هو، دون تغيير. نفّذ المهمة أولاً.', hint, wantedBlock(expected), `بعد التعديل ${RUN}`));
+    return result(finish('شغّلت الكود كما هو، دون تغيير. نفّذ المهمة أولاً.', hint, wantedBlock(expected, free), `بعد التعديل ${RUN}`));
   }
 
   const cause = taskCause(code, actual, expected);
-  if (cause) return result(finish(cause, wantedBlock(expected), RUN));
+  if (cause) return result(finish(cause, wantedBlock(expected, free), RUN));
+  if (free) return result(finish(valueCause(actual, expected), wantedBlock(expected, free), RUN));
 
   const got = actual.split('\n');
   const want = expected.split('\n');
   if (got.length > 1 && got.length === want.length && [...got].sort().join('\n') === [...want].sort().join('\n')) {
-    return result(finish('الأسطر كلها صحيحة، لكن **ترتيبها** مختلف.', 'الكمبيوتر ينفذ من الأعلى إلى الأسفل. رتّب أسطر `print` بترتيب المطلوب.', wantedBlock(expected), RUN));
+    return result(finish('الأسطر كلها صحيحة، لكن **ترتيبها** مختلف.', 'الكمبيوتر ينفذ من الأعلى إلى الأسفل. رتّب أسطر `print` بترتيب المطلوب.', wantedBlock(expected, free), RUN));
   }
 
   if (got.length === want.length) {
@@ -134,7 +158,8 @@ function outputDifference(attempt: Attempt, actual: string, expected: string): D
       if (a.join(' ') === w.join(' ')) { explained = false; break; }
       if (a.length !== w.length) { explained = false; break; }
       for (let index = 0; index < w.length; index += 1) {
-        if (a[index] === w[index]) continue;
+        // الترقيم وحده ليس خطأ، فلا يُطلب تعديله.
+        if (a[index].replace(/[.:!?؟،,]/g, '') === w[index].replace(/[.:!?؟،,]/g, '')) continue;
         // التعليمة بتغيير كلمة لا تصح إلا إذا كانت الكلمة مكتوبة في نص داخل الكود.
         const at = inString(code, a[index]);
         if (!at) { explained = false; break; }
@@ -144,7 +169,7 @@ function outputDifference(attempt: Attempt, actual: string, expected: string): D
     }
     if (explained && fixes.length) {
       const title = fixes.length === 1 ? 'بقي **تعديل واحد** فقط:' : fixes.length === 2 ? 'بقي **تعديلان** فقط:' : 'بقيت هذه التعديلات:';
-      return result(finish(`قريب جداً! ${title}`, fixes.map((fix, index) => `${index + 1}. ${fix}`).join('\n'), `عدّل داخل علامتي التنصيص فقط، ثم ${RUN}`, wantedBlock(expected)), highlights);
+      return result(finish(`قريب جداً! ${title}`, fixes.map((fix, index) => `${index + 1}. ${fix}`).join('\n'), `عدّل داخل علامتي التنصيص فقط، ثم ${RUN}`, wantedBlock(expected, free)), highlights);
     }
   }
 
@@ -155,10 +180,10 @@ function outputDifference(attempt: Attempt, actual: string, expected: string): D
     const surplus = a.filter((word) => !w.includes(word));
     const names = (words: string[]) => words.map((word) => `\`${word}\``).join(' و');
     if (lacking.length && !surplus.length && inString(code, a[0])) {
-      return result(finish(`البرنامج عمل. ينقص من كلامك: ${names(lacking)}.`, `أضف الناقص داخل علامتي التنصيص في مكانه، ثم ${RUN}`, wantedBlock(expected)));
+      return result(finish(`البرنامج عمل. ينقص من كلامك: ${names(lacking)}.`, `أضف الناقص داخل علامتي التنصيص في مكانه، ثم ${RUN}`, wantedBlock(expected, free)));
     }
     if (surplus.length && !lacking.length && inString(code, surplus[0])) {
-      return result(finish(`البرنامج عمل. في كلامك زيادة: ${names(surplus)}.`, `احذف الزائد من داخل علامتي التنصيص، ثم ${RUN}`, wantedBlock(expected)));
+      return result(finish(`البرنامج عمل. في كلامك زيادة: ${names(surplus)}.`, `احذف الزائد من داخل علامتي التنصيص، ثم ${RUN}`, wantedBlock(expected, free)));
     }
   }
 
@@ -168,7 +193,7 @@ function outputDifference(attempt: Attempt, actual: string, expected: string): D
     : got.length > want.length && !missing.length ? 'ظهرت أسطر **أكثر** من المطلوب. احذف الزائد.'
     : actual.replace(/\s+/g, '') === expected.replace(/\s+/g, '') ? 'الحروف صحيحة، والفرق في **المسافات** فقط.'
     : '';
-  return result(finish('البرنامج عمل، لكن النتيجة لا تطابق المطلوب.', what, hint, wantedBlock(expected), RUN));
+  return result(finish('البرنامج عمل، لكن النتيجة لا تطابق المطلوب.', what, hint, wantedBlock(expected, free), RUN));
 }
 
 function errorDiagnosis(attempt: Attempt): Diagnosis {
@@ -202,6 +227,7 @@ export function diagnoseLesson(attempt: Attempt): Diagnosis {
   const written = attempt.stdout.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
   // لا يُحاسَب الطالب على إملاء ما بين علامتي التنصيص، فلا يُذكر له حتى لو وُجد خطأ آخر.
   const actual = expected === undefined ? written
+    : freeLabels(attempt.check) && sameValues(written, expected) ? expected
     : sameOutput(written, expected, attempt.code) ? expected : forgive(attempt.code, written, [expected]).output;
   if (expected !== undefined && actual !== expected) return outputDifference(attempt, actual, expected);
   if (JSON.stringify(attempt.check ?? '').includes(JSON.stringify(ENGLISH_NAME))) {

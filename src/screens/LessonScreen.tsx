@@ -3530,7 +3530,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const sceneId = currentSceneRef.current.id;
     // خطأ تشغيل غير متوقع يشرحه مسار الأخطاء، لا الشرح العام للمشهد.
     if (sceneId !== 'py-error' && freshExecutionResult()?.ok === false) return false;
-    const text = lessonHelp(sceneId, codeRef.current, question);
+    const text = lessonHelp(sceneId, codeRef.current, question, waitingRef.current);
     if (!text) return false;
     setMessage(text);
     setEmotion('encouraging');
@@ -3570,7 +3570,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const misses = missedHintRef.current.wait === wait ? missedHintRef.current.count : 0;
     const diagnosis = activeChallenge.id === 'python-invoice' && run && wait?.event === 'run'
       ? diagnoseStudent(code, run, wait, Math.max(1, misses)) : undefined;
-    const facts = diagnosis ? [diagnosis.expected === undefined ? '' : `الناتج المطلوب:\n${diagnosis.expected}`, diagnosis.certain ? diagnosis.message : ''].filter(Boolean).join('\n') : '';
+    const facts = diagnosis ? [diagnosis.expected === undefined ? '' : `الناتج المطلوب:\n${diagnosis.expected}`, diagnosis.certain ? diagnosis.message : '', run?.ok ? 'ما كتبه الطالب بين علامتي التنصيص مقبول كما هو: لا تذكره ولا تطلب تعديل حرف أو ترقيم فيه.' : ''].filter(Boolean).join('\n') : '';
     // الحل الكامل للمهمة الأخيرة لا يُكشف قبل المحاولة الثالثة.
     const protect = scene.id === 'py-invoice' && misses < 3 ? ['coffee * coffees + cake * cakes', 'paid - total'] : [];
     explainRef.current = { ...explainRef.current, busy: true };
@@ -3609,7 +3609,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     // انتقل الطالب أو عدّل الكود أثناء الانتظار: لا نعرض شرحاً قديماً.
     const moved = currentSceneRef.current !== scene || waitingRef.current !== wait || codeRef.current !== code;
     // إن تعذر المعلم الذكي يبقى الطالب أمام شرح واضح لخطوته هو، في أي درس.
-    const local = fallback || (diagnosis?.certain ? diagnosis.message : '') || stepHelp(scene, wait, lessonHelp(scene.id, code, question) ?? lessonHelp(scene.id, code, 'لم أفهم'));
+    const local = fallback || (diagnosis?.certain ? diagnosis.message : '') || stepHelp(scene, wait, lessonHelp(scene.id, code, question, wait) ?? lessonHelp(scene.id, code, 'لم أفهم', wait));
     const text = answer || local;
     explainRef.current = { busy: false, key, current, answer: text, times, history: [...history, `الطالب: ${question}\nعمرو: ${text}`].slice(-4) };
     if (moved) {

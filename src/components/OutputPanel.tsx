@@ -5,6 +5,8 @@ import type { ExecutionResult, ProgrammingLanguage } from '../types/scene';
 import { parseCompilerErrors } from '../engine/ErrorCoach';
 import { decodeCompilerUnicode, sanitizeCompilerOutput } from '../teacher/DiagnosticsCollector';
 import InteractiveTerminal from './InteractiveTerminal';
+import PythonErrorView from './PythonErrorView';
+import { parsePythonError, withoutTraceback } from '../engine/pythonError';
 
 const OUTPUT_LINE_LIMIT = 200;
 
@@ -89,8 +91,12 @@ export default function OutputPanel({
   const outputId = useId();
   const runtimeCrash = Boolean(result && !result.ok && result.signal);
   const modelFailure = Boolean(modelOnly && result && !result.ok);
+  // خطأ Python يُعرض كما يراه المبرمج، لا جملة عامة مكانه.
+  const pythonError = language === 'python' && !running && result && !result.ok && !result.timedOut
+    ? parsePythonError(`${result.compileOutput}\n${result.stderr}`, code)
+    : null;
   // ما دام البرنامج يعمل فنتيجته ناقصة، لا فاشلة: لا خطأ يُعرض حتى ينتهي.
-  const compileError = running ? null : modelFailure
+  const compileError = running || pythonError ? null : modelFailure
     ? {
       line: diagnostic?.line != null ? String(diagnostic.line) : undefined,
       message: diagnostic?.message?.trim() || 'البرنامج لم يعمل بعد. راجع شرح المعلم في المحادثة ثم صحّح الكود.',
@@ -100,8 +106,8 @@ export default function OutputPanel({
       : result && !result.ok && (runtimeCrash || (!result.timedOut && (result.compileOutput || result.stderr)))
         ? friendlyCompileError(result, code, language)
         : null;
-  const outputText = result?.stdout ?? '';
-  const fullOutputText = result?.fullStdout ?? outputText;
+  const outputText = pythonError ? withoutTraceback(result?.stdout ?? '') : result?.stdout ?? '';
+  const fullOutputText = pythonError ? withoutTraceback(result?.fullStdout ?? result?.stdout ?? '') : result?.fullStdout ?? outputText;
   const { lines, count: availableLineCount } = outputLines(fullOutputText);
   const count = result?.outputTotalLines ?? availableLineCount;
   const hasHiddenLines = count > OUTPUT_LINE_LIMIT;
@@ -115,7 +121,7 @@ export default function OutputPanel({
     : language === 'cpp'
       ? sanitizeCompilerOutput(rawTechnical).text || cleanedTechnical
       : cleanedTechnical;
-  const showTechnicalDetails = !reference && Boolean(technicalText) && Boolean(result?.timedOut || result?.error || compileError);
+  const showTechnicalDetails = !reference && Boolean(technicalText) && Boolean(result?.timedOut || result?.error || compileError || pythonError);
   const resultFlash = result && !running && !reference ? (result.ok ? 'result-flash-success' : 'result-flash-danger') : '';
 
   return (
@@ -128,7 +134,7 @@ export default function OutputPanel({
         <div className="output-title"><TerminalSquare size={17} aria-hidden="true" /><span>{title ?? ar.output}</span></div>
         <div className="output-status">
           {interactive?.awaitingInput ? null : running ? <><LoaderCircle className="spin" size={14} aria-hidden="true" /><span>{ar.running}</span></> : result ? (
-            result.ok ? <><Check size={14} aria-hidden="true" /><span>{ar.outputSuccess}</span></> : <><AlertCircle size={14} aria-hidden="true" /><span>{result.timedOut ? 'توقف آمن' : ar.outputError}</span></>
+            result.ok ? <><Check size={14} aria-hidden="true" /><span>{ar.outputSuccess}</span></> : <><AlertCircle size={14} aria-hidden="true" /><span>{result.timedOut ? 'توقف آمن' : language === 'python' ? 'ظهر خطأ' : ar.outputError}</span></>
           ) : <><Circle size={8} aria-hidden="true" /><span>جاهز</span></>}
           {result && <span className="output-time" dir="ltr">{(result.durationMs / 1000).toFixed(2)}s</span>}
           {reference && <button className="output-clear reference-rerun" onClick={onRun} disabled={running || actionsLocked} title="إعادة تشغيل نتيجة المعلم" aria-label="إعادة تشغيل نتيجة المعلم"><RotateCcw size={15} aria-hidden="true" /></button>}
@@ -149,7 +155,7 @@ export default function OutputPanel({
                 <p>{outputText ? 'توقف الدوّار بعد أن طبع هذا الجزء' : 'توقف الدوّار قبل أن يطبع شيئاً'}<small>{ar.timeout}</small></p>
               </div>
             )}
-            {result?.error && !compileError && (
+            {result?.error && !compileError && !pythonError && (
               <div className="friendly-output-error" role="status"><AlertCircle size={20} aria-hidden="true" /><p>{result.error || ar.connectionError}</p></div>
             )}
             {compileError && (
@@ -170,7 +176,7 @@ export default function OutputPanel({
                 </div>
               </div>
             )}
-            {((interactive && (!compileError || Boolean(outputText))) || outputText) && (
+            {((interactive && (!(compileError || pythonError) || Boolean(outputText))) || outputText) && (
               <div
                 className="program-output-wrap"
                 id={interactive ? outputId : undefined}
@@ -224,6 +230,7 @@ export default function OutputPanel({
               </div>
             )}
             {!interactive && result?.ok && !outputText && !result.timedOut && <pre className="program-output is-empty" dir="rtl">البرنامج انتهى دون أن يطبع شيئاً.</pre>}
+            {pythonError && <PythonErrorView error={pythonError} />}
             {showTechnicalDetails && (
               <details className="raw-error" data-technical-details>
                 <summary>تفاصيل تقنية <ChevronLeft size={13} aria-hidden="true" /></summary>

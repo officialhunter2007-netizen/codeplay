@@ -3,6 +3,8 @@ import { ENGLISH_NAME } from '../mistakes';
 
 const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
 const out = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value });
+/** المفهوم هو عرض القيمة بجانب كلام؛ والكلام نفسه من اختيار الطالب. */
+const labelled = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value, freeLabels: true });
 const ran = (...conditions: CheckCondition[]): CheckCondition => ({ type: 'all', conditions: [{ type: 'ran_without_error' }, ...conditions] });
 
 const say = (text: string): SceneStep => ({ say: text, emotion: 'encouraging' });
@@ -74,7 +76,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     next,
     { set_editable: true },
     mark(at('Welcome', 1)),
-    say("الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها **اسمك بالحروف الإنجليزية**.\n\nمثلاً، من اسمه أحمد يكتب:\n\n`Ahmed`\n\nاترك علامتي التنصيص والقوسين في مكانها، ثم اضغط **تشغيل**."),
+    say("الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها **اسمك بالحروف الإنجليزية**.\n\nمثلاً، من اسمه أحمد يكتب:\n\n`Ahmed`\n\nلا تمسح علامتي التنصيص ولا القوسين. ثم اضغط **تشغيل**."),
     run(ran({ type: 'output_matches_regex', pattern: ENGLISH_NAME, flags: 'i' }), 'اكتب اسمك بالإنجليزية بين علامتي التنصيص، ولا تمسح العلامتين.', 'مثال لمن اسمه أحمد: `print("Ahmed")`. اكتب اسمك أنت.'),
     ...ask('pyi-first', '`print` يعرض على الشاشة ما بين القوسين.'),
   ]],
@@ -93,7 +95,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
   ]],
   ['py-math', 'الحساب', 'أن يجعل الكمبيوتر يضرب عددين ويعرض الناتج.', [
     code(''),
-    say("`print` يستطيع أن يحسب أيضاً. وعلامة الضرب هي النجمة `*`.\n\n**المهمة:** اكتب كوداً يعرض ناتج `4 * 2`، بدون علامتي تنصيص. ثم اضغط **تشغيل**."),
+    say("`print` يستطيع أن يحسب أيضاً. وعلامة الضرب هي النجمة `*`.\n\nمسحتُ لك المحرر، فهو الآن فارغ.\n\n**المهمة:** اضغط داخل المحرر، واكتب سطراً واحداً فيه `print` يعرض ناتج `4 * 2`، بدون علامتي تنصيص.\n\nثم اضغط **تشغيل**."),
     run(ran(has('print\\(\\s*(?:4\\s*\\*\\s*2|2\\s*\\*\\s*4)\\s*\\)'), out('8')), 'اكتب `print` ثم قوسين، وضع الضرب بينهما.', '`print(4 * 2)`'),
   ]],
   ['py-variable', 'احفظ السعر باسم', 'أن يحفظ رقماً باسم ويستعمل الاسم بدل الرقم.', [
@@ -139,7 +141,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     say("ظهر `10`. إن توقعت `20` فلا تقلق، كثيرون يتوقعون ذلك.\n\nالكمبيوتر ضرب عندما كان في `cups` الرقم `2`، وخزن `10` في `total`. تغيير `cups` بعد ذلك لا يغيّر `total`."),
     next,
     mark(at('4', 6)),
-    say("**المهمة:** اجعل الكمبيوتر يضرب من جديد، لعدد `6` أكواب.\n\n1. في السطر `cups = 4` غيّر `4` إلى `6`.\n\n2. اضغط في آخر ذلك السطر، ثم **Enter**.\n\n3. اكتب: `total = price * cups`\n\nثم اضغط **تشغيل**."),
+    say("**المهمة:** اجعل الكمبيوتر يضرب من جديد، لعدد `6` أكواب.\n\n1. في السطر `cups = 4` غيّر `4` إلى `6`.\n\n2. اضغط بعد الرقم `6` مباشرة، ثم اضغط زر **Enter**، فينفتح سطر فارغ.\n\n3. اكتب في السطر الفارغ: `total = price * cups`\n\nلا تمسح أي سطر. ثم اضغط **تشغيل**."),
     run(ran(has('cups\\s*=\\s*6[\\s\\S]*total\\s*=\\s*price\\s*\\*\\s*cups[\\s\\S]*print\\(\\s*total'), out('30')), 'غيّر `cups = 4` إلى 6.', 'أضف تحته: `total = price * cups`'),
     ...ask('pyi-trap', '`total` تحتفظ بالناتج القديم حتى تحسبها من جديد.'),
   ]],
@@ -151,9 +153,15 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     mark(at('(', 3), at('"Total:"', 3), at(',', 3), at('total', 3), at(')', 3)),
     say("بين قوسي `print` شيئان، وبينهما فاصلة `,`:\n\nالأول كلام بين علامتي تنصيص، فيظهر كما هو.\n\nالثاني `total` بدون علامتين، فيظهر الرقم المخزن فيه.\n\nاضغط **تشغيل**."),
     ...runAsIs(ran(out('Total: 20')), 'شغّل الكود دون تعديل.'),
-    mark(at('print("Total:", total)', 3)),
-    say("**المهمة:** اكتب سطرين:\n\n1. سطراً يخزن الرقم `5` في `price`.\n\n2. سطر `print` يعرض الكلام `Coffee price:` ثم الرقم المخزن.\n\nانظر إلى السطر السابق، فالطريقة نفسها."),
-    run(ran(has('price\\s*=\\s*5'), has('print\\(\\s*["\']Coffee price:["\']\\s*,\\s*price\\s*\\)'), out('Coffee price: 5')), 'تحتاج إلى نص ثم فاصلة ثم المتغير.', 'لا تضع مسافة بعد النقطتين داخل النص؛ الفاصلة تضيفها.', '`print("Coffee price:", price)`'),
+    code(''),
+    say("ظهر `Total: 20`. الآن دورك.\n\n**مسحتُ لك المحرر**، فهو فارغ. لا تحتاج إلى مسح أي شيء.\n\n**المهمة:** اكتب سطرين:\n\n1. اضغط داخل المحرر، واكتب في السطر `1` أمراً يخزن الرقم `5` باسم `price`.\n\n2. اضغط زر **Enter** لتنزل إلى السطر `2`.\n\n3. اكتب في السطر `2` أمر `print` يعرض كلاماً يدل على سعر القهوة، وبعده الرقم المخزن في `price`.\n\n**الكلام من اختيارك**، مثل `Coffee price:`.\n\nالسطر `2` يشبه السطر الذي كان أمامك، وهو:\n\n`print(\"Total:\", total)`\n\nلكن بكلامك أنت، وبالاسم `price`. ثم اضغط **تشغيل**."),
+    run(ran(has('price\\s*=\\s*5'), {
+      type: 'any',
+      conditions: [
+        has('print\\(\\s*(?:"[^"\\n]*"|\'[^\'\\n]*\')\\s*,\\s*price\\s*\\)'),
+        has('print\\(\\s*f["\'][^\\n]*\\{price\\}'),
+      ],
+    }, labelled('Coffee price: 5')), 'تحتاج إلى كلام بين علامتي تنصيص، ثم فاصلة، ثم `price`.', 'السطر الأول `price = 5`، والثاني يبدأ بـ `print`.', '`print("Coffee price:", price)`'),
     ...ask('pyi-label', 'بالتنصيص تظهر الكلمة، وبدونه تظهر القيمة.'),
   ]],
   ['py-error', 'خطأ أوقف البرنامج', 'أن يقرأ رسالة الخطأ ويصلحه.', [
@@ -161,7 +169,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     say("ستظهر الآن رسالة خطأ، وهذا **مقصود**. لم يتلف شيء.\n\nكل من يبرمج تظهر له أخطاء. اضغط **تشغيل**."),
     ...runAsIs({ type: 'not', condition: { type: 'ran_without_error' } }, 'اضغط تشغيل قبل الإصلاح.'),
     mark(at('cups', 2), at('Cups', 4, 1, 'error')),
-    say("أحسنت، لا تخف من الرسالة. السطر الأخير منها يقول:\n\n`NameError: name 'Cups' is not defined`\n\nمعناه: لا أعرف شيئاً اسمه `Cups`. نحن خزنّا الرقم في `cups` بحرف `c` صغير.\n\n**المهمة:** في سطر `total`، غيّر `C` الكبير إلى `c` صغير، ثم اضغط **تشغيل**."),
+    say("أحسنت، لا تخف من الرسالة. انظر إلى لوحة **النتيجة**. السطر الذي يبدأ بـ `NameError` يقول:\n\n`NameError: name 'Cups' is not defined`\n\nمعناه: لا أعرف شيئاً اسمه `Cups`. نحن خزنّا الرقم في `cups` بحرف `c` صغير.\n\n**المهمة:** في السطر `4`، الذي يبدأ بـ `total =`، امسح الحرف الكبير `C` من كلمة `Cups`، واكتب مكانه `c` صغيراً.\n\nلا تغيّر شيئاً آخر. ثم اضغط **تشغيل**."),
     run(ran(has('total\\s*=\\s*price\\s*\\*\\s*[cC]ups'), out('Total: 15')), 'قارن الاسم في الضرب بالاسم عند إنشائه.', 'اجعل `Cups` بحرف صغير: `cups`.'),
     ...ask('pyi-error', 'لا. الحرف الكبير يختلف عن الصغير.'),
   ]],
@@ -173,18 +181,18 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     mark(at('coffee', 1), at('cake', 2), at('coffees', 4), at('cakes', 5), at('paid', 7)),
     say("الأرقام مخزنة لك:\n\n`coffee` سعر القهوة، و`coffees` عدد الأكواب.\n\n`cake` سعر الكيك، و`cakes` عدد القطع.\n\n`paid` المبلغ الذي دفعه الزبون."),
     next,
-    say("ثلاث علامات تحتاجها: `*` للضرب، و`+` للجمع، و`-` للطرح.\n\nاكتب أسطرك في آخر الكود، وخذ وقتك."),
+    say("ثلاث علامات تحتاجها: `*` للضرب، و`+` للجمع، و`-` للطرح.\n\nستكتب أسطرك تحت السطر `# اكتب الحل هنا`."),
     next,
-    say("**المهمة:**\n\n1. خزّن في `total` مجموع ثمن القهوة وثمن الكيك.\n\n2. خزّن في `change` المبلغ المدفوع ناقص `total`.\n\n3. اعرضهما بسطرين، ليظهر:\n\n```\nTotal: 31\nChange: 19\n```"),
-    run(ran(...invoiceFormulas, out('Total: 31\nChange: 19')),
+    say("**المهمة:**\n\n1. خزّن في `total` مجموع ثمن القهوة وثمن الكيك.\n\n2. خزّن في `change` المبلغ المدفوع ناقص `total`.\n\n3. اعرضهما بسطرين، في كل سطر كلام ثم الرقم. الكلام من اختيارك، مثل:\n\n```\nTotal: 31\nChange: 19\n```\n\n**أين تكتب؟** لا تمسح أي شيء. اضغط على السطر الفارغ رقم `10`، تحت `# اكتب الحل هنا`، واكتب أسطرك هناك. اضغط **Enter** بعد كل سطر. وفي النهاية اضغط **تشغيل**."),
+    run(ran(...invoiceFormulas, labelled('Total: 31\nChange: 19')),
       'اضرب سعر كل منتج في كميته.',
       'اجمع تكلفة المنتجين لتحصل على الإجمالي.',
       '`total = coffee * coffees + cake * cakes`',
       '`change = paid - total`',
       `${block('total = coffee * coffees + cake * cakes', 'change = paid - total', '', 'print("Total:", total)', 'print("Change:", change)')}`),
     mark(at('coffees = 3'), at('cakes = 2'), at('paid = 50')),
-    say("برنامجك صحيح، أحسنت!\n\nالآن جاء طلب جديد. غيّر الأرقام الثلاثة فقط:\n\n`coffees = 2`\n\n`cakes = 1`\n\n`paid = 20`\n\nثم اضغط **تشغيل**."),
-    run(ran(has('coffees\\s*=\\s*2'), has('cakes\\s*=\\s*1'), has('paid\\s*=\\s*20'), ...invoiceFormulas, out('Total: 18\nChange: 2')), 'اترك أسطر الحساب والعرض كما هي.', 'غيّر القيم الثلاث في أعلى الكود.'),
+    say("برنامجك صحيح، أحسنت!\n\nالآن جاء طلب جديد. **المهمة:** غيّر ثلاثة أرقام فقط في أعلى الكود:\n\n1. في السطر `coffees = 3` امسح `3` واكتب `2`.\n\n2. في السطر `cakes = 2` امسح `2` واكتب `1`.\n\n3. في السطر `paid = 50` امسح `50` واكتب `20`.\n\nلا تمسح الأسطر التي كتبتها. ثم اضغط **تشغيل**."),
+    run(ran(has('coffees\\s*=\\s*2'), has('cakes\\s*=\\s*1'), has('paid\\s*=\\s*20'), ...invoiceFormulas, labelled('Total: 18\nChange: 2')), 'اترك أسطر الحساب والعرض كما هي.', 'غيّر القيم الثلاث في أعلى الكود.'),
     say("رائع! غيّرت الأرقام فقط، والبرنامج حسب الفاتورة الجديدة وحده.\n\nبدأت هذا الدرس من الصفر، والآن كتبت برنامجاً يعمل. أنا فخور بك."),
     { set_editable: false },
     { celebrate: { level: 'high' } },

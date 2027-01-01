@@ -39,6 +39,21 @@ describe('تسامح الإملاء بين علامتي التنصيص', () => {
   });
 });
 
+describe('النص المكتوب كله لا يُحاسَب على ترقيمه', () => {
+  const label: CheckCondition = { type: 'code_matches_regex', pattern: String.raw`print\(\s*["']Coffee price:["']\s*,` };
+  it.each(['coffee price', 'Coffee price', 'coffee  price.', 'Coffe price'])('يقبل «%s» في فحص الكود لكل الدروس', (text) => {
+    expect(check(label, `print("${text}", price)`, `${text} 5\n`)).toBe(true);
+  });
+  it('لا يخلط بين الرقم السالب والموجب في الأسطر حرة الكلام', () => {
+    const free: CheckCondition = { type: 'output_equals_trim_end', value: 'Change: 19', freeLabels: true };
+    expect(check(free, 'print("left", -19)', 'left -19\n')).toBe(false);
+    expect(check(free, 'print("left", 19)', 'left 19\n')).toBe(true);
+  });
+  it('يرفض كلاماً مختلف المعنى حين يطلبه الدرس بنصه', () => {
+    expect(check(label, 'print("Tea", price)', 'Tea 5\n')).toBe(false);
+  });
+});
+
 describe('كلمة ترد في المطلوب مرتين بصيغتين', () => {
   it('لا يُرفض الطالب لأن كلمته صحيحة في سطر آخر', () => {
     expect(check(equals('shipments?\nshipment list'), 'print("shipment?")\nprint("shipment list")', 'shipment?\nshipment list\n')).toBe(true);

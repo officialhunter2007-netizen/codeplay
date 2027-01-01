@@ -1,7 +1,7 @@
 import type { CheckCondition, CheckContext, CodeRange, ExecutionResult } from '../types/scene';
 import { evaluateCodeStructure, type CodeStructureCondition } from './CodeStructure';
 import { codeRangeToOffsets } from './ranges';
-import { forgive, literalsOf, sameOutput, targetsOf } from './leniency';
+import { forgive, literalsOf, sameOutput, sameValues, targetsOf } from './leniency';
 
 const normalize = (value: string) => value.replace(/\r/g, '').replace(/\s+/g, ' ').trim();
 const comparableOutput = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
@@ -254,6 +254,7 @@ function evaluate(condition: EngineCheckCondition, context: CheckContext, typed?
       const trimLineEnds = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd();
       const actual = trimLineEnds(output);
       const expected = trimLineEnds(condition.value === '{{expected_output}}' ? context.expectedOutput ?? condition.value : condition.value);
+      if (condition.freeLabels) return sameValues(context.output, expected);
       if (condition.ignoreCase) return actual.toLowerCase() === expected.toLowerCase();
       return lenient ? sameOutput(context.output, expected, context.code) : actual === expected;
     }

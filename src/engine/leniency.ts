@@ -40,6 +40,34 @@ export function sameWord(written: string, wanted: string): boolean {
   return a === b || (b.length >= 4 && a.length >= 3 && oneEdit(a, b));
 }
 
+/** أجزاء النص التي تحمل المعنى: دون ترقيم الجمل والمسافات. الفاصلة الملتصقة (`a,b`) تبقى لأنها بيانات. */
+const meaning = (text: string) => text.replace(/[.:!?؟،,;]+(?=\s|$)/g, ' ').match(TOKEN) ?? [];
+
+/** النص المطلوب الذي قصده الطالب بكلامه كله، وإن اختلف الترقيم أو المسافات أو الإملاء. */
+function intended(content: string, targets: readonly string[]): string | undefined {
+  if (content.includes('\\')) return undefined;
+  const got = meaning(content);
+  return targets.find((target) => {
+    if (target === content || target.includes('\\') || target.includes('\n') || !/[A-Za-z\u0621-\u064A]{2}/.test(target)) return false;
+    const want = meaning(target);
+    return got.length === want.length && want.every((word, index) => got[index] === word || sameWord(got[index]!, word));
+  });
+}
+
+/** الرقم الذي ينتهي به السطر بإشارته: `-19` غير `19`. */
+export const endingNumber = (line: string) => /(?<![\d.])(?:(?<!\S)-)?\d+(?:\.\d+)?$/.exec(line)?.[0];
+
+/** هل في كل سطر فيه رقم مطلوب كلامٌ (أي كلام) ثم الرقم نفسه؟ والأسطر الأخرى حرفية. */
+export function sameValues(actual: string, expected: string): boolean {
+  const got = lines(actual);
+  const want = lines(expected);
+  return got.length === want.length && want.every((line, index) => {
+    const number = LETTER.test(line) ? endingNumber(line) : undefined;
+    if (!number) return got[index] === line;
+    return LETTER.test(got[index]!) && endingNumber(got[index]!) === number;
+  });
+}
+
 /** النصوص التي كتبها الطالب بيده بين علامتي التنصيص. */
 export function literalsOf(code: string): string[] {
   return [...code.matchAll(LITERAL)]
@@ -68,15 +96,22 @@ export function forgive(code: string, output: string, targets: readonly string[]
     fixes.set(word, match);
     return match;
   };
+  const sentences = new Map<string, string>();
   const repaired = code.replace(LITERAL, (whole, comment: string | undefined, double: string | undefined, single: string | undefined) => {
     const content = double ?? single;
     // الحرف المفرد واسم الملف قيمتان دقيقتان لا إملاء.
     if (comment !== undefined || content === undefined || content.length < 2 || FILE_NAME.test(content)) return whole;
     const quote = whole[0]!;
+    const target = intended(content, targets);
+    if (target && !target.includes(quote)) {
+      sentences.set(content, target);
+      return `${quote}${target}${quote}`;
+    }
     const parts = content.split(/(\\.)/).map((part) => (part.startsWith('\\') ? part : part.replace(WORD, fix)));
     return `${quote}${parts.join('')}${quote}`;
   });
-  return { code: repaired, output: output.replace(WORD, (word) => fixes.get(word) ?? word) };
+  const whole = [...sentences].reduce((text, [from, to]) => text.split(from).join(to), output);
+  return { code: repaired, output: whole.replace(WORD, (word) => fixes.get(word) ?? word) };
 }
 
 const lines = (value: string) => value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trimEnd().split('\n');

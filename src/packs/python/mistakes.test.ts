@@ -29,6 +29,7 @@ const cases: Case[] = [
   ['متغير: رقم خاطئ', 'py-variable', 2, 'price = 7\nprint(price)\nprint(price * 2)', true, '6\n12', 'السطر الأول'],
   ['عدد الأكواب خاطئ', 'py-cups', 1, 'price = 5\ncups = 3\ntotal = price * cups\nprint(total)', true, 'غيّر قيمة `cups` فقط', '20'],
   ['لم يعد الحساب', 'py-trap', 1, 'price = 5\ncups = 2\ntotal = price * cups\ncups = 6\nprint(total)', true, 'أضف `total = price * cups`'],
+  ['محرر فارغ', 'py-label', 1, '', true, 'المحرر فارغ'],
   ['اسم غير معروف', 'py-label', 1, 'price = 5\nprint("Coffee price:", Price)', true, 'باسم `price`', 'السطر `2`'],
   ['خطأ Cups باق', 'py-error', 1, 'price = 5\ncups = 3\ntotal = price * Cups\nprint("Total:", total)', true, 'باسم `cups`', 'السطر `3`'],
   ['فاتورة: طرح معكوس', 'py-invoice', 0, 'coffee=5\ncake=8\ncoffees=3\ncakes=2\npaid=50\ntotal = coffee*coffees + cake*cakes\nchange = total - paid\nprint("Total:", total)\nprint("Change:", change)', true, 'الخطأ في الباقي فقط'],

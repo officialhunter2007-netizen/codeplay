@@ -90,7 +90,7 @@ export type CheckCondition =
   | { type: 'code_changed_in_range'; range?: CodeRange }
   | { type: 'input_count'; count: number }
   | { type: 'output_lines_at_least'; count: number }
-  | { type: 'output_equals_trim_end'; value: string; ignoreCase?: boolean }
+  | { type: 'output_equals_trim_end'; value: string; ignoreCase?: boolean; /** الكلام قبل الأرقام من اختيار الطالب. */ freeLabels?: boolean }
   /** values: إن وُجدت يكفي أن يظهر كل منها في الناتج، مهما كانت صياغة النصوص حولها. */
   | { type: 'custom_tests'; tests: Array<{ input: string; expected: string; hidden?: boolean; values?: string[] }>; inputRules?: InputRules }
   | { type: 'behaves_like'; referenceCode: string; tests: Array<{ input: string; hidden?: boolean }>; inputRules?: InputRules }
