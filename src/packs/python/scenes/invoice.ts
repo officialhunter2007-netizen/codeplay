@@ -1,4 +1,5 @@
 import type { Challenge, CheckCondition, HighlightAnchor, Scene, SceneStep } from '../../../types/scene';
+import { ENGLISH_NAME } from '../mistakes';
 
 const has = (pattern: string): CheckCondition => ({ type: 'code_matches_regex', pattern });
 const out = (value: string): CheckCondition => ({ type: 'output_equals_trim_end', value });
@@ -73,9 +74,9 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     next,
     { set_editable: true },
     mark(at('Welcome', 1)),
-    say("الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها:\n\n`Welcome to our cafe`\n\nاترك علامتي التنصيص والقوسين في مكانها، ثم اضغط **تشغيل**."),
-    run(ran(out('Welcome to our cafe')), 'غيّر ما بين علامتي التنصيص فقط، ولا تمسح العلامتين.', 'السطر المطلوب: `print("Welcome to our cafe")`'),
-    ...ask('pyi-first', '`print` يعرض على الشاشة ما بين القوسين. لا علاقة له بالطابعة.'),
+    say("الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها **اسمك بالحروف الإنجليزية**.\n\nمثلاً، من اسمه أحمد يكتب:\n\n`Ahmed`\n\nاترك علامتي التنصيص والقوسين في مكانها، ثم اضغط **تشغيل**."),
+    run(ran({ type: 'output_matches_regex', pattern: ENGLISH_NAME, flags: 'i' }), 'اكتب اسمك بالإنجليزية بين علامتي التنصيص، ولا تمسح العلامتين.', 'مثال لمن اسمه أحمد: `print("Ahmed")`. اكتب اسمك أنت.'),
+    ...ask('pyi-first', '`print` يعرض على الشاشة ما بين القوسين.'),
   ]],
   ['py-order', 'تجهيز لوحة القائمة', 'أن يفهم أن التعليمات تُنفذ من الأعلى إلى الأسفل.', [
     code(menu),
@@ -83,8 +84,11 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     say("أمامك `3` أسطر. كل سطر يعرض كلاماً.\n\n`Coffee` معناها قهوة، و`Cake` معناها كيك، و`MENU` معناها قائمة الطعام."),
     next,
     mark(at('print("MENU")', 3)),
-    say("الكمبيوتر ينفذ السطر `1`، ثم السطر `2`، ثم السطر `3`.\n\nنريد أن تظهر `MENU` أولاً.\n\n**المهمة:** امسح السطر الأخير. ثم اضغط في أول السطر `1`، واضغط **Enter** ليظهر سطر فارغ في الأعلى، واكتب فيه `print(\"MENU\")`. ثم اضغط **تشغيل**."),
-    run(ran(out('MENU\nCoffee: 5\nCake: 8')), 'لا تحتاج إلى تعليمة جديدة.', 'انقل سطر `MENU` إلى أعلى الكود.'),
+    say("الكمبيوتر ينفذ السطر `1`، ثم السطر `2`، ثم السطر `3`.\n\nاضغط **تشغيل**، ولاحظ ترتيب ما يظهر."),
+    ...runAsIs(ran(out('Coffee: 5\nCake: 8\nMENU')), 'اضغط زر «تشغيل» فقط.'),
+    mark(at('print("MENU")', 3)),
+    say("ظهرت الأسطر بترتيب كتابتها.\n\n`MENU` ظهرت في الآخر، لأنها في السطر الأخير."),
+    next,
     ...ask('pyi-order', 'تُنفذ بعد كل الأسطر التي قبلها.'),
   ]],
   ['py-math', 'عرض السعر أم حسابه؟', 'أن يميز بين النص والعملية الحسابية.', [

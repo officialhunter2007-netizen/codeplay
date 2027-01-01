@@ -18,13 +18,10 @@ function attempt(sceneId: string, task: number, code: string, times = 1) {
 type Case = [name: string, scene: string, task: number, code: string, certain: boolean, ...expected: string[]];
 const cases: Case[] = [
   ['لم يغير شيئاً', 'py-first', 1, 'print("Welcome")\n', true, 'دون تغيير'],
-  ['كلمة ناقصة', 'py-first', 1, 'print("Welcome to cafe")', true, 'ينقص من كلامك: `our`'],
-  ['كلمة زائدة', 'py-first', 1, 'print("Welcome to our big cafe")', true, 'زيادة: `big`'],
-  ['علامة تنصيص ناقصة', 'py-first', 1, 'print("Welcome to our cafe)', true, 'علامة تنصيص واحدة', 'السطر `1`'],
-  ['قوس ناقص', 'py-first', 1, 'print("Welcome to our cafe"', true, 'قوس'],
+  ['علامة تنصيص ناقصة', 'py-first', 1, 'print("Ahmed)', true, 'علامة تنصيص واحدة', 'السطر `1`'],
+  ['قوس ناقص', 'py-first', 1, 'print("Ahmed"', true, 'قوس'],
   ['Print بحرف كبير', 'py-first', 1, 'Print("Welcome to our cafe")', true, 'بحروف صغيرة'],
-  ['علامة تنصيص عربية', 'py-first', 1, 'print(“Welcome to our cafe”)', true, 'الإنجليزية'],
-  ['ترتيب الأسطر', 'py-order', 0, 'print("Coffee: 5")\nprint("MENU")\nprint("Cake: 8")', true, 'ترتيبها'],
+  ['علامة تنصيص عربية', 'py-first', 1, 'print(“Ahmed”)', true, 'الإنجليزية'],
   ['كتب الناتج بيده', 'py-math', 1, 'print("5 * 3")\nprint(5 * 3)\nprint(20)', true, 'كتبته بيدك'],
   ['وضع الحساب بين تنصيص', 'py-math', 1, 'print("5 * 3")\nprint(5 * 3)\nprint("4 * 5")', true, 'ولم يحسبه'],
   ['متغير: لم يعدل', 'py-variable', 2, 'price = 5\nprint(price)\nprint(price * 2)\n', true, 'دون تغيير'],
@@ -49,23 +46,25 @@ describe('تشخيص أخطاء الطالب في درس الفاتورة', () =
     expect(rejectReason(result.message)).toBeNull();
   });
 
-  it('يضيء الكلمتين الخاطئتين في المحرر', () => {
-    const { highlights } = attempt('py-first', 1, 'print("Goodbye to our shop")');
-    expect(highlights.map((item) => [item.anchor, item.line])).toEqual([['Goodbye', 1], ['shop', 1]]);
-  });
-
   it.each([
-    ['حرف كبير وحرف ناقص', 'print("welcome to our caf")'],
-    ['حرف زائد', 'print("Welcome to our caffe")'],
-    ['مسافة زائدة وترقيم', 'print("Welcome  to our cafe!")'],
-  ])('ينجح رغم %s', (_name, code) => {
+    ['اسم', 'print("Ahmed")', true],
+    ['اسم من كلمتين بحروف صغيرة', 'print("sara ali")', true],
+    ['لم يغير شيئاً', 'print("Welcome")', false],
+    ['welcome بحروف صغيرة', 'print("welcome")', false],
+    ['اسم بالعربية', 'print("أحمد")', false],
+    ['رقم', 'print(5)', false],
+  ])('مهمة الاسم: %s', (_name, code, passes) => {
     const scene = invoiceChallenge.scenes.find((item) => item.id === 'py-first')!;
     const wait = scene.steps.flatMap((step) => ('wait_for' in step && step.wait_for.event === 'run' ? [step.wait_for] : []))[1]!;
     const run = spawnSync('python3', ['-I', '-c', code], { encoding: 'utf8' });
     expect(evaluateCheck(wait.check!, {
       code, initialCode: '', output: run.stdout,
       result: { ok: true, stdout: run.stdout, stderr: '', compileOutput: '', exitCode: 0, timedOut: false, durationMs: 1 },
-    })).toBe(true);
+    })).toBe(passes);
+  });
+
+  it('يشرح سبب رفض الاسم العربي', () => {
+    expect(attempt('py-first', 1, 'print("أحمد")').message).toContain('الحروف الإنجليزية');
   });
 });
 
