@@ -56,34 +56,6 @@
     ]
   },
   {
-    "id": "pyi-math",
-    "concept": "python-invoice",
-    "type": "multiple",
-    "prompt": "ماذا يعرض `print(\"5 + 3\")`؟",
-    "code": "",
-    "options": [
-      {
-        "id": "pyi-math-0",
-        "label": "8",
-        "correct": false,
-        "misconception_id": "pyi-math-0",
-        "explanation": "انتبه إلى علامتي التنصيص: هل ما بينهما يُحسب أم يُعرض كما هو؟"
-      },
-      {
-        "id": "pyi-math-1",
-        "label": "5 + 3",
-        "correct": true
-      },
-      {
-        "id": "pyi-math-2",
-        "label": "خطأ",
-        "correct": false,
-        "misconception_id": "pyi-math-2",
-        "explanation": "انتبه إلى علامتي التنصيص: هل ما بينهما يُحسب أم يُعرض كما هو؟"
-      }
-    ]
-  },
-  {
     "id": "pyi-variable",
     "concept": "python-invoice",
     "type": "multiple",
