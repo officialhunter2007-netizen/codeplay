@@ -3530,7 +3530,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     const sceneId = currentSceneRef.current.id;
     // خطأ تشغيل غير متوقع يشرحه مسار الأخطاء، لا الشرح العام للمشهد.
     if (sceneId !== 'py-error' && freshExecutionResult()?.ok === false) return false;
-    const text = lessonHelp(sceneId, codeRef.current, question);
+    const text = lessonHelp(sceneId, codeRef.current, question, waitingRef.current);
     if (!text) return false;
     setMessage(text);
     setEmotion('encouraging');
@@ -3609,7 +3609,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     // انتقل الطالب أو عدّل الكود أثناء الانتظار: لا نعرض شرحاً قديماً.
     const moved = currentSceneRef.current !== scene || waitingRef.current !== wait || codeRef.current !== code;
     // إن تعذر المعلم الذكي يبقى الطالب أمام شرح واضح لخطوته هو، في أي درس.
-    const local = fallback || (diagnosis?.certain ? diagnosis.message : '') || stepHelp(scene, wait, lessonHelp(scene.id, code, question) ?? lessonHelp(scene.id, code, 'لم أفهم'));
+    const local = fallback || (diagnosis?.certain ? diagnosis.message : '') || stepHelp(scene, wait, lessonHelp(scene.id, code, question, wait) ?? lessonHelp(scene.id, code, 'لم أفهم', wait));
     const text = answer || local;
     explainRef.current = { busy: false, key, current, answer: text, times, history: [...history, `الطالب: ${question}\nعمرو: ${text}`].slice(-4) };
     if (moved) {

@@ -1,3 +1,6 @@
+import type { WaitSpec } from '../../types/scene';
+import { invoiceChallenge } from './scenes/invoice';
+
 /**
  * جواب عمرو الفوري عن «لم أفهم» في الدرس الأول: يشرح المشهد الحالي ويذكر الخطوة المطلوبة،
  * ويؤجل بلطف ما سيأتي شرحه لاحقاً. ما عدا ذلك يذهب إلى المعلم الذكي كالمعتاد.
@@ -22,67 +25,101 @@ const PRINT = '`print` أمر معناه: اعرض على الشاشة.';
 const BRACKETS = 'القوسان `( )` نضع داخلهما الشيء الذي نريد عرضه.';
 const QUOTES = 'علامتا التنصيص `" "` تحيطان بكلام يظهر كما كتبته، والعلامتان أنفسهما لا تظهران.';
 const NAME = '`=` معناه: احفظ القيمة التي على اليمين، وسمّها بالاسم الذي على اليسار.';
-const RUN_STEP = 'اضغط زر **تشغيل** وانظر إلى الناتج. وإذا كان زر «التالي» مضيئاً فاضغطه.';
+const RUN_STEP = 'اضغط زر **تشغيل** وانظر إلى الناتج.';
+const AS_IS = ['لا تكتب شيئاً ولا تمسح شيئاً.', RUN_STEP];
+const NEXT_STEP = ['ليس عليك أن تكتب شيئاً الآن.', 'اقرأ كلامي، ثم اضغط زر **التالي**.'];
 
-function explain(sceneId: string, code: string): string | undefined {
+/** خطوات كل مهمة تشغيل في المشهد، بترتيبها: ماذا يمسح، وماذا يكتب، وأين. */
+const STEPS: Record<string, string[][]> = {
+  'py-first': [AS_IS, [
+    'اضغط داخل المحرر، في السطر `1`.',
+    'امسح الكلام الذي بين علامتي التنصيص فقط. لا تمسح العلامتين ولا القوسين.',
+    'اكتب مكانه اسمك بالحروف الإنجليزية، مثل `Ahmed`.',
+    RUN_STEP,
+  ]],
+  'py-order': [AS_IS],
+  'py-math': [[
+    'اضغط داخل المحرر. إن كان فيه شيء كتبته فامسحه كله.',
+    'اكتب `print` ثم قوسين `()`.',
+    'اكتب بين القوسين: `4 * 2`.',
+    RUN_STEP,
+  ]],
+  'py-variable': [AS_IS, AS_IS, [
+    'اضغط داخل المحرر، في السطر `1`.',
+    'امسح الرقم `5` واكتب مكانه `6`.',
+    'لا تغيّر السطرين الآخرين.',
+    RUN_STEP,
+  ]],
+  'py-cups': [AS_IS, [
+    'في السطر `cups = 2` امسح الرقم `2`.',
+    'اكتب مكانه `4`. لا تغيّر شيئاً آخر.',
+    RUN_STEP,
+  ]],
+  'py-trap': [AS_IS, [
+    'في السطر `cups = 4` غيّر `4` إلى `6`.',
+    'اضغط بعد الرقم `6` مباشرة، ثم اضغط زر **Enter**، فينفتح سطر فارغ.',
+    'اكتب في السطر الفارغ: `total = price * cups`.',
+    'لا تمسح أي سطر.',
+    RUN_STEP,
+  ]],
+  'py-label': [AS_IS, [
+    'اضغط داخل المحرر. إن كان فيه شيء كتبته خطأً فامسحه كله.',
+    'اكتب في السطر `1`: اسم `price` ثم `=` ثم الرقم `5`.',
+    'اضغط زر **Enter** لتنزل إلى السطر `2`.',
+    'اكتب `print` ثم قوسين. وبين القوسين الكلام `Coffee price:` بين علامتي تنصيص.',
+    'بعده فاصلة `,` ثم `price` دون علامتي تنصيص.',
+    RUN_STEP,
+  ]],
+  'py-error': [AS_IS, [
+    'في السطر `4`، الذي يبدأ بـ `total =`، ابحث عن `Cups`.',
+    'امسح الحرف الكبير `C` واكتب مكانه `c` صغيراً.',
+    'لا تغيّر شيئاً آخر.',
+    RUN_STEP,
+  ]],
+  'py-invoice': [[
+    'لا تمسح أي سطر من الموجود. اكتب تحت السطر `# اكتب الحل هنا`، واضغط **Enter** بعد كل سطر.',
+    'السطر الأول من كتابتك يحسب `total`: ثمن القهوة (سعرها ضرب عددها) زائد ثمن الكيك (سعره ضرب عدده).',
+    'السطر الثاني يحسب `change`: المدفوع `paid` ناقص `total`.',
+    'السطر الثالث `print` يعرض الكلام `Total:` ثم `total`. والسطر الرابع `print` يعرض الكلام `Change:` ثم `change`.',
+    RUN_STEP,
+  ], [
+    'في السطر `coffees = 3` امسح `3` واكتب `2`.',
+    'في السطر `cakes = 2` امسح `2` واكتب `1`.',
+    'في السطر `paid = 50` امسح `50` واكتب `20`.',
+    'لا تمسح أي سطر آخر.',
+    RUN_STEP,
+  ]],
+};
+
+/** خطوات الطالب حيث يقف الآن بالضبط، لا خطوات مهمة سبقت أو لم تأت بعد. */
+function currentSteps(sceneId: string, wait?: WaitSpec | null): string[] {
+  if (wait?.event === 'next') return NEXT_STEP;
+  const steps = invoiceChallenge.scenes.find((scene) => scene.id === sceneId)?.steps ?? [];
+  const position = steps.findIndex((step) => 'wait_for' in step && step.wait_for === wait);
+  const passed = steps.slice(0, Math.max(position, 0)).filter((step) => 'wait_for' in step && step.wait_for.event === 'run').length;
+  return STEPS[sceneId]?.[passed] ?? NEXT_STEP;
+}
+
+function explain(sceneId: string, code: string, wait?: WaitSpec | null): string | undefined {
+  const steps = currentSteps(sceneId, wait);
   switch (sceneId) {
-    case 'py-first': return full('أن يظهر على الشاشة كلام نختاره نحن.', [PRINT, BRACKETS, QUOTES], 'print("Good morning")', '`Good morning`', [
-      'انظر إلى ما كتبته في آخر رسالة لي: هل طلبتُ تغيير الكلام؟',
-      'إن طلبتُ ذلك فغيّر الكلام الذي بين علامتي التنصيص فقط، ولا تمسح العلامتين ولا القوسين.',
-      RUN_STEP,
-    ]);
-    case 'py-order': return full('أن نرى أن الأسطر تظهر بترتيب كتابتها. الكمبيوتر ينفذ السطر الأول، ثم الثاني، ثم الثالث.', [PRINT, 'كل `print` يعرض سطراً واحداً.', QUOTES], 'print("one")\nprint("two")', '`one` في السطر الأول، و`two` تحته', [
-      RUN_STEP,
-    ]);
-    case 'py-math': return full('أن يضرب الكمبيوتر عددين ويعرض الناتج.', [PRINT, BRACKETS, 'الرمز `*` معناه الضرب.', 'لا نضع علامتي تنصيص، حتى يحسب الكمبيوتر.'], '', '', [
-      'اضغط داخل المحرر.',
-      'اكتب `print` ثم قوسين `()`.',
-      'اكتب بين القوسين: `4 * 2`.',
-      RUN_STEP,
-    ]);
+    case 'py-first': return full('أن يظهر على الشاشة كلام نختاره نحن.', [PRINT, BRACKETS, QUOTES], 'print("Good morning")', '`Good morning`', steps);
+    case 'py-order': return full('أن نرى أن الأسطر تظهر بترتيب كتابتها. الكمبيوتر ينفذ السطر الأول، ثم الثاني، ثم الثالث.', [PRINT, 'كل `print` يعرض سطراً واحداً.', QUOTES], 'print("one")\nprint("two")', '`one` في السطر الأول، و`two` تحته', steps);
+    case 'py-math': return full('أن يضرب الكمبيوتر عددين ويعرض الناتج.', [PRINT, BRACKETS, 'الرمز `*` معناه الضرب.', 'لا نضع علامتي تنصيص، حتى يحسب الكمبيوتر.'], '', '', steps);
     case 'py-variable': return /price\s*\*/.test(code)
-      ? full('أن نستعمل رقماً محفوظاً باسم.', ['`price` اسم لرقم محفوظ في السطر الأول.', NAME, 'في `print(price * 2)` **نضرب الرقم المحفوظ** بالعدد `2` ثم نعرض الناتج.'], 'age = 10\nprint(age * 3)', '`30`', [
-        'لتغيير الرقم المحفوظ غيّره في السطر الأول فقط.',
-        'لا تغيّر كلمة `price` في باقي الأسطر.',
-        RUN_STEP,
-      ])
-      : full('أن نعرض رقماً محفوظاً باسم. `price = 5` معناه: احفظ الرقم `5` وسمّه `price`.', [NAME, PRINT, '`price` دون علامتي تنصيص معناه: الرقم المحفوظ بهذا الاسم.'], 'age = 10\nprint(age)', '`10`', [
-        'اقرأ السطرين في المحرر: الأول يحفظ، والثاني يعرض.',
-        RUN_STEP,
-      ]);
-    case 'py-cups': return full('أن يحسب الكمبيوتر ثمن عدة أكواب.', ['`price` سعر الكوب الواحد.', '`cups` عدد الأكواب.', '`total = price * cups` يضربهما ويحفظ الناتج باسم `total`.'], 'box = 3\nboxes = 4\nall_boxes = box * boxes\nprint(all_boxes)', '`12`', [
-      'إن طلبتُ عدداً جديداً فابحث عن السطر الذي يبدأ بـ `cups =`.',
-      'امسح الرقم الذي بعد `=` واكتب العدد المطلوب.',
-      RUN_STEP,
-    ]);
-    case 'py-trap': return full('أن نفهم أن الكمبيوتر حسب `total` **قبل** أن يتغير العدد، ولا يعيد الحساب وحده.', ['السطر يُنفَّذ مرة واحدة حين يصل إليه الكمبيوتر.', 'تغيير `cups` بعد الحساب لا يغيّر `total`.'], 'a = 1\nb = a + 1\na = 5\nprint(b)', '`2` وليس `6`', [
-      'أضف سطراً جديداً بعد العدد الجديد وقبل `print`.',
-      'اكتب فيه الحساب نفسه مرة أخرى: `total = price * cups`.',
-      RUN_STEP,
-    ]);
-    case 'py-label': return full('أن يظهر كلام ثم رقم في سطر واحد.', [PRINT, 'ما بين `" "` كلام يظهر كما هو، وبدونها تظهر قيمة المتغير.', 'الفاصلة `,` تضع الشيئين في سطر واحد وبينهما مسافة.'], 'age = 10\nprint("Age:", age)', '`Age: 10`', [
-      'اكتب داخل القوسين الكلام المطلوب بين علامتي تنصيص.',
-      'بعده ضع فاصلة `,` ثم اسم المتغير دون علامتي تنصيص.',
-      RUN_STEP,
-    ]);
-    case 'py-error': return full('أن نصلح خطأ: الكمبيوتر يقول إنه لا يعرف `Cups`.', ['`cups` اسم محفوظ بحرف `c` صغير.', 'في أسماء المتغيرات `C` الكبيرة غير `c` الصغيرة، فالكمبيوتر يظنهما اسمين.'], 'dog = 1\nprint(Dog)', 'رسالة خطأ، لأن `Dog` غير `dog`', [
-      'ابحث في المحرر عن `Cups` بحرف كبير.',
-      'امسح `C` واكتب `c`.',
-      RUN_STEP,
-    ]);
-    case 'py-invoice': return full('فاتورة: كم ثمن كل ما اشتريناه، وكم يرجع لنا من المال.', ['`coffee` سعر القهوة الواحدة، و`coffees` عددها.', '`cake` سعر قطعة الكيك، و`cakes` عددها.', '`paid` المال المدفوع.', '`total` المجموع، و`change` الباقي.'], 'pen = 2\npens = 3\nmoney = 10\nback = money - pen * pens\nprint("Back:", back)', '`Back: 4`', [
-      'احسب ثمن القهوة: سعرها ضرب عددها.',
-      'احسب ثمن الكيك بالطريقة نفسها، واجمع الثمنين في `total`.',
-      'الباقي `change` هو المدفوع ناقص المجموع.',
-      'اعرض `total` ثم `change`، كل واحد بأمر `print`.',
-      RUN_STEP,
-    ]);
+      ? full('أن نستعمل رقماً محفوظاً باسم.', ['`price` اسم لرقم محفوظ في السطر الأول.', NAME, 'في `print(price * 2)` **نضرب الرقم المحفوظ** بالعدد `2` ثم نعرض الناتج.'], 'age = 10\nprint(age * 3)', '`30`', steps)
+      : full('أن نعرض رقماً محفوظاً باسم. `price = 5` معناه: احفظ الرقم `5` وسمّه `price`.', [NAME, PRINT, '`price` دون علامتي تنصيص معناه: الرقم المحفوظ بهذا الاسم.'], 'age = 10\nprint(age)', '`10`', steps);
+    case 'py-cups': return full('أن يحسب الكمبيوتر ثمن عدة أكواب.', ['`price` سعر الكوب الواحد.', '`cups` عدد الأكواب.', '`total = price * cups` يضربهما ويحفظ الناتج باسم `total`.'], 'box = 3\nboxes = 4\nall_boxes = box * boxes\nprint(all_boxes)', '`12`', steps);
+    case 'py-trap': return full('أن نفهم أن الكمبيوتر حسب `total` **قبل** أن يتغير العدد، ولا يعيد الحساب وحده.', ['السطر يُنفَّذ مرة واحدة حين يصل إليه الكمبيوتر.', 'تغيير `cups` بعد الحساب لا يغيّر `total`.'], 'a = 1\nb = a + 1\na = 5\nprint(b)', '`2` وليس `6`', steps);
+    case 'py-label': return full('أن يظهر كلام ثم رقم في سطر واحد.', [PRINT, 'ما بين `" "` كلام يظهر كما هو، وبدونها تظهر قيمة المتغير.', 'الفاصلة `,` تضع الشيئين في سطر واحد وبينهما مسافة.'], 'age = 10\nprint("Age:", age)', '`Age: 10`', steps);
+    case 'py-error': return full('أن نصلح خطأ: الكمبيوتر يقول إنه لا يعرف `Cups`.', ['`cups` اسم محفوظ بحرف `c` صغير.', 'في أسماء المتغيرات `C` الكبيرة غير `c` الصغيرة، فالكمبيوتر يظنهما اسمين.'], 'dog = 1\nprint(Dog)', 'رسالة خطأ، لأن `Dog` غير `dog`', steps);
+    case 'py-invoice': return full('فاتورة: كم ثمن كل ما اشتريناه، وكم يرجع لنا من المال.', ['`coffee` سعر القهوة الواحدة، و`coffees` عددها.', '`cake` سعر قطعة الكيك، و`cakes` عددها.', '`paid` المال المدفوع.', '`total` المجموع، و`change` الباقي.'], 'pen = 2\npens = 3\nmoney = 10\nback = money - pen * pens\nprint("Back:", back)', '`Back: 4`', steps);
     default: return undefined;
   }
 }
 
-export function lessonHelp(sceneId: string, code: string, question: string): string | undefined {
+export function lessonHelp(sceneId: string, code: string, question: string, wait?: WaitSpec | null): string | undefined {
   const later = LATER.find(([topic, scene]) => topic.test(question) && ORDER.indexOf(scene) > ORDER.indexOf(sceneId));
-  if (later) return 'سؤال جيد، وسنصل إلى هذا بعد قليل في مشهد خاص به.\n\nالآن ركّز على هذه الخطوة:\n\n' + (explain(sceneId, code) ?? '');
-  return CONFUSED.test(question) ? explain(sceneId, code) : undefined;
+  if (later) return 'سؤال جيد، وسنصل إلى هذا بعد قليل في مشهد خاص به.\n\nالآن ركّز على هذه الخطوة:\n\n' + (explain(sceneId, code, wait) ?? '');
+  return CONFUSED.test(question) ? explain(sceneId, code, wait) : undefined;
 }

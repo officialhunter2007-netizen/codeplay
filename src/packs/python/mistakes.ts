@@ -110,6 +110,10 @@ function outputDifference(attempt: Attempt, actual: string, expected: string): D
   const result = (message: string, highlights: HighlightAnchor[] = []): Diagnosis => ({ message, certain: true, highlights, expected });
   const finish = (...parts: string[]) => parts.filter(Boolean).join('\n\n');
 
+  if (!code.trim()) {
+    return result(finish('المحرر فارغ، فلم يظهر شيء. اكتب المطلوب في المحرر أولاً.', hint, wantedBlock(expected), `بعد الكتابة ${RUN}`));
+  }
+
   if (code.trim() === starter.trim()) {
     return result(finish('شغّلت الكود كما هو، دون تغيير. نفّذ المهمة أولاً.', hint, wantedBlock(expected), `بعد التعديل ${RUN}`));
   }
