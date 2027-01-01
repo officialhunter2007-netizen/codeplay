@@ -23,6 +23,9 @@ const codeSpeech: Record<string, string> = {
   '}': 'قوس معقوف يغلق',
   '(': 'قوس يفتح',
   ')': 'قوس يغلق',
+  '()': 'القوسان',
+  '""': 'علامتا التنصيص',
+  '" "': 'علامتا التنصيص',
   '[': 'قوس مربع يفتح',
   ']': 'قوس مربع يغلق',
   '#': 'علامة المربع',
@@ -293,7 +296,6 @@ const loneBracketNames: Record<string, string> = {
 };
 
 function renderCodeToken(part: TeacherTextPart): ReactNode {
-  const name = part.pending ? undefined : loneBracketNames[part.text.trim()];
   const speech = part.pending ? '' : codeSpeechLabel(part.text);
   return (
     <span
@@ -304,7 +306,6 @@ function renderCodeToken(part: TeacherTextPart): ReactNode {
       key={`code-${part.start}`}
     >
       <code className="teacher-inline-code" aria-hidden="true" dir="ltr"><HighlightedCode text={part.text} /></code>
-      {name && <span className="teacher-bracket-name" dir="rtl" aria-hidden="true"> {name}</span>}
       {speech && <span className="sr-only">{speech}</span>}
     </span>
   );
@@ -320,20 +321,32 @@ export function TeacherInlineText({ text, deferPartial = true }: { text: string;
       continue;
     }
 
+    // اسم القوس المنفرد كلامٌ عربي، فيُكتب قبل بطاقة الرمز لا داخلها.
+    const bracketName = part.pending ? undefined : loneBracketNames[part.text.trim()];
+    if (bracketName) {
+      rendered.push(
+        <span className="teacher-code-phrase" dir="rtl" key={`phrase-${part.start}`}>
+          <span className="teacher-bracket-name" aria-hidden="true">{bracketName} </span>
+          <bdi dir="ltr">{renderCodeToken(part)}</bdi>
+        </span>,
+      );
+      continue;
+    }
+
     const phraseParts: TeacherTextPart[] = [part];
     let lastIndex = index;
     while (lastIndex + 1 < parts.length) {
       const previousPart = phraseParts[phraseParts.length - 1];
       const nextPart = parts[lastIndex + 1];
       const isAdjacent = nextPart.start === previousPart.end;
-      if (nextPart.kind === 'code' && isAdjacent) {
+      if (nextPart.kind === 'code' && isAdjacent && !loneBracketNames[nextPart.text.trim()]) {
         phraseParts.push(nextPart);
         lastIndex += 1;
         continue;
       }
       const followingPart = parts[lastIndex + 2];
       if (nextPart.kind === 'text' && phraseWhitespacePattern.test(nextPart.text) && isAdjacent
-        && followingPart?.kind === 'code'
+        && followingPart?.kind === 'code' && !loneBracketNames[followingPart.text.trim()]
         && followingPart.start === nextPart.end) {
         phraseParts.push(nextPart, followingPart);
         lastIndex += 2;

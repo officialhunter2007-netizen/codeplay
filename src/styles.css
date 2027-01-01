@@ -999,7 +999,7 @@ mark.diff-same { color: inherit; background: transparent; }
 .symbols-bar { background: var(--editor-gutter); border-color: var(--border); }
 .editor-footer { background: var(--legacy-color-248); border-color: var(--legacy-color-248); color: var(--surface); }
 .teacher-bubble, .teacher-task-strip { color: var(--coach-text); }
-.cm-teacher-glow { color: var(--editor-text); background: color-mix(in srgb, var(--highlight) 12%, transparent); box-shadow: var(--shadow-sm); font-weight: inherit; animation: none; }
+.cm-teacher-glow { color: var(--editor-text); background: color-mix(in srgb, var(--highlight) 30%, transparent); box-shadow: var(--shadow-sm); outline: 1px solid var(--highlight); font-weight: inherit; animation: none; }
 .cm-teacher-soft { color: var(--editor-text); background: color-mix(in srgb, var(--info) 18%, transparent); box-shadow: var(--shadow-sm); font-weight: inherit; }
 .cm-teacher-error { color: var(--editor-text); background: color-mix(in srgb, var(--danger) 40%, transparent); box-shadow: inset 0 -2px 0 var(--danger), 0 0 0 1px color-mix(in srgb, var(--danger) 72%, transparent); text-decoration: underline; text-decoration-color: var(--danger); text-decoration-thickness: 2px; text-underline-offset: 2px; }
 .cm-teacher-insertion-point { display: inline-block; width: 2px; height: 1.15em; margin: 0 1px; vertical-align: text-bottom; border-inline-start: 2px solid var(--highlight); background: transparent; box-shadow: var(--legacy-shadow-046); pointer-events: none; }
