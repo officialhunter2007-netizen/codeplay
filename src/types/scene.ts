@@ -249,6 +249,8 @@ export interface Scene {
   checkpoint?: boolean;
   /** تحدٍّ يراقبه المعلم بصمت: لا تشخيص ولا تلميح ولا إصلاح، وتبقى المهمة ظاهرة. */
   silent_coach?: boolean;
+  /** اسم زر المساعدة في هذا المشهد بدل «لم أفهم». */
+  help_label?: string;
   personalizable?: boolean;
   allowed_tools?: string[];
   goal?: string;

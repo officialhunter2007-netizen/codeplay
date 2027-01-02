@@ -2,8 +2,8 @@
   {
     "id": "python-invoice",
     "number": 1,
-    "title": "بناء نظام فاتورة لمقهى",
-    "shortTitle": "فاتورة المقهى",
+    "title": "أول برنامج لك بلغة Python",
+    "shortTitle": "أول برنامج",
     "learn": "ستستعمل print والمتغيرات والحساب، وتقرأ أول رسالة خطأ وتصلحها.",
     "duration": "١٥–٢٠ دقيقة",
     "icon": "calculator"

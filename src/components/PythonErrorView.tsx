@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import type { PythonError } from '../engine/pythonError';
 
-const FALLBACK = 'Python لم يفهم السطر المكتوب أعلاه. قارنه بمثال المعلم حرفاً حرفاً، أو اضغط «لم أفهم».';
+const FALLBACK = 'Python لم يفهم السطر المكتوب أعلاه. قارنه بمثال المعلم حرفاً حرفاً، أو اطلب المساعدة من عمرو.';
 
 const rich = (text: string) => text.split('`').map((part, index) => (
   index % 2 ? <code key={index} dir="ltr">{part}</code> : <Fragment key={index}>{part}</Fragment>

@@ -14,7 +14,6 @@ const run = (check: CheckCondition, ...hints: string[]): SceneStep => ({ wait_fo
 /** كل ما يذكره عمرو من الكود يُضاء في المحرر مع جملته. */
 const at = (anchor: string, line?: number, occurrence?: number, style?: HighlightAnchor['style']): HighlightAnchor => ({ anchor, line, occurrence, style });
 const mark = (...anchors: HighlightAnchor[]): SceneStep => ({ highlight_texts: { anchors } });
-const block = (...lines: string[]) => `\`\`\`python\n${lines.join('\n')}\n\`\`\``;
 
 /** سؤال التحقق من الفهم في بطاقة عمرو، ثم توضيح الإجابة. */
 const ask = (questionId: string, answer: string): SceneStep[] => [
@@ -27,10 +26,11 @@ const ask = (questionId: string, answer: string): SceneStep[] => [
 const menu = 'print("Coffee: 5")\nprint("Cake: 8")\nprint("MENU")\n';
 const order = 'price = 5\ncups = 2\n\ntotal = price * cups\n';
 const trap = `${order}\ncups = 4\n\nprint(total)\n`;
-const invoice = 'price = 5\ncount = 3\npaid = 50\n\n# اكتب الحل هنا\n';
 /** يقبل أي طريقة حساب صحيحة (ومنها المتغيرات الوسيطة)، ويرفض كتابة الأرقام جاهزة. */
 const totalFormulas = [has('\\btotal\\s*=\\s*(?![\\s\\d])'), has('print\\([^\\n]*\\btotal\\b')];
 const invoiceFormulas = [...totalFormulas, has('\\brest\\s*=\\s*(?![\\s\\d])'), has('print\\([^\\n]*\\brest\\b')];
+/** التحدي الأخير يُكتب من محرر فارغ: القيم الثلاث، ثم الحسابان، ثم العرض. */
+const program = [has('\\bprice\\s*=\\s*5\\b'), has('\\bcount\\s*=\\s*3\\b'), has('\\bpaid\\s*=\\s*20\\b'), ...invoiceFormulas];
 /** مشاهد «شغّل دون تعديل»: المحرر مقفل حتى لا يعلق الطالب بتعديل مبكر. */
 const runAsIs = (check: CheckCondition, hint: string): SceneStep[] => [
   { set_editable: false },
@@ -42,7 +42,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
   ['py-first', 'ما هو الكود؟', 'أن يعرف ما البرمجة، ويشغّل أول سطر ثم يكتب مثله.', [
     { set_editable: false },
     code(''),
-    say("أهلاً بك، أنا المعلم عمرو. يسعدني أن تبدأ معي.\n\n**الكود** هو أوامر نكتبها للكمبيوتر، والكمبيوتر ينفذها.\n\nسنكتب الأوامر بلغة اسمها **Python**. لا يُطلب منك أي معرفة سابقة."),
+    say("👋 أهلاً بك، أنا المعلم عمرو. يسعدني أن تبدأ معي.\n\n**الكود** هو أوامر نكتبها للكمبيوتر، والكمبيوتر ينفذها.\n\nسنكتب الأوامر بلغة اسمها **Python**. لا يُطلب منك أي معرفة سابقة."),
     next,
     { spotlight: 'editor' },
     say("المستطيل الكبير في الوسط اسمه **المحرر**. فيه نكتب الأوامر.\n\nالرقم الصغير بجانبه هو **رقم السطر**."),
@@ -59,7 +59,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     run(ran(out('Welcome')), 'اضغط زر «تشغيل» الأخضر أعلى المحرر.'),
     { clear_spotlight: true },
     mark(at('print("Welcome")', 1)),
-    say("أحسنت! ظهرت كلمة `Welcome` في مساحة النتيجة. هذا أول برنامج تشغّله.\n\nالآن أشرح لك أجزاء السطر، جزءاً جزءاً."),
+    say("🎉 أحسنت! ظهرت كلمة `Welcome` في مساحة النتيجة. هذا أول برنامج تشغّله.\n\nالآن أشرح لك أجزاء السطر، جزءاً جزءاً."),
     next,
     mark(at('print', 1)),
     say("الجزء الأول: `print`.\n\nمعناه: **اعرض على الشاشة**. ونكتبه كله بحروف إنجليزية صغيرة."),
@@ -72,7 +72,7 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     next,
     { set_editable: true },
     mark(at('Welcome', 1)),
-    say("الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها **اسمك بالحروف الإنجليزية**.\n\nمثلاً، من اسمه أحمد يكتب:\n\n`Ahmed`\n\nلا تمسح علامتي التنصيص ولا القوسين. ثم اضغط **تشغيل**."),
+    say("🚀 الآن دورك، وخذ وقتك.\n\n**امسح** كلمة `Welcome` فقط، واكتب مكانها **اسمك بالحروف الإنجليزية**.\n\nمثلاً، من اسمه أحمد يكتب:\n\n`Ahmed`\n\nلا تمسح علامتي التنصيص ولا القوسين. ثم اضغط **تشغيل**."),
     run(ran({ type: 'output_matches_regex', pattern: ENGLISH_NAME, flags: 'i' }), 'اكتب اسمك بالإنجليزية بين علامتي التنصيص، ولا تمسح العلامتين.', 'مثال لمن اسمه أحمد: `print("Ahmed")`. اكتب اسمك أنت.'),
     ...ask('pyi-first', '`print` يعرض على الشاشة ما بين القوسين.'),
   ]],
@@ -165,31 +165,15 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
     say("ستظهر الآن رسالة خطأ، وهذا **مقصود**. لم يتلف شيء.\n\nكل من يبرمج تظهر له أخطاء. اضغط **تشغيل**."),
     ...runAsIs({ type: 'not', condition: { type: 'ran_without_error' } }, 'اضغط تشغيل قبل الإصلاح.'),
     mark(at('cups', 2), at('Cups', 4, 1, 'error')),
-    say("أحسنت، لا تخف من الرسالة. انظر إلى لوحة **النتيجة**. السطر الذي يبدأ بـ `NameError` يقول:\n\n`NameError: name 'Cups' is not defined`\n\nمعناه: لا أعرف شيئاً اسمه `Cups`. نحن خزنّا الرقم في `cups` بحرف `c` صغير.\n\n**المهمة:** في السطر `4`، الذي يبدأ بـ `total =`، امسح الحرف الكبير `C` من كلمة `Cups`، واكتب مكانه `c` صغيراً.\n\nلا تغيّر شيئاً آخر. ثم اضغط **تشغيل**."),
+    say("🛠️ أحسنت، لا تخف من الرسالة. انظر إلى لوحة **النتيجة**. السطر الذي يبدأ بـ `NameError` يقول:\n\n`NameError: name 'Cups' is not defined`\n\nمعناه: لا أعرف شيئاً اسمه `Cups`. نحن خزنّا الرقم في `cups` بحرف `c` صغير.\n\n**المهمة:** في السطر `4`، الذي يبدأ بـ `total =`، امسح الحرف الكبير `C` من كلمة `Cups`، واكتب مكانه `c` صغيراً.\n\nلا تغيّر شيئاً آخر. ثم اضغط **تشغيل**."),
     run(ran(has('total\\s*=\\s*price\\s*\\*\\s*[cC]ups'), out('Total: 15')), 'قارن الاسم في الضرب بالاسم عند إنشائه.', 'اجعل `Cups` بحرف صغير: `cups`.'),
     ...ask('pyi-error', 'لا. الحرف الكبير يختلف عن الصغير.'),
   ]],
-  ['py-invoice', 'الفاتورة النهائية', 'دمج المفاهيم السابقة في برنامج حقيقي.', [
-    code(invoice),
-    mark(at('price = 5', 1), at('count = 3', 2), at('paid = 50', 3)),
-    say("هذا آخر مشهد. ستكتب برنامجاً يحسب المال.\n\nفي المحرر `3` أرقام مخزنة:\n\n`price = 5` سعر الشيء الواحد.\n\n`count = 3` عدد الأشياء المشتراة.\n\n`paid = 50` المال المدفوع."),
-    next,
-    say("سنكتب البرنامج على `3` خطوات صغيرة:\n\n1. نحسب المجموع.\n\n2. نحسب الباقي.\n\n3. نغيّر العدد، ونشاهد الحساب يتغير وحده."),
-    next,
-    say("**الخطوة `1`: المجموع.**\n\nالمجموع هو السعر **ضرب** العدد. وعلامة الضرب `*`.\n\n**المهمة:** اضغط على المربع المكتوب فيه **اكتب سطرك هنا**، ثم اكتب سطرين:\n\n1. سطراً يضرب `price` في `count`، ويخزن الناتج في `total`.\n\n2. اضغط **Enter**، ثم اكتب سطر `print` يعرض كلاماً من اختيارك، مثل `Total:`، وبعده `total`.\n\nثم اضغط **تشغيل**."),
-    run(ran(...totalFormulas, labelled('Total: 15')),
-      'السطر الأول يبدأ بـ `total =`، وبعده الضرب.',
-      '`total = price * count`',
-      block('total = price * count', 'print("Total:", total)')),
-    say("صحيح! ظهر المجموع `15`.\n\n**الخطوة `2`: الباقي.**\n\nالباقي هو المال المدفوع **ناقص** المجموع. وعلامة الطرح `-`.\n\n**المهمة:** لا تمسح شيئاً. اضغط في آخر سطر `print`، بعد القوس، ثم اضغط **Enter**. واكتب سطرين:\n\n1. سطراً يطرح `total` من `paid`، ويخزن الناتج في `rest`، ومعناها: الباقي.\n\n2. اضغط **Enter**، ثم اكتب سطر `print` يعرض كلاماً من اختيارك، مثل `Rest:`، وبعده `rest`.\n\nثم اضغط **تشغيل**."),
-    run(ran(...invoiceFormulas, labelled('Total: 15\nRest: 35')),
-      'السطر الأول يبدأ بـ `rest =`، وبعده `paid` ناقص `total`.',
-      '`rest = paid - total`',
-      block('rest = paid - total', 'print("Rest:", rest)')),
-    mark(at('count = 3', 2)),
-    say("صحيح! المجموع `15` والباقي `35`.\n\n**الخطوة `3`: غيّر العدد.**\n\n**المهمة:** في السطر `2`، امسح الرقم `3` واكتب `4`. لا تغيّر شيئاً آخر.\n\nثم اضغط **تشغيل**."),
-    run(ran(has('count\\s*=\\s*4'), ...invoiceFormulas, labelled('Total: 20\nRest: 30')), 'غيّر الرقم الذي في السطر `2` فقط.', 'السطر `2` يصبح: `count = 4`'),
-    say("رائع! غيّرت رقماً واحداً، فحسب البرنامج المجموع والباقي من جديد وحده.\n\nبدأت هذا الدرس من الصفر، والآن كتبت برنامجاً يعمل. أنا فخور بك."),
+  ['py-invoice', 'تحدي الكاشير', 'أن يكتب وحده برنامج كاشير كاملاً.', [
+    code(''),
+    say("🎯 **التحدي الأخير: برمج الكاشير بنفسك!**\n\nزبون اشترى `3` أكواب، ثمن الكوب `5`، ودفع `20`.\n\n**مهمتك:** اكتب برنامجاً:\n\n1. يحفظ ثمن الكوب باسم `price`.\n2. يحفظ عدد الأكواب باسم `count`.\n3. يحفظ المال المدفوع باسم `paid`.\n4. يحسب ثمن الأكواب في `total`: الثمن ضرب العدد.\n5. يحسب ما نعيده للزبون في `rest`: المدفوع ناقص `total`.\n6. يعرض `total` في سطر، و`rest` في سطر تحته، وقبل كل رقم كلام من اختيارك.\n\n**عندما تضغط تشغيل يظهر مثل:**\n\n```\nTotal: 15\nRest: 5\n```\n\n💪 لا تقلق إن كثرت أخطاؤك، فكل خطأ تصلحه يقوّي مهارتك في البرمجة.\n\n🆘 إن واجهتك مشكلة فاضغط زر **ساعدني**."),
+    { wait_for: { event: 'run', check: ran(...program, labelled('Total: 15\nRest: 5')) } },
+    say("🎉 **نجحت!** كتبت برنامج كاشير كاملاً بنفسك: يحفظ، ويحسب، ويعرض.\n\nبدأت هذا الدرس من الصفر، وهذا الآن برنامجك. أنا فخور بك!"),
     { set_editable: false },
     { celebrate: { level: 'high' } },
     { award_stars: { count: 3 } },
@@ -199,14 +183,18 @@ const plan: Array<[id: string, title: string, goal: string, steps: SceneStep[]]>
   ]],
 ];
 
-const scenes: Scene[] = plan.map(([id, title, goal, steps], index): Scene => ({ id, title, goal, steps, next: plan[index + 1]?.[0] }));
+const scenes: Scene[] = plan.map(([id, title, goal, steps], index): Scene => ({
+  id, title, goal, steps, next: plan[index + 1]?.[0],
+  // في التحدي الأخير يصمت عمرو عند التشغيل، ويساعد حين يضغط الطالب «ساعدني».
+  ...(id === 'py-invoice' ? { silent_coach: true, help_label: 'ساعدني' } : {}),
+}));
 
 export const invoiceChallenge: Challenge = {
   id: 'python-invoice',
   number: 1,
-  title: 'بناء نظام فاتورة لمقهى',
-  shortTitle: 'فاتورة المقهى',
-  description: 'برنامج يحسب تكلفة طلب المقهى والمبلغ المتبقي للزبون.',
+  title: 'أول برنامج لك بلغة Python',
+  shortTitle: 'أول برنامج',
+  description: 'تعرض كلاماً على الشاشة، وتحفظ أرقاماً، وتحسب فاتورة صغيرة.',
   learn: 'ستستعمل print والمتغيرات والحساب، وتقرأ أول رسالة خطأ وتصلحها.',
   duration: '١٥–٢٠ دقيقة',
   icon: 'calculator',

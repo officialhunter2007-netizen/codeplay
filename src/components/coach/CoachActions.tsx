@@ -13,9 +13,10 @@ interface CoachActionsProps {
   onReveal?: () => void;
   onRetry: () => void;
   onExplain?: () => void;
+  explainLabel?: string;
 }
 
-export function CoachActions({ status, canGoBack, nextDisabled = false, nextDisabledHint, nextAvailable = false, onPrevious, onNext, onReveal, onRetry, onExplain }: CoachActionsProps) {
+export function CoachActions({ status, canGoBack, nextDisabled = false, nextDisabledHint, nextAvailable = false, onPrevious, onNext, onReveal, onRetry, onExplain, explainLabel = 'لم أفهم' }: CoachActionsProps) {
   const disabled = status === 'thinking';
   const runPending = nextDisabled && status === 'awaiting_task';
   const previous = canGoBack && ['awaiting_next', 'idle', 'error'].includes(status);
@@ -56,7 +57,7 @@ export function CoachActions({ status, canGoBack, nextDisabled = false, nextDisa
           {disabled ? <button type="button" className="coach-primary" disabled aria-label="عمرو يفكر">{primary}</button> : primary}
         </div>
         {onExplain && (
-          <button type="button" className="coach-explain" onClick={onExplain} disabled={disabled}>لم أفهم</button>
+          <button type="button" className="coach-explain" onClick={onExplain} disabled={disabled}>{explainLabel}</button>
         )}
       </div>
       <span />

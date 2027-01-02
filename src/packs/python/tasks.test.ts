@@ -58,13 +58,18 @@ describe('الكلام قبل القيمة من اختيار الطالب', () =
   });
 });
 
-describe('المشهد الأخير: كل خطوة تنجح بحلها المطلوب', () => {
-  const steps3 = tasks.filter((item) => item.scene.id === 'py-invoice');
-  const first = 'price = 5\ncount = 3\npaid = 50\n\ntotal = price * count\nprint("المجموع", total)';
-  const second = `${first}\nrest = paid - total\nprint("الباقي", rest)`;
-  it.each([[0, first], [1, second], [2, second.replace('count = 3', 'count = 4')]])('الخطوة %i', (task, code) => {
+describe('التحدي الأخير', () => {
+  const task = tasks.find((item) => item.scene.id === 'py-invoice')!;
+  const solution = 'price = 5\ncount = 3\npaid = 20\ntotal = price * count\nrest = paid - total\nprint("Total:", total)\nprint("Rest:", rest)';
+  const passes = (code: string) => {
     const run = spawnSync('python3', ['-I', '-X', 'utf8', '-c', code], { encoding: 'utf8' });
-    expect(evaluateCheck(steps3[task]!.wait.check!, { code, initialCode: '', output: run.stdout,
-      result: { ok: true, stdout: run.stdout, stderr: '', compileOutput: '', exitCode: 0, timedOut: false, durationMs: 1 } })).toBe(true);
+    return evaluateCheck(task.wait.check!, { code, initialCode: '', output: run.stdout,
+      result: { ok: run.status === 0, stdout: run.stdout, stderr: run.stderr, compileOutput: '', exitCode: run.status, timedOut: false, durationMs: 1 } });
+  };
+  it('الحل المطلوب ينجح', () => expect(passes(solution)).toBe(true));
+  it('الأرقام المكتوبة باليد لا تنجح', () => expect(passes('print("Total:", 15)\nprint("Rest:", 5)')).toBe(false));
+  it('يصمت عمرو عند التشغيل وزر المساعدة اسمه «ساعدني»', () => {
+    expect(task.scene.silent_coach).toBe(true);
+    expect(task.scene.help_label).toBe('ساعدني');
   });
 });

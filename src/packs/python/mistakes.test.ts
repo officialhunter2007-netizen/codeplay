@@ -32,10 +32,10 @@ const cases: Case[] = [
   ['محرر فارغ', 'py-label', 1, '', true, 'المحرر فارغ'],
   ['اسم غير معروف', 'py-label', 1, 'price = 5\nprint("Coffee price:", Price)', true, 'باسم `price`', 'السطر `2`'],
   ['خطأ Cups باق', 'py-error', 1, 'price = 5\ncups = 3\ntotal = price * Cups\nprint("Total:", total)', true, 'باسم `cups`', 'السطر `3`'],
-  ['فاتورة: طرح معكوس', 'py-invoice', 1, 'price=5\ncount=3\npaid=50\ntotal = price*count\nrest = total - paid\nprint("Total:", total)\nprint("Rest:", rest)', true, 'الخطأ في الباقي فقط'],
-  ['فاتورة: نسي سطر الباقي', 'py-invoice', 1, 'price=5\ncount=3\npaid=50\ntotal = price*count\nrest = paid - total\nprint("Total:", total)', true, 'بقي سطر `print` آخر'],
-  ['فاتورة: أرقام جاهزة', 'py-invoice', 1, 'print("Total: 15")\nprint("Rest: 35")', true, 'كتبت بعضها بيدك'],
-  ['فاتورة: مجموع خاطئ', 'py-invoice', 1, 'price=5\ncount=3\npaid=50\ntotal = price + count\nrest = paid - total\nprint("Total:", total)\nprint("Rest:", rest)', true, 'سطر `Total` غير صحيح'],
+  ['فاتورة: طرح معكوس', 'py-invoice', 0, 'price=5\ncount=3\npaid=20\ntotal = price*count\nrest = total - paid\nprint("Total:", total)\nprint("Rest:", rest)', true, 'الخطأ في الباقي فقط'],
+  ['فاتورة: نسي سطر الباقي', 'py-invoice', 0, 'price=5\ncount=3\npaid=20\ntotal = price*count\nrest = paid - total\nprint("Total:", total)', true, 'بقي سطر `print` آخر'],
+  ['فاتورة: أرقام جاهزة', 'py-invoice', 0, 'print("Total: 15")\nprint("Rest: 5")', true, 'كتبت بعضها بيدك'],
+  ['فاتورة: مجموع خاطئ', 'py-invoice', 0, 'price=5\ncount=3\npaid=20\ntotal = price + count\nrest = paid - total\nprint("Total:", total)\nprint("Rest:", rest)', true, 'سطر `Total` غير صحيح'],
 ];
 
 describe('تشخيص أخطاء الطالب في درس الفاتورة', () => {

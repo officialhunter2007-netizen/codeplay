@@ -36,7 +36,9 @@ export interface TeacherLayerProps {
   interactionNeedsEditor?: boolean;
   chat?: ReactNode;
   chatBusy?: boolean;
-  connectionError?: boolean;
+  connectionError?: boolean;
+
+
   onReadingChange?: (reading: boolean) => void;
   onNext: () => void;
   onPrevious: () => void;
@@ -45,6 +47,8 @@ export interface TeacherLayerProps {
   onDontUnderstand: () => void;
   /** زر «لم أفهم» الدائم بجانب «التالي». */
   onExplain?: () => void;
+  /** اسم ذلك الزر إن غيّره المشهد. */
+  helpLabel?: string;
   onRetry?: () => void;
   nextAlwaysAvailable?: boolean;
   openSheetSignal?: number;
@@ -80,13 +84,15 @@ function TeacherLayer({
   interactionNeedsEditor = false,
   chat,
   chatBusy = false,
-  connectionError = false,
+  connectionError = false,
+
+
   onReadingChange,
   onNext,
   onPrevious,
   onChoice,
   onShow,
-  onExplain, onDontUnderstand,
+  onExplain, onDontUnderstand, helpLabel,
   onRetry,
   nextAlwaysAvailable = false,
   openSheetSignal = 0,
@@ -258,7 +264,8 @@ function TeacherLayer({
   }
 
   const primaryCollapsed = revealing ? revealAll
-    : (waitingForNext || nextAlwaysAvailable) ? onNext
+    : (waitingForNext || nextAlwaysAvailable) ? onNext
+
         : onDontUnderstand;
   const collapsedLabel = revealing ? 'أظهر' : (waitingForNext || nextAlwaysAvailable) ? 'التالي' : 'ساعدني';
   const interactionContent = choices.length > 0 ? (
@@ -309,6 +316,7 @@ function TeacherLayer({
           onNext={onNext}
           onReveal={revealAll}
           onExplain={onExplain}
+          explainLabel={helpLabel}
           onRetry={() => { if (onRetry) onRetry(); else onDontUnderstand(); }}
         />
         {chat && <CoachAsk>{chat}</CoachAsk>}

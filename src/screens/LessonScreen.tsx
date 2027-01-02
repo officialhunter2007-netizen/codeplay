@@ -69,6 +69,7 @@ import { diagnoseFunctionMistake } from '../teacher/FunctionFeedback';
 import { diagnoseArrayMistake } from '../teacher/ArrayFeedback';
 import { isScriptedChallenge, usableSession } from '../lesson/scriptedChallenge';
 import { lessonHelp } from '../packs/python/help';
+import { billHint } from '../packs/python/billHint';
 import { diagnoseLesson } from '../packs/python/mistakes';
 import { formatDiagnosticsMessage, formatFullDiagnosisMessage, planHighlightRanges } from '../teacher/HiddenPlanMessage';
 import { teacherFlag, loadTeacherFlags } from '../teacher/clientFlags';
@@ -614,6 +615,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   const studentInputsRef = useRef<string[]>([]);
   const runningRef = useRef(false);
   /** حوار الطالب مع المعلم داخل التحدي الصامت. */
+  const silentBusyRef = useRef(false);
   const silentTalkRef = useRef<{ sceneId: string; lines: string[] }>({ sceneId: '', lines: [] });
   const waitingRef = useRef<WaitSpec | null>(null);
   const progressRef = useRef({ sceneId: initialSession.current?.sceneId ?? activeChallenge.scenes[0].id, stepIndex: initialSession.current?.stepIndex ?? 0 });
@@ -1429,13 +1431,17 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
 
   /** جواب المعلم يظهر فوق نص المهمة، فلا يختفي المطلوب. */
   async function askSilentCoach(question: string): Promise<void> {
+    if (silentBusyRef.current) return;
+    silentBusyRef.current = true;
     const scene = currentSceneRef.current;
     if (silentTalkRef.current.sceneId !== scene.id) silentTalkRef.current = { sceneId: scene.id, lines: [] };
     const talk = silentTalkRef.current;
     const step = scene.steps.find((item) => 'say' in item);
     const task = step && 'say' in step ? interpolateTeacherText(step.say) : '';
     setChatBusy(true);
-    let answer = SILENT_FALLBACK;
+    // إن تعذر الخادم يصل طالبَ Python التلميحُ نفسه.
+    const offline = worldId === 'python' ? billHint({ code: codeRef.current, stderr: freshExecutionResult()?.stderr }) : null;
+    let answer = offline ? `💡 ${offline}` : SILENT_FALLBACK;
     let passed = false;
     const askedCode = codeRef.current;
     try {
@@ -1445,9 +1451,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(45_000),
         body: JSON.stringify({
+          language: worldId,
           task,
           question,
           code: askedCode,
+          stderr: freshExecutionResult()?.stderr ?? '',
           runOk: freshExecutionResult()?.ok === true,
           output: freshExecutionResult()?.stdout ?? '',
           compileOutput: freshExecutionResult()?.compileOutput ?? '',
@@ -1462,6 +1470,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
     } catch {
       // يبقى الرد الاحتياطي.
     } finally {
+      silentBusyRef.current = false;
       setChatBusy(false);
     }
     if (currentSceneRef.current.id !== scene.id) return;
@@ -3626,11 +3635,11 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }
 
   const requestSimplerHelp = () => {
-    if (tryLessonHelp('لم أفهم')) return;
     if (currentSceneRef.current.silent_coach) {
-      void askSilentCoach('لم أفهم، ساعدني دون أن تعطيني الحل.');
+      void askSilentCoach(currentSceneRef.current.help_label ? 'ساعدني: ما خطوتي التالية؟' : 'لم أفهم، ساعدني دون أن تعطيني الحل.');
       return;
     }
+    if (tryLessonHelp('لم أفهم')) return;
     if (modelOnlyRef.current && !teacherReadingRef.current) {
       hintsRef.current += 1;
       helpCountRef.current += 1;
@@ -3778,7 +3787,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
       return;
     }
     // في درس الفاتورة يجيب المعلم الذكي بالسياق كله؛ الردود المحفوظة احتياط فقط.
-    if (activeChallenge.id === 'python-invoice') {
+    if (activeChallenge.id === 'python-invoice' && !currentSceneRef.current.silent_coach) {
       await askLessonCoach('question', question, '');
       return;
     }
@@ -3849,7 +3858,7 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
   }, [predictionSession, predictionBusy, quickCheck, interestOpen, selectedInterests, activeBug, bonusOffer]);
 
   const lineAnswerMax = activeBug?.phase === 'find' ? code.split('\n').length : null;
-  const showFinishReminder = finishReminder && waiting?.event === 'run' && Boolean(currentSceneRef.current.silent_coach);
+  const showFinishReminder = finishReminder && waiting?.event === 'run' && Boolean(currentSceneRef.current.silent_coach) && !currentSceneRef.current.help_label;
   const chat = useMemo(() => (
     <>
       {showFinishReminder && <FinishReminder onOpen={() => setReminderSheetSignal((signal) => signal + 1)} />}
@@ -4027,7 +4036,8 @@ export default function LessonScreen({ worldId, onExit }: LessonScreenProps) {
           onShow={() => setTeacherVisible(true)}
           nextAlwaysAvailable={modelOnlyRef.current && modelNextReady}
           openSheetSignal={modelSheetSignal + reminderSheetSignal}
-          onExplain={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); void explainStep(); }}
+          onExplain={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); if (currentSceneRef.current.silent_coach) requestSimplerHelp(); else void explainStep(); }}
+          helpLabel={currentSceneRef.current.help_label}
           onDontUnderstand={() => { logEvent('teacher.dont_understand_clicked', { scene: currentSceneRef.current.id }); requestSimplerHelp(); }}
         />
       </main>
